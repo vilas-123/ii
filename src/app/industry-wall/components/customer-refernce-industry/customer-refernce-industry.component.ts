@@ -123,15 +123,34 @@ export class CustomerRefernceIndustryComponent implements OnInit {
         'widget_filter' : false,
         'sub_widget_filter' : false,
         'filter_values':this.industryWallService.iw_top_selected_filter
-      },
-      {
-        'filter_name' : 'Customer Reference',
-        'top_filter' : false,
-        'widget_filter' : true,
-        'sub_widget_filter' : false,
-        'filter_values':this.selectedFilters
       }]
     };
+    // ,
+    //   {
+    //     'filter_name' : 'Customer Reference',
+    //     'top_filter' : false,
+    //     'widget_filter' : true,
+    //     'sub_widget_filter' : false,
+    //     'filter_values':this.selectedFilters
+    //   }
+    if(this.selectedFilters){
+      for (var k in this.selectedFilters) {
+        if (this.selectedFilters.hasOwnProperty(k)) {
+          if(k != 'Industry'){
+            var temp = {
+               'filter_name' : k,
+               'top_filter' : false,
+               'widget_filter' : true,
+               'widget_name' : 'Customer_Ref',
+               'sub_widget_filter' : false,
+               'filter_values':this.selectedFilters[k]
+             }
+             sendData.filters.push(temp);
+          }
+        }
+      }
+    }
+    // console.log('lllllllllllllll',sendData);
     // sendData['filters'] = this.selectedFilters;
     sendData['offset'] = this.recordOffset;
     this.industryWallService.requestForAsmiIndustryWallFromUItoDev(sendData);
@@ -586,15 +605,33 @@ export class CustomerRefernceIndustryComponent implements OnInit {
         'widget_filter' : false,
         'sub_widget_filter' : false,
         'filter_values':this.industryWallService.iw_top_selected_filter
-      },
-      {
-        'filter_name' : 'Customer Reference',
-        'top_filter' : false,
-        'widget_filter' : true,
-        'sub_widget_filter' : false,
-        'filter_values':this.selectedFilters
-      }]
+      }
+      // ,{
+      //   'filter_name' : 'Customer Reference',
+      //   'top_filter' : false,
+      //   'widget_filter' : true,
+      //   'sub_widget_filter' : false,
+      //   'filter_values':this.selectedFilters
+      // }
+    ]
     };
+    if(this.selectedFilters){
+      for (var k in this.selectedFilters) {
+        if (this.selectedFilters.hasOwnProperty(k)) {
+          if(k != 'Industry'){
+            var temp = {
+               'filter_name' : k,
+               'top_filter' : false,
+               'widget_filter' : true,
+               'widget_name' : 'Customer_Ref',
+               'sub_widget_filter' : false,
+               'filter_values':this.selectedFilters[k]
+             }
+             sendData.filters.push(temp);
+          }
+        }
+      }
+    }
     // sendData['filters'] = this.selectedFilters;
     sendData['offset'] = this.recordOffset;
     sendData['export'] = true;
@@ -609,17 +646,19 @@ export class CustomerRefernceIndustryComponent implements OnInit {
 
     this.getExcelSubscription = this.industryWallService.responseForAsmiIndustryWallFromDevtoUI().subscribe(
         (msg: any)  => {
-          console.log('EXPORT EXcel====================',msg);
+          // console.log('EXPORT EXcel====================',msg);
           this.common.accountsTableLoader = false;            
           this.exportLoaderText = "";
           if(!this.common.isEmpty(msg)){
             if(!this.common.isEmpty(msg.widgets_data)){
-              if(msg.widgets_data[0]['widget_name'] == 'Customer_Ref') {
-                if(msg.widgets_data[0]['widget_data'] && msg.widgets_data[0]['widget_data']['excel_path']){                  
-                  this.file_link = msg.widgets_data[0]['widget_data']['excel_path'];
-                  window.open(this.file_link, '_blank');                     
+              msg.widgets_data.forEach(elementCR => {
+                if(elementCR.widget_name == 'Customer_Ref') {
+                  if(elementCR.widget_data && elementCR.widget_data.excel_path){                  
+                    this.file_link = elementCR.widget_data.excel_path;
+                    window.open(this.file_link, '_blank');                     
+                  }
                 }
-              }
+              });
             }
           }
           // if(!this.common.isEmpty(msg)){
@@ -630,7 +669,7 @@ export class CustomerRefernceIndustryComponent implements OnInit {
             //    window.open(this.file_link, '_blank');
             //  }
           // }
-        });
+        }, (err:any)=>{ console.log('download failed error:',err); });
   }
 
   //clear all elements

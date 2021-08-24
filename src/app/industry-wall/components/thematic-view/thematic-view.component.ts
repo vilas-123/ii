@@ -99,11 +99,12 @@ export class ThematicViewComponent implements OnInit {
         'filter_values':this.industryWallService.iw_top_selected_filter
       }];
       this.widgetFilter.forEach((elev, k) => {
-        if(elev.filter_name != 'Industry'){
+        if(elev.filter_name != 'Industry' && !this.common.isEmpty(this.selectedWidgetFilters[k])){
           var tmp = {
             'filter_name' : elev.filter_name,
-            'top_filter' : true,
-            'widget_filter' : false,
+            'top_filter' : false,
+            'widget_filter' : true,
+            'widget_name' : 'Benchmarking_input',
             'sub_widget_filter' : false,
             'filter_values':this.selectedWidgetFilters[k]
           };

@@ -124,6 +124,7 @@ export class IndustryWallLandingComponent implements OnInit {
     this.filtericon = 'assets/images/filter-icon.svg';
     this.setAccordianData();
     this.setInitialCall();  
+    if(this.industryWallHomePageSubscription){ this.industryWallHomePageSubscription.unsubscribe(); }
     this.industryWallHomePageSubscription = this.industryWallService.responseForAsmiIndustryWallFromDevtoUI().subscribe(
       (msg: any)  => {
         var industryWallHomePageData = msg;
@@ -139,7 +140,7 @@ export class IndustryWallLandingComponent implements OnInit {
                   console.log("widgets_data - ................. ",industryWallHomePageData.widgets_data);
                   var widgetsNameArr = industryWallHomePageData.widgets_data;
                   widgetsNameArr.forEach((wele,indx) => {
-                    console.log('index==>'+indx, wele);
+                    // console.log('index==>'+indx, wele);
                     if(wele.widget_name == 'News'){
                       if(!this.common.isEmpty(industryWallHomePageData.widgets_data[indx].widget_data)){
                         this.industryNewsData = industryWallHomePageData.widgets_data[indx].widget_data; 
@@ -150,9 +151,6 @@ export class IndustryWallLandingComponent implements OnInit {
                           return result;
                         }, {});
                         this.categoryNewsKeys = Object.keys(this.categoryWiseNews);
-                        // this.selectedIndustryNewsFilterValue = this.categoryNewsKeys[Object.keys(this.categoryNewsKeys)[0]]
-                        // this.selectedIndustryNewsFilterIndex = this.categoryWiseNews.indexOf(this.selectedIndustryNewsFilterValue); 
-                        // console.log('categoryNewsKeys',this.categoryWiseNews);
                       }
                     }
                   });
@@ -208,6 +206,11 @@ export class IndustryWallLandingComponent implements OnInit {
     if(filterV.filter_name == 'Industry'){
       this.topFilterValueChange = this.topSelectedFilters[indx];
       this.industryWallService.iw_top_selected_filter[indx] = this.topSelectedFilters[indx];
+      if((this.show_value_chain_tab == false) && (this.show_thematic_view_tab == false) && (this.show_ict_spend_tab == false) &&
+        (this.show_acc_insight_tab == false) && (this.show_social_listing_tab == false) && (this.show_customer_reference_tab == false)){
+          console.log('news call');
+        this.setInitialNewsCall();
+      }
     }
     this.showHideClearFilters();
   }
@@ -222,7 +225,7 @@ export class IndustryWallLandingComponent implements OnInit {
 
     this.showClearFilter = (totalFilters) ? true : false;
   }
-
+  
   clearFilters(){
     this.topFilters.forEach((eleV,i)=>{
       this.topSelectedFilters[i] = null;
@@ -363,6 +366,7 @@ export class IndustryWallLandingComponent implements OnInit {
           'filter_name' : 'News',
           'top_filter' : false,
           'widget_filter' : true,
+          'widget_name' : 'News',
           'sub_widget_filter' : false,
           'filter_values':this.selectedIndustryNewsFilterValue
         });
@@ -380,6 +384,7 @@ export class IndustryWallLandingComponent implements OnInit {
           'filter_name' : 'News',
           'top_filter' : false,
           'widget_filter' : true,
+          'widget_name' : 'News',
           'sub_widget_filter' : false,
           'filter_values':this.selectedIndustryNewsFilterValue
         }
@@ -529,5 +534,30 @@ export class IndustryWallLandingComponent implements OnInit {
   }
   toggleSildeTabDetails() {
     this.showCardBody = !this.showCardBody;
+  }
+  setInitialNewsCall(){
+    this.selectedIndustryNewsFilterIndex = null;
+    this.selectedIndustryNewsFilterValue = null;
+      this.industryWallService.common_industry_wall_loader = true;
+      var datatosend = {
+          'job_type': this.job_type,
+          'widget_name': this.widget_name,
+          'sub_widget_name': this.sub_widget_name,
+          'filters' : []
+      };
+      if(!this.common.isEmpty(this.topFilters)){
+        this.topFilters.forEach((eleNV,i) => {
+          var tmp = {
+            'filter_name' : eleNV.filter_name,
+            'top_filter' : true,
+            'widget_filter' : false,
+            'sub_widget_filter' : false,
+            'filter_values':this.industryWallService.iw_top_selected_filter
+          };
+          datatosend.filters.push(tmp);
+        });
+        //To send Request
+        this.industryWallService.requestForAsmiIndustryWallFromUItoDev(datatosend);
+      }
   }
 }

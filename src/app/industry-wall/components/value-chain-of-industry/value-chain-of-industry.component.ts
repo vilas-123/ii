@@ -18,7 +18,7 @@ export class ValueChainOfIndustryComponent implements OnInit {
   datatosend:any;
   showLoader: boolean = true;
   constructor(
-    private industryWallService:IndustryWallService,
+    public industryWallService:IndustryWallService,
     public common: CommonServiceService,
     private router: Router
   ) { }

@@ -34,9 +34,8 @@ import { IndustryTabDirective } from './services/industry-tab.directive';
     MatButtonToggleModule,
     MatButtonModule,
     ChartsModule,
-    LayoutModule,
-    IndustryTabDirective 
+    LayoutModule
   ],
-  declarations: [IndustryWallLandingComponent, ValueChainOfIndustryComponent, ThematicViewComponent, IctSpendsOfIndustryComponent, AccountInsightsIndustryComponent, CustomerRefernceIndustryComponent, SocialListeningToolIndustryComponent]
+  declarations: [IndustryWallLandingComponent, ValueChainOfIndustryComponent, ThematicViewComponent, IctSpendsOfIndustryComponent, AccountInsightsIndustryComponent, CustomerRefernceIndustryComponent, SocialListeningToolIndustryComponent, IndustryTabDirective]
 })
 export class IndustryWallModule { }

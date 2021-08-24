@@ -77,7 +77,7 @@ export class CustomerRefernceIndustryComponent implements OnInit {
   mobileView: boolean = false;
   constructor(
     private customerInterfaceService: CustomerInterfaceService,
-    private industryWallService: IndustryWallService,
+    public industryWallService: IndustryWallService,
     public common : CommonServiceService, 
     private router: Router, 
     private modalService: ModalService,

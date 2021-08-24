@@ -19,7 +19,7 @@ export class ThematicViewComponent implements OnInit {
   selectedRowIndex:boolean[] = [];
   widgetFilter:any = [];
   constructor(
-    private industryWallService: IndustryWallService,
+    public industryWallService: IndustryWallService,
     public common : CommonServiceService, 
   ) { }
 

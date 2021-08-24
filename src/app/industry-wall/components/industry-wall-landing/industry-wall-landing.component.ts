@@ -112,7 +112,7 @@ export class IndustryWallLandingComponent implements OnInit {
   showClearFilter = false;
   
   constructor(
-    private industryWallService:IndustryWallService,
+    public industryWallService:IndustryWallService,
     public common: CommonServiceService, 
     private route: ActivatedRoute,  
     private router: Router,

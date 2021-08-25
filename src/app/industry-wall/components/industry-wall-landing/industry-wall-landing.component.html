@@ -201,21 +201,26 @@
                         <div class="industry-news">
                             <div class="industry-news-title">
                                 <h4>Industry News</h4>
-                                <ng-container *ngFor="let newsdFilter of industryNewsFilters; let newsIndex = index">
-                                    <div class="ui pointing dropdown top right" suiDropdown *ngIf="newsdFilter.filter_name != 'Industry'">
-                                        <div class="text btn">
-                                            <ng-container *ngIf="!selectedIndustryNewsFilterValue; else btnTextShow">
-                                                <i class="icon filter"></i>
-                                            </ng-container>
-                                            <ng-template #btnTextShow>
-                                                {{selectedIndustryNewsFilterValue}}
-                                            </ng-template>
+                                <div>
+                                    <ng-container *ngFor="let newsdFilter of industryNewsFilters; let newsIndex = index">
+                                        <div class="ui pointing dropdown top right" suiDropdown *ngIf="newsdFilter.filter_name != 'Industry'">
+                                            <div class="text btn">
+                                                <ng-container *ngIf="!selectedIndustryNewsFilterValue; else btnTextShow">
+                                                    <i class="icon filter"></i>
+                                                </ng-container>
+                                                <ng-template #btnTextShow>
+                                                    {{selectedIndustryNewsFilterValue}}
+                                                </ng-template>
+                                            </div>
+                                            <div class="menu" suiDropdownMenu>
+                                                <a class="item" [class.active]="selectedIndustryNewsFilterIndex === filterValIndex" (click)="onChangeIndustryNewsFilter($event, filterValIndex, fv)" *ngFor="let fv of newsdFilter.filter_values; let filterValIndex = index" target="_blank">{{fv}}</a>
+                                            </div>
                                         </div>
-                                        <div class="menu" suiDropdownMenu>
-                                            <a class="item" [class.active]="selectedIndustryNewsFilterIndex === filterValIndex" (click)="onChangeIndustryNewsFilter($event, filterValIndex, fv)" *ngFor="let fv of newsdFilter.filter_values; let filterValIndex = index" target="_blank">{{fv}}</a>
-                                        </div>
-                                    </div>
-                                </ng-container>
+                                    </ng-container>
+                                    <button class="table-buttton pull-right clearFilters industry-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearNewsFilters()" *ngIf="selectedIndustryNewsFilterValue">
+                                        <img class="filtericon" [src]="filtericon" alt="">
+                                    </button>
+                                </div>
                             </div>
                             <div class="industry-news-content">
                                 <table class="table table-fixed table-striped">
@@ -242,7 +247,10 @@
                                                 </div>
                                             </td>
                                         </tr>
-                                        
+                                        <tr *ngIf="industryNewsData.length == 0">
+                                            <td></td>
+                                            <td>Data Not Available</td>
+                                        </tr>
                                     </tbody>
                                 </table>
                             </div>

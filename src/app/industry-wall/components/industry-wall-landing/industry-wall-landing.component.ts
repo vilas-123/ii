@@ -135,9 +135,8 @@ export class IndustryWallLandingComponent implements OnInit {
           if(industryWallHomePageData.widget_names_datapresent){
             if(!this.common.isEmpty(industryWallHomePageData.widget_names_datapresent)){
               if(this.isInArray("News",industryWallHomePageData.widget_names_datapresent) && !this.common.isEmpty(industryWallHomePageData.widget_names_datapresent)){
-                //console.log("sub - section_data................. ",industryWallHomePageData.section_data.sub_section_data);
                 if(!this.common.isEmpty(industryWallHomePageData.widgets_data)){
-                  console.log("widgets_data - ................. ",industryWallHomePageData.widgets_data);
+                  // console.log("widgets_data - ................. ",industryWallHomePageData.widgets_data);
                   var widgetsNameArr = industryWallHomePageData.widgets_data;
                   widgetsNameArr.forEach((wele,indx) => {
                     // console.log('index==>'+indx, wele);
@@ -145,12 +144,9 @@ export class IndustryWallLandingComponent implements OnInit {
                       if(!this.common.isEmpty(industryWallHomePageData.widgets_data[indx].widget_data)){
                         this.industryNewsData = industryWallHomePageData.widgets_data[indx].widget_data; 
                         this.industryNewsFilters = industryWallHomePageData.widgets_data[indx].filters;
-                        this.categoryWiseNews = this.industryNewsData.reduce(function(result, current) {
-                          result[current.category] = result[current.category] || [];
-                          result[current.category].push(current);
-                          return result;
-                        }, {});
-                        this.categoryNewsKeys = Object.keys(this.categoryWiseNews);
+                      }else{
+                        this.industryNewsData = [];
+                        this.industryNewsFilters = [];
                       }
                     }
                   });
@@ -354,21 +350,21 @@ export class IndustryWallLandingComponent implements OnInit {
     this.selectedIndustryNewsFilterIndex = filterValIndex;
     this.selectedIndustryNewsFilterValue = fv;
     if(!this.common.isEmpty(this.top_filters)){
-      const check = this.top_filters.find((item)=>item.filter_name==='News');
+      const check = this.top_filters.find((item)=>item.filter_name==='Category');
       if(check){
         this.top_filters.forEach(ev => {
-          if(ev.filter_name == 'News'){
-            ev.filter_values = this.selectedIndustryNewsFilterValue
+          if(ev.filter_name == 'Category'){
+            ev.filter_values = [this.selectedIndustryNewsFilterValue]
           }
         });
       }else{
         this.top_filters.push({
-          'filter_name' : 'News',
+          'filter_name' : 'Category',
           'top_filter' : false,
           'widget_filter' : true,
           'widget_name' : 'News',
           'sub_widget_filter' : false,
-          'filter_values':this.selectedIndustryNewsFilterValue
+          'filter_values':[this.selectedIndustryNewsFilterValue]
         });
       }
     }else{
@@ -381,12 +377,12 @@ export class IndustryWallLandingComponent implements OnInit {
           'filter_values': this.industryWallService.iw_top_selected_filter
         },
         {
-          'filter_name' : 'News',
+          'filter_name' : 'Category',
           'top_filter' : false,
           'widget_filter' : true,
           'widget_name' : 'News',
           'sub_widget_filter' : false,
-          'filter_values':this.selectedIndustryNewsFilterValue
+          'filter_values':[this.selectedIndustryNewsFilterValue]
         }
       ];
     }
@@ -559,5 +555,8 @@ export class IndustryWallLandingComponent implements OnInit {
         //To send Request
         this.industryWallService.requestForAsmiIndustryWallFromUItoDev(datatosend);
       }
+  }
+  clearNewsFilters(){
+    this.setInitialNewsCall();
   }
 }

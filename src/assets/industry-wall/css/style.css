@@ -589,7 +589,7 @@
     display: block;
     overflow-y: auto;
     overflow-x: hidden;
-    height: 430px;
+    max-height: 430px; /* height: 430px; */
 }
 
 .oyster .industry-news-content tr {

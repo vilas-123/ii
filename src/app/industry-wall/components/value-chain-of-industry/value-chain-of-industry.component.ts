@@ -72,7 +72,7 @@ export class ValueChainOfIndustryComponent implements OnInit {
     this.industryWallService.requestForAsmiIndustryWallFromUItoDev(this.datatosend);
   }
   ngOnDestroy(): void {
-    console.log('offfffffffffffffffffff');
+    // console.log('offfffffffffffffffffff');
     if(this.valueChainPageSubscription){
       this.valueChainPageSubscription.unsubscribe();
     }

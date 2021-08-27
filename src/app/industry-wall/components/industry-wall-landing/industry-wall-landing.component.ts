@@ -1,9 +1,10 @@
-import { Component, ElementRef, OnInit, ViewChildren, QueryList } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChildren, QueryList, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
 import { IndustryWallService } from '../../services/industry-wall.service';
 import {trigger, transition, animate, style, state, group} from '@angular/animations';
+// import { OwlCarousel } from 'ngx-owl-carousel';
 declare var $: any;
 @Component({
   selector: 'app-industry-wall-landing',
@@ -46,19 +47,20 @@ declare var $: any;
 })
 export class IndustryWallLandingComponent implements OnInit {
   @ViewChildren("el", { read: ElementRef }) el: QueryList<ElementRef>;
+  // @ViewChild('industryEventOwlCarousel') industryEventOwlCarousel: OwlCarousel; 
   topFilterValueChange:boolean = false;
   showCardBody = false;
   numMapArr:any = ['one','two','three','four','five','six'];
   accourdianIndustryData:any = [];
-  industryEventsSlider:any = [1,2,3,4,5,6];
+  industryEventsSlider:any = []; // industryEventsSlider:any = [1,2,3,4,5,6];
   myCarouselOptions = {
     items: 3, 
     dots: true, 
-    nav: false, 
-    navSpeed: 750,
+    nav: true, 
+    // navSpeed: 750,
     margin: 3,
-    loop:true,
-    autoplaySpeed:1000,
+    loop:false,
+    autoplaySpeed:3000,
     autoplay:true,
     responsiveClass:true,
     responsive: {
@@ -83,7 +85,7 @@ export class IndustryWallLandingComponent implements OnInit {
   industryWallHomePageSubscription: Subscription;
   filtericon:string;
   job_type:string = 'initial_data_request';
-  widget_name:string = 'News';
+  widget_name:string = ''; //'News';
   sub_widget_name:string = '';
   top_filters:any = [];
 
@@ -110,7 +112,11 @@ export class IndustryWallLandingComponent implements OnInit {
   topFiltersList:any = [];
   topSelectedFilters:any = [];
   showClearFilter = false;
-  
+  eventWidgetFilter:any = [];
+  selected_event_widget_filters:any = [];
+  industry_event_loader:boolean = true;
+  showEventClearFilter:boolean = false;
+
   constructor(
     public industryWallService:IndustryWallService,
     public common: CommonServiceService, 
@@ -147,6 +153,15 @@ export class IndustryWallLandingComponent implements OnInit {
                       }else{
                         this.industryNewsData = [];
                         this.industryNewsFilters = [];
+                      }
+                    } else if(wele.widget_name == 'Events'){
+                      if(!this.common.isEmpty(industryWallHomePageData.widgets_data[indx].widget_data)){
+                        this.industryEventsSlider = industryWallHomePageData.widgets_data[indx].widget_data;
+                        this.eventWidgetFilter = industryWallHomePageData.widgets_data[indx].filters;
+                        // this.industryEventOwlCarousel.reInit();
+                      }else{
+                        this.industryEventsSlider = [];
+                        this.eventWidgetFilter = [];
                       }
                     }
                   });
@@ -557,6 +572,45 @@ export class IndustryWallLandingComponent implements OnInit {
       }
   }
   clearNewsFilters(){
+    this.setInitialNewsCall();
+  }
+  onChangedEventWidgetFilterValue($event, event_wideget_filter_v, event_f_i){
+    if($event){
+      this.showLoader = true;
+      this.selected_event_widget_filters[event_f_i] = $event;
+      var reqWidgetFilters = [];
+      reqWidgetFilters = [{
+        'filter_name' : 'Industry',
+        'top_filter' : true,
+        'widget_filter' : false,
+        'sub_widget_filter' : false,
+        'filter_values':this.industryWallService.iw_top_selected_filter
+      }];
+      this.eventWidgetFilter.forEach((elev, k) => {
+        if(elev.filter_name != 'Industry' && !this.common.isEmpty(this.selected_event_widget_filters[k])){
+          var tmp = {
+            'filter_name' : elev.filter_name,
+            'top_filter' : false,
+            'widget_filter' : true,
+            'widget_name' : 'Events',
+            'sub_widget_filter' : false,
+            'filter_values':this.selected_event_widget_filters[k]
+          };
+          reqWidgetFilters.push(tmp);
+        }
+      });
+      console.log('reqWidgetFilters=====>', reqWidgetFilters);
+      this.industryWallService.requestForAsmiIndustryWallFromUItoDev(reqWidgetFilters);
+      if(this.selected_event_widget_filters.length == 0){
+        this.showEventClearFilter = false;
+      }else{
+        this.showEventClearFilter = true;
+      }
+    }
+  }
+  clearEventFilters(){
+    this.selected_event_widget_filters = [];
+    this.showEventClearFilter = false;
     this.setInitialNewsCall();
   }
 }

@@ -935,8 +935,8 @@
 
 .oyster .region-substage .region-substage-content {
     margin: 20px auto;
-    width: 200px;
-    height: 50px;
+    width: 80%; /* width: 200px; */
+    height: 5rem; /* height: 50px; */
     line-height: 50px;
     text-align: center;
     background: linear-gradient(80deg, #c5007b 35%, #7d0163 100%);
@@ -947,6 +947,9 @@
     font-weight: 500;
     position: relative;
     box-shadow: 0 0 5px 3px rgb(0 0 0 / 15%);
+    font-size: 0.9rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .oyster .region-substage .theme-2 {
@@ -1012,12 +1015,19 @@
 }
 
 .oyster .key-external .key-external-content h4 {
-    font-size: 23px;
+    font-size: 1rem;/* font-size: 23px; */
     font-weight: 600;
     margin: 0;
     line-height: 18px;
 }
-
+.oyster .key-external .key-external-content:nth-child(even) h4{
+    text-align: left;
+    width: calc(100% - 70px);
+}
+.oyster .key-external .key-external-content:nth-child(odd) h4{
+    text-align: right;
+    margin-left: 70px;
+}
 .oyster .key-external .key-external-content .external-content-icon {
     width: 70px;
     height: 70px;
@@ -1026,11 +1036,11 @@
     background: linear-gradient(75deg, #fcfffa 41%, #ece7eb 100%);
     position: absolute;
     top: -15px;
-    left: 50px;
+    left: 20px;/* left: 50px; */
 }
 
 .oyster .key-external .key-external-content .external-content-icon.icon-right {
-    right: 50px;
+    right: 20px; /* right: 50px; */
     left: unset;
 }
 

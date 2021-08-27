@@ -18,6 +18,18 @@
     box-sizing: border-box;
 }
 
-.industry-page-filter{
+.industry-page-filter, .events-page-filter{
     margin-top: 0px !important;
+}
+.events-page-filter{
+    margin-top: 0;
+    margin-bottom: 1rem;
+    padding: 7px;
+    margin-left: .5rem;
+}
+.event_link{
+    color: #fff !important;
+}
+.event_link:hover{
+    color: #f16439 !important;
 }

@@ -1,831 +1,788 @@
-<div class="value-chain-main cmn-tabs transition">
-    <sui-tabset>
-        <div class="ui container">
-            <div class="ui tabs-ul">
-                <a class="active item" data-tab="chain-overview" suiTabHeader="1">Overview</a>
-                <a class="item" data-tab="chain-Key-challenges" suiTabHeader="2">Key challenges & Objectives</a>
-                <a class="item" data-tab="chain-key-technology" suiTabHeader="3">Key Technology Trends</a>
-                <a class="item" data-tab="chain-industry-initiatives" suiTabHeader="4">Industry Initiatives</a>
-            </div>
+<div class="value-chain-main cmn-tabs transition">    
+    <div class="ui container">
+        <div class="ui tabs-ul">
+            <ng-container *ngFor="let w_name of widgetNameArr; let ind = index">
+                <a class="item" [class.active]="selectedWidgetTabIndex == ind" (click)="onChangeWidgetTab(ind)">{{ w_name | removeUnderscore }}</a>
+            </ng-container>
         </div>
-        <div class="tabs-des">
-            <div class="ui tab active" data-tab="chain-overview" suiTabContent="1">
-                <div class="ui container">
-                    <div class="select-role">
-                        <div class="ui grid four column doubling stackable row">
-                            <div class="column">
-                                <div class="field chart-select relative select-box-section ">
-                                    <ng-select class="custom-selectbox form-control" data-role="select2">
-                                        <option>Select Region</option>
-                                        <option></option>
-                                        <option></option>
-                                        <option></option>
-                                        <option></option>
-                                    </ng-select>
+    </div>
+    <div class="tabs-des">
+        <ng-container *ngFor="let w_name of widgetNameArr; let ind = index">
+            <div class="ui tab" [class.active]="selectedWidgetTabIndex == ind"> 
+                <ng-container *ngIf="w_name == 'Overview'">
+                    <div class="ui container">
+                        <div class="select-role">
+                            <div class="ui grid four column doubling stackable row">
+                                <ng-container  *ngFor="let wideget_filter_v of widgetFilter; let f_i = index">
+                                    <div class="column chart-select relative select-box-section field" *ngIf="wideget_filter_v.filter_name != 'Industry'">
+                                                
+                                        <ng-select class="color-fff-imp marketing-view-select"
+                                            [items]="wideget_filter_v.filter_values"
+                                            [virtualScroll]="true"
+                                            [bindLabel]="wideget_filter_v.filter_name"
+                                            [(ngModel)]="selectedWidgetFilters[f_i]"
+                                            [multiple]="wideget_filter_v.filter_multiselect"
+                                            placeholder="{{wideget_filter_v.filter_name | removeUnderscore }}"
+                                            (change)="onChangedWidgetFilterValue($event, wideget_filter_v, f_i, w_name)" style="cursor: pointer;">
+                                            <ng-template ng-option-tmp let-item="item">
+                                                <div title="{{item}}">{{item}}</div>
+                                            </ng-template>
+                                        </ng-select>          
+                                        
+                                    </div>
+                                </ng-container>
+                            </div>
+                        </div>
+                        <div class="region-steps">
+                            <ng-container *ngIf="widgetNameArrData[w_name].length">
+                                <div class="ui grid {{englishIntegers[widgetNameArrData[w_name].length]}} column row doubling stackable md-col-responsible">
+                                    <ng-container  *ngFor="let overview_val of widgetNameArrData[w_name]; let o_index = index;let o_last = last;">
+                                        <div class="column">
+                                            <div class="media steps-content">
+                                                <div class="steps-stage">
+                                                    <span>stage <h5>{{ overview_val.stage_number | number:'2.0'}}</h5></span>
+                                                </div>
+                                                <div class="media-body">
+                                                    <h6 suiPopup [popupTemplate]="popupTemplate" popupTrigger="outsideClick">{{ overview_val.stage_name }}</h6>
+                                                    <ng-template let-popup #popupTemplate>
+                                                        <div class="content">
+                                                            <p class="stage_desc" style="max-width: 30rem; height: auto;">{{ overview_val.description }}</p>
+                                                        </div>
+                                                    </ng-template>
+                                                </div>
+                                                <div class="stage-arrow" *ngIf="!o_last">
+                                                    <div class="arrow"></div>
+                                                </div>
+                                            </div>
+                                            <div class="region-substage" *ngIf="overview_val.sub_stage.length">
+                                                <div class="region-substage-content" *ngFor="let sub_overview_val of overview_val.sub_stage; let sub_o_index = index;let sub_o_last = last;"> <!-- ng-step-->
+                                                    <p>Substage {{sub_overview_val.substage_number}}:<span>{{sub_overview_val.substage_name || 'NA'}}</span></p>
+                                                </div>
+                                                <!-- <div class="region-substage-content  ng-step">
+                                                    <p>Substage 1.2:<span>XXXX</span></p>
+                                                </div> -->
+                                            </div>
+                                        </div>
+                                    </ng-container>
+                                    <!-- <div class="column">
+                                        <div class="media steps-content">
+                                            <div class="steps-stage">
+                                                <span>stage <h5>02</h5></span>
+                                            </div>
+                                            <div class="media-body">
+                                                <h6>Manufacturing</h6>
+                                                <p>Description of the stage will appear here..</p>
+                                            </div>
+                                            <div class="stage-arrow">
+                                                <div class="arrow"></div>
+                                            </div>
+                                        </div>
+                                        <div class="region-substage second">
+                                            <div class="region-substage-content theme-2">
+                                                <p>Substage 2.1:<span>XXXX</span></p>
+                                            </div>
+                                            <div class="region-substage-content theme-2">
+                                                <p>Substage 2.2:<span>XXXX</span></p>
+                                            </div>
+                                            <div class="region-substage-content theme-2">
+                                                <p>Substage 2.3:<span>XXXX</span></p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="column">
+                                        <div class="media steps-content">
+                                            <div class="steps-stage">
+                                                <span>stage <h5>03</h5></span>
+                                            </div>
+                                            <div class="media-body">
+                                                <h6>Selling and Distribution</h6>
+                                                <p>Description of the stage will appear here.</p>
+                                            </div>
+                                        </div>
+                                    </div> -->
+                                </div>
+                            </ng-container>
+                        </div>
+                        <div class="key-external" *ngIf="widgetNameArrData[w_name].length">
+                            <div class="ui grid">
+                                <div class="sixteen wide column">
+                                    <h2 class="sec-title">Key External Stackholders/support Functions</h2>
                                 </div>
                             </div>
-                            <div class="column"></div>
-                            <div class="column"></div>
+                            <ng-container *ngIf="widgetNameArrData[w_name].length">                                
+                                <div class="ui grid {{englishIntegers[widgetNameArrData[w_name].length]}} column row doubling stackable">
+                                    <ng-container  *ngFor="let overview_val of widgetNameArrData[w_name]; let o_index = index; let o_last = last; let ext_odd = odd; let ext_even = even;">
+                                        <div class="column">
+                                            <ng-container *ngFor="let ext_val of overview_val.external_stakeholders; let ext_index = index; let key_ext_even = even; let key_ext_odd = odd;">                                            
+                                                <div class="key-external-content" [class.theme]="ext_odd">
+                                                    <h4>{{ext_val.external_stakeholders}}</h4>
+                                                    <div class="external-content-icon" [class.icon-right]="key_ext_odd">
+                                                        <img [src]="get_key_stackholder_imgUrl(ext_val.external_stakeholders)" alt="">
+                                                    </div>
+                                                </div>
+                                            </ng-container>
+                                        </div>
+                                    </ng-container>                                    
+                                </div>
+                            </ng-container>
                         </div>
                     </div>
-                    <div class="region-steps">
-                        <div class="ui grid three column row doubling stackable md-col-responsible">
-                            <div class="column">
-                                <div class="media steps-content">
-                                    <div class="steps-stage">
-                                        <span>stage <h5>01</h5></span>
-                                    </div>
-                                    <div class="media-body">
-                                        <h6>Research and Development</h6>
-                                        <p>Description of the stage will appear here..</p>
-                                    </div>
-                                    <div class="stage-arrow">
-                                        <div class="arrow"></div>
+                    <div class="ui">
+                        <div class="key-industry">
+                            <div class="ui grid">
+                                <div class="sixteen wide column">
+                                    <h2 class="sec-title">Key Industry Players</h2>
+                                </div>
+                            </div>
+                            <ng-container *ngIf="widgetNameArrData[w_name].length">
+                                <div class="ui grid {{englishIntegers[widgetNameArrData[w_name].length]}} column row doubling stackable md-align-center">
+                                    <ng-container  *ngFor="let overview_val of widgetNameArrData[w_name]; let o_index = index; let o_last = last; let ext_odd = odd; let ext_even = even;">
+                                        <div class="column" [ngClass]="ext_odd ? 'bg-1' : 'bg-2'">
+                                            <div class="key-industry-slider">
+                                                <owl-carousel [options]="keyPlayerCarouselOptions" [carouselClasses]="['owl-theme', 'sliding']">
+                                                    <ng-container *ngFor="let ext_val of overview_val.key_players; let ext_index = index; let key_ext_even = even; let key_ext_odd = odd;">
+                                                        <div class="item key-slider-inn">
+                                                            <a [href]="ext_val.asmi_link" class="link">
+                                                                {{ext_val.key_players}}
+                                                            </a>
+                                                        </div>
+                                                    </ng-container>
+                                                </owl-carousel>
+                                            </div>
+                                        </div>
+                                    </ng-container>                                    
+                                </div>
+                            </ng-container>
+                        </div>
+                    </div>
+                </ng-container>
+                <ng-container *ngIf="w_name == 'Key_Challenges_&_Objectives'"> 
+                    <div class="ui container">
+                        <div class="select-role">
+                            <div class="ui grid four column doubling stackable row">
+                                <div class="column">
+                                    <div class="field">
+                                        <select class="custom-selectbox form-control" data-role="select2">
+                                            <option>Select Region</option>
+                                            <option></option>
+                                            <option></option>
+                                            <option></option>
+                                            <option></option>
+                                        </select>
                                     </div>
                                 </div>
-                                <div class="region-substage">
-                                    <div class="region-substage-content">
-                                        <p>Substage 1.1:<span>XXXX</span></p>
+                                <div class="column">
+                                    <div class="field">
+                                        <select class="custom-selectbox form-control" data-role="select2">
+                                            <option>Select State</option>
+                                            <option></option>
+                                            <option></option>
+                                            <option></option>
+                                            <option></option>
+                                        </select>
                                     </div>
-                                    <div class="region-substage-content ng-step">
-                                        <p>Substage 1.2:<span>XXXX</span></p>
+                                </div>
+                                <div class="column">
+                                    <div class="field">
+                                        <select class="custom-selectbox form-control" data-role="select2">
+                                            <option>Select by challenge type</option>
+                                            <option></option>
+                                            <option></option>
+                                            <option></option>
+                                            <option></option>
+                                        </select>
                                     </div>
                                 </div>
                             </div>
-                            <div class="column">
-                                <div class="media steps-content">
-                                    <div class="steps-stage">
-                                        <span>stage <h5>02</h5></span>
+                        </div>
+                        <div class="region-steps">
+                            <div class="ui grid three column row doubling stackable md-col-responsible">
+                                <div class="column">
+                                    <div class="media steps-content">
+                                        <div class="steps-stage">
+                                            <span>stage <h5>01</h5></span>
+                                        </div>
+                                        <div class="media-body">
+                                            <h6>Research and Development</h6>
+                                            <p>Description of the stage will appear here..</p>
+                                        </div>
+                                        <div class="stage-arrow">
+                                            <div class="arrow"></div>
+                                        </div>
                                     </div>
-                                    <div class="media-body">
-                                        <h6>Manufacturing</h6>
-                                        <p>Description of the stage will appear here..</p>
-                                    </div>
-                                    <div class="stage-arrow">
-                                        <div class="arrow"></div>
+                                    <div class="region-substage">
+                                        <div class="region-substage-content">
+                                            <p>Substage 1.1:<span>XXXX</span></p>
+                                        </div>
+                                        <div class="region-substage-content ng-step">
+                                            <p>Substage 1.2:<span>XXXX</span></p>
+                                        </div>
                                     </div>
                                 </div>
-                                <div class="region-substage second">
-                                    <div class="region-substage-content theme-2">
-                                        <p>Substage 2.1:<span>XXXX</span></p>
+                                <div class="column">
+                                    <div class="media steps-content">
+                                        <div class="steps-stage">
+                                            <span>stage <h5>02</h5></span>
+                                        </div>
+                                        <div class="media-body">
+                                            <h6>Manufacturing</h6>
+                                            <p>Description of the stage will appear here..</p>
+                                        </div>
+                                        <div class="stage-arrow">
+                                            <div class="arrow"></div>
+                                        </div>
                                     </div>
-                                    <div class="region-substage-content theme-2">
-                                        <p>Substage 2.2:<span>XXXX</span></p>
+                                    <div class="region-substage second">
+                                        <div class="region-substage-content theme-2">
+                                            <p>Substage 2.1:<span>XXXX</span></p>
+                                        </div>
+                                        <div class="region-substage-content theme-2">
+                                            <p>Substage 2.2:<span>XXXX</span></p>
+                                        </div>
+                                        <div class="region-substage-content theme-2">
+                                            <p>Substage 2.3:<span>XXXX</span></p>
+                                        </div>
                                     </div>
-                                    <div class="region-substage-content theme-2">
-                                        <p>Substage 2.3:<span>XXXX</span></p>
+                                </div>
+                                <div class="column">
+                                    <div class="media steps-content">
+                                        <div class="steps-stage">
+                                            <span>stage <h5>03</h5></span>
+                                        </div>
+                                        <div class="media-body">
+                                            <h6>Selling and Distribution</h6>
+                                            <p>Description of the stage will appear here.</p>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-                            <div class="column">
-                                <div class="media steps-content">
-                                    <div class="steps-stage">
-                                        <span>stage <h5>03</h5></span>
+                        </div>
+                        <div class="key-challenges">
+                            <div class="ui grid">
+                                <div class="sixteen wide column">
+                                    <h2 class="sec-title">Key Challenges And Priorities</h2>
+                                </div>
+                            </div>
+                            <div class="ui grid three column row doubling stackable md-align-center">
+                                <div class="column">
+                                    <div class="key-challenges-inn pr">
+                                        <div class="left-comb">
+                                            <h6 class="inner-title">CHALLENGE</h6>
+                                            <div class="challenges-content theme-1">
+                                                <img src="assets/industry-wall/images/key-challenges/CHALLENGE.png" alt="">
+                                                <h6>Workforce Shortage</h6>
+                                                <p>Due to increased demand in the industry, as well shortage of labour in the region, XX% of industry leaders have identified insufficient work force as a key concern.</p>
+                                            </div>
+                                        </div>
+                                        <div class="right-comb">
+                                            <h6 class="inner-title">PRIORITY</h6>
+                                            <div class="challenges-content theme-1">
+                                                <img src="assets/industry-wall/images/key-challenges/PRIORITY.png" alt="">
+                                                <h6>Increasing Capacity with Limited Labour Force</h6>
+                                            </div>
+                                            <div class="challenges-content theme-1">
+                                                <img src="assets/industry-wall/images/key-challenges/PRIORITY.png" alt="">
+                                                <h6>Enter Priority description</h6>
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div class="media-body">
-                                        <h6>Selling and Distribution</h6>
-                                        <p>Description of the stage will appear here.</p>
+                                </div>
+                                <div class="column">
+                                    <div class="key-challenges-inn pcenter">
+                                        <div class="left-comb">
+                                            <h6 class="inner-title">CHALLENGE</h6>
+                                            <div class="challenges-content theme-2">
+                                                <img src="assets/industry-wall/images/key-challenges/CHALLENGE.png" alt="">
+                                                <h6>Challenge description</h6>
+                                            </div>
+                                            <div class="challenges-content theme-2">
+                                                <img src="assets/industry-wall/images/key-challenges/CHALLENGE.png" alt="">
+                                                <h6>Challenge description</h6>
+                                            </div>
+                                        </div>
+                                        <div class="right-comb">
+                                            <h6 class="inner-title">PRIORITY</h6>
+                                            <div class="challenges-content theme-2">
+                                                <img src="assets/industry-wall/images/key-challenges/PRIORITY.png" alt="">
+                                                <h6>Priority description</h6>
+                                            </div>
+                                            <div class="challenges-content theme-2">
+                                                <img src="assets/industry-wall/images/key-challenges/PRIORITY.png" alt="">
+                                                <h6>Priority description</h6>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="column">
+                                    <div class="key-challenges-inn pl">
+                                        <div class="left-comb">
+                                            <h6 class="inner-title">CHALLENGE</h6>
+                                            <div class="challenges-content theme-1">
+                                                <img src="assets/industry-wall/images/key-challenges/CHALLENGE.png" alt="">
+                                                <h6>Challenge description</h6>
+                                            </div>
+                                            <div class="challenges-content theme-1">
+                                                <img src="assets/industry-wall/images/key-challenges/CHALLENGE.png" alt="">
+                                                <h6>Challenge description</h6>
+                                            </div>
+                                        </div>
+                                        <div class="right-comb">
+                                            <h6 class="inner-title">PRIORITY</h6>
+                                            <div class="challenges-content theme-1">
+                                                <img src="assets/industry-wall/images/key-challenges/PRIORITY.png" alt="">
+                                                <h6>Priority description</h6>
+                                            </div>
+                                            <div class="challenges-content theme-1">
+                                                <img src="assets/industry-wall/images/key-challenges/PRIORITY.png" alt="">
+                                                <h6>Priority description</h6>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div class="key-external">
-                        <div class="ui grid">
-                            <div class="sixteen wide column">
-                                <h2 class="sec-title">Key External Stackholders/support Functions</h2>
+                    <div class="ui">
+                        <div class="other-priorities">
+                            <div class="ui grid">
+                                <div class="sixteen wide column">
+                                    <h2 class="sec-title">Other Priorities</h2>
+                                </div>
+                            </div>
+                            <div class="ui grid three column row doubling stackable md-align-center">
+                                <div class="column padd-zero bg-1">
+                                    <div class="other-priorities-inn">
+                                        <h6>increasing production capacity</h6>
+                                        <p>50% of the surveyed leaders in the manufacturing firms believe that increasing capacity in 2021 will be an essential priority given the rapid increase in industry demand</p>
+                                    </div>
+                                </div>
+                                <div class="column padd-zero bg-2">
+                                    <div class="other-priorities-inn other-priorities-flex">
+                                        <h6>Priority 2</h6>
+                                    </div>
+                                </div>
+                                <div class="column padd-zero bg-1">
+                                    <div class="other-priorities-inn other-priorities-flex">
+                                        <h6>Priority 3</h6>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                        <div class="ui grid three column row doubling stackable">
-                            <div class="column">
-                                <div class="key-external-content">
-                                    <h4>Customer</h4>
-                                    <div class="external-content-icon"><img src="assets/industry-wall/images/key-external/Customers.png" alt=""></div>
+                    </div>                       
+                </ng-container>
+                <ng-container *ngIf="w_name == 'Key_Technology_Trends'">
+                    <div class="ui container">
+                        <div class="select-role">
+                            <div class="ui grid four column doubling stackable row">
+                                <div class="column">
+                                    <div class="field">
+                                        <select class="custom-selectbox form-control" data-role="select2">
+                                            <option>Select Region</option>
+                                            <option></option>
+                                            <option></option>
+                                            <option></option>
+                                            <option></option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="column">
+                                    <div class="field">
+                                        <select class="custom-selectbox form-control" data-role="select2">
+                                            <option>Select Business Objective/Theme</option>
+                                            <option></option>
+                                            <option></option>
+                                            <option></option>
+                                            <option></option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="column">
+                                    <div class="field">
+                                        <select class="custom-selectbox form-control" data-role="select2">
+                                            <option>Select Technology</option>
+                                            <option></option>
+                                            <option></option>
+                                            <option></option>
+                                            <option></option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="column">
+                                    <div class="field">
+                                        <select class="custom-selectbox form-control" data-role="select2">
+                                            <option>Select State</option>
+                                            <option></option>
+                                            <option></option>
+                                            <option></option>
+                                            <option></option>
+                                        </select>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="column">
-                                <div class="key-external-content theme">
-                                    <h4>Suppliers</h4>
-                                    <div class="external-content-icon"><img src="assets/industry-wall/images/key-external/Suppliers.png" alt=""></div>
+                        </div>
+                        <div class="region-steps">
+                            <div class="ui grid three column row doubling stackable md-col-responsible">
+                                <div class="column">
+                                    <div class="media steps-content">
+                                        <div class="steps-stage">
+                                            <span>stage <h5>01</h5></span>
+                                        </div>
+                                        <div class="media-body">
+                                            <h6>Research and Development</h6>
+                                            <p>Description of the stage will appear here..</p>
+                                        </div>
+                                        <div class="stage-arrow">
+                                            <div class="arrow"></div>
+                                        </div>
+                                    </div>
+                                    <div class="region-substage">
+                                        <div class="region-substage-content">
+                                            <p>Substage 1.1:<span>XXXX</span></p>
+                                        </div>
+                                        <div class="region-substage-content ng-step">
+                                            <p>Substage 1.2:<span>XXXX</span></p>
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="column">
-                                <div class="key-external-content">
-                                    <h4 class="tr-right">Third-party Logistics</h4>
-                                    <div class="external-content-icon"><img src="assets/industry-wall/images/key-external/Third-party-logistics.png" alt=""></div>
+                                <div class="column">
+                                    <div class="media steps-content">
+                                        <div class="steps-stage">
+                                            <span>stage <h5>02</h5></span>
+                                        </div>
+                                        <div class="media-body">
+                                            <h6>Manufacturing</h6>
+                                            <p>Description of the stage will appear here..</p>
+                                        </div>
+                                        <div class="stage-arrow">
+                                            <div class="arrow"></div>
+                                        </div>
+                                    </div>
+                                    <div class="region-substage second">
+                                        <div class="region-substage-content theme-2">
+                                            <p>Substage 2.1:<span>XXXX</span></p>
+                                        </div>
+                                        <div class="region-substage-content theme-2">
+                                            <p>Substage 2.2:<span>XXXX</span></p>
+                                        </div>
+                                        <div class="region-substage-content theme-2">
+                                            <p>Substage 2.3:<span>XXXX</span></p>
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="column">
-                                <div class="key-external-content">
-                                    <h4>Institutes</h4>
-                                    <div class="external-content-icon icon-right"><img src="assets/industry-wall/images/key-external/Institutes.png" alt=""></div>
-                                </div>
-                            </div>
-                            <div class="column"></div>
-                            <div class="column">
-                                <div class="key-external-content">
-                                    <h4>Wholesalers</h4>
-                                    <div class="external-content-icon icon-right"><img src="assets/industry-wall/images/key-external/Wholesalers.png" alt=""></div>
+                                <div class="column">
+                                    <div class="media steps-content">
+                                        <div class="steps-stage">
+                                            <span>stage <h5>03</h5></span>
+                                        </div>
+                                        <div class="media-body">
+                                            <h6>Selling and Distribution</h6>
+                                            <p>Description of the stage will appear here.</p>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
-                <div class="ui">
-                    <div class="key-industry">
-                        <div class="ui grid">
-                            <div class="sixteen wide column">
-                                <h2 class="sec-title">Key Industry Players</h2>
+                    <div class="ui">
+                        <div class="support-function">
+                            <div class="ui grid">
+                                <div class="sixteen wide column">
+                                    <h2 class="sec-title">Key External Stackholders/support Functions</h2>
+                                </div>
+                            </div>
+                            <div class="ui grid three column row doubling stackable md-align-center">
+                                <div class="column padd-zero bg-1">
+                                    <div class="support-function-inn">
+                                        <div class="title-main">
+                                            <h5>Smart Manufacturing</h5>
+                                            <a href="#" class="btn">know more</a>
+                                        </div>
+                                        <div class="content">
+                                            <p><b>Sub-stage:</b> Production</p>
+                                            <p>Themes/Objectives: Enhance Productivity, Expand Capacity, Reduce Cost</p>
+                                            <p>Companies are focusing on industry 4.0 initiatives to enable predictive maintenance and remote monitoring across shop floors by leaveraging technologies such as loT. AI and Cloud</p>
+                                            <div class="listing">
+                                                <a href="#" class="theme-1"><img src="assets/industry-wall/images/key-challenges/2.png" alt=""></a>
+                                                <a href="#" class="theme-1"><img src="assets/industry-wall/images/key-challenges/3.png" alt=""></a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="column padd-zero bg-2">
+                                    <div class="support-function-inn">
+                                        <div class="title-main">
+                                            <h5>Trend 2: Heading</h5>
+                                            <a href="#" class="btn">know more</a>
+                                        </div>
+                                        <div class="content">
+                                            <p><b>Sub-stage:</b> (Optional)</p>
+                                            <p>Themes/Objectives:</p>
+                                            <p>Description of the trend with proof points</p>
+                                            <div class="listing">
+                                                <a href="#" class="theme-2"><img src="assets/industry-wall/images/key-challenges/2.png" alt=""></a>
+                                                <a href="#" class="theme-2"><img src="assets/industry-wall/images/key-challenges/3.png" alt=""></a>
+                                            </div>
+                                        </div>
+                                        <div class="title-main">
+                                            <h5>Trend 3: Heading</h5>
+                                            <a href="#" class="btn">know more</a>
+                                        </div>
+                                        <div class="content">
+                                            <p><b>Sub-stage:</b> (Optional)</p>
+                                            <p>Themes/Objectives:</p>
+                                            <p>Description of the trend with proof points</p>
+                                            <div class="listing">
+                                                <a href="#" class="theme-2"><img src="assets/industry-wall/images/key-challenges/2.png" alt=""></a>
+                                                <a href="#" class="theme-2"><img src="assets/industry-wall/images/key-challenges/3.png" alt=""></a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="column padd-zero bg-1">
+                                    <div class="support-function-inn">
+                                        <div class="title-main">
+                                            <h5>Trend 4: Heading</h5>
+                                            <a href="#" class="btn">know more</a>
+                                        </div>
+                                        <div class="content">
+                                            <p><b>Sub-stage:</b> (Optional)</p>
+                                            <p>Themes/Objectives:</p>
+                                            <p>Description of the trend with proof points</p>
+                                            <div class="listing">
+                                                <a href="#" class="theme-3"><img src="assets/industry-wall/images/key-challenges/2.png" alt=""></a>
+                                                <a href="#" class="theme-3"><img src="assets/industry-wall/images/key-challenges/3.png" alt=""></a>
+                                            </div>
+                                        </div>
+                                        <div class="title-main">
+                                            <h5>Trend 5: Heading</h5>
+                                            <a href="#" class="btn">know more</a>
+                                        </div>
+                                        <div class="content">
+                                            <p><b>Sub-stage:</b> (Optional)</p>
+                                            <p>Themes/Objectives:</p>
+                                            <p>Description of the trend with proof points</p>
+                                            <div class="listing">
+                                                <a href="#" class="theme-3"><img src="assets/industry-wall/images/key-challenges/2.png" alt=""></a>
+                                                <a href="#" class="theme-3"><img src="assets/industry-wall/images/key-challenges/3.png" alt=""></a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                        <div class="ui grid three column row doubling stackable md-align-center">
-                            <div class="column bg-1">
-                                <div class="key-industry-slider">
-                                    <div class="key-slider-inn">
-                                        <img src="assets/industry-wall/images/clients/LOGO1.png" alt="">
+                    </div>                        
+                </ng-container>
+                <ng-container *ngIf="w_name == 'Industry_Initiatives'">
+                    <div class="ui container">
+                        <div class="select-role">
+                            <div class="ui grid four column doubling stackable row">
+                                <div class="column">
+                                    <div class="field">
+                                        <select class="custom-selectbox form-control" data-role="select2">
+                                            <option>Select Region</option>
+                                            <option></option>
+                                            <option></option>
+                                            <option></option>
+                                            <option></option>
+                                        </select>
                                     </div>
-                                    <div class="key-slider-inn">
-                                        <img src="assets/industry-wall/images/clients/LOGO2.png" alt="">
+                                </div>
+                                <div class="column">
+                                    <div class="field">
+                                        <select class="custom-selectbox form-control" data-role="select2">
+                                            <option>Select Business Objective/Theme</option>
+                                            <option></option>
+                                            <option></option>
+                                            <option></option>
+                                            <option></option>
+                                        </select>
                                     </div>
-                                    <div class="key-slider-inn">
-                                        <img src="assets/industry-wall/images/clients/LOGO3.png" alt="">
+                                </div>
+                                <div class="column">
+                                    <div class="field">
+                                        <select class="custom-selectbox form-control" data-role="select2">
+                                            <option>Select Technology</option>
+                                            <option></option>
+                                            <option></option>
+                                            <option></option>
+                                            <option></option>
+                                        </select>
                                     </div>
-                                    <div class="key-slider-inn">
-                                        <img src="assets/industry-wall/images/clients/LOGO4.png" alt="">
-                                    </div>
-                                    <div class="key-slider-inn">
-                                        <img src="assets/industry-wall/images/clients/LOGO5.png" alt="">
+                                </div>
+                                <div class="column">
+                                    <div class="field">
+                                        <select class="custom-selectbox form-control" data-role="select2">
+                                            <option>Select State</option>
+                                            <option></option>
+                                            <option></option>
+                                            <option></option>
+                                            <option></option>
+                                        </select>
                                     </div>
                                 </div>
                             </div>
-                            <div class="column bg-2">
-                                <div class="key-industry-slider">
-                                    <div class="key-slider-inn">
-                                        <img src="assets/industry-wall/images/clients/LOGO3.png" alt="">
+                        </div>
+                        <div class="region-steps">
+                            <div class="ui grid three column row doubling stackable md-col-responsible">
+                                <div class="column">
+                                    <div class="media steps-content">
+                                        <div class="steps-stage">
+                                            <span>stage <h5>01</h5></span>
+                                        </div>
+                                        <div class="media-body">
+                                            <h6>Research and Development</h6>
+                                            <p>Description of the stage will appear here..</p>
+                                        </div>
+                                        <div class="stage-arrow">
+                                            <div class="arrow"></div>
+                                        </div>
                                     </div>
-                                    <div class="key-slider-inn">
-                                        <img src="assets/industry-wall/images/clients/LOGO5.png" alt="">
-                                    </div>
-                                    <div class="key-slider-inn">
-                                        <img src="assets/industry-wall/images/clients/LOGO4.png" alt="">
-                                    </div>
-                                    <div class="key-slider-inn">
-                                        <img src="assets/industry-wall/images/clients/LOGO1.png" alt="">
-                                    </div>
-                                    <div class="key-slider-inn">
-                                        <img src="assets/industry-wall/images/clients/LOGO2.png" alt="">
+                                    <div class="region-substage">
+                                        <div class="region-substage-content">
+                                            <p>Substage 1.1:<span>XXXX</span></p>
+                                        </div>
+                                        <div class="region-substage-content ng-step">
+                                            <p>Substage 1.2:<span>XXXX</span></p>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                            <div class="column bg-1">
-                                <div class="key-industry-slider">
-                                    <div class="key-slider-inn">
-                                        <img src="assets/industry-wall/images/clients/LOGO4.png" alt="">
+                                <div class="column">
+                                    <div class="media steps-content">
+                                        <div class="steps-stage">
+                                            <span>stage <h5>02</h5></span>
+                                        </div>
+                                        <div class="media-body">
+                                            <h6>Manufacturing</h6>
+                                            <p>Description of the stage will appear here..</p>
+                                        </div>
+                                        <div class="stage-arrow">
+                                            <div class="arrow"></div>
+                                        </div>
                                     </div>
-                                    <div class="key-slider-inn">
-                                        <img src="assets/industry-wall/images/clients/LOGO1.png" alt="">
+                                    <div class="region-substage second">
+                                        <div class="region-substage-content theme-2">
+                                            <p>Substage 2.1:<span>XXXX</span></p>
+                                        </div>
+                                        <div class="region-substage-content theme-2">
+                                            <p>Substage 2.2:<span>XXXX</span></p>
+                                        </div>
+                                        <div class="region-substage-content theme-2">
+                                            <p>Substage 2.3:<span>XXXX</span></p>
+                                        </div>
                                     </div>
-                                    <div class="key-slider-inn">
-                                        <img src="assets/industry-wall/images/clients/LOGO3.png" alt="">
-                                    </div>
-                                    <div class="key-slider-inn">
-                                        <img src="assets/industry-wall/images/clients/LOGO5.png" alt="">
-                                    </div>
-                                    <div class="key-slider-inn">
-                                        <img src="assets/industry-wall/images/clients/LOGO2.png" alt="">
+                                </div>
+                                <div class="column">
+                                    <div class="media steps-content">
+                                        <div class="steps-stage">
+                                            <span>stage <h5>03</h5></span>
+                                        </div>
+                                        <div class="media-body">
+                                            <h6>Selling and Distribution</h6>
+                                            <p>Description of the stage will appear here.</p>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
+                    <div class="ui">
+                        <div class="support-function">
+                            <div class="ui grid">
+                                <div class="sixteen wide column">
+                                    <h2 class="sec-title">Key External Stackholders/support Functions</h2>
+                                </div>
+                            </div>
+                            <div class="ui grid three column row doubling stackable md-align-center">
+                                <div class="column padd-zero bg-1">
+                                    <div class="support-function-inn">
+                                        <div class="title-main">
+                                            <h5>Smart Manufacturing</h5>
+                                            <a href="#" class="btn">know more</a>
+                                        </div>
+                                        <div class="content">
+                                            <div class="img-main">
+                                                <img src="assets/industry-wall/images/clients/LOGO1.png" alt="">
+                                            </div>
+                                            <p>Description of how the company is levering the technology</p>
+                                            <div class="img-main">
+                                                <img src="assets/industry-wall/images/clients/LOGO2.png" alt="">
+                                            </div>
+                                            <div class="listing">
+                                                <a href="#" class="theme-1"><img src="assets/industry-wall/images/key-challenges/2.png" alt=""></a>
+                                                <a href="#" class="theme-1"><img src="assets/industry-wall/images/key-challenges/3.png" alt=""></a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="column padd-zero bg-2">
+                                    <div class="support-function-inn">
+                                        <div class="title-main">
+                                            <h5>Trend 2: Heading</h5>
+                                            <a href="#" class="btn">know more</a>
+                                        </div>
+                                        <div class="content">
+                                            <div class="img-main">
+                                                <img src="assets/industry-wall/images/clients/LOGO3.png" alt="">
+                                            </div>
+                                            <p>Description of how the company is levering the technology</p>
+                                            <div class="listing">
+                                                <a href="#" class="theme-2"><img src="assets/industry-wall/images/key-challenges/2.png" alt=""></a>
+                                                <a href="#" class="theme-2"><img src="assets/industry-wall/images/key-challenges/3.png" alt=""></a>
+                                            </div>
+                                        </div>
+                                        <div class="title-main">
+                                            <h5>Trend 3: Heading</h5>
+                                            <a href="#" class="btn">know more</a>
+                                        </div>
+                                        <div class="content">
+                                            <div class="img-main">
+                                                <img src="assets/industry-wall/images/clients/LOGO1.png" alt="">
+                                            </div>
+                                            <p>Description of how the company is levering the technology</p>
+                                            <div class="listing">
+                                                <a href="#" class="theme-2"><img src="assets/industry-wall/images/key-challenges/2.png" alt=""></a>
+                                                <a href="#" class="theme-2"><img src="assets/industry-wall/images/key-challenges/3.png" alt=""></a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="column padd-zero bg-1">
+                                    <div class="support-function-inn">
+                                        <div class="title-main">
+                                            <h5>Trend 4: Heading</h5>
+                                            <a href="#" class="btn">know more</a>
+                                        </div>
+                                        <div class="content">
+                                            <div class="img-main">
+                                                <img src="assets/industry-wall/images/clients/LOGO1.png" alt="">
+                                            </div>
+                                            <p>Description of how the company is levering the technology</p>
+                                            <div class="listing">
+                                                <a href="#" class="theme-3"><img src="assets/industry-wall/images/key-challenges/2.png" alt=""></a>
+                                                <a href="#" class="theme-3"><img src="assets/industry-wall/images/key-challenges/3.png" alt=""></a>
+                                            </div>
+                                        </div>
+                                        <div class="title-main">
+                                            <h5>Trend 5: Heading</h5>
+                                            <a href="#" class="btn">know more</a>
+                                        </div>
+                                        <div class="content">
+                                            <div class="img-main">
+                                                <img src="assets/industry-wall/images/clients/LOGO3.png" alt="">
+                                            </div>
+                                            <p>Description of how the company is levering the technology</p>
+                                            <div class="listing">
+                                                <a href="#" class="theme-3"><img src="assets/industry-wall/images/key-challenges/2.png" alt=""></a>
+                                                <a href="#" class="theme-3"><img src="assets/industry-wall/images/key-challenges/3.png" alt=""></a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>                     
+                </ng-container>
             </div>
-            <div class="ui tab" data-tab="chain-Key-challenges" suiTabContent="2">
-                <div class="ui container">
-                    <div class="select-role">
-                        <div class="ui grid four column doubling stackable row">
-                            <div class="column">
-                                <div class="field">
-                                    <select class="custom-selectbox form-control" data-role="select2">
-                                        <option>Select Region</option>
-                                        <option></option>
-                                        <option></option>
-                                        <option></option>
-                                        <option></option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="column">
-                                <div class="field">
-                                    <select class="custom-selectbox form-control" data-role="select2">
-                                        <option>Select State</option>
-                                        <option></option>
-                                        <option></option>
-                                        <option></option>
-                                        <option></option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="column">
-                                <div class="field">
-                                    <select class="custom-selectbox form-control" data-role="select2">
-                                        <option>Select by challenge type</option>
-                                        <option></option>
-                                        <option></option>
-                                        <option></option>
-                                        <option></option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="region-steps">
-                        <div class="ui grid three column row doubling stackable md-col-responsible">
-                            <div class="column">
-                                <div class="media steps-content">
-                                    <div class="steps-stage">
-                                        <span>stage <h5>01</h5></span>
-                                    </div>
-                                    <div class="media-body">
-                                        <h6>Research and Development</h6>
-                                        <p>Description of the stage will appear here..</p>
-                                    </div>
-                                    <div class="stage-arrow">
-                                        <div class="arrow"></div>
-                                    </div>
-                                </div>
-                                <div class="region-substage">
-                                    <div class="region-substage-content">
-                                        <p>Substage 1.1:<span>XXXX</span></p>
-                                    </div>
-                                    <div class="region-substage-content ng-step">
-                                        <p>Substage 1.2:<span>XXXX</span></p>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="column">
-                                <div class="media steps-content">
-                                    <div class="steps-stage">
-                                        <span>stage <h5>02</h5></span>
-                                    </div>
-                                    <div class="media-body">
-                                        <h6>Manufacturing</h6>
-                                        <p>Description of the stage will appear here..</p>
-                                    </div>
-                                    <div class="stage-arrow">
-                                        <div class="arrow"></div>
-                                    </div>
-                                </div>
-                                <div class="region-substage second">
-                                    <div class="region-substage-content theme-2">
-                                        <p>Substage 2.1:<span>XXXX</span></p>
-                                    </div>
-                                    <div class="region-substage-content theme-2">
-                                        <p>Substage 2.2:<span>XXXX</span></p>
-                                    </div>
-                                    <div class="region-substage-content theme-2">
-                                        <p>Substage 2.3:<span>XXXX</span></p>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="column">
-                                <div class="media steps-content">
-                                    <div class="steps-stage">
-                                        <span>stage <h5>03</h5></span>
-                                    </div>
-                                    <div class="media-body">
-                                        <h6>Selling and Distribution</h6>
-                                        <p>Description of the stage will appear here.</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="key-challenges">
-                        <div class="ui grid">
-                            <div class="sixteen wide column">
-                                <h2 class="sec-title">Key Challenges And Priorities</h2>
-                            </div>
-                        </div>
-                        <div class="ui grid three column row doubling stackable md-align-center">
-                            <div class="column">
-                                <div class="key-challenges-inn pr">
-                                    <div class="left-comb">
-                                        <h6 class="inner-title">CHALLENGE</h6>
-                                        <div class="challenges-content theme-1">
-                                            <img src="assets/industry-wall/images/key-challenges/CHALLENGE.png" alt="">
-                                            <h6>Workforce Shortage</h6>
-                                            <p>Due to increased demand in the industry, as well shortage of labour in the region, XX% of industry leaders have identified insufficient work force as a key concern.</p>
-                                        </div>
-                                    </div>
-                                    <div class="right-comb">
-                                        <h6 class="inner-title">PRIORITY</h6>
-                                        <div class="challenges-content theme-1">
-                                            <img src="assets/industry-wall/images/key-challenges/PRIORITY.png" alt="">
-                                            <h6>Increasing Capacity with Limited Labour Force</h6>
-                                        </div>
-                                        <div class="challenges-content theme-1">
-                                            <img src="assets/industry-wall/images/key-challenges/PRIORITY.png" alt="">
-                                            <h6>Enter Priority description</h6>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="column">
-                                <div class="key-challenges-inn pcenter">
-                                    <div class="left-comb">
-                                        <h6 class="inner-title">CHALLENGE</h6>
-                                        <div class="challenges-content theme-2">
-                                            <img src="assets/industry-wall/images/key-challenges/CHALLENGE.png" alt="">
-                                            <h6>Challenge description</h6>
-                                        </div>
-                                        <div class="challenges-content theme-2">
-                                            <img src="assets/industry-wall/images/key-challenges/CHALLENGE.png" alt="">
-                                            <h6>Challenge description</h6>
-                                        </div>
-                                    </div>
-                                    <div class="right-comb">
-                                        <h6 class="inner-title">PRIORITY</h6>
-                                        <div class="challenges-content theme-2">
-                                            <img src="assets/industry-wall/images/key-challenges/PRIORITY.png" alt="">
-                                            <h6>Priority description</h6>
-                                        </div>
-                                        <div class="challenges-content theme-2">
-                                            <img src="assets/industry-wall/images/key-challenges/PRIORITY.png" alt="">
-                                            <h6>Priority description</h6>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="column">
-                                <div class="key-challenges-inn pl">
-                                    <div class="left-comb">
-                                        <h6 class="inner-title">CHALLENGE</h6>
-                                        <div class="challenges-content theme-1">
-                                            <img src="assets/industry-wall/images/key-challenges/CHALLENGE.png" alt="">
-                                            <h6>Challenge description</h6>
-                                        </div>
-                                        <div class="challenges-content theme-1">
-                                            <img src="assets/industry-wall/images/key-challenges/CHALLENGE.png" alt="">
-                                            <h6>Challenge description</h6>
-                                        </div>
-                                    </div>
-                                    <div class="right-comb">
-                                        <h6 class="inner-title">PRIORITY</h6>
-                                        <div class="challenges-content theme-1">
-                                            <img src="assets/industry-wall/images/key-challenges/PRIORITY.png" alt="">
-                                            <h6>Priority description</h6>
-                                        </div>
-                                        <div class="challenges-content theme-1">
-                                            <img src="assets/industry-wall/images/key-challenges/PRIORITY.png" alt="">
-                                            <h6>Priority description</h6>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="ui">
-                    <div class="other-priorities">
-                        <div class="ui grid">
-                            <div class="sixteen wide column">
-                                <h2 class="sec-title">Other Priorities</h2>
-                            </div>
-                        </div>
-                        <div class="ui grid three column row doubling stackable md-align-center">
-                            <div class="column padd-zero bg-1">
-                                <div class="other-priorities-inn">
-                                    <h6>increasing production capacity</h6>
-                                    <p>50% of the surveyed leaders in the manufacturing firms believe that increasing capacity in 2021 will be an essential priority given the rapid increase in industry demand</p>
-                                </div>
-                            </div>
-                            <div class="column padd-zero bg-2">
-                                <div class="other-priorities-inn other-priorities-flex">
-                                    <h6>Priority 2</h6>
-                                </div>
-                            </div>
-                            <div class="column padd-zero bg-1">
-                                <div class="other-priorities-inn other-priorities-flex">
-                                    <h6>Priority 3</h6>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="ui tab" data-tab="chain-key-technology" suiTabContent="3">
-                <div class="ui container">
-                    <div class="select-role">
-                        <div class="ui grid four column doubling stackable row">
-                            <div class="column">
-                                <div class="field">
-                                    <select class="custom-selectbox form-control" data-role="select2">
-                                        <option>Select Region</option>
-                                        <option></option>
-                                        <option></option>
-                                        <option></option>
-                                        <option></option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="column">
-                                <div class="field">
-                                    <select class="custom-selectbox form-control" data-role="select2">
-                                        <option>Select Business Objective/Theme</option>
-                                        <option></option>
-                                        <option></option>
-                                        <option></option>
-                                        <option></option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="column">
-                                <div class="field">
-                                    <select class="custom-selectbox form-control" data-role="select2">
-                                        <option>Select Technology</option>
-                                        <option></option>
-                                        <option></option>
-                                        <option></option>
-                                        <option></option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="column">
-                                <div class="field">
-                                    <select class="custom-selectbox form-control" data-role="select2">
-                                        <option>Select State</option>
-                                        <option></option>
-                                        <option></option>
-                                        <option></option>
-                                        <option></option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="region-steps">
-                        <div class="ui grid three column row doubling stackable md-col-responsible">
-                            <div class="column">
-                                <div class="media steps-content">
-                                    <div class="steps-stage">
-                                        <span>stage <h5>01</h5></span>
-                                    </div>
-                                    <div class="media-body">
-                                        <h6>Research and Development</h6>
-                                        <p>Description of the stage will appear here..</p>
-                                    </div>
-                                    <div class="stage-arrow">
-                                        <div class="arrow"></div>
-                                    </div>
-                                </div>
-                                <div class="region-substage">
-                                    <div class="region-substage-content">
-                                        <p>Substage 1.1:<span>XXXX</span></p>
-                                    </div>
-                                    <div class="region-substage-content ng-step">
-                                        <p>Substage 1.2:<span>XXXX</span></p>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="column">
-                                <div class="media steps-content">
-                                    <div class="steps-stage">
-                                        <span>stage <h5>02</h5></span>
-                                    </div>
-                                    <div class="media-body">
-                                        <h6>Manufacturing</h6>
-                                        <p>Description of the stage will appear here..</p>
-                                    </div>
-                                    <div class="stage-arrow">
-                                        <div class="arrow"></div>
-                                    </div>
-                                </div>
-                                <div class="region-substage second">
-                                    <div class="region-substage-content theme-2">
-                                        <p>Substage 2.1:<span>XXXX</span></p>
-                                    </div>
-                                    <div class="region-substage-content theme-2">
-                                        <p>Substage 2.2:<span>XXXX</span></p>
-                                    </div>
-                                    <div class="region-substage-content theme-2">
-                                        <p>Substage 2.3:<span>XXXX</span></p>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="column">
-                                <div class="media steps-content">
-                                    <div class="steps-stage">
-                                        <span>stage <h5>03</h5></span>
-                                    </div>
-                                    <div class="media-body">
-                                        <h6>Selling and Distribution</h6>
-                                        <p>Description of the stage will appear here.</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="ui">
-                    <div class="support-function">
-                        <div class="ui grid">
-                            <div class="sixteen wide column">
-                                <h2 class="sec-title">Key External Stackholders/support Functions</h2>
-                            </div>
-                        </div>
-                        <div class="ui grid three column row doubling stackable md-align-center">
-                            <div class="column padd-zero bg-1">
-                                <div class="support-function-inn">
-                                    <div class="title-main">
-                                        <h5>Smart Manufacturing</h5>
-                                        <a href="#" class="btn">know more</a>
-                                    </div>
-                                    <div class="content">
-                                        <p><b>Sub-stage:</b> Production</p>
-                                        <p>Themes/Objectives: Enhance Productivity, Expand Capacity, Reduce Cost</p>
-                                        <p>Companies are focusing on industry 4.0 initiatives to enable predictive maintenance and remote monitoring across shop floors by leaveraging technologies such as loT. AI and Cloud</p>
-                                        <div class="listing">
-                                            <a href="#" class="theme-1"><img src="assets/industry-wall/images/key-challenges/2.png" alt=""></a>
-                                            <a href="#" class="theme-1"><img src="assets/industry-wall/images/key-challenges/3.png" alt=""></a>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="column padd-zero bg-2">
-                                <div class="support-function-inn">
-                                    <div class="title-main">
-                                        <h5>Trend 2: Heading</h5>
-                                        <a href="#" class="btn">know more</a>
-                                    </div>
-                                    <div class="content">
-                                        <p><b>Sub-stage:</b> (Optional)</p>
-                                        <p>Themes/Objectives:</p>
-                                        <p>Description of the trend with proof points</p>
-                                        <div class="listing">
-                                            <a href="#" class="theme-2"><img src="assets/industry-wall/images/key-challenges/2.png" alt=""></a>
-                                            <a href="#" class="theme-2"><img src="assets/industry-wall/images/key-challenges/3.png" alt=""></a>
-                                        </div>
-                                    </div>
-                                    <div class="title-main">
-                                        <h5>Trend 3: Heading</h5>
-                                        <a href="#" class="btn">know more</a>
-                                    </div>
-                                    <div class="content">
-                                        <p><b>Sub-stage:</b> (Optional)</p>
-                                        <p>Themes/Objectives:</p>
-                                        <p>Description of the trend with proof points</p>
-                                        <div class="listing">
-                                            <a href="#" class="theme-2"><img src="assets/industry-wall/images/key-challenges/2.png" alt=""></a>
-                                            <a href="#" class="theme-2"><img src="assets/industry-wall/images/key-challenges/3.png" alt=""></a>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="column padd-zero bg-1">
-                                <div class="support-function-inn">
-                                    <div class="title-main">
-                                        <h5>Trend 4: Heading</h5>
-                                        <a href="#" class="btn">know more</a>
-                                    </div>
-                                    <div class="content">
-                                        <p><b>Sub-stage:</b> (Optional)</p>
-                                        <p>Themes/Objectives:</p>
-                                        <p>Description of the trend with proof points</p>
-                                        <div class="listing">
-                                            <a href="#" class="theme-3"><img src="assets/industry-wall/images/key-challenges/2.png" alt=""></a>
-                                            <a href="#" class="theme-3"><img src="assets/industry-wall/images/key-challenges/3.png" alt=""></a>
-                                        </div>
-                                    </div>
-                                    <div class="title-main">
-                                        <h5>Trend 5: Heading</h5>
-                                        <a href="#" class="btn">know more</a>
-                                    </div>
-                                    <div class="content">
-                                        <p><b>Sub-stage:</b> (Optional)</p>
-                                        <p>Themes/Objectives:</p>
-                                        <p>Description of the trend with proof points</p>
-                                        <div class="listing">
-                                            <a href="#" class="theme-3"><img src="assets/industry-wall/images/key-challenges/2.png" alt=""></a>
-                                            <a href="#" class="theme-3"><img src="assets/industry-wall/images/key-challenges/3.png" alt=""></a>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="ui tab" data-tab="chain-industry-initiatives" suiTabContent="4">
-                <div class="ui container">
-                    <div class="select-role">
-                        <div class="ui grid four column doubling stackable row">
-                            <div class="column">
-                                <div class="field">
-                                    <select class="custom-selectbox form-control" data-role="select2">
-                                        <option>Select Region</option>
-                                        <option></option>
-                                        <option></option>
-                                        <option></option>
-                                        <option></option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="column">
-                                <div class="field">
-                                    <select class="custom-selectbox form-control" data-role="select2">
-                                        <option>Select Business Objective/Theme</option>
-                                        <option></option>
-                                        <option></option>
-                                        <option></option>
-                                        <option></option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="column">
-                                <div class="field">
-                                    <select class="custom-selectbox form-control" data-role="select2">
-                                        <option>Select Technology</option>
-                                        <option></option>
-                                        <option></option>
-                                        <option></option>
-                                        <option></option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="column">
-                                <div class="field">
-                                    <select class="custom-selectbox form-control" data-role="select2">
-                                        <option>Select State</option>
-                                        <option></option>
-                                        <option></option>
-                                        <option></option>
-                                        <option></option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="region-steps">
-                        <div class="ui grid three column row doubling stackable md-col-responsible">
-                            <div class="column">
-                                <div class="media steps-content">
-                                    <div class="steps-stage">
-                                        <span>stage <h5>01</h5></span>
-                                    </div>
-                                    <div class="media-body">
-                                        <h6>Research and Development</h6>
-                                        <p>Description of the stage will appear here..</p>
-                                    </div>
-                                    <div class="stage-arrow">
-                                        <div class="arrow"></div>
-                                    </div>
-                                </div>
-                                <div class="region-substage">
-                                    <div class="region-substage-content">
-                                        <p>Substage 1.1:<span>XXXX</span></p>
-                                    </div>
-                                    <div class="region-substage-content ng-step">
-                                        <p>Substage 1.2:<span>XXXX</span></p>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="column">
-                                <div class="media steps-content">
-                                    <div class="steps-stage">
-                                        <span>stage <h5>02</h5></span>
-                                    </div>
-                                    <div class="media-body">
-                                        <h6>Manufacturing</h6>
-                                        <p>Description of the stage will appear here..</p>
-                                    </div>
-                                    <div class="stage-arrow">
-                                        <div class="arrow"></div>
-                                    </div>
-                                </div>
-                                <div class="region-substage second">
-                                    <div class="region-substage-content theme-2">
-                                        <p>Substage 2.1:<span>XXXX</span></p>
-                                    </div>
-                                    <div class="region-substage-content theme-2">
-                                        <p>Substage 2.2:<span>XXXX</span></p>
-                                    </div>
-                                    <div class="region-substage-content theme-2">
-                                        <p>Substage 2.3:<span>XXXX</span></p>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="column">
-                                <div class="media steps-content">
-                                    <div class="steps-stage">
-                                        <span>stage <h5>03</h5></span>
-                                    </div>
-                                    <div class="media-body">
-                                        <h6>Selling and Distribution</h6>
-                                        <p>Description of the stage will appear here.</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="ui">
-                    <div class="support-function">
-                        <div class="ui grid">
-                            <div class="sixteen wide column">
-                                <h2 class="sec-title">Key External Stackholders/support Functions</h2>
-                            </div>
-                        </div>
-                        <div class="ui grid three column row doubling stackable md-align-center">
-                            <div class="column padd-zero bg-1">
-                                <div class="support-function-inn">
-                                    <div class="title-main">
-                                        <h5>Smart Manufacturing</h5>
-                                        <a href="#" class="btn">know more</a>
-                                    </div>
-                                    <div class="content">
-                                        <div class="img-main">
-                                            <img src="assets/industry-wall/images/clients/LOGO1.png" alt="">
-                                        </div>
-                                        <p>Description of how the company is levering the technology</p>
-                                        <div class="img-main">
-                                            <img src="assets/industry-wall/images/clients/LOGO2.png" alt="">
-                                        </div>
-                                        <div class="listing">
-                                            <a href="#" class="theme-1"><img src="assets/industry-wall/images/key-challenges/2.png" alt=""></a>
-                                            <a href="#" class="theme-1"><img src="assets/industry-wall/images/key-challenges/3.png" alt=""></a>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="column padd-zero bg-2">
-                                <div class="support-function-inn">
-                                    <div class="title-main">
-                                        <h5>Trend 2: Heading</h5>
-                                        <a href="#" class="btn">know more</a>
-                                    </div>
-                                    <div class="content">
-                                        <div class="img-main">
-                                            <img src="assets/industry-wall/images/clients/LOGO3.png" alt="">
-                                        </div>
-                                        <p>Description of how the company is levering the technology</p>
-                                        <div class="listing">
-                                            <a href="#" class="theme-2"><img src="assets/industry-wall/images/key-challenges/2.png" alt=""></a>
-                                            <a href="#" class="theme-2"><img src="assets/industry-wall/images/key-challenges/3.png" alt=""></a>
-                                        </div>
-                                    </div>
-                                    <div class="title-main">
-                                        <h5>Trend 3: Heading</h5>
-                                        <a href="#" class="btn">know more</a>
-                                    </div>
-                                    <div class="content">
-                                        <div class="img-main">
-                                            <img src="assets/industry-wall/images/clients/LOGO1.png" alt="">
-                                        </div>
-                                        <p>Description of how the company is levering the technology</p>
-                                        <div class="listing">
-                                            <a href="#" class="theme-2"><img src="assets/industry-wall/images/key-challenges/2.png" alt=""></a>
-                                            <a href="#" class="theme-2"><img src="assets/industry-wall/images/key-challenges/3.png" alt=""></a>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="column padd-zero bg-1">
-                                <div class="support-function-inn">
-                                    <div class="title-main">
-                                        <h5>Trend 4: Heading</h5>
-                                        <a href="#" class="btn">know more</a>
-                                    </div>
-                                    <div class="content">
-                                        <div class="img-main">
-                                            <img src="assets/industry-wall/images/clients/LOGO1.png" alt="">
-                                        </div>
-                                        <p>Description of how the company is levering the technology</p>
-                                        <div class="listing">
-                                            <a href="#" class="theme-3"><img src="assets/industry-wall/images/key-challenges/2.png" alt=""></a>
-                                            <a href="#" class="theme-3"><img src="assets/industry-wall/images/key-challenges/3.png" alt=""></a>
-                                        </div>
-                                    </div>
-                                    <div class="title-main">
-                                        <h5>Trend 5: Heading</h5>
-                                        <a href="#" class="btn">know more</a>
-                                    </div>
-                                    <div class="content">
-                                        <div class="img-main">
-                                            <img src="assets/industry-wall/images/clients/LOGO3.png" alt="">
-                                        </div>
-                                        <p>Description of how the company is levering the technology</p>
-                                        <div class="listing">
-                                            <a href="#" class="theme-3"><img src="assets/industry-wall/images/key-challenges/2.png" alt=""></a>
-                                            <a href="#" class="theme-3"><img src="assets/industry-wall/images/key-challenges/3.png" alt=""></a>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </sui-tabset>
+        </ng-container>
+    </div>
 </div>

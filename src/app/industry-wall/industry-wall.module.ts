@@ -19,6 +19,7 @@ import { Ng5SliderModule } from 'ng5-slider';
 import { SharedModule } from '../shared/shared.module';
 import { SocialListeningToolIndustryComponent } from './components/social-listening-tool-industry/social-listening-tool-industry.component';
 import { IndustryTabDirective } from './services/industry-tab.directive';
+import { V3PropensityModule } from '../v3-propensity/v3-propensity.module';
 @NgModule({
   imports: [
     CommonModule,
@@ -34,7 +35,8 @@ import { IndustryTabDirective } from './services/industry-tab.directive';
     MatButtonToggleModule,
     MatButtonModule,
     ChartsModule,
-    LayoutModule
+    LayoutModule,
+    V3PropensityModule
   ],
   declarations: [IndustryWallLandingComponent, ValueChainOfIndustryComponent, ThematicViewComponent, IctSpendsOfIndustryComponent, AccountInsightsIndustryComponent, CustomerRefernceIndustryComponent, SocialListeningToolIndustryComponent, IndustryTabDirective]
 })

@@ -128,7 +128,7 @@
                                                         {{imgV.event_description__events_df | slice:0:100 }}{{ imgV.event_description__events_df.length > 100 ? '...' : ''}}
                                                     <!-- </span> -->
                                                     <ng-container *ngIf="imgV.event_description__events_df.length > 100">
-                                                        <a class="ui button headCustomBtn" suiPopup [popupTemplate]="popupTemplateEvent" popupTrigger="outsideClick">
+                                                        <a class="ui button headCustomBtn w-100" suiPopup [popupTemplate]="popupTemplateEvent" popupTrigger="outsideClick">
                                                             View More
                                                         </a>
                                                     </ng-container>

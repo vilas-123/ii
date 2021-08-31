@@ -54,7 +54,7 @@ export class IndustryWallLandingComponent implements OnInit {
   accourdianIndustryData:any = [];
   industryEventsSlider:any = []; // industryEventsSlider:any = [1,2,3,4,5,6];
   myCarouselOptions = {
-    // items: 3, 
+    items: 2, 
     dots: true, 
     nav: true, 
     // navSpeed: 750,
@@ -74,7 +74,7 @@ export class IndustryWallLandingComponent implements OnInit {
           items: 2
         },
         1024: {
-          items: 3
+          items: 2
         }
     },
     onTranslate: () => {

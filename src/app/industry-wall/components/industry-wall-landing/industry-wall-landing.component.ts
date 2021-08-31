@@ -4,7 +4,7 @@ import { Subscription } from 'rxjs';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
 import { IndustryWallService } from '../../services/industry-wall.service';
 import {trigger, transition, animate, style, state, group} from '@angular/animations';
-// import { OwlCarousel } from 'ngx-owl-carousel';
+import { OwlCarousel } from 'ngx-owl-carousel';
 declare var $: any;
 @Component({
   selector: 'app-industry-wall-landing',
@@ -47,14 +47,14 @@ declare var $: any;
 })
 export class IndustryWallLandingComponent implements OnInit {
   @ViewChildren("el", { read: ElementRef }) el: QueryList<ElementRef>;
-  // @ViewChild('industryEventOwlCarousel') industryEventOwlCarousel: OwlCarousel; 
+  @ViewChild('industryEventOwlCarousel') industryEventOwlCarousel: OwlCarousel; 
   topFilterValueChange:boolean = false;
   showCardBody = false;
   numMapArr:any = ['one','two','three','four','five','six'];
   accourdianIndustryData:any = [];
   industryEventsSlider:any = []; // industryEventsSlider:any = [1,2,3,4,5,6];
   myCarouselOptions = {
-    items: 3, 
+    // items: 3, 
     dots: true, 
     nav: true, 
     // navSpeed: 750,
@@ -158,7 +158,13 @@ export class IndustryWallLandingComponent implements OnInit {
                       if(!this.common.isEmpty(industryWallHomePageData.widgets_data[indx].widget_data)){
                         this.industryEventsSlider = industryWallHomePageData.widgets_data[indx].widget_data;
                         this.eventWidgetFilter = industryWallHomePageData.widgets_data[indx].filters;
-                        // this.industryEventOwlCarousel.reInit();
+                        // if(this.industryEventsSlider.length == 1 || this.industryEventsSlider.length == 2){
+                        //   this.myCarouselOptions.items = this.industryEventsSlider.length;
+                        // }else{
+                        //   this.myCarouselOptions.items = 3;
+                        // }
+                        this.industryEventOwlCarousel.reInit();
+                        this.industryEventOwlCarousel.refresh();
                       }else{
                         this.industryEventsSlider = [];
                         this.eventWidgetFilter = [];
@@ -599,8 +605,14 @@ export class IndustryWallLandingComponent implements OnInit {
           reqWidgetFilters.push(tmp);
         }
       });
-      console.log('reqWidgetFilters=====>', reqWidgetFilters);
-      this.industryWallService.requestForAsmiIndustryWallFromUItoDev(reqWidgetFilters);
+      var req_data = {
+        'job_type': 'widget_data_request',
+        'widget_name': 'Events',
+        'sub_widget_name': '',
+        'filters' : reqWidgetFilters
+      }
+      // console.log('reqWidgetFilters=====>', req_data);
+      this.industryWallService.requestForAsmiIndustryWallFromUItoDev(req_data);
       if(this.selected_event_widget_filters.length == 0){
         this.showEventClearFilter = false;
       }else{

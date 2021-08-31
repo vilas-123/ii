@@ -78,7 +78,7 @@
                         </div>
                     </div>
     
-                    <div class="ui column padd-0" *ngIf="industryEventsSlider?.length > 0">
+                    <div class="ui column padd-0" [hidden]="industryEventsSlider?.length">
                         <div class="ui segment cmn-segment industry-events-top" [ngClass]="{loading: showLoader}">
                             <div class="industry-events">
                                 <h2 class="sec-title">Industry Events</h2>
@@ -110,7 +110,7 @@
                                 <div class="industry-event-slider">
                                     <owl-carousel #industryEventOwlCarousel [options]="myCarouselOptions" [carouselClasses]="['owl-theme', 'sliding']">
                                         <ng-container *ngFor="let imgV of industryEventsSlider; let i = index">
-                                            <div class="item slider-content">
+                                            <div class="item slider-content" carouselSlide>
                                                 <div class="img-main">
                                                     <img src="assets/industry-wall/images/events/event.png" alt="">
                                                 </div>
@@ -124,52 +124,25 @@
                                                     
                                                 </h4>
                                                 <p *ngIf="imgV.event_description__events_df">
-                                                    <span *ngIf="imgV.event_description__events_df.length <= 140">{{imgV.event_description__events_df}}</span>
-                                                    <app-v3-read-more *ngIf="imgV.event_description__events_df.length > 140" [text]="imgV.event_description__events_df" [maxLength]="140"></app-v3-read-more>
+                                                    <!-- <span *ngIf="imgV.event_description__events_df.length <= 140"> -->
+                                                        {{imgV.event_description__events_df | slice:0:100 }}{{ imgV.event_description__events_df.length > 100 ? '...' : ''}}
+                                                    <!-- </span> -->
+                                                    <ng-container *ngIf="imgV.event_description__events_df.length > 100">
+                                                        <a class="ui button headCustomBtn" suiPopup [popupTemplate]="popupTemplateEvent" popupTrigger="outsideClick">
+                                                            View More
+                                                        </a>
+                                                    </ng-container>
+                                                    <ng-template let-popup #popupTemplateEvent>
+                                                        <div class="event_desc" style="max-width: 40rem; overflow: auto;">
+                                                            {{imgV.event_description__events_df}}
+                                                        </div>
+                                                    </ng-template>
+                                                    <!-- <app-v3-read-more *ngIf="imgV.event_description__events_df.length > 140" [text]="imgV.event_description__events_df" [maxLength]="140"></app-v3-read-more> -->
                                                 </p>
                                                 <span><i class="fa fa-calendar"></i>{{ imgV.event_date__events_df }}</span>
-                                                <!-- <span><i class="fa fa-clock-o"></i>08:30 </span> -->
                                             </div>
                                         </ng-container>
                                     </owl-carousel>
-                                </div>
-                                <div class="industry-event-slider" style="display: none;">
-                                    <div class="slider-content">
-                                        <div class="img-main">
-                                            <img src="assets/industry-wall/images/events/event.png" alt="">
-                                        </div>
-                                        <h4>Lorem ipsum is simply</h4>
-                                        <p>Lorem ipsum is simply dummy text of the printing and type setting industry. <a href="#">Read More</a></p>
-                                        <span><i class="fa fa-calendar"></i>17July 2021 </span>
-                                        <span><i class="fa fa-clock-o"></i>08:30 </span>
-                                    </div>
-                                    <div class="slider-content">
-                                        <div class="img-main">
-                                            <img src="assets/industry-wall/images/events/event.png" alt="">
-                                        </div>
-                                        <h4>Lorem ipsum is simply</h4>
-                                        <p>Lorem ipsum is simply dummy text of the printing and type setting industry. <a href="#">Read More</a></p>
-                                        <span><i class="fa fa-calendar"></i>17July 2021 </span>
-                                        <span><i class="fa fa-clock-o"></i>08:30 </span>
-                                    </div>
-                                    <div class="slider-content">
-                                        <div class="img-main">
-                                            <img src="assets/industry-wall/images/events/event.png" alt="">
-                                        </div>
-                                        <h4>Lorem ipsum is simply</h4>
-                                        <p>Lorem ipsum is simply dummy text of the printing and type setting industry. <a href="#">Read More</a></p>
-                                        <span><i class="fa fa-calendar"></i>17July 2021 </span>
-                                        <span><i class="fa fa-clock-o"></i>08:30 </span>
-                                    </div>
-                                    <div class="slider-content">
-                                        <div class="img-main">
-                                            <img src="assets/industry-wall/images/events/event.png" alt="">
-                                        </div>
-                                        <h4>Lorem ipsum is simply</h4>
-                                        <p>Lorem ipsum is simply dummy text of the printing and type setting industry. <a href="#">Read More</a></p>
-                                        <span><i class="fa fa-calendar"></i>17July 2021 </span>
-                                        <span><i class="fa fa-clock-o"></i>08:30 </span>
-                                    </div>
                                 </div>
                             </div>
                         </div>

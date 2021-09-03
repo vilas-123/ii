@@ -1,6 +1,6 @@
-<div class="ui container" >
+<div class="ui container">
   <div class="select-padding">
-      <div class="ui grid four column doubling stackable row" *ngIf="widgetFilter.length">
+    <div class="ui grid four column doubling stackable row" *ngIf="widgetFilter.length">
         <ng-container  *ngFor="let bcm_wideget_filter_v of widgetFilter; let f_i = index">
             <div class="column chart-select relative select-box-section field" *ngIf="bcm_wideget_filter_v.filter_name != 'Industry'">
                          
@@ -24,20 +24,46 @@
 </div>
 <div class="thematic-view">
   <div class="ui container">
-      <div class="ui grid">
+    <div class="ui segment in cmn-segment" [ngClass]="{loading: showLoader}"></div>
+      <div class="ui grid" *ngIf="!showLoader">
           <div class="sixteen wide column ui accordian">
               <table class="table table-striped thematic-desktop-view1">
                     <tr>
-                      <th *ngFor="let bc_hd of table_headers">{{bc_hd}}</th>
+                        <th *ngFor="let bc_hd of table_headers;let indx_header = index; let firstCol = first; 
+                        let lastCol = last">
+                          <ng-container *ngIf="firstCol || lastCol">{{bc_hd}}</ng-container>
+                          <ng-container *ngIf="!firstCol && !lastCol">
+                            <span class="pointer" suiPopup [popupTemplate]="popupTemplateTechnology" popupTrigger="hover">{{bc_hd}}</span>  
+                            <ng-template let-popup #popupTemplateTechnology>
+                                <div class="tech_desc_tooltip" style="padding: 0 0.5rem;">
+                                    <ng-container *ngIf="tooltip_header_data[indx_header]; else hdtxt_tooltip">
+                                        <h5>Benchmarks Available</h5>
+                                        <ul class="ui list">                                            
+                                            <li *ngFor="let tt of tooltip_header_data[indx_header]">
+                                                {{tt}}
+                                            </li>
+                                        </ul>
+                                    </ng-container>
+                                    <ng-template #hdtxt_tooltip> {{bc_hd}} </ng-template>
+                                </div>
+                            </ng-template>
+                          </ng-container>
+                        </th>
                     </tr>
                     <ng-container *ngFor="let bc_rowV of benchmarkingData; let indx = index;let even = even">
                         <tr class="themetic-change title" [ngClass]="{'bg-grey': !even }" [class.active]="selectedRowIndex[indx]" >
-                            <td class="center aligned">
-                                <h3>
-                                    <a [href]="bc_rowV.asmi_link" title="{{bc_rowV.company_name}}" target="_blank" class="bcm_name">
-                                        {{bc_rowV.company_name}}
-                                    </a>
-                                </h3>
+                            <td class="center aligned pointer" (click)="openCompanyLink(bc_rowV.asmi_link)">
+                                
+                                    <div class="thumb-image w-100 center aligned" *ngIf="bc_rowV.company_logo" style="box-sizing: content-box;">
+                                        <div class="search-company-logo"  style="margin: 0 auto;" suiPopup [popupText]="bc_rowV.company_name"> 
+                                            <img [src]="bc_rowV.company_logo" class="w-100 d-inline-block"
+                                          alt="{{bc_rowV.company_name}}" title="{{bc_rowV.company_name}}"/>
+                                        </div>
+                                    </div>
+                                    <ng-container *ngIf="!bc_rowV.company_logo">
+                                        <h3 class="bcm_name">{{bc_rowV.company_name}}</h3>
+                                    </ng-container>
+                                
                             </td>
                             <ng-container *ngFor="let bc_row_inn_V of bc_rowV.technology_list; let inx = index">
                                 <td (click)="setRowIndex(indx, bc_rowV)">                                    

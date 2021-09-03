@@ -57,6 +57,35 @@ export class ValueChainOfIndustryComponent implements OnInit {
         // console.log()
     }
   };
+  keyChallengesCarouselOptions = {
+    items: 1, 
+    dots: false, 
+    nav: true, 
+    // navText:["<div class='nav-btn prev-slide'></div>","<div class='nav-btn next-slide'></div>"],
+    navSpeed: 750,
+    margin: 30,
+    loop:false,
+    // autoplaySpeed:3000,
+    autoplay:false,
+    responsiveClass:true,
+    responsive: {
+        0: {
+          items: 1 
+        },
+        400: {
+          items: 1
+        },
+        767: {
+          items: 1
+        },
+        1024: {
+          items: 1
+        }
+    },
+    onTranslate: () => {
+        // console.log()
+    }
+  };
   selectedWidgetFilters:any = [];
   reqWidgetFilters:any = [];
   widgetNameArr:any = [];
@@ -67,6 +96,10 @@ export class ValueChainOfIndustryComponent implements OnInit {
   widgetFilter:any = [];
   widget_name = 'Valuechain_input';
   sub_widget_name = '';
+  overview_data:any = [];
+  key_objective_data:any = [];
+  key_technology_data:any = [];
+  industry_initiative_data:any = [];
   constructor(
     public industryWallService:IndustryWallService,
     public common: CommonServiceService,
@@ -103,10 +136,20 @@ export class ValueChainOfIndustryComponent implements OnInit {
           if(!this.common.isEmpty(valueChainePageData.widgets_data)){
             valueChainePageData.widgets_data.forEach(elv => {
               if(elv.widget_name == 'Valuechain_input'){
+                // this.widgetNameArrData = [];
                 if(elv.sub_widget_names_datapresent){
                   this.widgetNameArr = elv.sub_widget_names_datapresent;
-                  this.widgetNameArrData[elv.sub_widget_name] = elv.widget_data;
-                  console.log('ppppppppppppppppppppppppppppppp',this.widgetNameArrData);
+                  if(elv.sub_widget_name == 'Overview'){
+                    this.overview_data = elv.widget_data;
+                  }else if(elv.sub_widget_name == 'Key_Challenges_&_Objectives'){
+                    this.key_objective_data = elv.widget_data;
+                  }else if(elv.sub_widget_name == 'Key_Technology_Trends'){
+                    this.key_technology_data = elv.widget_data;
+                  }else if(elv.sub_widget_name == 'Industry_Initiatives'){
+                    this.industry_initiative_data = elv.widget_data;
+                  }
+                  // this.widgetNameArrData[elv.sub_widget_name] = elv.widget_data;
+                  // console.log('ppppppppppppppppppppppppppppppp'+elv.sub_widget_name,this.widgetNameArrData);
                   this.widgetFilter = elv.filters;
                 }
               }
@@ -129,7 +172,7 @@ export class ValueChainOfIndustryComponent implements OnInit {
       'sub_widget_name':this.sub_widget_name,
       'filters' : this.reqWidgetFilters
     }
-    if(this.valueChainPageSubscription){ this.valueChainPageSubscription.unsubscribe();    }
+    // if(this.valueChainPageSubscription){ this.valueChainPageSubscription.unsubscribe();    }
     //To send Request
     this.industryWallService.requestForAsmiIndustryWallFromUItoDev(this.datatosend);
   }
@@ -163,8 +206,13 @@ export class ValueChainOfIndustryComponent implements OnInit {
       this.setvalueChainCall();
     }
   }
-  onChangeWidgetTab(ind){
+  onChangeWidgetTab(ind, w_name){
     this.selectedWidgetTabIndex = ind;
+    this.sub_widget_name = w_name;
+    this.selectedWidgetFilters = [];
+    this.widgetFilter = [];
+    this.showLoader = true;
+    this.setvalueChainCall();
   }
   ngOnDestroy(): void {
     // console.log('offfffffffffffffffffff');

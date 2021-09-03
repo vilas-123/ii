@@ -18,6 +18,8 @@ export class ThematicViewComponent implements OnInit {
   table_headers:any = [];
   selectedRowIndex:boolean[] = [];
   widgetFilter:any = [];
+  tooltip_header_data:any = [];
+  showLoader:boolean = true;
   constructor(
     public industryWallService: IndustryWallService,
     public common : CommonServiceService, 
@@ -58,6 +60,7 @@ export class ThematicViewComponent implements OnInit {
     this.getTVSubscription = this.industryWallService.responseForAsmiIndustryWallFromDevtoUI().subscribe(
       (msg: any)  => {
         console.log("thematic response==>", msg);
+        this.showLoader = false;
         if(!this.common.isEmpty(msg)){
           if(!this.common.isEmpty(msg.widgets_data)){
             if(msg.widgets_data[0]['widget_name'] == 'Benchmarking_input')
@@ -66,14 +69,21 @@ export class ThematicViewComponent implements OnInit {
                 this.benchmarkingData = msg.widgets_data[0].widget_data;
                 
                 if(this.benchmarkingData[0]['technology_list']){
-                  this.table_headers = [];
+                  this.table_headers = []; this.tooltip_header_data = [];
                   this.table_headers = ['Company Name'];
+                  var count = 0;
                   this.benchmarkingData[0]['technology_list'].forEach((elemInn,i) => {
                     this.table_headers.push(elemInn.technology);
+                    count++;
+                    this.tooltip_header_data[count] = elemInn.tooltip;
                     if(i == this.benchmarkingData[0]['technology_list'].length-1){
                       this.table_headers.push('Rating');
                     }
                   });
+                }else{
+                  this.table_headers = [];
+                  this.table_headers = ['Company Name'];
+                  this.table_headers.push('Rating');
                 }
                 
               }
@@ -111,11 +121,18 @@ export class ThematicViewComponent implements OnInit {
           this.reqWidgetFilters.push(tmp);
         }
       });
+      this.showLoader = true;
       this.setInitialCall();
     }
   }
   setRowIndex(i, bc_rowV){
     this.selectedRowIndex[i] = !this.selectedRowIndex[i];
+  }
+  openCompanyLink(asmi_link){
+    var url = asmi_link;
+    var win = window.open(url, '_blank');
+    win.opener = null;
+    win.focus();
   }
   ngOnDestroy(): void {
     console.log('on destory thematic view');

@@ -166,6 +166,14 @@
     .oyster .customer-reference-list .reference-list-table .table td {
         padding: 10px 15px;
     }
+    .oyster .social-listening-main .tabs-ul {
+        margin-bottom: 15px;
+    }
+    .oyster .key-challenges .key-challenges-inn .challenges-content{ 
+        /* width:21%;  */
+        height:110px; 
+        margin: auto;
+    }
 }
 
 @media screen and (max-width: 1024px) {
@@ -639,6 +647,25 @@
         font-size: 10px !important;
     }
     .industry-wall-top-filter{ width: 100%; }
+    .oyster .social-listening-main .tabs-ul {
+        margin-bottom: 10px;
+        width: 100%;
+    }
+    .oyster .social-listening-main .tabs-ul .item {
+        line-height: 30px;
+        height: 30px;
+        min-height: 30px;
+        display: flex;
+        width: 100%;
+    }
+    .oyster .listening-themes .listening-content {
+        margin-bottom: 30px;
+    }
+    .oyster .key-challenges .key-challenges-inn .challenges-content{ 
+        /* width:21%;  */
+        height:110px; 
+        margin: auto;
+    }
 }
 
 @media screen and (max-width: 575px) {
@@ -663,6 +690,14 @@
     .oyster .key-external .key-external-content h4 {
         font-size: 17px;
         line-height: 19px;
+    }
+    .oyster .key-external .key-external-content:nth-child(even) h4{
+        text-align: right;
+        width: 100%;
+    }
+    .oyster .key-external .key-external-content:nth-child(odd) h4{
+        text-align: right;
+        margin-left: 50px;
     }
     .oyster .key-external .key-external-content .external-content-icon.icon-right {
         right: unset;
@@ -785,6 +820,48 @@
         width: 70px;
     } */
     .industry-wall-top-filter{ width: 100%; }
+
+    .oyster .listening-themes .title-main h5 {
+        font-size: 22px;
+    }
+    .oyster .listening-themes .title-main .btn {
+        padding: 5px 28px;
+    }
+    .oyster .listening-themes .listening-content .title h4 {
+        font-size: 18px;
+    }
+    .oyster .listening-lob-tool .listening-lob-client {
+        width: 75px;
+        height: 75px;
+        font-size: 20px;
+        border: 8px solid;
+    }
+    .oyster .listening-lob-tool .listening-tool-content h5 {
+        font-size: 16px;
+    }
+    .oyster .listening-lob-tool .listening-tool-content {
+        width: 75px;
+        margin: 0 5px;
+        margin-bottom: 10px;
+    }
+    .oyster .listening-content .listening-awareness h4,
+    .oyster .listening-content .listening-lob h4 {
+        font-size: 18px;
+    }
+    .oyster .listening-content .listening-awareness-content {
+        padding: 15px;
+        padding-top: 125px;
+    }
+    .oyster .social-listening-main .select-role {
+        padding: 30px 0;
+        padding-bottom: 40px;
+    }
+    .oyster .key-challenges .key-challenges-inn .challenges-content{ 
+        width: 95%;
+        height: 110px;
+        max-width: unset;
+        margin: auto;
+    }
 }
 
 @media screen and (max-width: 460px) {

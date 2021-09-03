@@ -1,12 +1,20 @@
 <div class="value-chain-main cmn-tabs transition">    
     <div class="ui container">
-        <div class="ui tabs-ul">
+        <div class="ui tabs-ul" *ngIf="widgetNameArr">
             <ng-container *ngFor="let w_name of widgetNameArr; let ind = index">
-                <a class="item" [class.active]="selectedWidgetTabIndex == ind" (click)="onChangeWidgetTab(ind)">{{ w_name | removeUnderscore }}</a>
+                <a class="item" [class.active]="selectedWidgetTabIndex == ind" (click)="onChangeWidgetTab(ind, w_name)">{{ w_name | removeUnderscore }}</a>
             </ng-container>
         </div>
+        
+        <div class="select-padding"  *ngIf="showLoader">
+            <div class="ui grid">
+                <div class="sixteen wide column">
+                    <div class="ui segment in cmn-segment" [ngClass]="{loading: showLoader}" style="margin-bottom: 5rem;"></div>
+                </div>
+            </div>
+        </div>        
     </div>
-    <div class="tabs-des">
+    <div class="tabs-des" *ngIf="widgetNameArr && !showLoader">
         <ng-container *ngFor="let w_name of widgetNameArr; let ind = index">
             <div class="ui tab" [class.active]="selectedWidgetTabIndex == ind"> 
                 <ng-container *ngIf="w_name == 'Overview'">
@@ -34,16 +42,16 @@
                             </div>
                         </div>
                         <div class="region-steps">
-                            <ng-container *ngIf="widgetNameArrData[w_name].length">
-                                <div class="ui grid {{englishIntegers[widgetNameArrData[w_name].length]}} column row doubling stackable md-col-responsible">
-                                    <ng-container  *ngFor="let overview_val of widgetNameArrData[w_name]; let o_index = index;let o_last = last;">
+                            <ng-container *ngIf="overview_data.length">
+                                <div class="ui grid {{englishIntegers[overview_data.length]}} column row doubling stackable md-col-responsible">
+                                    <ng-container  *ngFor="let overview_val of overview_data; let o_index = index;let o_last = last;">
                                         <div class="column">
                                             <div class="media steps-content">
-                                                <div class="steps-stage">
+                                                <!-- <div class="steps-stage">
                                                     <span>stage <h5>{{ overview_val.stage_number | number:'2.0'}}</h5></span>
-                                                </div>
-                                                <div class="media-body">
-                                                    <h6 suiPopup [popupTemplate]="popupTemplate" popupTrigger="outsideClick">{{ overview_val.stage_name }}</h6>
+                                                </div> -->
+                                                <div class="media-body w-100">
+                                                    <h6 class="pointer center aligned" suiPopup [popupTemplate]="popupTemplate" popupTrigger="outsideClick">{{ overview_val.stage_name }}</h6>
                                                     <ng-template let-popup #popupTemplate>
                                                         <div class="content">
                                                             <p class="stage_desc" style="max-width: 30rem; height: auto;">{{ overview_val.description }}</p>
@@ -56,62 +64,26 @@
                                             </div>
                                             <div class="region-substage" *ngIf="overview_val.sub_stage.length">
                                                 <div class="region-substage-content" *ngFor="let sub_overview_val of overview_val.sub_stage; let sub_o_index = index;let sub_o_last = last;"> <!-- ng-step-->
-                                                    <p>Substage {{sub_overview_val.substage_number}}:<span>{{sub_overview_val.substage_name || 'NA'}}</span></p>
+                                                    <p>
+                                                        <!-- Substage {{sub_overview_val.substage_number}}: -->
+                                                        <span>{{sub_overview_val.substage_name || 'NA'}}</span>
+                                                    </p>
                                                 </div>
-                                                <!-- <div class="region-substage-content  ng-step">
-                                                    <p>Substage 1.2:<span>XXXX</span></p>
-                                                </div> -->
                                             </div>
                                         </div>
-                                    </ng-container>
-                                    <!-- <div class="column">
-                                        <div class="media steps-content">
-                                            <div class="steps-stage">
-                                                <span>stage <h5>02</h5></span>
-                                            </div>
-                                            <div class="media-body">
-                                                <h6>Manufacturing</h6>
-                                                <p>Description of the stage will appear here..</p>
-                                            </div>
-                                            <div class="stage-arrow">
-                                                <div class="arrow"></div>
-                                            </div>
-                                        </div>
-                                        <div class="region-substage second">
-                                            <div class="region-substage-content theme-2">
-                                                <p>Substage 2.1:<span>XXXX</span></p>
-                                            </div>
-                                            <div class="region-substage-content theme-2">
-                                                <p>Substage 2.2:<span>XXXX</span></p>
-                                            </div>
-                                            <div class="region-substage-content theme-2">
-                                                <p>Substage 2.3:<span>XXXX</span></p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="column">
-                                        <div class="media steps-content">
-                                            <div class="steps-stage">
-                                                <span>stage <h5>03</h5></span>
-                                            </div>
-                                            <div class="media-body">
-                                                <h6>Selling and Distribution</h6>
-                                                <p>Description of the stage will appear here.</p>
-                                            </div>
-                                        </div>
-                                    </div> -->
+                                    </ng-container>                                    
                                 </div>
                             </ng-container>
                         </div>
-                        <div class="key-external" *ngIf="widgetNameArrData[w_name].length">
+                        <div class="key-external" *ngIf="overview_data.length">
                             <div class="ui grid">
                                 <div class="sixteen wide column">
                                     <h2 class="sec-title">Key External Stackholders/support Functions</h2>
                                 </div>
                             </div>
-                            <ng-container *ngIf="widgetNameArrData[w_name].length">                                
-                                <div class="ui grid {{englishIntegers[widgetNameArrData[w_name].length]}} column row doubling stackable">
-                                    <ng-container  *ngFor="let overview_val of widgetNameArrData[w_name]; let o_index = index; let o_last = last; let ext_odd = odd; let ext_even = even;">
+                            <ng-container *ngIf="overview_data.length">                                
+                                <div class="ui grid {{englishIntegers[overview_data.length]}} column row doubling stackable">
+                                    <ng-container  *ngFor="let overview_val of overview_data; let o_index = index; let o_last = last; let ext_odd = odd; let ext_even = even;">
                                         <div class="column">
                                             <ng-container *ngFor="let ext_val of overview_val.external_stakeholders; let ext_index = index; let key_ext_even = even; let key_ext_odd = odd;">                                            
                                                 <div class="key-external-content" [class.theme]="ext_odd">
@@ -127,23 +99,32 @@
                             </ng-container>
                         </div>
                     </div>
-                    <div class="ui">
+                    <div class="ui" [hidden]="overview_data.length == 0">
                         <div class="key-industry">
                             <div class="ui grid">
                                 <div class="sixteen wide column">
                                     <h2 class="sec-title">Key Industry Players</h2>
                                 </div>
                             </div>
-                            <ng-container *ngIf="widgetNameArrData[w_name].length">
-                                <div class="ui grid {{englishIntegers[widgetNameArrData[w_name].length]}} column row doubling stackable md-align-center">
-                                    <ng-container  *ngFor="let overview_val of widgetNameArrData[w_name]; let o_index = index; let o_last = last; let ext_odd = odd; let ext_even = even;">
+                            <ng-container *ngIf="overview_data.length">
+                                <div class="ui grid {{englishIntegers[overview_data.length]}} column row doubling stackable md-align-center">
+                                    <ng-container  *ngFor="let overview_val of overview_data; let o_index = index; let o_last = last; let ext_odd = odd; let ext_even = even;">
                                         <div class="column" [ngClass]="ext_odd ? 'bg-1' : 'bg-2'">
                                             <div class="key-industry-slider">
                                                 <owl-carousel [options]="keyPlayerCarouselOptions" [carouselClasses]="['owl-theme', 'sliding']">
                                                     <ng-container *ngFor="let ext_val of overview_val.key_players; let ext_index = index; let key_ext_even = even; let key_ext_odd = odd;">
                                                         <div class="item key-slider-inn">
                                                             <a [href]="ext_val.asmi_link" class="link">
-                                                                {{ext_val.key_players}}
+                                                                <div class="thumb-image w-100 center aligned" *ngIf="ext_val.company_logo" style="box-sizing: content-box;" suiPopup [popupText]="ext_val.key_players">
+                                                                    <div class="search-company-logo"  style="margin: 0 auto;"> 
+                                                                        <img [src]="ext_val.company_logo" class="w-100 d-inline-block"
+                                                                      alt="{{ext_val.key_players}}" title="{{ext_val.key_players}}"/>
+                                                                    </div>
+                                                                </div>
+                                                                <ng-container *ngIf="!ext_val.company_logo">
+                                                                    {{ext_val.key_players}}
+                                                                </ng-container>
+                                                                <!-- {{ext_val.key_players}} -->
                                                             </a>
                                                         </div>
                                                     </ng-container>
@@ -160,102 +141,59 @@
                     <div class="ui container">
                         <div class="select-role">
                             <div class="ui grid four column doubling stackable row">
-                                <div class="column">
-                                    <div class="field">
-                                        <select class="custom-selectbox form-control" data-role="select2">
-                                            <option>Select Region</option>
-                                            <option></option>
-                                            <option></option>
-                                            <option></option>
-                                            <option></option>
-                                        </select>
+                                <ng-container  *ngFor="let wideget_filter_v of widgetFilter; let f_i = index">
+                                    <div class="column chart-select relative select-box-section field" *ngIf="wideget_filter_v.filter_name != 'Industry'">
+                                                
+                                        <ng-select class="color-fff-imp marketing-view-select"
+                                            [items]="wideget_filter_v.filter_values"
+                                            [virtualScroll]="true"
+                                            [bindLabel]="wideget_filter_v.filter_name"
+                                            [(ngModel)]="selectedWidgetFilters[f_i]"
+                                            [multiple]="wideget_filter_v.filter_multiselect"
+                                            placeholder="{{wideget_filter_v.filter_name | removeUnderscore }}"
+                                            (change)="onChangedWidgetFilterValue($event, wideget_filter_v, f_i, w_name)" style="cursor: pointer;">
+                                            <ng-template ng-option-tmp let-item="item">
+                                                <div title="{{item}}">{{item}}</div>
+                                            </ng-template>
+                                        </ng-select>          
+                                        
                                     </div>
-                                </div>
-                                <div class="column">
-                                    <div class="field">
-                                        <select class="custom-selectbox form-control" data-role="select2">
-                                            <option>Select State</option>
-                                            <option></option>
-                                            <option></option>
-                                            <option></option>
-                                            <option></option>
-                                        </select>
-                                    </div>
-                                </div>
-                                <div class="column">
-                                    <div class="field">
-                                        <select class="custom-selectbox form-control" data-role="select2">
-                                            <option>Select by challenge type</option>
-                                            <option></option>
-                                            <option></option>
-                                            <option></option>
-                                            <option></option>
-                                        </select>
-                                    </div>
-                                </div>
+                                </ng-container>
                             </div>
                         </div>
                         <div class="region-steps">
-                            <div class="ui grid three column row doubling stackable md-col-responsible">
-                                <div class="column">
-                                    <div class="media steps-content">
-                                        <div class="steps-stage">
-                                            <span>stage <h5>01</h5></span>
+                            <ng-container *ngIf="key_objective_data.length">
+                                <div class="ui grid {{englishIntegers[key_objective_data.length]}} column row doubling stackable md-col-responsible">
+                                    <ng-container  *ngFor="let key_obj_val of key_objective_data; let o_index = index;let o_last = last;">
+                                        <div class="column">
+                                            <div class="media steps-content">
+                                                <!-- <div class="steps-stage" style="display: none;">
+                                                    <span>stage <h5>{{ key_obj_val.stage_number | number:'2.0'}}</h5></span>
+                                                </div> -->
+                                                <div class="media-body w-100">
+                                                    <h6 class="pointer center aligned" suiPopup [popupTemplate]="popupTemplate" popupTrigger="outsideClick">{{ key_obj_val.stage_name }}</h6>
+                                                    <ng-template let-popup #popupTemplate>
+                                                        <div class="content">
+                                                            <p class="stage_desc" style="max-width: 30rem; height: auto;">{{ key_obj_val.description }}</p>
+                                                        </div>
+                                                    </ng-template>
+                                                </div>
+                                                <div class="stage-arrow" *ngIf="!o_last">
+                                                    <div class="arrow"></div>
+                                                </div>
+                                            </div>
+                                            <div class="region-substage" *ngIf="key_obj_val.sub_stage.length">
+                                                <div class="region-substage-content" *ngFor="let sub_key_obj_val of key_obj_val.sub_stage; let sub_o_index = index;let sub_o_last = last;"> 
+                                                    <p>
+                                                        <!-- Substage {{sub_key_obj_val.substage_number}}: -->
+                                                        <span>{{sub_key_obj_val.substage_name || 'NA'}}</span>
+                                                    </p>
+                                                </div>
+                                            </div>
                                         </div>
-                                        <div class="media-body">
-                                            <h6>Research and Development</h6>
-                                            <p>Description of the stage will appear here..</p>
-                                        </div>
-                                        <div class="stage-arrow">
-                                            <div class="arrow"></div>
-                                        </div>
-                                    </div>
-                                    <div class="region-substage">
-                                        <div class="region-substage-content">
-                                            <p>Substage 1.1:<span>XXXX</span></p>
-                                        </div>
-                                        <div class="region-substage-content ng-step">
-                                            <p>Substage 1.2:<span>XXXX</span></p>
-                                        </div>
-                                    </div>
+                                    </ng-container>                                    
                                 </div>
-                                <div class="column">
-                                    <div class="media steps-content">
-                                        <div class="steps-stage">
-                                            <span>stage <h5>02</h5></span>
-                                        </div>
-                                        <div class="media-body">
-                                            <h6>Manufacturing</h6>
-                                            <p>Description of the stage will appear here..</p>
-                                        </div>
-                                        <div class="stage-arrow">
-                                            <div class="arrow"></div>
-                                        </div>
-                                    </div>
-                                    <div class="region-substage second">
-                                        <div class="region-substage-content theme-2">
-                                            <p>Substage 2.1:<span>XXXX</span></p>
-                                        </div>
-                                        <div class="region-substage-content theme-2">
-                                            <p>Substage 2.2:<span>XXXX</span></p>
-                                        </div>
-                                        <div class="region-substage-content theme-2">
-                                            <p>Substage 2.3:<span>XXXX</span></p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="column">
-                                    <div class="media steps-content">
-                                        <div class="steps-stage">
-                                            <span>stage <h5>03</h5></span>
-                                        </div>
-                                        <div class="media-body">
-                                            <h6>Selling and Distribution</h6>
-                                            <p>Description of the stage will appear here.</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                            </ng-container>
                         </div>
                         <div class="key-challenges">
                             <div class="ui grid">
@@ -263,86 +201,57 @@
                                     <h2 class="sec-title">Key Challenges And Priorities</h2>
                                 </div>
                             </div>
-                            <div class="ui grid three column row doubling stackable md-align-center">
-                                <div class="column">
-                                    <div class="key-challenges-inn pr">
-                                        <div class="left-comb">
-                                            <h6 class="inner-title">CHALLENGE</h6>
-                                            <div class="challenges-content theme-1">
-                                                <img src="assets/industry-wall/images/key-challenges/CHALLENGE.png" alt="">
-                                                <h6>Workforce Shortage</h6>
-                                                <p>Due to increased demand in the industry, as well shortage of labour in the region, XX% of industry leaders have identified insufficient work force as a key concern.</p>
+                            <ng-container *ngIf="key_objective_data.length">
+                                <div class="ui grid {{englishIntegers[key_objective_data.length]}} column row doubling stackable md-align-center">
+                                    <ng-container  *ngFor="let key_obj_val of key_objective_data; let o_index = index;let o_last = last;">
+                                        <div class="column">
+                                            <div class="row" [hidden]="key_obj_val.challenges.length == 0">
+                                                <div class="key-challenges-inn pr">
+                                                    <div class="center-comb">
+                                                        <h6 class="inner-title">CHALLENGE</h6>
+                                                        <owl-carousel [options]="keyChallengesCarouselOptions" [carouselClasses]="['owl-theme', 'sliding']">
+                                                            <ng-container *ngFor="let key_ch_val of key_obj_val.challenges; let ext_index = index; let key_ext_even = even; let key_ext_odd = odd;">
+                                                                <div class="challenges-content theme-1" suiPopup [popupTemplate]="popupTemplateChallenge" popupTrigger="hover">
+                                                                    <img src="assets/industry-wall/images/key-challenges/CHALLENGE.png" alt="" style="width: 51px; height:32px;">
+                                                                    <h6>{{key_ch_val.challenge_header}}</h6>
+                                                                </div>
+                                                                <ng-template let-popup #popupTemplateChallenge>
+                                                                    <div class="challenge_desc_tooltip" style="padding: 0 0.5rem; max-width: 35rem;">
+                                                                       <p>{{key_ch_val.challenge_description_proofpoints}}</p>
+                                                                    </div>
+                                                                </ng-template>
+                                                            </ng-container>
+                                                        </owl-carousel>
+                                                    </div>
+                                                </div>
                                             </div>
+                                            <div class="row" [hidden]="key_obj_val.priority.length == 0">
+                                                <div class="key-challenges-inn pcenter">
+                                                    <div class="center-comb">
+                                                        <h6 class="inner-title">PRIORITY</h6>
+                                                        <owl-carousel [options]="keyChallengesCarouselOptions" [carouselClasses]="['owl-theme', 'sliding']">
+                                                            <ng-container *ngFor="let key_priority_obj_val of key_obj_val.priority; let ext_index = index; let key_ext_even = even; let key_ext_odd = odd;">
+                                                                <div class="challenges-content theme-2" suiPopup [popupTemplate]="popupTemplatePriority" popupTrigger="hover">
+                                                                    <img src="assets/industry-wall/images/key-challenges/PRIORITY.png" alt="" style="width: 34px; height:35px;">
+                                                                    <h6>{{key_priority_obj_val.priority_header}}</h6>
+                                                                </div>
+                                                                <ng-template let-popup #popupTemplatePriority>
+                                                                    <div class="priority_desc_tooltip" style="padding: 0 0.5rem; max-width: 35rem;">
+                                                                       <p>{{key_priority_obj_val.priority_description_proofpoints}}</p>
+                                                                    </div>
+                                                                </ng-template>
+                                                            </ng-container>
+                                                        </owl-carousel>
+                                                    </div>
+                                                </div>
+                                            </div>                                            
                                         </div>
-                                        <div class="right-comb">
-                                            <h6 class="inner-title">PRIORITY</h6>
-                                            <div class="challenges-content theme-1">
-                                                <img src="assets/industry-wall/images/key-challenges/PRIORITY.png" alt="">
-                                                <h6>Increasing Capacity with Limited Labour Force</h6>
-                                            </div>
-                                            <div class="challenges-content theme-1">
-                                                <img src="assets/industry-wall/images/key-challenges/PRIORITY.png" alt="">
-                                                <h6>Enter Priority description</h6>
-                                            </div>
-                                        </div>
-                                    </div>
+                                    </ng-container>                                    
                                 </div>
-                                <div class="column">
-                                    <div class="key-challenges-inn pcenter">
-                                        <div class="left-comb">
-                                            <h6 class="inner-title">CHALLENGE</h6>
-                                            <div class="challenges-content theme-2">
-                                                <img src="assets/industry-wall/images/key-challenges/CHALLENGE.png" alt="">
-                                                <h6>Challenge description</h6>
-                                            </div>
-                                            <div class="challenges-content theme-2">
-                                                <img src="assets/industry-wall/images/key-challenges/CHALLENGE.png" alt="">
-                                                <h6>Challenge description</h6>
-                                            </div>
-                                        </div>
-                                        <div class="right-comb">
-                                            <h6 class="inner-title">PRIORITY</h6>
-                                            <div class="challenges-content theme-2">
-                                                <img src="assets/industry-wall/images/key-challenges/PRIORITY.png" alt="">
-                                                <h6>Priority description</h6>
-                                            </div>
-                                            <div class="challenges-content theme-2">
-                                                <img src="assets/industry-wall/images/key-challenges/PRIORITY.png" alt="">
-                                                <h6>Priority description</h6>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="column">
-                                    <div class="key-challenges-inn pl">
-                                        <div class="left-comb">
-                                            <h6 class="inner-title">CHALLENGE</h6>
-                                            <div class="challenges-content theme-1">
-                                                <img src="assets/industry-wall/images/key-challenges/CHALLENGE.png" alt="">
-                                                <h6>Challenge description</h6>
-                                            </div>
-                                            <div class="challenges-content theme-1">
-                                                <img src="assets/industry-wall/images/key-challenges/CHALLENGE.png" alt="">
-                                                <h6>Challenge description</h6>
-                                            </div>
-                                        </div>
-                                        <div class="right-comb">
-                                            <h6 class="inner-title">PRIORITY</h6>
-                                            <div class="challenges-content theme-1">
-                                                <img src="assets/industry-wall/images/key-challenges/PRIORITY.png" alt="">
-                                                <h6>Priority description</h6>
-                                            </div>
-                                            <div class="challenges-content theme-1">
-                                                <img src="assets/industry-wall/images/key-challenges/PRIORITY.png" alt="">
-                                                <h6>Priority description</h6>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                            </ng-container>
                         </div>
                     </div>
-                    <div class="ui">
+                    <!-- <div class="ui">
                         <div class="other-priorities">
                             <div class="ui grid">
                                 <div class="sixteen wide column">
@@ -368,207 +277,158 @@
                                 </div>
                             </div>
                         </div>
-                    </div>                       
+                    </div>                        -->
                 </ng-container>
                 <ng-container *ngIf="w_name == 'Key_Technology_Trends'">
                     <div class="ui container">
                         <div class="select-role">
                             <div class="ui grid four column doubling stackable row">
-                                <div class="column">
-                                    <div class="field">
-                                        <select class="custom-selectbox form-control" data-role="select2">
-                                            <option>Select Region</option>
-                                            <option></option>
-                                            <option></option>
-                                            <option></option>
-                                            <option></option>
-                                        </select>
+                                <ng-container  *ngFor="let wideget_filter_v of widgetFilter; let f_i = index">
+                                    <div class="column chart-select relative select-box-section field" *ngIf="wideget_filter_v.filter_name != 'Industry'">
+                                                
+                                        <ng-select class="color-fff-imp marketing-view-select"
+                                            [items]="wideget_filter_v.filter_values"
+                                            [virtualScroll]="true"
+                                            [bindLabel]="wideget_filter_v.filter_name"
+                                            [(ngModel)]="selectedWidgetFilters[f_i]"
+                                            [multiple]="wideget_filter_v.filter_multiselect"
+                                            placeholder="{{wideget_filter_v.filter_name | removeUnderscore }}"
+                                            (change)="onChangedWidgetFilterValue($event, wideget_filter_v, f_i, w_name)" style="cursor: pointer;">
+                                            <ng-template ng-option-tmp let-item="item">
+                                                <div title="{{item}}">{{item}}</div>
+                                            </ng-template>
+                                        </ng-select>          
+                                        
                                     </div>
-                                </div>
-                                <div class="column">
-                                    <div class="field">
-                                        <select class="custom-selectbox form-control" data-role="select2">
-                                            <option>Select Business Objective/Theme</option>
-                                            <option></option>
-                                            <option></option>
-                                            <option></option>
-                                            <option></option>
-                                        </select>
-                                    </div>
-                                </div>
-                                <div class="column">
-                                    <div class="field">
-                                        <select class="custom-selectbox form-control" data-role="select2">
-                                            <option>Select Technology</option>
-                                            <option></option>
-                                            <option></option>
-                                            <option></option>
-                                            <option></option>
-                                        </select>
-                                    </div>
-                                </div>
-                                <div class="column">
-                                    <div class="field">
-                                        <select class="custom-selectbox form-control" data-role="select2">
-                                            <option>Select State</option>
-                                            <option></option>
-                                            <option></option>
-                                            <option></option>
-                                            <option></option>
-                                        </select>
-                                    </div>
-                                </div>
+                                </ng-container>
                             </div>
                         </div>
                         <div class="region-steps">
-                            <div class="ui grid three column row doubling stackable md-col-responsible">
-                                <div class="column">
-                                    <div class="media steps-content">
-                                        <div class="steps-stage">
-                                            <span>stage <h5>01</h5></span>
+                            <ng-container *ngIf="key_technology_data.length">
+                                <div class="ui grid {{englishIntegers[key_technology_data.length]}} column row doubling stackable md-col-responsible">
+                                    <ng-container  *ngFor="let key_tech_val of key_technology_data; let o_index = index;let o_last = last;">
+                                        <div class="column">
+                                            <div class="media steps-content">
+                                                <div class="media-body w-100">
+                                                    <h6 class="pointer center aligned" suiPopup [popupTemplate]="popupTemplate" popupTrigger="outsideClick">{{ key_tech_val.stage_name }}</h6>
+                                                    <ng-template let-popup #popupTemplate>
+                                                        <div class="content">
+                                                            <p class="stage_desc" style="max-width: 30rem; height: auto;">{{ key_tech_val.description }}</p>
+                                                        </div>
+                                                    </ng-template>
+                                                </div>
+                                                <div class="stage-arrow" *ngIf="!o_last">
+                                                    <div class="arrow"></div>
+                                                </div>
+                                            </div>
+                                            <ng-container *ngIf="key_tech_val['sub_stage']">
+                                                <div class="region-substage" *ngIf="key_tech_val?.sub_stage?.length">
+                                                    <div class="region-substage-content" *ngFor="let sub_key_tech_val of key_tech_val.sub_stage; let sub_o_index = index;let sub_o_last = last;"> 
+                                                        <p>
+                                                            <!-- Substage {{sub_key_tech_val.substage_number}}: -->
+                                                            <span>{{sub_key_tech_val.substage_name || 'NA'}}</span>
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </ng-container>
                                         </div>
-                                        <div class="media-body">
-                                            <h6>Research and Development</h6>
-                                            <p>Description of the stage will appear here..</p>
-                                        </div>
-                                        <div class="stage-arrow">
-                                            <div class="arrow"></div>
-                                        </div>
-                                    </div>
-                                    <div class="region-substage">
-                                        <div class="region-substage-content">
-                                            <p>Substage 1.1:<span>XXXX</span></p>
-                                        </div>
-                                        <div class="region-substage-content ng-step">
-                                            <p>Substage 1.2:<span>XXXX</span></p>
-                                        </div>
-                                    </div>
+                                    </ng-container>                                    
                                 </div>
-                                <div class="column">
-                                    <div class="media steps-content">
-                                        <div class="steps-stage">
-                                            <span>stage <h5>02</h5></span>
-                                        </div>
-                                        <div class="media-body">
-                                            <h6>Manufacturing</h6>
-                                            <p>Description of the stage will appear here..</p>
-                                        </div>
-                                        <div class="stage-arrow">
-                                            <div class="arrow"></div>
-                                        </div>
-                                    </div>
-                                    <div class="region-substage second">
-                                        <div class="region-substage-content theme-2">
-                                            <p>Substage 2.1:<span>XXXX</span></p>
-                                        </div>
-                                        <div class="region-substage-content theme-2">
-                                            <p>Substage 2.2:<span>XXXX</span></p>
-                                        </div>
-                                        <div class="region-substage-content theme-2">
-                                            <p>Substage 2.3:<span>XXXX</span></p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="column">
-                                    <div class="media steps-content">
-                                        <div class="steps-stage">
-                                            <span>stage <h5>03</h5></span>
-                                        </div>
-                                        <div class="media-body">
-                                            <h6>Selling and Distribution</h6>
-                                            <p>Description of the stage will appear here.</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                            </ng-container>                            
                         </div>
                     </div>
-                    <div class="ui">
+                    <div class="ui" >
                         <div class="support-function">
                             <div class="ui grid">
                                 <div class="sixteen wide column">
                                     <h2 class="sec-title">Key External Stackholders/support Functions</h2>
                                 </div>
                             </div>
-                            <div class="ui grid three column row doubling stackable md-align-center">
-                                <div class="column padd-zero bg-1">
-                                    <div class="support-function-inn">
-                                        <div class="title-main">
-                                            <h5>Smart Manufacturing</h5>
-                                            <a href="#" class="btn">know more</a>
+                            <ng-container *ngIf="key_technology_data.length">
+                                <div class="ui grid {{englishIntegers[key_technology_data.length]}} column row doubling stackable md-align-center">
+                                    <ng-container  *ngFor="let key_tech_val of key_technology_data; let o_index = index;let o_last = last;let o_dd = odd">
+                                        <div class="column padd-zero " >
+                                            <div class="support-function-inn">
+                                                <ng-container  *ngFor="let key_trend_val of key_tech_val.trends; let o_index = index;let o_last = last;">
+                                                    <div class="title-main">
+                                                        <h5>{{key_trend_val.trend_header}}</h5>
+                                                        <!-- <a href="#" class="btn">know more</a> -->
+                                                    </div>
+                                                    <div class="content">
+                                                        <!-- <p><b>Sub-stage:</b> Production</p> -->
+                                                        <p>{{key_trend_val.tatacomm_transformation_theme}}</p>
+                                                        <p [innerHTML]="key_trend_val.trend_description_proofpoints"></p>
+                                                        <div class="listing">
+                                                            <a href="#" class="theme-1"><img src="assets/industry-wall/images/key-challenges/2.png" alt=""></a>
+                                                            <a href="#" class="theme-1"><img src="assets/industry-wall/images/key-challenges/3.png" alt=""></a>
+                                                        </div>
+                                                    </div>
+                                                </ng-container>
+                                            </div>
                                         </div>
-                                        <div class="content">
-                                            <p><b>Sub-stage:</b> Production</p>
-                                            <p>Themes/Objectives: Enhance Productivity, Expand Capacity, Reduce Cost</p>
-                                            <p>Companies are focusing on industry 4.0 initiatives to enable predictive maintenance and remote monitoring across shop floors by leaveraging technologies such as loT. AI and Cloud</p>
-                                            <div class="listing">
-                                                <a href="#" class="theme-1"><img src="assets/industry-wall/images/key-challenges/2.png" alt=""></a>
-                                                <a href="#" class="theme-1"><img src="assets/industry-wall/images/key-challenges/3.png" alt=""></a>
+                                    </ng-container>
+                                    <!-- <div class="column padd-zero bg-2">
+                                        <div class="support-function-inn">
+                                            <div class="title-main">
+                                                <h5>Trend 2: Heading</h5>
+                                                <a href="#" class="btn">know more</a>
+                                            </div>
+                                            <div class="content">
+                                                <p><b>Sub-stage:</b> (Optional)</p>
+                                                <p>Themes/Objectives:</p>
+                                                <p>Description of the trend with proof points</p>
+                                                <div class="listing">
+                                                    <a href="#" class="theme-2"><img src="assets/industry-wall/images/key-challenges/2.png" alt=""></a>
+                                                    <a href="#" class="theme-2"><img src="assets/industry-wall/images/key-challenges/3.png" alt=""></a>
+                                                </div>
+                                            </div>
+                                            <div class="title-main">
+                                                <h5>Trend 3: Heading</h5>
+                                                <a href="#" class="btn">know more</a>
+                                            </div>
+                                            <div class="content">
+                                                <p><b>Sub-stage:</b> (Optional)</p>
+                                                <p>Themes/Objectives:</p>
+                                                <p>Description of the trend with proof points</p>
+                                                <div class="listing">
+                                                    <a href="#" class="theme-2"><img src="assets/industry-wall/images/key-challenges/2.png" alt=""></a>
+                                                    <a href="#" class="theme-2"><img src="assets/industry-wall/images/key-challenges/3.png" alt=""></a>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
+                                    <div class="column padd-zero bg-1">
+                                        <div class="support-function-inn">
+                                            <div class="title-main">
+                                                <h5>Trend 4: Heading</h5>
+                                                <a href="#" class="btn">know more</a>
+                                            </div>
+                                            <div class="content">
+                                                <p><b>Sub-stage:</b> (Optional)</p>
+                                                <p>Themes/Objectives:</p>
+                                                <p>Description of the trend with proof points</p>
+                                                <div class="listing">
+                                                    <a href="#" class="theme-3"><img src="assets/industry-wall/images/key-challenges/2.png" alt=""></a>
+                                                    <a href="#" class="theme-3"><img src="assets/industry-wall/images/key-challenges/3.png" alt=""></a>
+                                                </div>
+                                            </div>
+                                            <div class="title-main">
+                                                <h5>Trend 5: Heading</h5>
+                                                <a href="#" class="btn">know more</a>
+                                            </div>
+                                            <div class="content">
+                                                <p><b>Sub-stage:</b> (Optional)</p>
+                                                <p>Themes/Objectives:</p>
+                                                <p>Description of the trend with proof points</p>
+                                                <div class="listing">
+                                                    <a href="#" class="theme-3"><img src="assets/industry-wall/images/key-challenges/2.png" alt=""></a>
+                                                    <a href="#" class="theme-3"><img src="assets/industry-wall/images/key-challenges/3.png" alt=""></a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div> -->
                                 </div>
-                                <div class="column padd-zero bg-2">
-                                    <div class="support-function-inn">
-                                        <div class="title-main">
-                                            <h5>Trend 2: Heading</h5>
-                                            <a href="#" class="btn">know more</a>
-                                        </div>
-                                        <div class="content">
-                                            <p><b>Sub-stage:</b> (Optional)</p>
-                                            <p>Themes/Objectives:</p>
-                                            <p>Description of the trend with proof points</p>
-                                            <div class="listing">
-                                                <a href="#" class="theme-2"><img src="assets/industry-wall/images/key-challenges/2.png" alt=""></a>
-                                                <a href="#" class="theme-2"><img src="assets/industry-wall/images/key-challenges/3.png" alt=""></a>
-                                            </div>
-                                        </div>
-                                        <div class="title-main">
-                                            <h5>Trend 3: Heading</h5>
-                                            <a href="#" class="btn">know more</a>
-                                        </div>
-                                        <div class="content">
-                                            <p><b>Sub-stage:</b> (Optional)</p>
-                                            <p>Themes/Objectives:</p>
-                                            <p>Description of the trend with proof points</p>
-                                            <div class="listing">
-                                                <a href="#" class="theme-2"><img src="assets/industry-wall/images/key-challenges/2.png" alt=""></a>
-                                                <a href="#" class="theme-2"><img src="assets/industry-wall/images/key-challenges/3.png" alt=""></a>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="column padd-zero bg-1">
-                                    <div class="support-function-inn">
-                                        <div class="title-main">
-                                            <h5>Trend 4: Heading</h5>
-                                            <a href="#" class="btn">know more</a>
-                                        </div>
-                                        <div class="content">
-                                            <p><b>Sub-stage:</b> (Optional)</p>
-                                            <p>Themes/Objectives:</p>
-                                            <p>Description of the trend with proof points</p>
-                                            <div class="listing">
-                                                <a href="#" class="theme-3"><img src="assets/industry-wall/images/key-challenges/2.png" alt=""></a>
-                                                <a href="#" class="theme-3"><img src="assets/industry-wall/images/key-challenges/3.png" alt=""></a>
-                                            </div>
-                                        </div>
-                                        <div class="title-main">
-                                            <h5>Trend 5: Heading</h5>
-                                            <a href="#" class="btn">know more</a>
-                                        </div>
-                                        <div class="content">
-                                            <p><b>Sub-stage:</b> (Optional)</p>
-                                            <p>Themes/Objectives:</p>
-                                            <p>Description of the trend with proof points</p>
-                                            <div class="listing">
-                                                <a href="#" class="theme-3"><img src="assets/industry-wall/images/key-challenges/2.png" alt=""></a>
-                                                <a href="#" class="theme-3"><img src="assets/industry-wall/images/key-challenges/3.png" alt=""></a>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                            </ng-container>
                         </div>
                     </div>                        
                 </ng-container>
@@ -576,113 +436,58 @@
                     <div class="ui container">
                         <div class="select-role">
                             <div class="ui grid four column doubling stackable row">
-                                <div class="column">
-                                    <div class="field">
-                                        <select class="custom-selectbox form-control" data-role="select2">
-                                            <option>Select Region</option>
-                                            <option></option>
-                                            <option></option>
-                                            <option></option>
-                                            <option></option>
-                                        </select>
+                                <ng-container  *ngFor="let wideget_filter_v of widgetFilter; let f_i = index">
+                                    <div class="column chart-select relative select-box-section field" *ngIf="wideget_filter_v.filter_name != 'Industry'">
+                                                
+                                        <ng-select class="color-fff-imp marketing-view-select"
+                                            [items]="wideget_filter_v.filter_values"
+                                            [virtualScroll]="true"
+                                            [bindLabel]="wideget_filter_v.filter_name"
+                                            [(ngModel)]="selectedWidgetFilters[f_i]"
+                                            [multiple]="wideget_filter_v.filter_multiselect"
+                                            placeholder="{{wideget_filter_v.filter_name | removeUnderscore }}"
+                                            (change)="onChangedWidgetFilterValue($event, wideget_filter_v, f_i, w_name)" style="cursor: pointer;">
+                                            <ng-template ng-option-tmp let-item="item">
+                                                <div title="{{item}}">{{item}}</div>
+                                            </ng-template>
+                                        </ng-select>          
+                                        
                                     </div>
-                                </div>
-                                <div class="column">
-                                    <div class="field">
-                                        <select class="custom-selectbox form-control" data-role="select2">
-                                            <option>Select Business Objective/Theme</option>
-                                            <option></option>
-                                            <option></option>
-                                            <option></option>
-                                            <option></option>
-                                        </select>
-                                    </div>
-                                </div>
-                                <div class="column">
-                                    <div class="field">
-                                        <select class="custom-selectbox form-control" data-role="select2">
-                                            <option>Select Technology</option>
-                                            <option></option>
-                                            <option></option>
-                                            <option></option>
-                                            <option></option>
-                                        </select>
-                                    </div>
-                                </div>
-                                <div class="column">
-                                    <div class="field">
-                                        <select class="custom-selectbox form-control" data-role="select2">
-                                            <option>Select State</option>
-                                            <option></option>
-                                            <option></option>
-                                            <option></option>
-                                            <option></option>
-                                        </select>
-                                    </div>
-                                </div>
+                                </ng-container>
                             </div>
                         </div>
                         <div class="region-steps">
-                            <div class="ui grid three column row doubling stackable md-col-responsible">
-                                <div class="column">
-                                    <div class="media steps-content">
-                                        <div class="steps-stage">
-                                            <span>stage <h5>01</h5></span>
+                            <ng-container *ngIf="industry_initiative_data.length">
+                                <div class="ui grid {{englishIntegers[industry_initiative_data.length]}} column row doubling stackable md-col-responsible">
+                                    <ng-container  *ngFor="let initiative_val of industry_initiative_data; let o_index = index;let o_last = last;">
+                                        <div class="column">
+                                            <div class="media steps-content">
+                                                <div class="media-body w-100">
+                                                    <h6 class="pointer center aligned" suiPopup [popupTemplate]="popupTemplate" popupTrigger="outsideClick">{{ initiative_val.stage_name }}</h6>
+                                                    <ng-template let-popup #popupTemplate>
+                                                        <div class="content">
+                                                            <p class="stage_desc" style="max-width: 30rem; height: auto;">{{ initiative_val.description }}</p>
+                                                        </div>
+                                                    </ng-template>
+                                                </div>
+                                                <div class="stage-arrow" *ngIf="!o_last">
+                                                    <div class="arrow"></div>
+                                                </div>
+                                            </div>
+                                            <ng-container *ngIf="initiative_val['sub_stage']">
+                                                <div class="region-substage" *ngIf="initiative_val?.sub_stage?.length">
+                                                    <div class="region-substage-content" *ngFor="let sub_initiative_val of initiative_val.sub_stage; let sub_o_index = index;let sub_o_last = last;"> 
+                                                        <p>
+                                                            <!-- Substage {{sub_initiative_val.substage_number}}: -->
+                                                            <span>{{sub_initiative_val.substage_name || 'NA'}}</span>
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </ng-container>
                                         </div>
-                                        <div class="media-body">
-                                            <h6>Research and Development</h6>
-                                            <p>Description of the stage will appear here..</p>
-                                        </div>
-                                        <div class="stage-arrow">
-                                            <div class="arrow"></div>
-                                        </div>
-                                    </div>
-                                    <div class="region-substage">
-                                        <div class="region-substage-content">
-                                            <p>Substage 1.1:<span>XXXX</span></p>
-                                        </div>
-                                        <div class="region-substage-content ng-step">
-                                            <p>Substage 1.2:<span>XXXX</span></p>
-                                        </div>
-                                    </div>
+                                    </ng-container>                                    
                                 </div>
-                                <div class="column">
-                                    <div class="media steps-content">
-                                        <div class="steps-stage">
-                                            <span>stage <h5>02</h5></span>
-                                        </div>
-                                        <div class="media-body">
-                                            <h6>Manufacturing</h6>
-                                            <p>Description of the stage will appear here..</p>
-                                        </div>
-                                        <div class="stage-arrow">
-                                            <div class="arrow"></div>
-                                        </div>
-                                    </div>
-                                    <div class="region-substage second">
-                                        <div class="region-substage-content theme-2">
-                                            <p>Substage 2.1:<span>XXXX</span></p>
-                                        </div>
-                                        <div class="region-substage-content theme-2">
-                                            <p>Substage 2.2:<span>XXXX</span></p>
-                                        </div>
-                                        <div class="region-substage-content theme-2">
-                                            <p>Substage 2.3:<span>XXXX</span></p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="column">
-                                    <div class="media steps-content">
-                                        <div class="steps-stage">
-                                            <span>stage <h5>03</h5></span>
-                                        </div>
-                                        <div class="media-body">
-                                            <h6>Selling and Distribution</h6>
-                                            <p>Description of the stage will appear here.</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                            </ng-container>                            
                         </div>
                     </div>
                     <div class="ui">

@@ -67,7 +67,9 @@
                                 <app-account-insights-industry *ngIf="show_acc_insight_tab"></app-account-insights-industry>
                             </ng-container>
                             <ng-container *ngIf="industryItem.industry_main_title_key == 'industry_social_listening_tool'">
-                                <app-social-listening-tool-industry></app-social-listening-tool-industry>
+                                <app-social-listening-tool-industry *ngIf="show_social_listing_tab" 
+                                [industrySectionName]="industrySectionName" 
+                                [topFilterValueChange]="topFilterValueChange"></app-social-listening-tool-industry>
                             </ng-container>
                             <ng-container *ngIf="industryItem.industry_main_title_key == 'industry_customer_reference'">
                                 <app-customer-refernce-industry  *ngIf="show_customer_reference_tab" 

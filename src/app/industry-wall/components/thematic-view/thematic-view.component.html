@@ -37,7 +37,7 @@
                             <ng-template let-popup #popupTemplateTechnology>
                                 <div class="tech_desc_tooltip" style="padding: 0 0.5rem;">
                                     <ng-container *ngIf="tooltip_header_data[indx_header]; else hdtxt_tooltip">
-                                        <h5>Benchmarks Available</h5>
+                                        <h5>Benchmarks Criteria : </h5>
                                         <ul class="ui list">                                            
                                             <li *ngFor="let tt of tooltip_header_data[indx_header]">
                                                 {{tt}}

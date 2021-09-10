@@ -64,22 +64,30 @@ export class ValueChainOfIndustryComponent implements OnInit {
     // navText:["<div class='nav-btn prev-slide'></div>","<div class='nav-btn next-slide'></div>"],
     navSpeed: 750,
     margin: 30,
-    loop:false,
+    loop:true,
     // autoplaySpeed:3000,
     autoplay:false,
     responsiveClass:true,
     responsive: {
         0: {
-          items: 1 
+          items: 1,
+          dots: false,
+          nav:true 
         },
         400: {
-          items: 1
+          items: 1,
+          dots: false,
+          nav:true
         },
         767: {
-          items: 1
+          items: 1,
+          dots: false,
+          nav:true
         },
         1024: {
-          items: 1
+          items: 1,
+          dots: false,
+          nav:true
         }
     },
     onTranslate: () => {
@@ -100,6 +108,94 @@ export class ValueChainOfIndustryComponent implements OnInit {
   key_objective_data:any = [];
   key_technology_data:any = [];
   industry_initiative_data:any = [];
+  stagesImages:any = {
+    'Research_&_Development': 'assets/industry-wall/images/stages/Research_and_Development.png',
+    'Manufacturing_&_Supply_Chain': 'assets/industry-wall/images/stages/Manufacturing_and_Supply_Chain.png',
+    'Marketing_and_Sales': 'assets/industry-wall/images/stages/Sales_and_Marketing.png',
+    'After_Sales_Services': 'assets/industry-wall/images/stages/After_Sales_Services.png',
+    'Inbound_Logistics': 'assets/industry-wall/images/stages/Inbound_Logistics_icon.png',
+    'Manufacturing_Operations': 'assets/industry-wall/images/stages/Manufacturing_Operations_icon.png',
+    'Distribution_and_Outbound_Logistics': 'assets/industry-wall/images/stages/Distribution_and_Outbound_Logistics_icon.png'
+  }
+  challenges_img:any = {
+    'Rising_Cost_of_R&D': 'assets/industry-wall/images/key-challenges/Rising_Cost_of_R&D.png',
+    'Decline_in_Automobile_Sales': 'assets/industry-wall/images/key-challenges/Decline_in_Automobile_Sales.png',
+    'Semiconductor_Shortage': 'assets/industry-wall/images/key-challenges/Semiconductor_Shortage.png',
+    'Outdated_Distribution_Models': 'assets/industry-wall/images/key-challenges/Outdated_Distribution_Models.png',
+    'Increased_Dependence_on_Chinese_Suppliers': 'assets/industry-wall/images/key-challenges/Increased_Dependence_on_Chinese_Suppliers.png',
+    'Decentralized_IT_systems': 'assets/industry-wall/images/key-challenges/Decentralized_IT_systems.png',
+    'Supply_Chain_Challenges_due_to_Brexit': 'assets/industry-wall/images/key-challenges/Supply_Chain_Challenges_due_to_Brexit.png',
+    'Machine_Downtime': 'assets/industry-wall/images/key-challenges/Machine_Downtime.png',
+
+    'Rising_Cost_of_R&D_1': 'assets/industry-wall/images/key-challenges/Rising_Cost_of_R&D_1.png',
+    'Decline_in_Automobile_Sales_1': 'assets/industry-wall/images/key-challenges/Decline_in_Automobile_Sales_1.png',
+    'Semiconductor_Shortage_1': 'assets/industry-wall/images/key-challenges/Semiconductor_Shortage_1.png',
+    'Outdated_Distribution_Models_1': 'assets/industry-wall/images/key-challenges/Outdated_Distribution_Models_1.png',
+    'Increased_Dependence_on_Chinese_Suppliers_1': 'assets/industry-wall/images/key-challenges/Increased_Dependence_on_Chinese_Suppliers_1.png',
+    'Decentralized_IT_systems_1': 'assets/industry-wall/images/key-challenges/Decentralized_IT_systems_1.png',
+    'Supply_Chain_Challenges_due_to_Brexit_1': 'assets/industry-wall/images/key-challenges/Supply_Chain_Challenges_due_to_Brexit_1.png',
+    'Machine_Downtime_1': 'assets/industry-wall/images/key-challenges/Machine_Downtime_1.png',
+  }
+  priority_img:any = {
+    'Increasing_Collaboration_to_Drive_Product_Innovation': 'assets/industry-wall/images/priorities/Increasing_Collaboration_to_Drive_Product_Innovation.png',
+    'Building_Resilient_and_Transparent_Supply_Chains': 'assets/industry-wall/images/priorities/Building_Resilient_and_Transparent_Supply_Chains.png',
+    'Developing_Cost_Effective_R&D_Operations': 'assets/industry-wall/images/priorities/Developing_Cost_Effective_R&D_Operations.png',
+    'Enabling_an_Omni-Channel_Customer_Experience': 'assets/industry-wall/images/priorities/Enabling_an_Omni-Channel_Customer_Experience.png',
+    'Outdated_Distribution_Models': 'assets/industry-wall/images/priorities/Outdated_Distribution_Models.png',
+
+    'Increasing_Collaboration_to_Drive_Product_Innovation_1': 'assets/industry-wall/images/priorities/Increasing_Collaboration_to_Drive_Product_Innovation_1.png',
+    'Building_Resilient_and_Transparent_Supply_Chains_1': 'assets/industry-wall/images/priorities/Building_Resilient_and_Transparent_Supply_Chains_1.png',
+    'Developing_Cost_Effective_R&D_Operations_1': 'assets/industry-wall/images/priorities/Developing_Cost_Effective_R&D_Operations_1.png',
+    'Enabling_an_Omni-Channel_Customer_Experience_1': 'assets/industry-wall/images/priorities/Enabling_an_Omni-Channel_Customer_Experience_1.png',
+    'Outdated_Distribution_Models_1': 'assets/industry-wall/images/priorities/Outdated_Distribution_Models_1.png'
+  }
+  tech_img:any = {
+    'a2p_messaging': 'assets/industry-wall/images/technologies/A2P_Messaging.png',
+    'ai_ml': 'assets/industry-wall/images/technologies/AI_ML.png',
+    'analytics_tools': 'assets/industry-wall/images/technologies/Analytics_tools.png',
+    'application_programming_interface': 'assets/industry-wall/images/technologies/Application_Programming_Interface.png',
+    'ar_vr_mr': 'assets/industry-wall/images/technologies/AR_VR_MR.png',
+    'big_data': 'assets/industry-wall/images/technologies/Big_Data.png',
+    'blockchain': 'assets/industry-wall/images/technologies/Blockchain.png',
+    'chat_bots_software_bots': 'assets/industry-wall/images/technologies/Chat_bots_Software_bots.png',
+    'cloud': 'assets/industry-wall/images/technologies/Cloud.png',
+    'cobots': 'assets/industry-wall/images/technologies/Cobots.png',
+    'data_analytics': 'assets/industry-wall/images/technologies/Data_Analytics.png',
+    'data_storage': 'assets/industry-wall/images/technologies/Data_storage.png',
+    'digital_platforms': 'assets/industry-wall/images/technologies/Digital_platforms.png',
+    'digital_twin': 'assets/industry-wall/images/technologies/Digital_Twin.png',
+    'drones': 'assets/industry-wall/images/technologies/Drones.png',
+    'emv_chip': 'assets/industry-wall/images/technologies/EMV_chip.png',
+    'iot': 'assets/industry-wall/images/technologies/IoT.png',
+    'lpwan': 'assets/industry-wall/images/technologies/LPWAN.png',
+    'rfid': 'assets/industry-wall/images/technologies/RFID.png',
+    'rfid_nfc': 'assets/industry-wall/images/technologies/RFID_NFC.png',
+    'robots': 'assets/industry-wall/images/technologies/Robots.png',
+    'rpa': 'assets/industry-wall/images/technologies/RPA.png',
+    'rule_based_tasks': 'assets/industry-wall/images/technologies/Rule-based_tasks.png',
+    'ucc_ucaas': 'assets/industry-wall/images/technologies/UCC_UCaaS.png',
+    'video_conferencing': 'assets/industry-wall/images/technologies/Video_Conferencing.png',
+    'video_streaming': 'assets/industry-wall/images/technologies/Video_Streaming.png',
+  }
+  trend_img:any = {
+    'advanced_process_automation': 'assets/industry-wall/images/trends/Advanced_Process_Automation.png',
+    'automatic_service_scheduling': 'assets/industry-wall/images/trends/Automatic_Service_Scheduling.png',
+    'chatbot_and_ott_apps': 'assets/industry-wall/images/trends/Chatbot_and_OTT_Apps.png',
+    'data_driven_manufacturing': 'assets/industry-wall/images/trends/Data_Driven_Manufacturing.png',
+    'demand_forecasting_and_inventory_management': 'assets/industry-wall/images/trends/Demand_Forecasting_and_Inventory_Management.png',
+    'livestreaming_&_social_media': 'assets/industry-wall/images/trends/Livestreaming_&_Social_Media.png',
+    'personalized_customer_experience': 'assets/industry-wall/images/trends/Personalized_Customer_Experience.png',
+    'predictive_maintenance': 'assets/industry-wall/images/trends/Predictive_Maintenance.png',
+    'product_life_cycle_management': 'assets/industry-wall/images/trends/Product_Life_Cycle_Management.png',
+    'remote_assistance': 'assets/industry-wall/images/trends/Remote_Assistance.png',
+    'remote_monitoring_and_management': 'assets/industry-wall/images/trends/Remote_Monitoring_and_Management.png',
+    'simulation_based_testing': 'assets/industry-wall/images/trends/Simulation_Based_Testing.png',
+    'supply_chain_transparency': 'assets/industry-wall/images/trends/Supply_Chain_Transparency.png',
+    'video_based_consultation': 'assets/industry-wall/images/trends/Video_Based_Consultation.png',
+    'virtual_design_and_testing': 'assets/industry-wall/images/trends/Virtual_Design_and_Testing.png',
+    'virtual_show_rooms_&_test_drives': 'assets/industry-wall/images/trends/Virtual_Show_Rooms_&_Test_Drives.png',
+  }
+  
   constructor(
     public industryWallService:IndustryWallService,
     public common: CommonServiceService,
@@ -224,6 +320,58 @@ export class ValueChainOfIndustryComponent implements OnInit {
       return this.key_stackholder_arr[tmpStr]
     }else{
       return this.key_stackholder_arr['Customer'];
+    }
+  }
+  get_stage_img(name)
+  {
+    var img_name = name.trim();
+    img_name = img_name.replace(/ /g,"_");
+    if(this.stagesImages[img_name]){
+      return this.stagesImages[img_name];
+    }else{
+      return this.stagesImages['Research_&_Development'];
+      // return false;
+    }
+  }
+  get_challenges_img(name)
+  {
+    var img_name = name.trim();
+    img_name = img_name.replace(/ /g,"_");
+    if(this.challenges_img[img_name]){
+      return this.challenges_img[img_name];
+    }else{
+      // return this.challenges_img[0];
+      return false;
+    }
+    
+  }
+  get_priority_img(name)
+  {
+    var img_name = name.trim();
+    img_name = img_name.replace(/ /g,"_");
+    if(this.priority_img[img_name]){
+      return this.priority_img[img_name];
+    }else{
+      return false;
+    }    
+  }
+  get_tech_img(name, type)
+  {
+    var img_name = name.trim();
+    img_name = img_name.split('/').join('_').toLowerCase();
+    img_name = img_name.replace(/ /g,"_").replace('-',"_");
+    if(type == 'Technology'){
+      if(this.tech_img[img_name]){
+        return this.tech_img[img_name];
+      }else{
+        return false;
+      }
+    }else if(type == 'Trend'){
+      if(this.trend_img[img_name]){
+        return this.trend_img[img_name];
+      }else{
+        return false;
+      }
     }
   }
 }

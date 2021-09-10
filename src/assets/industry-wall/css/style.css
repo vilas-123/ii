@@ -819,7 +819,7 @@
     z-index: 1;
     display: flex;
     align-items: center;
-    height: 88px;
+    /* height: 88px; */
 }
 
 .oyster .region-steps .stage-arrow {
@@ -862,7 +862,11 @@
     align-items: center;
     justify-content: center;
     box-shadow: 0 0 1px 2px rgba(0, 0, 0, 0.3);
-    margin-right: 15px;
+    margin-right: 5px;/* margin-right: 15px; */
+}
+.oyster .region-steps .steps-content .steps-stage .steps-stage-img{
+    width: 100%;
+    height: 100%;
 }
 
 .oyster .region-steps .steps-content .steps-stage span {
@@ -1343,7 +1347,11 @@
 }
 
 .oyster .support-function .support-function-inn {
-    padding: 30px;
+    padding: 10px;    /* padding: 30px; */
+    max-height: 48rem;
+    overflow: auto;
+    margin-bottom: 2rem;
+    scrollbar-width: thin;
 }
 
 .oyster .support-function .title-main {
@@ -1379,8 +1387,20 @@
     margin-bottom: 45px;
     padding-bottom: 80px;
     position: relative;
+    border-top-left-radius: unset;
+}
+/* .oyster .support-function .support-function-inn::-webkit-scrollbar-track {
+    background: linear-gradient(-160deg, #463e87 9%, #8f2aac 100%);
+}
+  
+.oyster .support-function .support-function-inn::-webkit-scrollbar {
+    width: 4px;
 }
 
+.oyster .support-function .support-function-inn::-webkit-scrollbar-thumb {
+    background-color: #463e87;
+    border-radius: 4px;
+} */
 .oyster .support-function .support-function-inn .content .img-main {
     padding: 10px 0;
     padding-bottom: 25px;

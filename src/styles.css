@@ -13,6 +13,7 @@ html {
   background: #262d7d;
   background: -webkit-linear-gradient(to left, #262d7d, #5c368d);
   background: linear-gradient(to left, #262d7d, #5c368d);
+  scrollbar-width: thin;
 }
 .bodybg-color {
   background: #f0eef2;

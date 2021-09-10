@@ -47,9 +47,10 @@
                                     <ng-container  *ngFor="let overview_val of overview_data; let o_index = index;let o_last = last;">
                                         <div class="column">
                                             <div class="media steps-content">
-                                                <!-- <div class="steps-stage">
-                                                    <span>stage <h5>{{ overview_val.stage_number | number:'2.0'}}</h5></span>
-                                                </div> -->
+                                                <div class="steps-stage">
+                                                    <img [src]="get_stage_img(overview_val.stage_name)" class="steps-stage-img">
+                                                    <!-- <span>stage <h5>{{ overview_val.stage_number | number:'2.0'}}</h5></span> -->                                                    
+                                                </div>
                                                 <div class="media-body w-100">
                                                     <h6 class="pointer center aligned" suiPopup [popupTemplate]="popupTemplate" popupTrigger="outsideClick">{{ overview_val.stage_name }}</h6>
                                                     <ng-template let-popup #popupTemplate>
@@ -65,6 +66,9 @@
                                             <div class="region-substage" *ngIf="overview_val.sub_stage.length">
                                                 <div class="region-substage-content" *ngFor="let sub_overview_val of overview_val.sub_stage; let sub_o_index = index;let sub_o_last = last;"> <!-- ng-step-->
                                                     <p>
+                                                        <ng-container *ngIf="get_stage_img(sub_overview_val.substage_name)">
+                                                            <img [src]="get_stage_img(sub_overview_val.substage_name)" class="steps-stage-img" style="width: 3rem; float: left;">
+                                                        </ng-container>
                                                         <!-- Substage {{sub_overview_val.substage_number}}: -->
                                                         <span>{{sub_overview_val.substage_name || 'NA'}}</span>
                                                     </p>
@@ -167,9 +171,10 @@
                                     <ng-container  *ngFor="let key_obj_val of key_objective_data; let o_index = index;let o_last = last;">
                                         <div class="column">
                                             <div class="media steps-content">
-                                                <!-- <div class="steps-stage" style="display: none;">
-                                                    <span>stage <h5>{{ key_obj_val.stage_number | number:'2.0'}}</h5></span>
-                                                </div> -->
+                                                <div class="steps-stage">
+                                                    <img [src]="get_stage_img(key_obj_val.stage_name)" class="steps-stage-img">
+                                                    <!-- <span>stage <h5>{{ key_obj_val.stage_number | number:'2.0'}}</h5></span> -->
+                                                </div>
                                                 <div class="media-body w-100">
                                                     <h6 class="pointer center aligned" suiPopup [popupTemplate]="popupTemplate" popupTrigger="outsideClick">{{ key_obj_val.stage_name }}</h6>
                                                     <ng-template let-popup #popupTemplate>
@@ -185,6 +190,9 @@
                                             <div class="region-substage" *ngIf="key_obj_val.sub_stage.length">
                                                 <div class="region-substage-content" *ngFor="let sub_key_obj_val of key_obj_val.sub_stage; let sub_o_index = index;let sub_o_last = last;"> 
                                                     <p>
+                                                        <ng-container *ngIf="get_stage_img(sub_key_obj_val.substage_name)">
+                                                            <img [src]="get_stage_img(sub_key_obj_val.substage_name)" class="steps-stage-img" style="width: 3rem; float: left;">
+                                                        </ng-container>
                                                         <!-- Substage {{sub_key_obj_val.substage_number}}: -->
                                                         <span>{{sub_key_obj_val.substage_name || 'NA'}}</span>
                                                     </p>
@@ -212,7 +220,9 @@
                                                         <owl-carousel [options]="keyChallengesCarouselOptions" [carouselClasses]="['owl-theme', 'sliding']">
                                                             <ng-container *ngFor="let key_ch_val of key_obj_val.challenges; let ext_index = index; let key_ext_even = even; let key_ext_odd = odd;">
                                                                 <div class="challenges-content theme-1" suiPopup [popupTemplate]="popupTemplateChallenge" popupTrigger="hover">
-                                                                    <img src="assets/industry-wall/images/key-challenges/CHALLENGE.png" alt="" style="width: 51px; height:32px;">
+                                                                    <ng-container *ngIf="get_challenges_img(key_ch_val.challenge_header)">
+                                                                        <img [src]="get_challenges_img(key_ch_val.challenge_header)" alt="" style="width: 3rem; height:3rem;">
+                                                                    </ng-container>
                                                                     <h6>{{key_ch_val.challenge_header}}</h6>
                                                                 </div>
                                                                 <ng-template let-popup #popupTemplateChallenge>
@@ -232,7 +242,9 @@
                                                         <owl-carousel [options]="keyChallengesCarouselOptions" [carouselClasses]="['owl-theme', 'sliding']">
                                                             <ng-container *ngFor="let key_priority_obj_val of key_obj_val.priority; let ext_index = index; let key_ext_even = even; let key_ext_odd = odd;">
                                                                 <div class="challenges-content theme-2" suiPopup [popupTemplate]="popupTemplatePriority" popupTrigger="hover">
-                                                                    <img src="assets/industry-wall/images/key-challenges/PRIORITY.png" alt="" style="width: 34px; height:35px;">
+                                                                    <ng-container *ngIf="get_priority_img(key_priority_obj_val.priority_header)">
+                                                                        <img [src]="get_priority_img(key_priority_obj_val.priority_header)" alt="" style="width: 3rem; height:3rem;">
+                                                                    </ng-container>
                                                                     <h6>{{key_priority_obj_val.priority_header}}</h6>
                                                                 </div>
                                                                 <ng-template let-popup #popupTemplatePriority>
@@ -309,6 +321,10 @@
                                     <ng-container  *ngFor="let key_tech_val of key_technology_data; let o_index = index;let o_last = last;">
                                         <div class="column">
                                             <div class="media steps-content">
+                                                <div class="steps-stage">
+                                                    <img [src]="get_stage_img(key_tech_val.stage_name)" class="steps-stage-img">
+                                                    <!-- <span>stage <h5>{{ key_tech_val.stage_number | number:'2.0'}}</h5></span> -->
+                                                </div>
                                                 <div class="media-body w-100">
                                                     <h6 class="pointer center aligned" suiPopup [popupTemplate]="popupTemplate" popupTrigger="outsideClick">{{ key_tech_val.stage_name }}</h6>
                                                     <ng-template let-popup #popupTemplate>
@@ -325,6 +341,9 @@
                                                 <div class="region-substage" *ngIf="key_tech_val?.sub_stage?.length">
                                                     <div class="region-substage-content" *ngFor="let sub_key_tech_val of key_tech_val.sub_stage; let sub_o_index = index;let sub_o_last = last;"> 
                                                         <p>
+                                                            <ng-container *ngIf="get_stage_img(sub_key_tech_val.substage_name)">
+                                                                <img [src]="get_stage_img(sub_key_tech_val.substage_name)" class="steps-stage-img" style="width: 3rem; float: left;">
+                                                            </ng-container>
                                                             <!-- Substage {{sub_key_tech_val.substage_number}}: -->
                                                             <span>{{sub_key_tech_val.substage_name || 'NA'}}</span>
                                                         </p>
@@ -346,21 +365,30 @@
                             </div>
                             <ng-container *ngIf="key_technology_data.length">
                                 <div class="ui grid {{englishIntegers[key_technology_data.length]}} column row doubling stackable md-align-center">
-                                    <ng-container  *ngFor="let key_tech_val of key_technology_data; let o_index = index;let o_last = last;let o_dd = odd">
-                                        <div class="column padd-zero " >
+                                    <ng-container  *ngFor="let key_tech_val of key_technology_data; let o_index = index;let o_last = last;let o_dd = odd;let e_ven = even">
+                                        <div class="column padd-zero" [class.bg-1]="o_dd" [class.bg-2]="e_ven">
                                             <div class="support-function-inn">
                                                 <ng-container  *ngFor="let key_trend_val of key_tech_val.trends; let o_index = index;let o_last = last;">
-                                                    <div class="title-main">
-                                                        <h5>{{key_trend_val.trend_header}}</h5>
-                                                        <!-- <a href="#" class="btn">know more</a> -->
-                                                    </div>
                                                     <div class="content">
-                                                        <!-- <p><b>Sub-stage:</b> Production</p> -->
-                                                        <p><b>{{key_trend_val.tatacomm_transformation_theme}}</b></p>
+                                                        <div class="title-main" style="justify-content: normal;">
+                                                            <div class="img-main" *ngIf="get_tech_img(key_trend_val.trend_header, 'Trend')" style="padding: 0px;margin-right: 1rem;">
+                                                                <img [src]="get_tech_img(key_trend_val.trend_header, 'Trend')" alt="" style="width: 3rem;">
+                                                            </div>
+                                                            <h4 style="margin-top: 0px;">{{key_trend_val.trend_header}}</h4>
+                                                        </div>
+                                                        <!-- <p><b>{{key_trend_val.tatacomm_transformation_theme}}</b></p> -->
                                                         <p [innerHTML]="key_trend_val.trend_description_proofpoints"></p>
-                                                        <div class="listing">
-                                                            <a href="#" class="theme-1"><img src="assets/industry-wall/images/key-challenges/2.png" alt=""></a>
-                                                            <a href="#" class="theme-1"><img src="assets/industry-wall/images/key-challenges/3.png" alt=""></a>
+                                                        <div class="listing" style="display: inline-flex;">
+                                                            <ng-container *ngFor="let kt_val of key_trend_val.technology">
+                                                                <ng-container *ngIf="get_tech_img(kt_val, 'Technology'); else showTechName">
+                                                                    <div class="theme-1" style="width: 3rem;border-radius: 50%;height: auto; margin-right: 5px;"  suiPopup [popupText]="kt_val">
+                                                                        <img [src]="get_tech_img(kt_val,'Technology')" alt=""  style="width: 3rem;" />
+                                                                    </div>
+                                                                </ng-container>
+                                                                <ng-template #showTechName id="showTechName">
+                                                                    {{kt_val}}
+                                                                </ng-template>
+                                                            </ng-container>
                                                         </div>
                                                     </div>
                                                 </ng-container>
@@ -462,6 +490,10 @@
                                     <ng-container  *ngFor="let initiative_val of industry_initiative_data; let o_index = index;let o_last = last;">
                                         <div class="column">
                                             <div class="media steps-content">
+                                                <div class="steps-stage">
+                                                    <img [src]="get_stage_img(initiative_val.stage_name)" class="steps-stage-img">
+                                                    <!-- <span>stage <h5>{{ initiative_val.stage_number | number:'2.0'}}</h5></span> -->
+                                                </div>
                                                 <div class="media-body w-100">
                                                     <h6 class="pointer center aligned" suiPopup [popupTemplate]="popupTemplate" popupTrigger="outsideClick">{{ initiative_val.stage_name }}</h6>
                                                     <ng-template let-popup #popupTemplate>
@@ -478,6 +510,9 @@
                                                 <div class="region-substage" *ngIf="initiative_val?.sub_stage?.length">
                                                     <div class="region-substage-content" *ngFor="let sub_initiative_val of initiative_val.sub_stage; let sub_o_index = index;let sub_o_last = last;"> 
                                                         <p>
+                                                            <ng-container *ngIf="get_stage_img(sub_initiative_val.substage_name)">
+                                                                <img [src]="get_stage_img(sub_initiative_val.substage_name)" class="steps-stage-img" style="width: 3rem; float: left;">
+                                                            </ng-container>
                                                             <!-- Substage {{sub_initiative_val.substage_number}}: -->
                                                             <span>{{sub_initiative_val.substage_name || 'NA'}}</span>
                                                         </p>
@@ -497,7 +532,40 @@
                                     <h2 class="sec-title">Key External Stackholders/support Functions</h2>
                                 </div>
                             </div>
-                            <div class="ui grid three column row doubling stackable md-align-center">
+                            <ng-container *ngIf="industry_initiative_data.length">
+                                <div class="ui grid {{englishIntegers[industry_initiative_data.length]}} column row doubling stackable md-align-center">
+                                    <ng-container  *ngFor="let key_init_val of industry_initiative_data; let o_index = index;let o_last = last;let o_dd = odd;let e_ven = even">
+                                        <div class="column padd-zero" [class.bg-1]="o_dd" [class.bg-2]="e_ven">
+                                            <div class="support-function-inn">
+                                                <ng-container  *ngFor="let init_trend_val of key_init_val.trends; let o_index = index;let o_last = last;">
+                                                    <div class="content">
+                                                        <div class="title-main" style="justify-content: normal;">
+                                                            <div class="img-main" *ngIf="get_tech_img(init_trend_val.trend_header, 'Trend')" style="padding: 0px;margin-right: 1rem;">
+                                                                <img [src]="get_tech_img(init_trend_val.trend_header, 'Trend')" alt="" style="width: 3rem;">
+                                                            </div>
+                                                            <h4 style="margin-top: 0px;">{{init_trend_val.trend_header}}</h4>
+                                                        </div>
+                                                        <p>{{init_trend_val.trend_description_proofpoints}}</p>
+                                                        <div class="listing" style="display: inline-flex;">
+                                                            <ng-container *ngFor="let t_val of init_trend_val.technology">
+                                                                <ng-container *ngIf="get_tech_img(t_val, 'Technology'); else showTechName">
+                                                                    <div class="theme-1" style="width: 3rem;border-radius: 50%;height: auto; margin-right: 5px;"  suiPopup [popupText]="t_val">
+                                                                        <img [src]="get_tech_img(t_val,'Technology')" alt=""  style="width: 3rem;" />
+                                                                    </div>
+                                                                </ng-container>
+                                                                <ng-template #showTechName id="showTechName">
+                                                                    {{t_val}}
+                                                                </ng-template>
+                                                            </ng-container>
+                                                        </div>
+                                                    </div>
+                                                </ng-container>
+                                            </div>
+                                        </div>
+                                    </ng-container>
+                                </div>
+                            </ng-container>
+                            <!-- <div class="ui grid three column row doubling stackable md-align-center">
                                 <div class="column padd-zero bg-1">
                                     <div class="support-function-inn">
                                         <div class="title-main">
@@ -583,7 +651,7 @@
                                         </div>
                                     </div>
                                 </div>
-                            </div>
+                            </div> -->
                         </div>
                     </div>                     
                 </ng-container>

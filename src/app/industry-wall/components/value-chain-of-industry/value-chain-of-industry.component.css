@@ -50,3 +50,12 @@
         right: -10px;
     }
 }
+.support-function .support-function-inn{
+    max-height: 25rem;
+}
+
+.support-function .support-function-inn .content .listing{
+    overflow: auto;
+    width: 80%;
+    scrollbar-width: thin;
+}

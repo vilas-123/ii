@@ -264,7 +264,7 @@ export class IndustryWallLandingComponent implements OnInit {
         'industry_main_title': 'Thematic View',
         'industry_main_title_key': 'industry_thematic_view',
         'industry_route_link': 'thematic-view',
-        'industry_sub_title': ['Bencharking', 'Top 10 players in each industry'],
+        'industry_sub_title': ['Benchmarking', 'Top 10 players in each industry'],
         'industry_view_status':false,
         'industry_inner_data': []
       },

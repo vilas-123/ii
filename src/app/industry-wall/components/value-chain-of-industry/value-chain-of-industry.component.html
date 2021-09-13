@@ -203,93 +203,73 @@
                                 </div>
                             </ng-container>
                         </div>
-                        <div class="key-challenges">
+                    </div>
+                    <div class="ui key-challenges">
+                        <div class="support-function">                                
                             <div class="ui grid">
                                 <div class="sixteen wide column">
-                                    <h2 class="sec-title">Key Challenges And Priorities</h2>
+                                    <h2 class="sec-title">Challenges</h2>
                                 </div>
                             </div>
                             <ng-container *ngIf="key_objective_data.length">
                                 <div class="ui grid {{englishIntegers[key_objective_data.length]}} column row doubling stackable md-align-center">
-                                    <ng-container  *ngFor="let key_obj_val of key_objective_data; let o_index = index;let o_last = last;">
-                                        <div class="column">
-                                            <div class="row" [hidden]="key_obj_val.challenges.length == 0">
-                                                <div class="key-challenges-inn pr">
-                                                    <div class="center-comb">
-                                                        <h6 class="inner-title">CHALLENGE</h6>
-                                                        <owl-carousel [options]="keyChallengesCarouselOptions" [carouselClasses]="['owl-theme', 'sliding']">
-                                                            <ng-container *ngFor="let key_ch_val of key_obj_val.challenges; let ext_index = index; let key_ext_even = even; let key_ext_odd = odd;">
-                                                                <div class="challenges-content theme-1" suiPopup [popupTemplate]="popupTemplateChallenge" popupTrigger="hover">
-                                                                    <ng-container *ngIf="get_challenges_img(key_ch_val.challenge_header)">
-                                                                        <img [src]="get_challenges_img(key_ch_val.challenge_header)" alt="" style="width: 3rem; height:3rem;">
-                                                                    </ng-container>
-                                                                    <h6>{{key_ch_val.challenge_header}}</h6>
-                                                                </div>
-                                                                <ng-template let-popup #popupTemplateChallenge>
-                                                                    <div class="challenge_desc_tooltip" style="padding: 0 0.5rem; max-width: 35rem;">
-                                                                       <p>{{key_ch_val.challenge_description_proofpoints}}</p>
-                                                                    </div>
-                                                                </ng-template>
-                                                            </ng-container>
-                                                        </owl-carousel>
+                                    <ng-container  *ngFor="let key_obj_val of key_objective_data; let o_index = index;let o_last = last;let o_dd = odd;let e_ven = even">
+                                        <div class="column padd-zero" [class.bg-1]="o_dd" [class.bg-2]="e_ven">
+                                            <div class="support-function-inn">
+                                                <ng-container  *ngFor="let key_ch_val of key_obj_val.challenges; let o_index = index;let o_last = last;">
+                                                    <div class="content" style="padding-bottom: 20px;min-height: 13rem;">
+                                                        <div class="title-main" style="justify-content: normal;">
+                                                            <div class="img-main" *ngIf="get_challenges_img(key_ch_val.challenge_header)" style="padding: 0px;margin-right: 1rem;">
+                                                                <img [src]="get_challenges_img(key_ch_val.challenge_header)" alt="" style="width: 3rem;">
+                                                            </div>
+                                                            <h4 style="margin-top: 0px;">{{key_ch_val.challenge_header}}</h4>
+                                                        </div>
+                                                        <p>
+                                                            <span *ngIf="key_ch_val.challenge_description_proofpoints.length <= 200">{{key_ch_val.challenge_description_proofpoints}} </span>
+                                                            <app-v3-read-more *ngIf="key_ch_val.challenge_description_proofpoints.length > 200" [text]="key_ch_val.challenge_description_proofpoints" [maxLength]="200"></app-v3-read-more>
+                                                        </p>
                                                     </div>
-                                                </div>
+                                                </ng-container>
                                             </div>
-                                            <div class="row" [hidden]="key_obj_val.priority.length == 0">
-                                                <div class="key-challenges-inn pcenter">
-                                                    <div class="center-comb">
-                                                        <h6 class="inner-title">PRIORITY</h6>
-                                                        <owl-carousel [options]="keyChallengesCarouselOptions" [carouselClasses]="['owl-theme', 'sliding']">
-                                                            <ng-container *ngFor="let key_priority_obj_val of key_obj_val.priority; let ext_index = index; let key_ext_even = even; let key_ext_odd = odd;">
-                                                                <div class="challenges-content theme-2" suiPopup [popupTemplate]="popupTemplatePriority" popupTrigger="hover">
-                                                                    <ng-container *ngIf="get_priority_img(key_priority_obj_val.priority_header)">
-                                                                        <img [src]="get_priority_img(key_priority_obj_val.priority_header)" alt="" style="width: 3rem; height:3rem;">
-                                                                    </ng-container>
-                                                                    <h6>{{key_priority_obj_val.priority_header}}</h6>
-                                                                </div>
-                                                                <ng-template let-popup #popupTemplatePriority>
-                                                                    <div class="priority_desc_tooltip" style="padding: 0 0.5rem; max-width: 35rem;">
-                                                                       <p>{{key_priority_obj_val.priority_description_proofpoints}}</p>
-                                                                    </div>
-                                                                </ng-template>
-                                                            </ng-container>
-                                                        </owl-carousel>
-                                                    </div>
-                                                </div>
-                                            </div>                                            
                                         </div>
                                     </ng-container>                                    
                                 </div>
                             </ng-container>
                         </div>
                     </div>
-                    <!-- <div class="ui">
-                        <div class="other-priorities">
+                    <div class="ui key-challenges">
+                        <div class="support-function"style="padding-top: 1rem;">                                
                             <div class="ui grid">
                                 <div class="sixteen wide column">
-                                    <h2 class="sec-title">Other Priorities</h2>
+                                    <h2 class="sec-title">Priorities</h2>
                                 </div>
                             </div>
-                            <div class="ui grid three column row doubling stackable md-align-center">
-                                <div class="column padd-zero bg-1">
-                                    <div class="other-priorities-inn">
-                                        <h6>increasing production capacity</h6>
-                                        <p>50% of the surveyed leaders in the manufacturing firms believe that increasing capacity in 2021 will be an essential priority given the rapid increase in industry demand</p>
-                                    </div>
+                            <ng-container *ngIf="key_objective_data.length">
+                                <div class="ui grid {{englishIntegers[key_objective_data.length]}} column row doubling stackable md-align-center">
+                                    <ng-container  *ngFor="let key_obj_val of key_objective_data; let o_index = index;let o_last = last;let o_dd = odd;let e_ven = even">
+                                        <div class="column padd-zero" [class.bg-1]="o_dd" [class.bg-2]="e_ven">
+                                            <div class="support-function-inn">
+                                                <ng-container  *ngFor="let key_priority_obj_val of key_obj_val.priority; let o_index = index;let o_last = last;">
+                                                    <div class="content" style="padding-bottom: 20px;min-height: 13rem;">
+                                                        <div class="title-main" style="justify-content: normal;">
+                                                            <div class="img-main" *ngIf="get_priority_img(key_priority_obj_val.priority_header)" style="padding: 0px;margin-right: 1rem;">
+                                                                <img [src]="get_priority_img(key_priority_obj_val.priority_header)" alt="" style="width: 3rem;">
+                                                            </div>
+                                                            <h4 style="margin-top: 0px;">{{key_priority_obj_val.priority_header}}</h4>
+                                                        </div>
+                                                        <p>
+                                                            <span *ngIf="key_priority_obj_val.priority_description_proofpoints.length <= 200">{{key_priority_obj_val.priority_description_proofpoints}} </span>
+                                                            <app-v3-read-more *ngIf="key_priority_obj_val.priority_description_proofpoints.length > 200" [text]="key_priority_obj_val.priority_description_proofpoints" [maxLength]="200"></app-v3-read-more>
+                                                        </p>
+                                                    </div>
+                                                </ng-container>
+                                            </div>
+                                        </div>
+                                    </ng-container>                                    
                                 </div>
-                                <div class="column padd-zero bg-2">
-                                    <div class="other-priorities-inn other-priorities-flex">
-                                        <h6>Priority 2</h6>
-                                    </div>
-                                </div>
-                                <div class="column padd-zero bg-1">
-                                    <div class="other-priorities-inn other-priorities-flex">
-                                        <h6>Priority 3</h6>
-                                    </div>
-                                </div>
-                            </div>
+                            </ng-container>
                         </div>
-                    </div>                        -->
+                    </div>                    
                 </ng-container>
                 <ng-container *ngIf="w_name == 'Key_Technology_Trends'">
                     <div class="ui container">
@@ -360,7 +340,7 @@
                         <div class="support-function">
                             <div class="ui grid">
                                 <div class="sixteen wide column">
-                                    <h2 class="sec-title">Key Technology Trends</h2>
+                                    <h2 class="sec-title">Technology Trends</h2>
                                 </div>
                             </div>
                             <ng-container *ngIf="key_technology_data.length">
@@ -377,7 +357,10 @@
                                                             <h4 style="margin-top: 0px;">{{key_trend_val.trend_header}}</h4>
                                                         </div>
                                                         <!-- <p><b>{{key_trend_val.tatacomm_transformation_theme}}</b></p> -->
-                                                        <p [innerHTML]="key_trend_val.trend_description_proofpoints"></p>
+                                                        <p>
+                                                            <span *ngIf="key_trend_val.trend_description_proofpoints.length <= 200">{{key_trend_val.trend_description_proofpoints}} </span>
+                                                            <app-v3-read-more *ngIf="key_trend_val.trend_description_proofpoints.length > 200" [text]="key_trend_val.trend_description_proofpoints" [maxLength]="200"></app-v3-read-more>
+                                                        </p>
                                                         <div class="listing" style="display: inline-flex;">
                                                             <ng-container *ngFor="let kt_val of key_trend_val.technology">
                                                                 <ng-container *ngIf="get_tech_img(kt_val, 'Technology'); else showTechName">
@@ -394,67 +377,7 @@
                                                 </ng-container>
                                             </div>
                                         </div>
-                                    </ng-container>
-                                    <!-- <div class="column padd-zero bg-2">
-                                        <div class="support-function-inn">
-                                            <div class="title-main">
-                                                <h5>Trend 2: Heading</h5>
-                                                <a href="#" class="btn">know more</a>
-                                            </div>
-                                            <div class="content">
-                                                <p><b>Sub-stage:</b> (Optional)</p>
-                                                <p>Themes/Objectives:</p>
-                                                <p>Description of the trend with proof points</p>
-                                                <div class="listing">
-                                                    <a href="#" class="theme-2"><img src="assets/industry-wall/images/key-challenges/2.png" alt=""></a>
-                                                    <a href="#" class="theme-2"><img src="assets/industry-wall/images/key-challenges/3.png" alt=""></a>
-                                                </div>
-                                            </div>
-                                            <div class="title-main">
-                                                <h5>Trend 3: Heading</h5>
-                                                <a href="#" class="btn">know more</a>
-                                            </div>
-                                            <div class="content">
-                                                <p><b>Sub-stage:</b> (Optional)</p>
-                                                <p>Themes/Objectives:</p>
-                                                <p>Description of the trend with proof points</p>
-                                                <div class="listing">
-                                                    <a href="#" class="theme-2"><img src="assets/industry-wall/images/key-challenges/2.png" alt=""></a>
-                                                    <a href="#" class="theme-2"><img src="assets/industry-wall/images/key-challenges/3.png" alt=""></a>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="column padd-zero bg-1">
-                                        <div class="support-function-inn">
-                                            <div class="title-main">
-                                                <h5>Trend 4: Heading</h5>
-                                                <a href="#" class="btn">know more</a>
-                                            </div>
-                                            <div class="content">
-                                                <p><b>Sub-stage:</b> (Optional)</p>
-                                                <p>Themes/Objectives:</p>
-                                                <p>Description of the trend with proof points</p>
-                                                <div class="listing">
-                                                    <a href="#" class="theme-3"><img src="assets/industry-wall/images/key-challenges/2.png" alt=""></a>
-                                                    <a href="#" class="theme-3"><img src="assets/industry-wall/images/key-challenges/3.png" alt=""></a>
-                                                </div>
-                                            </div>
-                                            <div class="title-main">
-                                                <h5>Trend 5: Heading</h5>
-                                                <a href="#" class="btn">know more</a>
-                                            </div>
-                                            <div class="content">
-                                                <p><b>Sub-stage:</b> (Optional)</p>
-                                                <p>Themes/Objectives:</p>
-                                                <p>Description of the trend with proof points</p>
-                                                <div class="listing">
-                                                    <a href="#" class="theme-3"><img src="assets/industry-wall/images/key-challenges/2.png" alt=""></a>
-                                                    <a href="#" class="theme-3"><img src="assets/industry-wall/images/key-challenges/3.png" alt=""></a>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div> -->
+                                    </ng-container>                                    
                                 </div>
                             </ng-container>
                         </div>
@@ -529,7 +452,7 @@
                         <div class="support-function">
                             <div class="ui grid">
                                 <div class="sixteen wide column">
-                                    <h2 class="sec-title">Key External Stackholders/support Functions</h2>
+                                    <h2 class="sec-title">Initiatives</h2>
                                 </div>
                             </div>
                             <ng-container *ngIf="industry_initiative_data.length">
@@ -537,19 +460,30 @@
                                     <ng-container  *ngFor="let key_init_val of industry_initiative_data; let o_index = index;let o_last = last;let o_dd = odd;let e_ven = even">
                                         <div class="column padd-zero" [class.bg-1]="o_dd" [class.bg-2]="e_ven">
                                             <div class="support-function-inn">
-                                                <ng-container  *ngFor="let init_trend_val of key_init_val.trends; let o_index = index;let o_last = last;">
+                                                <ng-container  *ngFor="let init_trend_val of key_init_val.initiatives; let o_index = index;let o_last = last;">
                                                     <div class="content">
                                                         <div class="title-main" style="justify-content: normal;">
                                                             <div class="img-main" *ngIf="get_tech_img(init_trend_val.trend_header, 'Trend')" style="padding: 0px;margin-right: 1rem;">
                                                                 <img [src]="get_tech_img(init_trend_val.trend_header, 'Trend')" alt="" style="width: 3rem;">
                                                             </div>
-                                                            <h4 style="margin-top: 0px;">{{init_trend_val.trend_header}}</h4>
+                                                            <h4 style="margin-top: 0px;" *ngIf="init_trend_val.trend_header">{{init_trend_val.trend_header}}</h4>
                                                         </div>
-                                                        <p>{{init_trend_val.trend_description_proofpoints}}</p>
-                                                        <div class="listing" style="display: inline-flex;">
+                                                        <p>
+                                                            <span *ngIf="init_trend_val.description_1.length <= 200">{{init_trend_val.description_1}} </span>
+                                                            <app-v3-read-more *ngIf="init_trend_val.description_1.length > 200" [text]="init_trend_val.description_1" [maxLength]="200"></app-v3-read-more>
+                                                        </p>
+                                                        <div class="img-main" *ngIf="init_trend_val.company_logo">
+                                                            <div class="search-top-section w-100 pull-left search-common-padd">
+                                                                <div class="pull-left search-company-logo">
+                                                                    <img [src]="init_trend_val.company_logo" alt="{{init_trend_val.example_company}}" suiPopup [popupText]="init_trend_val.example_company" class="w-100 d-inline-block">
+                                                                </div>
+                                                                <h4 style="margin-top: 1.5rem;float: left;margin-left: 1rem;" *ngIf="init_trend_val.example_company">{{init_trend_val.example_company}}</h4>
+                                                            </div>
+                                                        </div>
+                                                        <!-- <div class="listing" style="display: inline-flex; ">
                                                             <ng-container *ngFor="let t_val of init_trend_val.technology">
                                                                 <ng-container *ngIf="get_tech_img(t_val, 'Technology'); else showTechName">
-                                                                    <div class="theme-1" style="width: 3rem;border-radius: 50%;height: auto; margin-right: 5px;"  suiPopup [popupText]="t_val">
+                                                                    <div class="theme-1" style="width: 3rem;border-radius: 50%;height: auto; margin-right: 5px;" suiPopup [popupText]="t_val">
                                                                         <img [src]="get_tech_img(t_val,'Technology')" alt=""  style="width: 3rem;" />
                                                                     </div>
                                                                 </ng-container>
@@ -557,7 +491,7 @@
                                                                     {{t_val}}
                                                                 </ng-template>
                                                             </ng-container>
-                                                        </div>
+                                                        </div> -->
                                                     </div>
                                                 </ng-container>
                                             </div>

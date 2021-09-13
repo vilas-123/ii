@@ -109,45 +109,45 @@ export class ValueChainOfIndustryComponent implements OnInit {
   key_technology_data:any = [];
   industry_initiative_data:any = [];
   stagesImages:any = {
-    'Research_&_Development': 'assets/industry-wall/images/stages/Research_and_Development.png',
-    'Manufacturing_&_Supply_Chain': 'assets/industry-wall/images/stages/Manufacturing_and_Supply_Chain.png',
-    'Marketing_and_Sales': 'assets/industry-wall/images/stages/Sales_and_Marketing.png',
-    'After_Sales_Services': 'assets/industry-wall/images/stages/After_Sales_Services.png',
-    'Inbound_Logistics': 'assets/industry-wall/images/stages/Inbound_Logistics_icon.png',
-    'Manufacturing_Operations': 'assets/industry-wall/images/stages/Manufacturing_Operations_icon.png',
-    'Distribution_and_Outbound_Logistics': 'assets/industry-wall/images/stages/Distribution_and_Outbound_Logistics_icon.png'
+    'research_&_development': 'assets/industry-wall/images/stages/Research_and_Development.png',
+    'manufacturing_&_supply_chain': 'assets/industry-wall/images/stages/Manufacturing_and_Supply_Chain.png',
+    'marketing_and_sales': 'assets/industry-wall/images/stages/Sales_and_Marketing.png',
+    'after_sales_services': 'assets/industry-wall/images/stages/After_Sales_Services.png',
+    'inbound_logistics': 'assets/industry-wall/images/stages/Inbound_Logistics_icon.png',
+    'manufacturing_operations': 'assets/industry-wall/images/stages/Manufacturing_Operations_icon.png',
+    'distribution_and_outbound_logistics': 'assets/industry-wall/images/stages/Distribution_and_Outbound_Logistics_icon.png'
   }
   challenges_img:any = {
-    'Rising_Cost_of_R&D': 'assets/industry-wall/images/key-challenges/Rising_Cost_of_R&D.png',
-    'Decline_in_Automobile_Sales': 'assets/industry-wall/images/key-challenges/Decline_in_Automobile_Sales.png',
-    'Semiconductor_Shortage': 'assets/industry-wall/images/key-challenges/Semiconductor_Shortage.png',
-    'Outdated_Distribution_Models': 'assets/industry-wall/images/key-challenges/Outdated_Distribution_Models.png',
-    'Increased_Dependence_on_Chinese_Suppliers': 'assets/industry-wall/images/key-challenges/Increased_Dependence_on_Chinese_Suppliers.png',
-    'Decentralized_IT_systems': 'assets/industry-wall/images/key-challenges/Decentralized_IT_systems.png',
-    'Supply_Chain_Challenges_due_to_Brexit': 'assets/industry-wall/images/key-challenges/Supply_Chain_Challenges_due_to_Brexit.png',
-    'Machine_Downtime': 'assets/industry-wall/images/key-challenges/Machine_Downtime.png',
+    'rising_cost_of_r&d_1': 'assets/industry-wall/images/key-challenges/Rising_Cost_of_R&D.png',
+    'decline_in_automobile_sales_1': 'assets/industry-wall/images/key-challenges/Decline_in_Automobile_Sales.png',
+    'semiconductor_shortage_1': 'assets/industry-wall/images/key-challenges/Semiconductor_Shortage.png',
+    'outdated_distribution_models_1': 'assets/industry-wall/images/key-challenges/Outdated_Distribution_Models.png',
+    'increased_dependence_on_chinese_suppliers_1': 'assets/industry-wall/images/key-challenges/Increased_Dependence_on_Chinese_Suppliers.png',
+    'decentralized_it_systems_1': 'assets/industry-wall/images/key-challenges/Decentralized_IT_systems.png',
+    'supply_chain_challenges_due_to_brexit_1': 'assets/industry-wall/images/key-challenges/Supply_Chain_Challenges_due_to_Brexit.png',
+    'machine_downtime_1': 'assets/industry-wall/images/key-challenges/Machine_Downtime.png',
 
-    'Rising_Cost_of_R&D_1': 'assets/industry-wall/images/key-challenges/Rising_Cost_of_R&D_1.png',
-    'Decline_in_Automobile_Sales_1': 'assets/industry-wall/images/key-challenges/Decline_in_Automobile_Sales_1.png',
-    'Semiconductor_Shortage_1': 'assets/industry-wall/images/key-challenges/Semiconductor_Shortage_1.png',
-    'Outdated_Distribution_Models_1': 'assets/industry-wall/images/key-challenges/Outdated_Distribution_Models_1.png',
-    'Increased_Dependence_on_Chinese_Suppliers_1': 'assets/industry-wall/images/key-challenges/Increased_Dependence_on_Chinese_Suppliers_1.png',
-    'Decentralized_IT_systems_1': 'assets/industry-wall/images/key-challenges/Decentralized_IT_systems_1.png',
-    'Supply_Chain_Challenges_due_to_Brexit_1': 'assets/industry-wall/images/key-challenges/Supply_Chain_Challenges_due_to_Brexit_1.png',
-    'Machine_Downtime_1': 'assets/industry-wall/images/key-challenges/Machine_Downtime_1.png',
+    'rising_cost_of_r&d': 'assets/industry-wall/images/key-challenges/Rising_Cost_of_R&D_1.png',
+    'decline_in_automobile_sales': 'assets/industry-wall/images/key-challenges/Decline_in_Automobile_Sales_1.png',
+    'semiconductor_shortage': 'assets/industry-wall/images/key-challenges/Semiconductor_Shortage_1.png',
+    'outdated_distribution_models': 'assets/industry-wall/images/key-challenges/Outdated_Distribution_Models_1.png',
+    'increased_dependence_on_chinese_suppliers': 'assets/industry-wall/images/key-challenges/Increased_Dependence_on_Chinese_Suppliers_1.png',
+    'decentralized_it_systems': 'assets/industry-wall/images/key-challenges/Decentralized_IT_systems_1.png',
+    'supply_chain_challenges_due_to_brexit': 'assets/industry-wall/images/key-challenges/Supply_Chain_Challenges_due_to_Brexit_1.png',
+    'machine_downtime': 'assets/industry-wall/images/key-challenges/Machine_Downtime_1.png',
   }
   priority_img:any = {
-    'Increasing_Collaboration_to_Drive_Product_Innovation': 'assets/industry-wall/images/priorities/Increasing_Collaboration_to_Drive_Product_Innovation.png',
-    'Building_Resilient_and_Transparent_Supply_Chains': 'assets/industry-wall/images/priorities/Building_Resilient_and_Transparent_Supply_Chains.png',
-    'Developing_Cost_Effective_R&D_Operations': 'assets/industry-wall/images/priorities/Developing_Cost_Effective_R&D_Operations.png',
-    'Enabling_an_Omni-Channel_Customer_Experience': 'assets/industry-wall/images/priorities/Enabling_an_Omni-Channel_Customer_Experience.png',
-    'Outdated_Distribution_Models': 'assets/industry-wall/images/priorities/Outdated_Distribution_Models.png',
+    'increasing_collaboration_to_drive_product_innovation': 'assets/industry-wall/images/priorities/Increasing_Collaboration_to_Drive_Product_Innovation.png',
+    'building_resilient_and_transparent_supply_chains': 'assets/industry-wall/images/priorities/Building_Resilient_and_Transparent_Supply_Chains.png',
+    'developing_cost_effective_r&d_operations': 'assets/industry-wall/images/priorities/Developing_Cost_Effective_R&D_Operations.png',
+    'enabling_an_omni_channel_customer_experience': 'assets/industry-wall/images/priorities/Enabling_an_Omni-Channel_Customer_Experience.png',
+    'outdated_distribution_models': 'assets/industry-wall/images/priorities/Outdated_Distribution_Models.png',
 
-    'Increasing_Collaboration_to_Drive_Product_Innovation_1': 'assets/industry-wall/images/priorities/Increasing_Collaboration_to_Drive_Product_Innovation_1.png',
-    'Building_Resilient_and_Transparent_Supply_Chains_1': 'assets/industry-wall/images/priorities/Building_Resilient_and_Transparent_Supply_Chains_1.png',
-    'Developing_Cost_Effective_R&D_Operations_1': 'assets/industry-wall/images/priorities/Developing_Cost_Effective_R&D_Operations_1.png',
-    'Enabling_an_Omni-Channel_Customer_Experience_1': 'assets/industry-wall/images/priorities/Enabling_an_Omni-Channel_Customer_Experience_1.png',
-    'Outdated_Distribution_Models_1': 'assets/industry-wall/images/priorities/Outdated_Distribution_Models_1.png'
+    'increasing_collaboration_to_drive_product_innovation_1': 'assets/industry-wall/images/priorities/Increasing_Collaboration_to_Drive_Product_Innovation_1.png',
+    'building_resilient_and_transparent_supply_chains_1': 'assets/industry-wall/images/priorities/Building_Resilient_and_Transparent_Supply_Chains_1.png',
+    'developing_cost_effective_r&d_operations_1': 'assets/industry-wall/images/priorities/Developing_Cost_Effective_R&D_Operations_1.png',
+    'enabling_an_omni_channel_customer_experience_1': 'assets/industry-wall/images/priorities/Enabling_an_Omni-Channel_Customer_Experience_1.png',
+    'outdated_distribution_models_1': 'assets/industry-wall/images/priorities/Outdated_Distribution_Models_1.png'
   }
   tech_img:any = {
     'a2p_messaging': 'assets/industry-wall/images/technologies/A2P_Messaging.png',
@@ -325,7 +325,8 @@ export class ValueChainOfIndustryComponent implements OnInit {
   get_stage_img(name)
   {
     var img_name = name.trim();
-    img_name = img_name.replace(/ /g,"_");
+    img_name = img_name.split('/').join('_').toLowerCase();
+    img_name = img_name.replace(/ /g,"_").replace('-',"_");
     if(this.stagesImages[img_name]){
       return this.stagesImages[img_name];
     }else{
@@ -336,7 +337,8 @@ export class ValueChainOfIndustryComponent implements OnInit {
   get_challenges_img(name)
   {
     var img_name = name.trim();
-    img_name = img_name.replace(/ /g,"_");
+    img_name = img_name.split('/').join('_').toLowerCase();
+    img_name = img_name.replace(/ /g,"_").replace('-',"_");
     if(this.challenges_img[img_name]){
       return this.challenges_img[img_name];
     }else{
@@ -348,7 +350,8 @@ export class ValueChainOfIndustryComponent implements OnInit {
   get_priority_img(name)
   {
     var img_name = name.trim();
-    img_name = img_name.replace(/ /g,"_");
+    img_name = img_name.split('/').join('_').toLowerCase();
+    img_name = img_name.replace(/ /g,"_").replace('-',"_");
     if(this.priority_img[img_name]){
       return this.priority_img[img_name];
     }else{
@@ -357,21 +360,25 @@ export class ValueChainOfIndustryComponent implements OnInit {
   }
   get_tech_img(name, type)
   {
-    var img_name = name.trim();
-    img_name = img_name.split('/').join('_').toLowerCase();
-    img_name = img_name.replace(/ /g,"_").replace('-',"_");
-    if(type == 'Technology'){
-      if(this.tech_img[img_name]){
-        return this.tech_img[img_name];
-      }else{
-        return false;
+    if(name){
+      var img_name = name.trim();
+      img_name = img_name.split('/').join('_').toLowerCase();
+      img_name = img_name.replace(/ /g,"_").replace('-',"_");
+      if(type == 'Technology'){
+        if(this.tech_img[img_name]){
+          return this.tech_img[img_name];
+        }else{
+          return false;
+        }
+      }else if(type == 'Trend'){
+        if(this.trend_img[img_name]){
+          return this.trend_img[img_name];
+        }else{
+          return false;
+        }
       }
-    }else if(type == 'Trend'){
-      if(this.trend_img[img_name]){
-        return this.trend_img[img_name];
-      }else{
-        return false;
-      }
+    }else{
+      return false;
     }
   }
 }

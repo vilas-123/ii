@@ -195,7 +195,7 @@ export class ValueChainOfIndustryComponent implements OnInit {
     'virtual_design_and_testing': 'assets/industry-wall/images/trends/Virtual_Design_and_Testing.png',
     'virtual_show_rooms_&_test_drives': 'assets/industry-wall/images/trends/Virtual_Show_Rooms_&_Test_Drives.png',
   }
-  
+  default_company_logo:any = 'assets/images/company-icon.png';
   constructor(
     public industryWallService:IndustryWallService,
     public common: CommonServiceService,
@@ -380,5 +380,11 @@ export class ValueChainOfIndustryComponent implements OnInit {
     }else{
       return false;
     }
+  }
+  onImgError(event) { 
+    event.target.src = this.default_company_logo;
+  }
+  openCompanyLogoLink(url){
+    window.open(url, '_blank');
   }
 }

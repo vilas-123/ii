@@ -222,7 +222,10 @@
                                                             <div class="img-main" *ngIf="get_challenges_img(key_ch_val.challenge_header)" style="padding: 0px;margin-right: 1rem;">
                                                                 <img [src]="get_challenges_img(key_ch_val.challenge_header)" alt="" style="width: 3rem;">
                                                             </div>
-                                                            <h4 style="margin-top: 0px;">{{key_ch_val.challenge_header}}</h4>
+                                                            <h4 style="margin-top: 0px;">
+                                                                suiPopup [popupText]="key_ch_val.challenge_header" >
+                                                                {{ (key_ch_val.challenge_header.length > 35)? (key_ch_val.challenge_header | slice:0:35)+'...':(key_ch_val.challenge_header) }}
+                                                            </h4>
                                                         </div>
                                                         <p>
                                                             <span *ngIf="key_ch_val.challenge_description_proofpoints.length <= 200">{{key_ch_val.challenge_description_proofpoints}} </span>
@@ -354,7 +357,10 @@
                                                             <div class="img-main" *ngIf="get_tech_img(key_trend_val.trend_header, 'Trend')" style="padding: 0px;margin-right: 1rem;">
                                                                 <img [src]="get_tech_img(key_trend_val.trend_header, 'Trend')" alt="" style="width: 3rem;">
                                                             </div>
-                                                            <h4 style="margin-top: 0px;">{{key_trend_val.trend_header}}</h4>
+                                                            <h4 style="margin-top: 0px;">
+                                                                suiPopup [popupText]="key_trend_val.trend_header" >
+                                                                {{ (key_trend_val.trend_header.length > 35)? (key_trend_val.trend_header | slice:0:35)+'...':(key_trend_val.trend_header) }}
+                                                            </h4>
                                                         </div>
                                                         <!-- <p><b>{{key_trend_val.tatacomm_transformation_theme}}</b></p> -->
                                                         <p>
@@ -466,18 +472,20 @@
                                                             <div class="img-main" *ngIf="get_tech_img(init_trend_val.trend_header, 'Trend')" style="padding: 0px;margin-right: 1rem;">
                                                                 <img [src]="get_tech_img(init_trend_val.trend_header, 'Trend')" alt="" style="width: 3rem;">
                                                             </div>
-                                                            <h4 style="margin-top: 0px;" *ngIf="init_trend_val.trend_header">{{init_trend_val.trend_header}}</h4>
+                                                            <h4 style="margin-top: 0px;" *ngIf="init_trend_val.trend_header" suiPopup [popupText]="init_trend_val.trend_header" >
+                                                                {{ (init_trend_val.trend_header.length > 35)? (init_trend_val.trend_header | slice:0:35)+'...':(init_trend_val.trend_header) }}
+                                                            </h4>
                                                         </div>
                                                         <p>
                                                             <span *ngIf="init_trend_val.description_1.length <= 200">{{init_trend_val.description_1}} </span>
                                                             <app-v3-read-more *ngIf="init_trend_val.description_1.length > 200" [text]="init_trend_val.description_1" [maxLength]="200"></app-v3-read-more>
                                                         </p>
-                                                        <div class="img-main" *ngIf="init_trend_val.company_logo">
-                                                            <div class="search-top-section w-100 pull-left search-common-padd">
+                                                        <div class="img-main h-100 pointer" *ngIf="init_trend_val.company_logo" (click)="openCompanyLogoLink(init_trend_val.asmi_link_website_link)">
+                                                            <div class="search-top-section w-100 pull-left search-common-padd" style="display: flex;align-items: center;">
                                                                 <div class="pull-left search-company-logo">
-                                                                    <img [src]="init_trend_val.company_logo" alt="{{init_trend_val.example_company}}" suiPopup [popupText]="init_trend_val.example_company" class="w-100 d-inline-block">
+                                                                    <img [src]="init_trend_val.company_logo" alt="{{init_trend_val.example_company}}" (error) ="onImgError($event)" suiPopup [popupText]="init_trend_val.example_company" class="w-100 d-inline-block">
                                                                 </div>
-                                                                <h4 style="margin-top: 1.5rem;float: left;margin-left: 1rem;" *ngIf="init_trend_val.example_company">{{init_trend_val.example_company}}</h4>
+                                                                <h4 style="margin-top: 0rem;margin-left: 1rem;" *ngIf="init_trend_val.example_company">{{init_trend_val.example_company}}</h4>
                                                             </div>
                                                         </div>
                                                         <!-- <div class="listing" style="display: inline-flex; ">
@@ -498,94 +506,7 @@
                                         </div>
                                     </ng-container>
                                 </div>
-                            </ng-container>
-                            <!-- <div class="ui grid three column row doubling stackable md-align-center">
-                                <div class="column padd-zero bg-1">
-                                    <div class="support-function-inn">
-                                        <div class="title-main">
-                                            <h5>Smart Manufacturing</h5>
-                                            <a href="#" class="btn">know more</a>
-                                        </div>
-                                        <div class="content">
-                                            <div class="img-main">
-                                                <img src="assets/industry-wall/images/clients/LOGO1.png" alt="">
-                                            </div>
-                                            <p>Description of how the company is levering the technology</p>
-                                            <div class="img-main">
-                                                <img src="assets/industry-wall/images/clients/LOGO2.png" alt="">
-                                            </div>
-                                            <div class="listing">
-                                                <a href="#" class="theme-1"><img src="assets/industry-wall/images/key-challenges/2.png" alt=""></a>
-                                                <a href="#" class="theme-1"><img src="assets/industry-wall/images/key-challenges/3.png" alt=""></a>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="column padd-zero bg-2">
-                                    <div class="support-function-inn">
-                                        <div class="title-main">
-                                            <h5>Trend 2: Heading</h5>
-                                            <a href="#" class="btn">know more</a>
-                                        </div>
-                                        <div class="content">
-                                            <div class="img-main">
-                                                <img src="assets/industry-wall/images/clients/LOGO3.png" alt="">
-                                            </div>
-                                            <p>Description of how the company is levering the technology</p>
-                                            <div class="listing">
-                                                <a href="#" class="theme-2"><img src="assets/industry-wall/images/key-challenges/2.png" alt=""></a>
-                                                <a href="#" class="theme-2"><img src="assets/industry-wall/images/key-challenges/3.png" alt=""></a>
-                                            </div>
-                                        </div>
-                                        <div class="title-main">
-                                            <h5>Trend 3: Heading</h5>
-                                            <a href="#" class="btn">know more</a>
-                                        </div>
-                                        <div class="content">
-                                            <div class="img-main">
-                                                <img src="assets/industry-wall/images/clients/LOGO1.png" alt="">
-                                            </div>
-                                            <p>Description of how the company is levering the technology</p>
-                                            <div class="listing">
-                                                <a href="#" class="theme-2"><img src="assets/industry-wall/images/key-challenges/2.png" alt=""></a>
-                                                <a href="#" class="theme-2"><img src="assets/industry-wall/images/key-challenges/3.png" alt=""></a>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="column padd-zero bg-1">
-                                    <div class="support-function-inn">
-                                        <div class="title-main">
-                                            <h5>Trend 4: Heading</h5>
-                                            <a href="#" class="btn">know more</a>
-                                        </div>
-                                        <div class="content">
-                                            <div class="img-main">
-                                                <img src="assets/industry-wall/images/clients/LOGO1.png" alt="">
-                                            </div>
-                                            <p>Description of how the company is levering the technology</p>
-                                            <div class="listing">
-                                                <a href="#" class="theme-3"><img src="assets/industry-wall/images/key-challenges/2.png" alt=""></a>
-                                                <a href="#" class="theme-3"><img src="assets/industry-wall/images/key-challenges/3.png" alt=""></a>
-                                            </div>
-                                        </div>
-                                        <div class="title-main">
-                                            <h5>Trend 5: Heading</h5>
-                                            <a href="#" class="btn">know more</a>
-                                        </div>
-                                        <div class="content">
-                                            <div class="img-main">
-                                                <img src="assets/industry-wall/images/clients/LOGO3.png" alt="">
-                                            </div>
-                                            <p>Description of how the company is levering the technology</p>
-                                            <div class="listing">
-                                                <a href="#" class="theme-3"><img src="assets/industry-wall/images/key-challenges/2.png" alt=""></a>
-                                                <a href="#" class="theme-3"><img src="assets/industry-wall/images/key-challenges/3.png" alt=""></a>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div> -->
+                            </ng-container>                            
                         </div>
                     </div>                     
                 </ng-container>

@@ -222,8 +222,7 @@
                                                             <div class="img-main" *ngIf="get_challenges_img(key_ch_val.challenge_header)" style="padding: 0px;margin-right: 1rem;">
                                                                 <img [src]="get_challenges_img(key_ch_val.challenge_header)" alt="" style="width: 3rem;">
                                                             </div>
-                                                            <h4 style="margin-top: 0px;">
-                                                                suiPopup [popupText]="key_ch_val.challenge_header" >
+                                                            <h4 style="margin-top: 0px;" suiPopup [popupText]="key_ch_val.challenge_header">
                                                                 {{ (key_ch_val.challenge_header.length > 35)? (key_ch_val.challenge_header | slice:0:35)+'...':(key_ch_val.challenge_header) }}
                                                             </h4>
                                                         </div>
@@ -357,8 +356,7 @@
                                                             <div class="img-main" *ngIf="get_tech_img(key_trend_val.trend_header, 'Trend')" style="padding: 0px;margin-right: 1rem;">
                                                                 <img [src]="get_tech_img(key_trend_val.trend_header, 'Trend')" alt="" style="width: 3rem;">
                                                             </div>
-                                                            <h4 style="margin-top: 0px;">
-                                                                suiPopup [popupText]="key_trend_val.trend_header" >
+                                                            <h4 style="margin-top: 0px;" suiPopup [popupText]="key_trend_val.trend_header" >
                                                                 {{ (key_trend_val.trend_header.length > 35)? (key_trend_val.trend_header | slice:0:35)+'...':(key_trend_val.trend_header) }}
                                                             </h4>
                                                         </div>

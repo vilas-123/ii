@@ -65,9 +65,9 @@
                                             </div>
                                             <div class="region-substage" *ngIf="overview_val.sub_stage.length">
                                                 <div class="region-substage-content" *ngFor="let sub_overview_val of overview_val.sub_stage; let sub_o_index = index;let sub_o_last = last;"> <!-- ng-step-->
-                                                    <p>
+                                                    <p class="sub_stage_name_with_img">
                                                         <ng-container *ngIf="get_stage_img(sub_overview_val.substage_name)">
-                                                            <img [src]="get_stage_img(sub_overview_val.substage_name)" class="steps-stage-img" style="width: 3rem; float: left;">
+                                                            <img [src]="get_stage_img(sub_overview_val.substage_name)" class="steps-stage-img" style="width: 3rem; float: left;margin-right: 1rem;">
                                                         </ng-container>
                                                         <!-- Substage {{sub_overview_val.substage_number}}: -->
                                                         <span>{{sub_overview_val.substage_name || 'NA'}}</span>
@@ -189,7 +189,7 @@
                                             </div>
                                             <div class="region-substage" *ngIf="key_obj_val.sub_stage.length">
                                                 <div class="region-substage-content" *ngFor="let sub_key_obj_val of key_obj_val.sub_stage; let sub_o_index = index;let sub_o_last = last;"> 
-                                                    <p>
+                                                    <p class="sub_stage_name_with_img">
                                                         <ng-container *ngIf="get_stage_img(sub_key_obj_val.substage_name)">
                                                             <img [src]="get_stage_img(sub_key_obj_val.substage_name)" class="steps-stage-img" style="width: 3rem; float: left;">
                                                         </ng-container>
@@ -322,7 +322,7 @@
                                             <ng-container *ngIf="key_tech_val['sub_stage']">
                                                 <div class="region-substage" *ngIf="key_tech_val?.sub_stage?.length">
                                                     <div class="region-substage-content" *ngFor="let sub_key_tech_val of key_tech_val.sub_stage; let sub_o_index = index;let sub_o_last = last;"> 
-                                                        <p>
+                                                        <p class="sub_stage_name_with_img">
                                                             <ng-container *ngIf="get_stage_img(sub_key_tech_val.substage_name)">
                                                                 <img [src]="get_stage_img(sub_key_tech_val.substage_name)" class="steps-stage-img" style="width: 3rem; float: left;">
                                                             </ng-container>
@@ -436,7 +436,7 @@
                                             <ng-container *ngIf="initiative_val['sub_stage']">
                                                 <div class="region-substage" *ngIf="initiative_val?.sub_stage?.length">
                                                     <div class="region-substage-content" *ngFor="let sub_initiative_val of initiative_val.sub_stage; let sub_o_index = index;let sub_o_last = last;"> 
-                                                        <p>
+                                                        <p class="sub_stage_name_with_img">
                                                             <ng-container *ngIf="get_stage_img(sub_initiative_val.substage_name)">
                                                                 <img [src]="get_stage_img(sub_initiative_val.substage_name)" class="steps-stage-img" style="width: 3rem; float: left;">
                                                             </ng-container>

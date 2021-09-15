@@ -59,3 +59,7 @@
     width: 80%;
     scrollbar-width: thin;
 }
+.sub_stage_name_with_img{
+    display: flex; align-items: center;
+}
+.sub_stage_name_with_img .steps-stage-img{ margin-right: 1rem; }

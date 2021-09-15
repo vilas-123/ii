@@ -115,7 +115,41 @@ export class ValueChainOfIndustryComponent implements OnInit {
     'after_sales_services': 'assets/industry-wall/images/stages/After_Sales_Services.png',
     'inbound_logistics': 'assets/industry-wall/images/stages/Inbound_Logistics_icon.png',
     'manufacturing_operations': 'assets/industry-wall/images/stages/Manufacturing_Operations_icon.png',
-    'distribution_and_outbound_logistics': 'assets/industry-wall/images/stages/Distribution_and_Outbound_Logistics_icon.png'
+    'distribution_and_outbound_logistics': 'assets/industry-wall/images/stages/Distribution_and_Outbound_Logistics_icon.png',
+    
+    //bfsi
+    'front_office': 'assets/industry-wall/images/stages/Front_Office.png',
+    'middle_office': 'assets/industry-wall/images/stages/Middle_Office.png',
+    'back_office': 'assets/industry-wall/images/stages/Back_Office.png',
+    'sales___marketing': 'assets/industry-wall/images/stages/Sales_and_Marketing_1.png',
+    'sales_marketing': 'assets/industry-wall/images/stages/Sales_and_Marketing_1.png',
+    'sales_order_creation': 'assets/industry-wall/images/stages/Sales_order_creation_1.png',
+    'fund_accounting': 'assets/industry-wall/images/stages/Fund_accounting_1.png',
+    'product_design': 'assets/industry-wall/images/stages/Product_Design_1.png',
+    'transaction_&_claim_processing': 'assets/industry-wall/images/stages/Transaction_&_Claim_Processing_1.png',
+    'compliance': 'assets/industry-wall/images/stages/Compliance_1.png',
+    'regulatory_reporting': 'assets/industry-wall/images/stages/Regulatory_reporting_1.png',
+    'customer_service': 'assets/industry-wall/images/stages/Customer_service_1.png',
+    'onboarding_customers': 'assets/industry-wall/images/stages/Onboarding_customers_1.png',
+    'asset_management_service': 'assets/industry-wall/images/stages/Asset_management_service_1.png',
+    'security_setups': 'assets/industry-wall/images/stages/Security_setups_1.png',
+    'investment_control': 'assets/industry-wall/images/stages/Investment_Control_1.png',
+    'risk_management': 'assets/industry-wall/images/stages/Risk_Management_1.png',
+
+    //Manufacturing
+    'm_research_&_development': 'assets/industry-wall/images/stages/M/Research_and_Development.png',
+    'm_supply_chain_&_manufacturing': 'assets/industry-wall/images/stages/M/Supply_Chain_and_Manufacturing.png',
+    'm_marketing_&_sales': 'assets/industry-wall/images/stages/M/Marketing_and_Sales.png',
+    'm_aftermarket_services': 'assets/industry-wall/images/stages/M/Aftermarket_Services.png',
+    'm_customer_feedback': 'assets/industry-wall/images/stages/M/Customer_Feedback.png',
+    'm_design_&_engineering': 'assets/industry-wall/images/stages/M/Design_&_Engineering.png',
+    'm_design_and_engineering': 'assets/industry-wall/images/stages/M/Design_&_Engineering.png',
+    'm_logistics_and_warehousing': 'assets/industry-wall/images/stages/M/Logistics_and_Warehousing.png',
+    'm_production_&_assembly': 'assets/industry-wall/images/stages/M/Production_&_Assembly.png',
+    'm_production_and_assembly': 'assets/industry-wall/images/stages/M/Production_&_Assembly.png',
+    'm_prototype_development_&_testing': 'assets/industry-wall/images/stages/M/Prototype_Development_&_Testing.png',
+    'm_quality_control': 'assets/industry-wall/images/stages/M/Quality_Control.png',
+    
   }
   challenges_img:any = {
     'rising_cost_of_r&d_1': 'assets/industry-wall/images/key-challenges/Rising_Cost_of_R&D.png',
@@ -135,6 +169,34 @@ export class ValueChainOfIndustryComponent implements OnInit {
     'decentralized_it_systems': 'assets/industry-wall/images/key-challenges/Decentralized_IT_systems_1.png',
     'supply_chain_challenges_due_to_brexit': 'assets/industry-wall/images/key-challenges/Supply_Chain_Challenges_due_to_Brexit_1.png',
     'machine_downtime': 'assets/industry-wall/images/key-challenges/Machine_Downtime_1.png',
+    
+    //BFSI
+    'increasing_competition_from_new_entrants': 'assets/industry-wall/images/key-challenges/Increasing_Competition_from_New_Entrants.png',
+    'legacy_core_banking_platforms': 'assets/industry-wall/images/key-challenges/bfsi/Legacy_core_banking_platforms.png',
+    'declining_bank_profitability': 'assets/industry-wall/images/key-challenges/bfsi/Declining_bank_profitability.png',
+    'cultural_and_technological_barrier': 'assets/industry-wall/images/key-challenges/bfsi/Cultural_and_technological_barrier.png',
+    'frequently_changing_regulatory_compliance': 'assets/industry-wall/images/key-challenges/bfsi/Frequently_Changing_Regulatory_Compliance.png',
+    'service_integration_and_infrastructure_challenge': 'assets/industry-wall/images/key-challenges/bfsi/Service_Integration_and_Infrastructure_challenge.png',
+    'slow_adoption_of_technology': 'assets/industry-wall/images/key-challenges/bfsi/Slow_adoption_of_technology.png',
+    'cyber_threats': 'assets/industry-wall/images/key-challenges/bfsi/Cyber_threats.png',
+    'lacking_skilled_workforce': 'assets/industry-wall/images/key-challenges/bfsi/Lacking_skilled_workforce.png',
+    'fragmented_infrastructure_&_data_silos': 'assets/industry-wall/images/key-challenges/bfsi/Fragmented_infrastructure_&_Data_Silos.png',
+
+    //m
+    'complex_interdependencies_in_supply_network': 'assets/industry-wall/images/key-challenges/m/Complex_Interdependencies_in_Supply_Network.png',
+    'complex_interdependecies_in_supply_network': 'assets/industry-wall/images/key-challenges/m/Complex_Interdependencies_in_Supply_Network.png',
+    'decline_of_traditional_retail': 'assets/industry-wall/images/key-challenges/m/Decline_of_Traditional_Retail.png',
+    'increased_cyber_risk': 'assets/industry-wall/images/key-challenges/m/Increased_Cyber_Risk.png',
+    'labor_and_material_shortage': 'assets/industry-wall/images/key-challenges/m/Labor_and_Material_Shortage.png',
+    'machinery_silos': 'assets/industry-wall/images/key-challenges/m/Machinery_Silos.png',
+    'need_for_increased_visibility': 'assets/industry-wall/images/key-challenges/m/Need_for_Increased_Visibility.png',
+    'obstacles_in_digital_transformation': 'assets/industry-wall/images/key-challenges/m/Obstacles_in_Digital_Transformation.png',
+    'obstacles_in_digital_transformation_of_industrial_sales_and_marketing': 'assets/industry-wall/images/key-challenges/m/Obstacles_in_Digital_Transformation.png',    
+    'restarting_production_&_optimizing_logistics': 'assets/industry-wall/images/key-challenges/m/Restarting_production_&_optimizing_logistics.png',
+    'restarting_production_and_optimizing_logistics': 'assets/industry-wall/images/key-challenges/m/Restarting_production_&_optimizing_logistics.png',
+    'revenue_loss_due_to_equipment_failure': 'assets/industry-wall/images/key-challenges/m/Revenue_Loss_Due_to_Equipment_Failure.png',
+    'technology_adoption_in_r&d_practice': 'assets/industry-wall/images/key-challenges/m/Technology_Adoption_in_R&D_practice.png',
+    'unplanned_downtime': 'assets/industry-wall/images/key-challenges/m/Unplanned_Downtime.png',
   }
   priority_img:any = {
     'increasing_collaboration_to_drive_product_innovation': 'assets/industry-wall/images/priorities/Increasing_Collaboration_to_Drive_Product_Innovation.png',
@@ -147,7 +209,29 @@ export class ValueChainOfIndustryComponent implements OnInit {
     'building_resilient_and_transparent_supply_chains_1': 'assets/industry-wall/images/priorities/Building_Resilient_and_Transparent_Supply_Chains_1.png',
     'developing_cost_effective_r&d_operations_1': 'assets/industry-wall/images/priorities/Developing_Cost_Effective_R&D_Operations_1.png',
     'enabling_an_omni_channel_customer_experience_1': 'assets/industry-wall/images/priorities/Enabling_an_Omni-Channel_Customer_Experience_1.png',
-    'outdated_distribution_models_1': 'assets/industry-wall/images/priorities/Outdated_Distribution_Models_1.png'
+    'outdated_distribution_models_1': 'assets/industry-wall/images/priorities/Outdated_Distribution_Models_1.png',
+
+    //BFSI
+    'enabling_omnichannel_customer_experience': 'assets/industry-wall/images/priorities/bfsi/Enabling_Omnichannel_customer_experience.png',
+    'building_simple_and_easy_to_use_customer_interface': 'assets/industry-wall/images/priorities/bfsi/Building_simple_and_easy_to_use_customer_interface.png',
+    'collaborating_with_fintechs_to_drive_digital_maturity': 'assets/industry-wall/images/priorities/bfsi/Collaborating_with_fintechs_to_drive_digital_maturity.png',
+    'enhancing_digital_capabilities': 'assets/industry-wall/images/priorities/bfsi/Enhancing_digital_capabilities.png',
+    'focusing_on_innovation_labs_for_digital_transformation': 'assets/industry-wall/images/priorities/bfsi/Focusing_on_Innovation_Labs_for_digital_transformation.png',
+    'shift_towards_hybrid_working_model_during_pandemic': 'assets/industry-wall/images/priorities/bfsi/Shift_towards_hybrid_working_model_during_Pandemic.png',
+    'enhancing_cybersecurity': 'assets/industry-wall/images/priorities/bfsi/Enhancing_Cybersecurity.png',
+    'customer_retention_through_customer_satisfaction': 'assets/industry-wall/images/priorities/bfsi/Customer_retention_through_customer_satisfaction.png',
+    'reducing_operational_cost_with_automation': 'assets/industry-wall/images/priorities/bfsi/Reducing_operational_cost_with_automation.png',
+
+    //m
+    'covid_19_proof_environment': 'assets/industry-wall/images/priorities/m/COVID_19_Proof_Environment.png',
+    'covid__19_proof_environment': 'assets/industry-wall/images/priorities/m/COVID_19_Proof_Environment.png',
+    'digitally_transforming_operations': 'assets/industry-wall/images/priorities/m/Digitally_Transforming_Operations.png',
+    'employee_safety': 'assets/industry-wall/images/priorities/m/Employee_Safety.png',
+    'localized_production': 'assets/industry-wall/images/priorities/m/Localized_Production.png',
+    'omni_channel_customer_experience': 'assets/industry-wall/images/priorities/m/Omni_Channel_Customer_Experience.png',
+    'resilient_&_transparent_supply_chains': 'assets/industry-wall/images/priorities/m/Resilient_&_Transparent_Supply_Chains.png',
+    'workforce_retention_and_training': 'assets/industry-wall/images/priorities/m/Workforce_retention_and_training.png',
+
   }
   tech_img:any = {
     'a2p_messaging': 'assets/industry-wall/images/technologies/A2P_Messaging.png',
@@ -194,6 +278,37 @@ export class ValueChainOfIndustryComponent implements OnInit {
     'video_based_consultation': 'assets/industry-wall/images/trends/Video_Based_Consultation.png',
     'virtual_design_and_testing': 'assets/industry-wall/images/trends/Virtual_Design_and_Testing.png',
     'virtual_show_rooms_&_test_drives': 'assets/industry-wall/images/trends/Virtual_Show_Rooms_&_Test_Drives.png',
+
+    //bfsi
+    'remote_and_virtual_assistance': 'assets/industry-wall/images/trends/bfsi/Remote_and_Virtual_assistance.png',
+    'process_automation_for_repetitive_and_high_volume_tasks': 'assets/industry-wall/images/trends/bfsi/Process_Automation_for_repetitive_and_high_volume_tasks.png',
+    'chatbots_to_increase_interaction_and_customer_service': 'assets/industry-wall/images/trends/bfsi/Chatbots_to_increase_interaction_and_customer_service.png',
+    'communications_across_channels_to_attain_scalability': 'assets/industry-wall/images/trends/bfsi/Communications_across_channels_to_attain_scalability.png',
+    'unified_communication_across_channels': 'assets/industry-wall/images/trends/bfsi/Communications_across_channels_to_attain_scalability.png',
+    'mobile_app_experience': 'assets/industry-wall/images/trends/bfsi/Mobile_app_experience.png',
+    'neo_banking_digital_banking': 'assets/industry-wall/images/trends/bfsi/Neo_banking_Digital_banking.png',
+    'personalized_experience': 'assets/industry-wall/images/trends/bfsi/Personalized_Experience.png',
+    'contactless_payments': 'assets/industry-wall/images/trends/bfsi/Remote_and_Virtual_assistance.png',    
+    'open_banking': 'assets/industry-wall/images/trends/bfsi/Open_banking.png',
+    'omnichannel_strategy': 'assets/industry-wall/images/trends/bfsi/Omnichannel_strategy.png',
+    'expanding_network_and_it_infrastructure': 'assets/industry-wall/images/trends/bfsi/Expanding_network_and_IT_infrastructure.png',
+    'teller_kiosk_for_virtual_assistance': 'assets/industry-wall/images/trends/bfsi/Teller_kiosk_for_virtual_assistance.png',
+    'improved_transactions_and_security': 'assets/industry-wall/images/trends/bfsi/Improved_transactions_and_security.png',
+
+    //m
+    'm_advanced_process_automation': 'assets/industry-wall/images/trends/m/Advanced_Process_Automation.png',
+    'm_automation_&_robotics': 'assets/industry-wall/images/trends/m/Automation_&_Robotics.png',
+    'm_chatbot_on_websites': 'assets/industry-wall/images/trends/m/Chatbot_on_Websites.png',
+    'm_industry_4.0': 'assets/industry-wall/images/trends/m/Industry_4.0.png',
+    'm_livestreaming_on_social_media_platforms': 'assets/industry-wall/images/trends/m/Livestreaming_on_Social_Media_Platforms.png',
+    'm_predictive_maintenance': 'assets/industry-wall/images/trends/m/Predictive_Maintenance.png',
+    'm_prototype_development': 'assets/industry-wall/images/trends/m/Prototype_Development.png',
+    'm_remote_assistance': 'assets/industry-wall/images/trends/m/Remote_Assistance.png',
+    'm_remote_monitoring_&_operations': 'assets/industry-wall/images/trends/m/Remote_Monitoring_&_Operations.png',
+    'm_supply_chain_transparency': 'assets/industry-wall/images/trends/m/Supply_Chain_Transparency.png',
+    'm_transition_to_cloud': 'assets/industry-wall/images/trends/m/Transition_to_Cloud.png',
+    'm_understanding_customer_preferences': 'assets/industry-wall/images/trends/m/Understanding_Customer_Preferences.png',
+    'm_virtual_reality_headsets': 'assets/industry-wall/images/trends/m/Virtual_Reality_Headsets.png',    
   }
   default_company_logo:any = 'assets/images/company-icon.png';
   constructor(
@@ -214,13 +329,15 @@ export class ValueChainOfIndustryComponent implements OnInit {
     this.onInitCall();
    }
 
-  // ngOnChanges(changes: SimpleChange){
-  //   const currentValue = changes['industrySectionName']['currentValue'];
-  //   const previousValue = changes['industrySectionName']['previousValue'];
-  //   if (currentValue == 'industry_value_chain'){
-  //     this.onInitCall();    
-  //   }
-  // }
+  ngOnChanges(changes: SimpleChange){
+    if (changes.hasOwnProperty('topFilterValueChange')){
+      const currentValue_topFilterValueChange = changes['topFilterValueChange']['currentValue'];
+      if(currentValue_topFilterValueChange){
+        this.showLoader = true;
+        this.onInitCall();  
+      }
+    }    
+  }
   onInitCall(){
     console.log('value chain first call-----');
     this.setvalueChainCall();
@@ -291,7 +408,7 @@ export class ValueChainOfIndustryComponent implements OnInit {
             'filter_name' : elev.filter_name,
             'top_filter' : false,
             'widget_filter' : false,
-            'widget_name' : 'Valuechain_input',
+            'widget_name' : this.widget_name,
             'sub_widget_filter' : true,
             'sub_widget_name' : w_name,
             'filter_values':this.selectedWidgetFilters[k]
@@ -325,23 +442,28 @@ export class ValueChainOfIndustryComponent implements OnInit {
   get_stage_img(name)
   {
     var img_name = name.trim();
-    img_name = img_name.split('/').join('_').toLowerCase();
+    img_name = img_name.split('/').join('_').toLowerCase(); 
     img_name = img_name.replace(/ /g,"_").replace('-',"_");
+    if(this.industryWallService.iw_top_selected_filter[0] == 'Manufacturing'){
+      img_name = 'm_' + img_name;
+    }
     if(this.stagesImages[img_name]){
       return this.stagesImages[img_name];
     }else{
+      // console.log(img_name);
       return this.stagesImages['Research_&_Development'];
       // return false;
     }
   }
   get_challenges_img(name)
   {
-    var img_name = name.trim();
+    var img_name = name.trim().replace(/^\s+|\s+$|\s+(?=\s)/g, "");
     img_name = img_name.split('/').join('_').toLowerCase();
     img_name = img_name.replace(/ /g,"_").replace('-',"_");
     if(this.challenges_img[img_name]){
       return this.challenges_img[img_name];
     }else{
+      console.log(img_name);
       // return this.challenges_img[0];
       return false;
     }
@@ -349,12 +471,13 @@ export class ValueChainOfIndustryComponent implements OnInit {
   }
   get_priority_img(name)
   {
-    var img_name = name.trim();
+    var img_name = name.trim().replace(/^\s+|\s+$|\s+(?=\s)/g, "");
     img_name = img_name.split('/').join('_').toLowerCase();
     img_name = img_name.replace(/ /g,"_").replace('-',"_");
     if(this.priority_img[img_name]){
       return this.priority_img[img_name];
     }else{
+      // console.log(img_name);
       return false;
     }    
   }
@@ -371,9 +494,13 @@ export class ValueChainOfIndustryComponent implements OnInit {
           return false;
         }
       }else if(type == 'Trend'){
+        if(this.industryWallService.iw_top_selected_filter[0] == 'Manufacturing'){
+          img_name = 'm_' + img_name;
+        }
         if(this.trend_img[img_name]){
           return this.trend_img[img_name];
         }else{
+          console.log(img_name);
           return false;
         }
       }

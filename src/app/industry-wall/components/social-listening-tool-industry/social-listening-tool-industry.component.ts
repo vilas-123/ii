@@ -20,6 +20,38 @@ export class SocialListeningToolIndustryComponent implements OnInit {
   maxValue: number = 10;
   showDateRange: boolean = false;
   showDateRangeSubmitBtn: boolean = false;
+  tweets_data:any = [];
+  tweets_count:any = 0;
+  tweets_offset:any = 0;
+  themes_expand:boolean = false;
+  widgetNameArr:any = [];
+  showLoader:boolean = true;
+  selectedWidgetTabIndex:number = 0;
+  widget_name = 'Twitter';
+  sub_widget_name = '';
+
+  showTwitterLoader = false;
+  offset= 0;
+  recordLimit = 5;
+  totalCount = 100;
+  isScroll:boolean =  true;
+  stopScroll: boolean;
+  tweets_call:boolean =  false;
+  themes_data:any = [];
+
+  themeExpandCollapse:boolean;
+  multipleThemeCategory:boolean = true; //true;
+  showThemesLoader:boolean =  true;
+  themeCategoryToggleOptions: Array<String> = ["Technology", "Business", "Testimony"];
+  themeObjectiveToggleOptions: Array<String> = ["Awareness", "Consideration", "Decision"];
+  selectedValueThemeCategory:any;
+  selectedValueThemeObjective : String[];
+  lobItemTheme1:any = {};  lobItemTheme2:any = {};  lobItemTheme3:any = {};
+  themeGraphCaption1:any; themeGraphCaption2:any; themeGraphCaption3:any;
+  themesSubFilter = {};
+  TAExpandCollapse: boolean = false;
+  setExpand:boolean =  true;
+
   constructor(
     public industryWallService: IndustryWallService,
     public common : CommonServiceService, 
@@ -35,6 +67,40 @@ export class SocialListeningToolIndustryComponent implements OnInit {
     }];
     console.log('on init socail listening tool');
     this.setInitialCall();
+    this.getSLTSubscription = this.industryWallService.responseForAsmiIndustryWallFromDevtoUI().subscribe(
+      (msg: any)  => {
+        this.showLoader = false;
+        this.showTwitterLoader = false;
+        console.log("social listening tool response==>", msg);
+        if(!this.common.isEmpty(msg)){
+          if(!this.common.isEmpty(msg.widgets_data)){
+            var socail_listening_data =  (msg.widgets_data[0]) ? msg.widgets_data[0] : [];
+            if(socail_listening_data['widget_name'] == 'Twitter')
+            {
+              this.widgetNameArr = socail_listening_data['sub_widget_names_datapresent']
+              if(!this.common.isEmpty(msg.widgets_data[0].widget_data.hasOwnProperty('tweets_data'))){
+                this.tweets_data = msg.widgets_data[0].widget_data.tweets_data.data;
+                this.tweets_count = msg.widgets_data[0].widget_data.tweets_data.count;
+                this.tweets_call = false;
+                // this.socialListeningData = msg.widgets_data[0].widget_data;                
+              }
+              if(!this.common.isEmpty(msg.widgets_data[0].widget_data.hasOwnProperty('themes_data'))){
+                this.themes_data = msg.widgets_data[0].widget_data.themes_data.data;
+                this.themeExpandCollapse = msg.widgets_data[0].widget_data.themes_data.themes_expand; 
+                if(msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.themes) {
+                  this.selectedValueThemeCategory = msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.themes;
+                } 
+                if(msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.objectives) {
+                  this.selectedValueThemeObjective = msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.objectives;
+                } 
+              }
+              if(!this.common.isEmpty(msg.widgets_data[0].filters)){
+                this.widgetFilter = msg.widgets_data[0].filters;
+              }
+            }
+          }
+        }         
+      });
   }
   ngOnChanges(changes: SimpleChange){
     if (changes.hasOwnProperty('topFilterValueChange')){
@@ -49,34 +115,19 @@ export class SocialListeningToolIndustryComponent implements OnInit {
   setInitialCall(){
     let sendData = {
       'job_type':'widget_data_request',
-      'widget_name':'Social-Listening-Tool',
-      'sub_widget_name':'',
-      'filters' : this.reqWidgetFilters
+      'widget_name': this.widget_name, //'Social-Listening-Tool',
+      'sub_widget_name':this.sub_widget_name,
+      'filters' : this.reqWidgetFilters,
+      'tweets_offset':this.offset,
+      'themes_expand': this.themes_expand,
+      'tweets_call':this.tweets_call,
+      'themes_sub_filter':this.themesSubFilter
     };
     
     this.industryWallService.requestForAsmiIndustryWallFromUItoDev(sendData);
-    if(this.getSLTSubscription){
-      this.getSLTSubscription.unsubscribe();
-    }
-    this.getSLTSubscription = this.industryWallService.responseForAsmiIndustryWallFromDevtoUI().subscribe(
-      (msg: any)  => {
-        console.log("social listening tool response==>", msg);
-        if(!this.common.isEmpty(msg)){
-          if(!this.common.isEmpty(msg.widgets_data)){
-            if(msg.widgets_data[0]['widget_name'] == 'Social-Listening-Tool')
-            {
-              if(!this.common.isEmpty(msg.widgets_data[0].widget_data)){
-                this.socialListeningData = msg.widgets_data[0].widget_data;                
-              }
-              if(!this.common.isEmpty(msg.widgets_data[0].filters)){
-                this.widgetFilter = msg.widgets_data[0].filters;
-              }
-            }
-          }
-        }         
-      });
+    
   }
-  onChangedWidgetFilterValue(event, slt_wideget_filter_v, f_i){
+  onChangedWidgetFilterValue(event, slt_wideget_filter_v, f_i, w_name){
     console.log('fffffffffffffffff'+f_i,event);
     if(event){
       this.selectedWidgetFilters[f_i] = event;
@@ -93,9 +144,10 @@ export class SocialListeningToolIndustryComponent implements OnInit {
           var tmp = {
             'filter_name' : elev.filter_name,
             'top_filter' : false,
-            'widget_filter' : true,
-            'widget_name' : 'Social-Listening-Tool',
-            'sub_widget_filter' : false,
+            'widget_filter' : false,
+            'widget_name' : this.widget_name,
+            'sub_widget_filter' : true,
+            'sub_widget_name' : w_name,
             'filter_values':this.selectedWidgetFilters[k]
           };
           this.reqWidgetFilters.push(tmp);
@@ -103,11 +155,147 @@ export class SocialListeningToolIndustryComponent implements OnInit {
       });
       this.setInitialCall();
     }
-  }  
+  } 
+  //on scroll twitter div
+  onScroll(event, w_name){
+    this.sub_widget_name = w_name;
+    if (!this.stopScroll){
+      event.preventDefault();
+      if (event.target.offsetHeight + event.target.scrollTop >= event.target.scrollHeight) {
+        this.showTwitterLoader = true;
+        this.tweets_call = true;
+        if(((this.totalCount - (this.offset * this.recordLimit)) > 1) && this.tweets_data.length < this.totalCount && this.isScroll){
+          this.offset++;
+          this.setInitialCall();
+        }
+      }  else {
+        this.isScroll = true;
+      }
+    }
+  } 
   onUserChange(){
     this.showDateRangeSubmitBtn = true;
   }
   ngOnDestroy(): void {
     if(this.getSLTSubscription){      this.getSLTSubscription.unsubscribe();    }
+  }
+  onChangeWidgetTab(ind, w_name){
+    this.selectedWidgetTabIndex = ind;
+    this.sub_widget_name = w_name;
+    this.selectedWidgetFilters = [];
+    this.widgetFilter = [];
+    this.showLoader = true;
+    this.tweets_call = false;
+    this.setInitialCall();
+  }
+  toggleExpanCollpaseTA(){
+    this.TAExpandCollapse = !this.TAExpandCollapse;    
+  }
+  toggleExpanCollpase() {
+    setTimeout(() => {
+      // CHANGE THE NAME OF THE BUTTON.
+      this.themeExpandCollapse = !this.themeExpandCollapse;
+      if(this.themeExpandCollapse)  { // expand true
+        this.multipleThemeCategory = false;
+      } else {
+        this.multipleThemeCategory = true;
+      }
+      this.themesSubFilter = {};
+      this.setExpand = true;
+      // this.getThemesData();        
+    }, 100);
+  }
+  selectionChangedThemeCategory(item, w_name) {
+    console.log('item cat ====================>',item);
+    if(!item.source.checked){
+      if(this.selectedValueThemeCategory.length){
+        this.themesSubFilter['themes'] = this.selectedValueThemeCategory;
+        this.themesSubFilter['objectives'] = this.selectedValueThemeObjective;
+      } else{
+        item.source.checked = true;
+        this.themesSubFilter['themes'] = this.selectedValueThemeCategory;
+        this.themesSubFilter['objectives'] = this.selectedValueThemeObjective;
+      } 
+    }else{
+      this.themesSubFilter['themes'] = this.selectedValueThemeCategory;
+      this.themesSubFilter['objectives'] = this.selectedValueThemeObjective;
+    }
+    console.log('themes theme====================>',this.themesSubFilter);
+    this.sub_widget_name = w_name;
+    this.setExpand = false;
+    this.setFilterWithThemes(w_name);
+    // this.getThemesData(); 
+  } 
+  
+  selectionChangedThemeObjective(item, w_name){
+    if(!item.source.checked){
+      if(this.selectedValueThemeObjective.length){
+        this.themesSubFilter['themes'] = this.selectedValueThemeCategory
+        this.themesSubFilter['objectives'] = this.selectedValueThemeObjective
+      } else{
+        item.source.checked = true;
+        this.themesSubFilter['themes'] = this.selectedValueThemeCategory;
+        this.themesSubFilter['objectives'] = this.selectedValueThemeObjective;
+      } 
+    }else{
+      this.themesSubFilter['themes'] = this.selectedValueThemeCategory;
+      this.themesSubFilter['objectives'] = this.selectedValueThemeObjective;
+    }
+    console.log('themes objective====================>',this.themesSubFilter);
+    this.sub_widget_name = w_name;
+    this.setExpand = false;
+    this.setFilterWithThemes(w_name);
+    // this.getThemesData(); 
+  }
+  setFilterWithThemes(w_name){
+    this.reqWidgetFilters = [];
+    this.reqWidgetFilters = [{
+      'filter_name' : 'Industry',
+      'top_filter' : true,
+      'widget_filter' : false,
+      'sub_widget_filter' : false,
+      'filter_values':this.industryWallService.iw_top_selected_filter
+    }];
+    this.widgetFilter.forEach((elev, k) => {
+      if(elev.filter_name != 'Industry' && !this.common.isEmpty(this.selectedWidgetFilters[k])){
+        var tmp = {
+          'filter_name' : elev.filter_name,
+          'top_filter' : false,
+          'widget_filter' : false,
+          'widget_name' : this.widget_name,
+          'sub_widget_filter' : true,
+          'sub_widget_name' : w_name,
+          'filter_values':this.selectedWidgetFilters[k]
+        };
+        this.reqWidgetFilters.push(tmp);
+      }
+    });
+    
+    if(!this.common.isEmpty(this.themesSubFilter['themes'])){
+      var tmp = {
+        'filter_name' : 'themes',
+        'top_filter' : false,
+        'widget_filter' : false,
+        'widget_name' : this.widget_name,
+        'sub_widget_filter' : true,
+        'sub_widget_name' : this.sub_widget_name,
+        'filter_values': this.themesSubFilter['themes']
+      };
+      this.reqWidgetFilters.push(tmp);
+    }
+    if(!this.common.isEmpty(this.themesSubFilter['objectives'])){
+      var tmp = {
+        'filter_name' : 'objectives',
+        'top_filter' : false,
+        'widget_filter' : false,
+        'widget_name' : this.widget_name,
+        'sub_widget_filter' : true,
+        'sub_widget_name' : this.sub_widget_name,
+        'filter_values': this.themesSubFilter['objectives']
+      };
+      this.reqWidgetFilters.push(tmp);
+    }
+    
+    this.setInitialCall();
   }
 }

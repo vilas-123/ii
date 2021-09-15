@@ -1,388 +1,349 @@
 <div class="social-listening-main cmn-tabs">
   <div class="ui container">
-      <div class="tabs-ul">
-          <a class="item active" data-tab="listening-analytics-1">Analytics 1</a>
-          <a class="item" data-tab="listening-analytics-2">Analytics 2</a>
+      <div class="tabs-ul" *ngIf="widgetNameArr">
+        <ng-container *ngFor="let w_name of widgetNameArr; let ind = index">
+            <a class="item" [class.active]="selectedWidgetTabIndex == ind" (click)="onChangeWidgetTab(ind, w_name)">{{ w_name | removeUnderscore }}</a>
+        </ng-container>
       </div>
+      <div class="select-padding"  *ngIf="showLoader">
+        <div class="ui grid">
+            <div class="sixteen wide column">
+                <div class="ui segment in cmn-segment" [ngClass]="{loading: showLoader}" style="margin-bottom: 5rem;"></div>
+            </div>
+        </div>
+    </div>     
   </div>
-  <div class="tabs-des">
-      <div class="ui tab active" data-tab="listening-analytics-1">
-          <div class="ui container">
-              <div class="select-role" *ngIf="widgetFilter.length">
-                  <div class="ui grid four column doubling stackable row">
-                    <ng-container  *ngFor="let wideget_filter_v of widgetFilter; let f_i = index">
-                      <div class="column chart-select relative select-box-section field" *ngIf="wideget_filter_v.filter_name != 'Industry'">
-                                   
-                          <ng-select class="color-fff-imp marketing-view-select"
-                              [items]="wideget_filter_v.filter_values"
-                              [virtualScroll]="true"
-                              [bindLabel]="wideget_filter_v.filter_name"
-                              [(ngModel)]="selectedWidgetFilters[f_i]"
-                              [multiple]="wideget_filter_v.filter_multiselect"
-                              placeholder="{{wideget_filter_v.filter_name | removeUnderscore }}"
-                              (change)="onChangedWidgetFilterValue($event, wideget_filter_v, f_i)" style="cursor: pointer;">
-                              <ng-template ng-option-tmp let-item="item">
-                                  <div title="{{item}}">{{item}}</div>
-                              </ng-template>
-                          </ng-select>          
-                          
-                      </div>
-                    </ng-container>
-                  </div>
-              </div>
-              <!-- <div class="select-date-range">
-                <div class="custom-slider competitor-slider" style="width: 100%;float: left;padding-top: 20px;padding-bottom: 10px;">
-                  <div style="width: 50%;float: left;padding-top: 20px;padding-bottom: 10px;">
-                    <ng5-slider [(value)]="minValue" [(highValue)]="maxValue" [options]="rangeOptions" (userChange)="onUserChange();" [ngClass]="{'disable-slider': disablePlay}"></ng5-slider>
-                  </div>
-                  <div style="width: 52%;float: left;" *ngIf="showDateRangeSubmitBtn">
-                    <button class="ui button headCustomBtn date-submit" (click)="applyDateRangeFilter()">Submit</button>
-                  </div>
+  <div class="tabs-des" *ngIf="widgetNameArr && !showLoader">
+    <ng-container *ngFor="let w_name of widgetNameArr; let ind = index">
+        <div class="ui tab" [class.active]="selectedWidgetTabIndex == ind"> 
+            <ng-container *ngIf="w_name == 'Competitor'">
+
+                <div class="ui container">
+                    <div class="select-role" *ngIf="widgetFilter.length">
+                        <div class="ui grid four column doubling stackable row">
+                            <ng-container  *ngFor="let wideget_filter_v of widgetFilter; let f_i = index">
+                            <div class="column chart-select relative select-box-section field" *ngIf="wideget_filter_v.filter_name != 'Industry'">
+                                            
+                                <ng-select class="color-fff-imp marketing-view-select"
+                                    [items]="wideget_filter_v.filter_values"
+                                    [virtualScroll]="true"
+                                    [bindLabel]="wideget_filter_v.filter_name"
+                                    [(ngModel)]="selectedWidgetFilters[f_i]"
+                                    [multiple]="wideget_filter_v.filter_multiselect"
+                                    placeholder="{{wideget_filter_v.filter_name | removeUnderscore | titlecase }}"
+                                    (change)="onChangedWidgetFilterValue($event, wideget_filter_v, f_i, w_name)" style="cursor: pointer;">
+                                    <ng-template ng-option-tmp let-item="item">
+                                        <div title="{{item}}">{{item}}</div>
+                                    </ng-template>
+                                </ng-select>          
+                                
+                            </div>
+                            </ng-container>
+                        </div>
+                    </div>
+                    <!-- <div class="select-date-range">
+                        <div class="custom-slider competitor-slider" style="width: 100%;float: left;padding-top: 20px;padding-bottom: 10px;">
+                        <div style="width: 50%;float: left;padding-top: 20px;padding-bottom: 10px;">
+                            <ng5-slider [(value)]="minValue" [(highValue)]="maxValue" [options]="rangeOptions" (userChange)="onUserChange();" [ngClass]="{'disable-slider': disablePlay}"></ng5-slider>
+                        </div>
+                        <div style="width: 52%;float: left;" *ngIf="showDateRangeSubmitBtn">
+                            <button class="ui button headCustomBtn date-submit" (click)="applyDateRangeFilter()">Submit</button>
+                        </div>
+                        </div>
+                    </div> -->
+                    <!-- <div class="select-date-range">
+                        <div id="date_range_slider"></div>
+                        <div class="start-end-date">
+                            <span>01-04-2021</span>
+                            <span>01-07-2021</span>
+                        </div>
+                    </div> -->
                 </div>
-              </div> -->
-              <div class="select-date-range">
-                  <div id="date_range_slider"></div>
-                  <div class="start-end-date">
-                      <span>01-04-2021</span>
-                      <span>01-07-2021</span>
-                  </div>
-              </div>
-          </div>
-          <div class="listening-themes">
-              <div class="ui container">
-                  <div class="ui grid row doubling stackable">
-                      <div class="ten wide column">
-                          <div class="title-main">
-                              <h5>Themes</h5>
-                              <a href="javascript:void(0)" class="btn expand-collapse-listening">Collapse</a>
-                          </div>
-                          <div class="listening-content">
-                              <h4>Select Themes</h4>
-                              <div class="tabs-top">
-                                  <div class="tabs-ul active">
-                                      <a class="item active" data-tab="listening-theme-technology">Technology</a>
-                                      <a class="item" data-tab="listening-theme-business">Business</a>
-                                      <a class="item" data-tab="listening-theme-testimony">Testimony</a>
-                                  </div>
-                                  <div class="radio-grp">
-                                      <div class="ui radio checkbox">
-                                          <input type="radio" value="btn-awareness" name="theme-radio-tech">
-                                          <label>Awareness</label>
-                                      </div>
-                                      <div class="ui radio checkbox">
-                                          <input type="radio" value="btn-consideration" name="theme-radio-tech">
-                                          <label>Consideration</label>
-                                      </div>
-                                      <div class="ui radio checkbox">
-                                          <input type="radio" value="btn-decision" name="theme-radio-tech">
-                                          <label>Decision</label>
-                                      </div>
-                                  </div>
-                              </div>
-                              <div class="tabs-des">
-                                  <div class="ui tab active" data-tab="listening-theme-technology">
-                                      <div class="listening-tool-wrap btn-cmn-tool">
-                                          <div class="listening-awareness">
-                                              <div class="listening-awareness-content">
-                                                  <p>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                  </p>
-                                              </div>
-                                          </div>
-                                          <div class="listening-lob">
-                                              <h4>LOB</h4>
-                                              <div class="listening-lob-tool">
-                                                  <div class="listening-tool-content">
-                                                      <div class="listening-lob-client t-1">791</div>
-                                                      <h5>Security</h5>
-                                                  </div>
-                                                  <div class="listening-tool-content">
-                                                      <div class="listening-lob-client t-2">108</div>
-                                                      <h5>Media</h5>
-                                                  </div>
-                                                  <div class="listening-tool-content">
-                                                      <div class="listening-lob-client t-3">1125</div>
-                                                      <h5>Digital</h5>
-                                                  </div>
-                                                  <div class="listening-tool-content">
-                                                      <div class="listening-lob-client t-4">632</div>
-                                                      <h5>Network</h5>
-                                                  </div>
-                                                  <div class="listening-tool-content">
-                                                      <div class="listening-lob-client t-5">347</div>
-                                                      <h5>Ucc</h5>
-                                                  </div>
-                                                  <div class="listening-tool-content">
-                                                      <div class="listening-lob-client t-6">2</div>
-                                                      <h5>Lob Key</h5>
-                                                  </div>
-                                                  <div class="listening-tool-content">
-                                                      <div class="listening-lob-client t-7">523</div>
-                                                      <h5>Mobility</h5>
-                                                  </div>
-                                                  <div class="listening-tool-content">
-                                                      <div class="listening-lob-client t-8">462</div>
-                                                      <h5>Cloud & Hosting</h5>
-                                                  </div>
-                                              </div>
-                                          </div>
-                                      </div>
-                                      <div class="listening-tool-wrap btn-awareness">
-                                          <div class="listening-awareness">
-                                              <h4>Awareness</h4>
-                                              <div class="listening-awareness-content">
-                                                  <p>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                  </p>
-                                              </div>
-                                          </div>
-                                          <div class="listening-lob">
-                                              <h4>LOB</h4>
-                                              <div class="listening-lob-tool">
-                                                  <div class="listening-tool-content">
-                                                      <div class="listening-lob-client t-1">791</div>
-                                                      <h5>Security</h5>
-                                                  </div>
-                                                  <div class="listening-tool-content">
-                                                      <div class="listening-lob-client t-2">108</div>
-                                                      <h5>Media</h5>
-                                                  </div>
-                                                  <div class="listening-tool-content">
-                                                      <div class="listening-lob-client t-3">1125</div>
-                                                      <h5>Digital</h5>
-                                                  </div>
-                                                  <div class="listening-tool-content">
-                                                      <div class="listening-lob-client t-4">632</div>
-                                                      <h5>Network</h5>
-                                                  </div>
-                                                  <div class="listening-tool-content">
-                                                      <div class="listening-lob-client t-5">347</div>
-                                                      <h5>Ucc</h5>
-                                                  </div>
-                                                  <div class="listening-tool-content">
-                                                      <div class="listening-lob-client t-6">2</div>
-                                                      <h5>Lob Key</h5>
-                                                  </div>
-                                                  <div class="listening-tool-content">
-                                                      <div class="listening-lob-client t-7">523</div>
-                                                      <h5>Mobility</h5>
-                                                  </div>
-                                                  <div class="listening-tool-content">
-                                                      <div class="listening-lob-client t-8">462</div>
-                                                      <h5>Cloud & Hosting</h5>
-                                                  </div>
-                                              </div>
-                                          </div>
-                                      </div>
-                                      <div class="listening-tool-wrap btn-consideration">
-                                          <div class="listening-awareness">
-                                              <h4>Consideration</h4>
-                                              <div class="listening-awareness-content">
-                                                  <p>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                  </p>
-                                              </div>
-                                          </div>
-                                          <div class="listening-lob">
-                                              <h4>LOB</h4>
-                                              <div class="listening-lob-tool">
-                                                  <div class="listening-tool-content">
-                                                      <div class="listening-lob-client t-1">791</div>
-                                                      <h5>Security</h5>
-                                                  </div>
-                                                  <div class="listening-tool-content">
-                                                      <div class="listening-lob-client t-2">108</div>
-                                                      <h5>Media</h5>
-                                                  </div>
-                                                  <div class="listening-tool-content">
-                                                      <div class="listening-lob-client t-3">1125</div>
-                                                      <h5>Digital</h5>
-                                                  </div>
-                                                  <div class="listening-tool-content">
-                                                      <div class="listening-lob-client t-4">632</div>
-                                                      <h5>Network</h5>
-                                                  </div>
-                                                  <div class="listening-tool-content">
-                                                      <div class="listening-lob-client t-5">347</div>
-                                                      <h5>Ucc</h5>
-                                                  </div>
-                                                  <div class="listening-tool-content">
-                                                      <div class="listening-lob-client t-6">2</div>
-                                                      <h5>Lob Key</h5>
-                                                  </div>
-                                                  <div class="listening-tool-content">
-                                                      <div class="listening-lob-client t-7">523</div>
-                                                      <h5>Mobility</h5>
-                                                  </div>
-                                                  <div class="listening-tool-content">
-                                                      <div class="listening-lob-client t-8">462</div>
-                                                      <h5>Cloud & Hosting</h5>
-                                                  </div>
-                                              </div>
-                                          </div>
-                                      </div>
-                                      <div class="listening-tool-wrap btn-decision">
-                                          <div class="listening-awareness">
-                                              <h4>Decision</h4>
-                                              <div class="listening-awareness-content">
-                                                  <p>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                      <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
-                                                  </p>
-                                              </div>
-                                          </div>
-                                          <div class="listening-lob">
-                                              <h4>LOB</h4>
-                                              <div class="listening-lob-tool">
-                                                  <div class="listening-tool-content">
-                                                      <div class="listening-lob-client t-1">791</div>
-                                                      <h5>Security</h5>
-                                                  </div>
-                                                  <div class="listening-tool-content">
-                                                      <div class="listening-lob-client t-2">108</div>
-                                                      <h5>Media</h5>
-                                                  </div>
-                                                  <div class="listening-tool-content">
-                                                      <div class="listening-lob-client t-3">1125</div>
-                                                      <h5>Digital</h5>
-                                                  </div>
-                                                  <div class="listening-tool-content">
-                                                      <div class="listening-lob-client t-4">632</div>
-                                                      <h5>Network</h5>
-                                                  </div>
-                                                  <div class="listening-tool-content">
-                                                      <div class="listening-lob-client t-5">347</div>
-                                                      <h5>Ucc</h5>
-                                                  </div>
-                                                  <div class="listening-tool-content">
-                                                      <div class="listening-lob-client t-6">2</div>
-                                                      <h5>Lob Key</h5>
-                                                  </div>
-                                                  <div class="listening-tool-content">
-                                                      <div class="listening-lob-client t-7">523</div>
-                                                      <h5>Mobility</h5>
-                                                  </div>
-                                                  <div class="listening-tool-content">
-                                                      <div class="listening-lob-client t-8">462</div>
-                                                      <h5>Cloud & Hosting</h5>
-                                                  </div>
-                                              </div>
-                                          </div>
-                                      </div>
-                                  </div>
-                                  <div class="ui tab" data-tab="listening-theme-business"></div>
-                                  <div class="ui tab" data-tab="listening-theme-testimony"></div>
-                              </div>
-                          </div>
-                      </div>
-                      <div class="six wide column">
-                          <div class="title-main">
-                              <h5>Tweets</h5>
-                              <a href="#" class="btn">17251</a>
-                          </div>
-                          <div class="tweets-content">
-                              <div class="tweets-content-wrap">
-                                  <div class="tweets-content-inn">
-                                      <img class="img" src="https://dummyimage.com/60x60/000/fff" alt="">
-                                      <div class="tweets-content-right">
-                                          <h5>Dummy Name</h5>
-                                          <span class="hash">@tweetname</span>
-                                          <span class="date">10:00 AM - 15 Aug 2021</span>
-                                          <p>Lorem ipsum, dolor sit amet consectetur adipisicing elit. Unde vel vero laboriosam iste est molestias, atque quidem reprehenderit numquam dolorum dolor commodi natus deleniti.</p>
-                                          <a href="#" class="btn">Awareness</a>
-                                      </div>
-                                  </div>
-                                  <div class="tweets-content-inn">
-                                      <img class="img" src="https://dummyimage.com/60x60/000/fff" alt="">
-                                      <div class="tweets-content-right">
-                                          <h5>Dummy Name</h5>
-                                          <span class="hash">@tweetname</span>
-                                          <span class="date">10:00 AM - 15 Aug 2021</span>
-                                          <p>Lorem ipsum, dolor sit amet consectetur adipisicing elit. Unde vel vero laboriosam iste est molestias, atque quidem reprehenderit numquam dolorum dolor commodi natus deleniti.</p>
-                                          <a href="#" class="btn">Awareness</a>
-                                      </div>
-                                  </div>
-                                  <div class="tweets-content-inn">
-                                      <img class="img" src="https://dummyimage.com/60x60/000/fff" alt="">
-                                      <div class="tweets-content-right">
-                                          <h5>Dummy Name</h5>
-                                          <span class="hash">@tweetname</span>
-                                          <span class="date">10:00 AM - 15 Aug 2021</span>
-                                          <p>Lorem ipsum, dolor sit amet consectetur adipisicing elit. Unde vel vero laboriosam iste est molestias, atque quidem reprehenderit numquam dolorum dolor commodi natus deleniti.</p>
-                                          <a href="#" class="btn">Awareness</a>
-                                      </div>
-                                  </div>
-                              </div>
-                          </div>
-                      </div>
-                  </div>
-              </div>
-          </div>
-      </div>
-      <div class="ui tab" data-tab="listening-analytics-2"></div>
+                <div class="listening-themes">
+                    <div class="ui container">
+                        <div class="ui grid row doubling stackable">
+                            <div class="ten wide column">
+                                <div class="title-main">
+                                    <h5>Themes</h5>
+                                    <a href="javascript:void(0)" class="btn expand-collapse-listening" (click)="toggleExpanCollpase()" *ngIf="!themeExpandCollapse"> Expand </a> 
+                                    <a href="javascript:void(0)" class="btn expand-collapse-listening" (click)="toggleExpanCollpase()" *ngIf="themeExpandCollapse"> Collapse </a> 
+                                </div>
+                                <div class="listening-content">
+                                    <h4>Select Themes</h4>
+                                    <div class="tabs-top">
+                                        <div class="themeOption">
+                                            <div class="themeBtnGroup">
+                                              <!-- <div><h4>Select Theme</h4></div> -->
+                                              <mat-button-toggle-group [(value)]="selectedValueThemeCategory"  #groupCategory="matButtonToggleGroup" [multiple]="multipleThemeCategory">
+                                                  <mat-button-toggle *ngFor="let item of themeCategoryToggleOptions;" [value]="item" (change)="selectionChangedThemeCategory($event, w_name)"  style="text-transform: capitalize !important;">{{item}}</mat-button-toggle>
+                                              </mat-button-toggle-group>
+                                            </div>
+                                            <div class="themeBtnGroup" *ngIf="!themeExpandCollapse">
+                                              <div><label>Select Objective</label></div>
+                                              <mat-button-toggle-group [(value)]="selectedValueThemeObjective"  #groupObjective="matButtonToggleGroup" multiple=true>
+                                                  <mat-button-toggle *ngFor="let item of themeObjectiveToggleOptions;" [value]="item" (change)="selectionChangedThemeObjective($event, w_name)">{{item}}</mat-button-toggle>
+                                              </mat-button-toggle-group>
+                                            </div>
+                                        </div>
+                                        <!-- <div class="tabs-ul active">
+                                            <a class="item active" data-tab="listening-theme-technology">Technology</a>
+                                            <a class="item" data-tab="listening-theme-business">Business</a>
+                                            <a class="item" data-tab="listening-theme-testimony">Testimony</a>
+                                        </div>
+                                        <div class="radio-grp">
+                                            <div class="ui radio checkbox">
+                                                <input type="radio" value="btn-awareness" name="theme-radio-tech">
+                                                <label>Awareness</label>
+                                            </div>
+                                            <div class="ui radio checkbox">
+                                                <input type="radio" value="btn-consideration" name="theme-radio-tech">
+                                                <label>Consideration</label>
+                                            </div>
+                                            <div class="ui radio checkbox">
+                                                <input type="radio" value="btn-decision" name="theme-radio-tech">
+                                                <label>Decision</label>
+                                            </div>
+                                        </div> -->
+                                    </div>
+                                    <div class="tabs-des">
+                                        <div class="ui tab active" data-tab="listening-theme-technology">
+                                            <ng-container *ngFor="let theme_val of themes_data">
+                                                <div class="listening-tool-wrap btn-awareness" *ngIf="(theme_val.lob | json) != '{}' || theme_val.wordcloud_data.length > 0">
+                                                    <div class="listening-awareness">
+                                                        <h4>{{theme_val.objectives}}</h4>
+                                                        <div class="listening-awareness-content">
+                                                            <p>
+                                                                <ng-container *ngFor="let wc_val of theme_val.wordcloud_data">
+                                                                    <span class="tooltip-hash"  suiPopup [popupTemplate]="popupTemplate" popupTrigger="hover">#{{wc_val.name}}</span>
+                                                                    <ng-template let-popup #popupTemplate>
+                                                                        <div class="content" >
+                                                                            <ng-container *ngFor="let wc_tooltip_val of wc_val.tooltip">
+                                                                                <p>{{ wc_tooltip_val.name }} : {{ wc_tooltip_val.count }}</p>
+                                                                            </ng-container>
+                                                                        </div>
+                                                                    </ng-template>
+                                                                </ng-container>
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                    <div class="listening-lob" *ngIf="(theme_val.lob | json) != '{}'">
+                                                        <h4>LOB</h4>
+                                                        <div class="listening-lob-tool">
+                                                            <ng-container *ngFor="let itemLob of theme_val.lob | keyvalue: returnZero; let i = index">
+                                                                <div class="listening-tool-content">
+                                                                    <div class="listening-lob-client t-{{i+1}}">{{ itemLob.value }}</div>
+                                                                    <h5>{{ itemLob.key }}</h5>
+                                                                </div>
+                                                            </ng-container>                                                        
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </ng-container>
+                                            <!-- <div class="listening-tool-wrap btn-consideration"  [ngStyle]="{'display': themeExpandCollapse ? 'block' : 'none'}">
+                                                <div class="listening-awareness">
+                                                    <h4>Consideration</h4>
+                                                    <div class="listening-awareness-content">
+                                                        <p>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                                <div class="listening-lob" *ngIf="(lobItemTheme2 | json) != '{}'">
+                                                    <h4>LOB</h4>
+                                                    <div class="listening-lob-tool">
+                                                        <ng-container *ngFor="let itemLob of lobItemTheme2 | keyvalue: returnZero; let i = index">
+                                                            <div class="listening-tool-content">
+                                                                <div class="listening-lob-client t-{{i+1}}">{{ itemLob.value }}</div>
+                                                                <h5>{{ itemLob.key }}</h5>
+                                                            </div>
+                                                        </ng-container>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="listening-tool-wrap btn-decision"  [ngStyle]="{'display': themeExpandCollapse ? 'block' : 'none'}">
+                                                <div class="listening-awareness">
+                                                    <h4>Decision</h4>
+                                                    <div class="listening-awareness-content">
+                                                        <p>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                                <div class="listening-lob" *ngIf="(lobItemTheme3 | json) != '{}'">
+                                                    <h4>LOB</h4>
+                                                    <div class="listening-lob-tool">
+                                                        <ng-container *ngFor="let itemLob of lobItemTheme3 | keyvalue: returnZero; let i = index">
+                                                            <div class="listening-tool-content">
+                                                                <div class="listening-lob-client t-{{i+1}}">{{ itemLob.value }}</div>
+                                                                <h5>{{ itemLob.key }}</h5>
+                                                            </div>
+                                                        </ng-container>
+                                                    </div>
+                                                </div>
+                                            </div> -->
+                                        </div>
+                                        <!-- <div class="ui tab" data-tab="listening-theme-business">
+                                            <div class="listening-tool-wrap btn-cmn-tool">
+                                                <div class="listening-awareness">
+                                                    <div class="listening-awareness-content">
+                                                        <p>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                            <span class="tooltip-hash" data-html="<b>Dummy Data:</b><br/><hr>Count: 2<br/>Hash: 1<br/>Data: 1" data-inverted>#dummy hash</span>
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                                <div class="listening-lob">
+                                                    <h4>LOB</h4>
+                                                    <div class="listening-lob-tool">
+                                                        <div class="listening-tool-content">
+                                                            <div class="listening-lob-client t-1">791</div>
+                                                            <h5>Security</h5>
+                                                        </div>
+                                                        <div class="listening-tool-content">
+                                                            <div class="listening-lob-client t-2">108</div>
+                                                            <h5>Media</h5>
+                                                        </div>
+                                                        <div class="listening-tool-content">
+                                                            <div class="listening-lob-client t-3">1125</div>
+                                                            <h5>Digital</h5>
+                                                        </div>
+                                                        <div class="listening-tool-content">
+                                                            <div class="listening-lob-client t-4">632</div>
+                                                            <h5>Network</h5>
+                                                        </div>
+                                                        <div class="listening-tool-content">
+                                                            <div class="listening-lob-client t-5">347</div>
+                                                            <h5>Ucc</h5>
+                                                        </div>
+                                                        <div class="listening-tool-content">
+                                                            <div class="listening-lob-client t-6">2</div>
+                                                            <h5>Lob Key</h5>
+                                                        </div>
+                                                        <div class="listening-tool-content">
+                                                            <div class="listening-lob-client t-7">523</div>
+                                                            <h5>Mobility</h5>
+                                                        </div>
+                                                        <div class="listening-tool-content">
+                                                            <div class="listening-lob-client t-8">462</div>
+                                                            <h5>Cloud & Hosting</h5>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="ui tab" data-tab="listening-theme-testimony"></div> -->
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="six wide column">
+                                <div class="title-main">
+                                    <h5 style="float:left;">Tweets</h5>
+                                    <span style="float:right;" class="badge badge--info badge--small btn">{{tweets_count}}</span>
+                                </div>
+                                <div class="tweets-content ui segment in" style="padding:0px !important;" [ngClass]="{loading: (showLoader || showTwitterLoader)}">
+                                    <div class="tweets-content-wrap"  (scroll)="onScroll($event, w_name)">
+                                        <div class="tweets-content-inn" *ngFor="let tweet of tweets_data; let i = index;" >
+                                            <div style="float: left;width: 10%;margin: 0px 10px;text-align: center;" *ngIf="tweet.profile_image_url">
+                                                <a href="https://twitter.com/{{tweet.screen_name}}" target="_blank"><img class="auto-option-img img" src="{{tweet.profile_image_url}}" style="height:35px; width:35px;"></a>
+                                            </div>
+                                            <div class="tweets-content-right">
+                                                <h5 class="tweet-name" *ngIf="tweet.name"><a href="https://twitter.com/{{tweet.screen_name}}" target="_blank">{{tweet.name}}</a></h5>
+                                                <span class="hash tweet-screen-name" *ngIf="tweet.screen_name">
+                                                    <a href="https://twitter.com/{{tweet.screen_name}}" target="_blank">@{{tweet.screen_name}}</a> 
+                                                </span>
+                                                <span class="date">{{tweet.tweet_date}}</span>
+                                                <p class="tweet-text" *ngIf="tweet.tweet_text">
+                                                    <a href="https://twitter.com/statuses/{{tweet.id_str}}" target="_blank">
+                                                        <span [innerHTML]="tweet.tweet_text"></span>
+                                                    </a>
+                                                </p>
+                                                <p class="tweet-text" *ngIf="tweet.text">{{tweet.text}}</p>
+                                                <div>
+                                                  <mat-chip-list aria-label="Fish selection">
+                                                    <mat-chip color="primary" selected *ngFor="let tag of tweet.tags" class="btn">{{tag}}</mat-chip>
+                                                  </mat-chip-list>
+                                                </div>
+                                                
+                                                <!-- <h5>Dummy Name</h5>
+                                                <span class="hash">@tweetname</span>
+                                                <span class="date">10:00 AM - 15 Aug 2021</span>
+                                                <p>Lorem ipsum, dolor sit amet consectetur adipisicing elit. Unde vel vero laboriosam iste est molestias, atque quidem reprehenderit numquam dolorum dolor commodi natus deleniti.</p>
+                                                <a href="#" class="btn">Awareness</a> -->
+                                            </div>
+                                        </div>
+                                        <!-- <div class="tweets-content-inn">
+                                            <img class="img" src="https://dummyimage.com/60x60/000/fff" alt="">
+                                            <div class="tweets-content-right">
+                                                <h5>Dummy Name</h5>
+                                                <span class="hash">@tweetname</span>
+                                                <span class="date">10:00 AM - 15 Aug 2021</span>
+                                                <p>Lorem ipsum, dolor sit amet consectetur adipisicing elit. Unde vel vero laboriosam iste est molestias, atque quidem reprehenderit numquam dolorum dolor commodi natus deleniti.</p>
+                                                <a href="#" class="btn">Awareness</a>
+                                            </div>
+                                        </div>
+                                        <div class="tweets-content-inn">
+                                            <img class="img" src="https://dummyimage.com/60x60/000/fff" alt="">
+                                            <div class="tweets-content-right">
+                                                <h5>Dummy Name</h5>
+                                                <span class="hash">@tweetname</span>
+                                                <span class="date">10:00 AM - 15 Aug 2021</span>
+                                                <p>Lorem ipsum, dolor sit amet consectetur adipisicing elit. Unde vel vero laboriosam iste est molestias, atque quidem reprehenderit numquam dolorum dolor commodi natus deleniti.</p>
+                                                <a href="#" class="btn">Awareness</a>
+                                            </div>
+                                        </div> -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>                
+                
+            </ng-container>
+            <ng-container *ngIf="w_name == 'Complaints'">
+                No data found
+            </ng-container>
+        </div>
+    </ng-container>
   </div>
 </div>
-<!-- <div class="thematic-view">
-  <div class="ui container">
-    <div class="ui grid">
-      <div class="sixteen wide column ui">
-        <h3 class="center aligned"> Data Not Available ! </h3>
-      </div>
-    </div>
-  </div>
-</div> -->

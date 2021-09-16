@@ -51,6 +51,8 @@ export class SocialListeningToolIndustryComponent implements OnInit {
   themesSubFilter = {};
   TAExpandCollapse: boolean = false;
   setExpand:boolean =  true;
+  filtericon = 'assets/images/filter-icon.svg';
+  showTweetsClearFilter:boolean = false;
 
   constructor(
     public industryWallService: IndustryWallService,
@@ -87,12 +89,27 @@ export class SocialListeningToolIndustryComponent implements OnInit {
               if(!this.common.isEmpty(msg.widgets_data[0].widget_data.hasOwnProperty('themes_data'))){
                 this.themes_data = msg.widgets_data[0].widget_data.themes_data.data;
                 this.themeExpandCollapse = msg.widgets_data[0].widget_data.themes_data.themes_expand; 
-                if(msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.themes) {
-                  this.selectedValueThemeCategory = msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.themes;
-                } 
-                if(msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.objectives) {
-                  this.selectedValueThemeObjective = msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.objectives;
-                } 
+                // if(msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.themes) {
+                //   this.selectedValueThemeCategory = msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.themes;
+                // } 
+                // if(msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.objectives) {
+                //   this.selectedValueThemeObjective = msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.objectives;
+                // } 
+                setTimeout(() => {
+                  if(this.themeExpandCollapse) {
+                    this.multipleThemeCategory = false;
+                    setTimeout(() => {
+                    this.selectedValueThemeCategory = msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.themes[0];
+                    this.selectedValueThemeObjective = msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.objectives;
+                    }, 200);
+                  } else {
+                    this.multipleThemeCategory = true;
+                    setTimeout(() => {
+                      this.selectedValueThemeCategory = msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.themes;
+                      this.selectedValueThemeObjective = msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.objectives;
+                    }, 200);
+                  }
+                }, 100);
               }
               if(!this.common.isEmpty(msg.widgets_data[0].filters)){
                 this.widgetFilter = msg.widgets_data[0].filters;
@@ -121,14 +138,14 @@ export class SocialListeningToolIndustryComponent implements OnInit {
       'tweets_offset':this.offset,
       'themes_expand': this.themes_expand,
       'tweets_call':this.tweets_call,
-      'themes_sub_filter':this.themesSubFilter
+      // 'themes_sub_filter':this.themesSubFilter
     };
     
     this.industryWallService.requestForAsmiIndustryWallFromUItoDev(sendData);
     
   }
   onChangedWidgetFilterValue(event, slt_wideget_filter_v, f_i, w_name){
-    console.log('fffffffffffffffff'+f_i,event);
+    // console.log('fffffffffffffffff'+f_i,event);
     if(event){
       this.selectedWidgetFilters[f_i] = event;
       this.reqWidgetFilters = [];
@@ -153,6 +170,8 @@ export class SocialListeningToolIndustryComponent implements OnInit {
           this.reqWidgetFilters.push(tmp);
         }
       });
+      this.showTweetsClearFilter = true;
+      this.showLoader = true;
       this.setInitialCall();
     }
   } 
@@ -191,7 +210,7 @@ export class SocialListeningToolIndustryComponent implements OnInit {
   toggleExpanCollpaseTA(){
     this.TAExpandCollapse = !this.TAExpandCollapse;    
   }
-  toggleExpanCollpase() {
+  toggleExpanCollpase(w_name) {
     setTimeout(() => {
       // CHANGE THE NAME OF THE BUTTON.
       this.themeExpandCollapse = !this.themeExpandCollapse;
@@ -200,9 +219,11 @@ export class SocialListeningToolIndustryComponent implements OnInit {
       } else {
         this.multipleThemeCategory = true;
       }
+      this.themes_expand = this.themeExpandCollapse;
       this.themesSubFilter = {};
       this.setExpand = true;
-      // this.getThemesData();        
+      // this.getThemesData();    
+      this.setFilterWithThemes(w_name);    
     }, 100);
   }
   selectionChangedThemeCategory(item, w_name) {
@@ -296,6 +317,19 @@ export class SocialListeningToolIndustryComponent implements OnInit {
       this.reqWidgetFilters.push(tmp);
     }
     
+    this.setInitialCall();
+  }
+  clearTweetsFilters(){
+    this.reqWidgetFilters = [{
+      'filter_name' : 'Industry',
+      'top_filter' : true,
+      'widget_filter' : false,
+      'sub_widget_filter' : false,
+      'filter_values':this.industryWallService.iw_top_selected_filter
+    }];
+    this.selectedWidgetFilters = [];
+    this.showTweetsClearFilter = false;
+    this.showLoader = true;
     this.setInitialCall();
   }
 }

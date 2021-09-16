@@ -1,3 +1,44 @@
 .custom-slider .ng5-slider .ng5-slider-pointer {
     background-color: #36a748 !important;
 }
+
+.tweet-text {
+    font-size: 1em;
+    line-height: 18px;
+    color: #000;
+}
+.tweet-link-text{
+    color: #333;
+}
+.themeOption{
+    display: flex;
+    /* margin-bottom: 1rem; */
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+}
+.themeBtnGroup{
+    margin-bottom: 1rem;
+}
+.listening-lob-tool .listening-tool-content{
+    margin-right: 1rem;
+}
+
+.listening-lob-tool{
+    justify-content: flex-start !important;
+}
+.theme_btn{
+    text-transform: capitalize !important;
+    background-color: #363c88;
+    color: #fff;
+    font-size: 15px;
+    width: 120px;
+    height: 34px;
+    min-height: 34px;
+}
+.theme_btn:hover,
+.mat-button-toggle-checked{
+    background: #9c24ba !important;
+    color: #fff;
+}
+.clearFilters{ padding: 8px; }

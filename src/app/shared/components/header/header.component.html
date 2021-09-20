@@ -123,7 +123,21 @@
 
 
               <!-- <a class="ui button headCustomBtn" href="https://forms.office.com/Pages/ResponsePage.aspx?id=YgQhIF4syE6z4gvpUPKSymyVlUBYWd1NuDHhVeVN7spUNkJLODhCSVROOEtDSzI3QTVZWDJNU005QS4u" target="blank">UAT Feedback Link</a> -->
-
+              <a class="relative" class="ui button headCustomBtn" (click)="showCompetitionAnalysisData(popup)" *ngIf="showcompetitionAnalysisTemplate" #popup="suiPopup" suiPopup [popupTemplate]="competitionAnalysisTemplate" popupTrigger="manual" popupPlacement="bottom right">ASMI.Compete</a>
+              <ng-template let-popup #competitionAnalysisTemplate>
+                  <div class="close pointer absolute top-right" style="font-size: 26px;top: 3px;right: 10px;" (click)="popup.close()">&times;</div>
+                  <div class="content" style="margin-right:35px;"> 
+                    <div class="item menu-item" >
+                      <span (click)="showCompetitionIntelligenceHubLink()">Competition intelligence hub</span>
+                    </div>
+                    <div class="item menu-item" >
+                      <span (click)="showCompetitorDashboard()">Social listening tool</span>
+                    </div>                      
+                    <div class="item menu-item" *ngIf="showLearningDashboard && userType == 'analyst'" >
+                          <span (click)="showAnalysisData()" *ngIf="showLearningDashboard && userType == 'analyst'">Learning Dashboard</span>
+                      </div>  
+                  </div>
+              </ng-template>
               <a class="ui button headCustomBtn" (click)="showMarketingData(popup)" 
               *ngIf="showMarketingViewButton && userType == 'analyst'" suiPopup [popupTemplate]="menuTemplate" 
               popupTrigger="manual" #popup="suiPopup" >Campaign Intelligence Center</a>
@@ -251,22 +265,10 @@
               </ng-template>
               
               <!-- <a class="ui button headCustomBtn" (click)="showAnalysisData()" *ngIf="showLearningDashboard">Learning Dashboard</a> -->
-              <a class="relative" class="ui button headCustomBtn" (click)="showCompetitionAnalysisData(popup)" *ngIf="showcompetitionAnalysisTemplate" #popup="suiPopup" suiPopup [popupTemplate]="competitionAnalysisTemplate" popupTrigger="manual" popupPlacement="bottom right">ASMI.Compete</a>
-              <ng-template let-popup #competitionAnalysisTemplate>
-                  <div class="close pointer absolute top-right" style="font-size: 26px;top: 3px;right: 10px;" (click)="popup.close()">&times;</div>
-                  <div class="content" style="margin-right:35px;"> 
-                    <div class="item menu-item" >
-                      <span (click)="showCompetitionIntelligenceHubLink()">Competition intelligence hub</span>
-                    </div>
-                    <div class="item menu-item" >
-                      <span (click)="showCompetitorDashboard()">Social listening tool</span>
-                    </div>                      
-                    <div class="item menu-item" *ngIf="showLearningDashboard && userType == 'analyst'" >
-                          <span (click)="showAnalysisData()" *ngIf="showLearningDashboard && userType == 'analyst'">Learning Dashboard</span>
-                      </div>  
-                  </div>
-              </ng-template>
-              <a class="ui button headCustomBtn relative" (click)="showCustomerReference()" >Customer reference <img [src]="newGifIconImg" style="position: absolute;top: -6px;left: -5px;width: 40px;height: 40px;z-index: 10;" width="32" height="32"> </a>
+              
+              <a class="ui button headCustomBtn relative" (click)="showCustomerReference()" >Customer reference 
+                <!-- <img [src]="newGifIconImg" style="position: absolute;top: -6px;left: -5px;width: 40px;height: 40px;z-index: 10;" width="32" height="32">  -->
+              </a>
               <!-- <a class="ui button headCustomBtn" (click)="showAccountView()" *ngIf="showLearningDashboard || showTopAccounts">Top Account<br> View</a> -->
               <a class="ui button headCustomBtn relative" (click)="showIndustryWallView()">Industry <br/>Wall <img [src]="newGifIconImg" style="position: absolute;top: -6px;left: -5px;width: 40px;height: 40px;z-index: 10;" width="32" height="32"></a>
               <!-- <a class="relative helpIcon"

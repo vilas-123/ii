@@ -27,8 +27,8 @@
 }
 
 .oyster .title-section {
-    margin-top: 30px;
-    margin-bottom: 35px;
+    margin-top: 5px;/* margin-top: 30px; */
+    margin-top: 5px;/* margin-bottom: 35px; */
 }
 
 .oyster .title-section h2 {
@@ -970,6 +970,7 @@
     top: 4%;
     border: 1px solid #eaeaea;
     border-radius: 20px;
+    z-index: 0;
 }
 
 .oyster .region-substage .region-substage-content.ng-step:after {
@@ -986,6 +987,7 @@
     margin: 0;
     color: #fff;
     line-height: 20px;
+    z-index: 1;
 }
 
 .oyster .region-substage .region-substage-content span {
@@ -999,7 +1001,7 @@
 .oyster h2.sec-title {
     text-align: center;
     font-weight: bold;
-    margin-bottom: 25px;
+    margin-bottom: 1rem;/* margin-bottom: 25px; */
     position: relative;
 }
 
@@ -1025,14 +1027,14 @@
     margin: 0;
     line-height: 18px;
 }
-.oyster .key-external .key-external-content:nth-child(even) h4{
+/* .oyster .key-external .key-external-content:nth-child(even) h4{
     text-align: left;
     width: calc(100% - 70px);
 }
 .oyster .key-external .key-external-content:nth-child(odd) h4{
     text-align: right;
     margin-left: 70px;
-}
+} */
 .oyster .key-external .key-external-content .external-content-icon {
     width: 70px;
     height: 70px;
@@ -1436,8 +1438,8 @@
 }
 
 .oyster .select-padding {
-    padding: 60px 0;
-    padding-bottom: 40px;
+    padding: 30px 0;/* padding: 60px 0; */
+    /* padding-bottom: 40px; */
 }
 
 .oyster .thematic-view {
@@ -1485,7 +1487,7 @@
 }
 
 .oyster .thematic-view .table td {
-    padding: 30px 0;
+    padding: 20px 0;/* padding: 30px 0; */
     vertical-align: middle;
     border-top: 0;
 }
@@ -1626,6 +1628,7 @@
     box-shadow: 0 0 14px -1px rgb(0 0 0 / 20%);
     position: relative;
     z-index: 2;
+    padding-bottom: 1rem;
 }
 
 .oyster .thematic-view .table .ict-budget .flex-align {
@@ -1887,9 +1890,9 @@
 }
 
 .oyster .account-insights {
-    margin-top: 80px;
+    /* margin-top: 80px; */
     padding: 35px 0;
-    padding-bottom: 70px;
+    /* padding-bottom: 70px; */
     background-color: #f1f1f1;
 }
 
@@ -2396,7 +2399,7 @@
 
 /* Social Listening css */
 .oyster .social-listening-main {
-    margin: 60px 0;
+    margin: 30px 0;
     margin-bottom: 0;
 }
 
@@ -2418,12 +2421,12 @@
 }
 
 .oyster .social-listening-main .select-role {
-    padding: 50px 0;
-    padding-bottom: 40px;
+    padding: 10px 0;  /* padding: 50px 0; */
+    padding-bottom: 1rem;    /* padding-bottom: 40px; */
 }
 
 .oyster .social-listening-main .listening-themes {
-    padding: 50px 0;
+    padding: 25px 0;/* padding: 50px 0; */
     background-color: #f1f1f1;
 }
 

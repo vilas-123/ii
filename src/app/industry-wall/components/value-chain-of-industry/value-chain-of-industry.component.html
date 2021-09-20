@@ -52,7 +52,7 @@
                                                     <!-- <span>stage <h5>{{ overview_val.stage_number | number:'2.0'}}</h5></span> -->                                                    
                                                 </div>
                                                 <div class="media-body w-100">
-                                                    <h6 class="pointer center aligned" suiPopup [popupTemplate]="popupTemplate" popupTrigger="outsideClick">{{ overview_val.stage_name }}</h6>
+                                                    <h6 class="pointer center aligned" suiPopup [popupTemplate]="popupTemplate" popupTrigger="hover">{{ overview_val.stage_name }}</h6>
                                                     <ng-template let-popup #popupTemplate>
                                                         <div class="content">
                                                             <p class="stage_desc" style="max-width: 30rem; height: auto;">{{ overview_val.description }}</p>
@@ -65,13 +65,18 @@
                                             </div>
                                             <div class="region-substage" *ngIf="overview_val.sub_stage.length">
                                                 <div class="region-substage-content" *ngFor="let sub_overview_val of overview_val.sub_stage; let sub_o_index = index;let sub_o_last = last;"> <!-- ng-step-->
-                                                    <p class="sub_stage_name_with_img">
+                                                    <p class="sub_stage_name_with_img pointer" suiPopup #popup="suiPopup" [popupTemplate]="popupTemplateSubstage" popupTrigger="hover">
                                                         <ng-container *ngIf="get_stage_img(sub_overview_val.substage_name)">
                                                             <img [src]="get_stage_img(sub_overview_val.substage_name)" class="steps-stage-img" style="width: 3rem; float: left;margin-right: 1rem;">
                                                         </ng-container>
                                                         <!-- Substage {{sub_overview_val.substage_number}}: -->
                                                         <span>{{sub_overview_val.substage_name || 'NA'}}</span>
                                                     </p>
+                                                    <ng-template let-popup #popupTemplateSubstage>
+                                                        <div class="sub_content">
+                                                            <p class="sub_stage_desc" style="max-width: 30rem; height: auto;">{{ sub_overview_val.description }}</p>
+                                                        </div>
+                                                    </ng-template>
                                                 </div>
                                             </div>
                                         </div>
@@ -82,7 +87,7 @@
                         <div class="key-external" *ngIf="overview_data.length">
                             <div class="ui grid">
                                 <div class="sixteen wide column">
-                                    <h2 class="sec-title">Key External Stackholders/support Functions</h2>
+                                    <h2 class="sec-title">Key External Stackholders</h2>
                                 </div>
                             </div>
                             <ng-container *ngIf="overview_data.length">                                
@@ -90,11 +95,16 @@
                                     <ng-container  *ngFor="let overview_val of overview_data; let o_index = index; let o_last = last; let ext_odd = odd; let ext_even = even;">
                                         <div class="column">
                                             <ng-container *ngFor="let ext_val of overview_val.external_stakeholders; let ext_index = index; let key_ext_even = even; let key_ext_odd = odd;">                                            
-                                                <div class="key-external-content" [class.theme]="ext_odd">
-                                                    <h4>{{ext_val.external_stakeholders}}</h4>
-                                                    <div class="external-content-icon" [class.icon-right]="key_ext_odd">
+                                                <div class="key-external-content pointer" [class.theme]="ext_odd">
+                                                    <h4 suiPopup #popup="suiPopup" [popupTemplate]="popupTemplateExaternalStakeholder" popupTrigger="hover">{{ext_val.external_stakeholders}}</h4>
+                                                    <ng-template let-popup #popupTemplateExaternalStakeholder>
+                                                        <div class="sub_content">
+                                                            <p class="sub_stage_desc" style="max-width: 30rem; height: auto;">{{ ext_val.nature_of_collaboration }}</p>
+                                                        </div>
+                                                    </ng-template>
+                                                    <!-- <div class="external-content-icon" [class.icon-right]="key_ext_odd">
                                                         <img [src]="get_key_stackholder_imgUrl(ext_val.external_stakeholders)" alt="">
-                                                    </div>
+                                                    </div> -->
                                                 </div>
                                             </ng-container>
                                         </div>
@@ -189,13 +199,18 @@
                                             </div>
                                             <div class="region-substage" *ngIf="key_obj_val.sub_stage.length">
                                                 <div class="region-substage-content" *ngFor="let sub_key_obj_val of key_obj_val.sub_stage; let sub_o_index = index;let sub_o_last = last;"> 
-                                                    <p class="sub_stage_name_with_img">
+                                                    <p class="sub_stage_name_with_img pointer" suiPopup #popup="suiPopup" [popupTemplate]="popupTemplateSubstage" popupTrigger="hover">
                                                         <ng-container *ngIf="get_stage_img(sub_key_obj_val.substage_name)">
                                                             <img [src]="get_stage_img(sub_key_obj_val.substage_name)" class="steps-stage-img" style="width: 3rem; float: left;">
                                                         </ng-container>
                                                         <!-- Substage {{sub_key_obj_val.substage_number}}: -->
                                                         <span>{{sub_key_obj_val.substage_name || 'NA'}}</span>
                                                     </p>
+                                                    <ng-template let-popup #popupTemplateSubstage>
+                                                        <div class="sub_content">
+                                                            <p class="sub_stage_desc" style="max-width: 30rem; height: auto;">{{ sub_key_obj_val.description }}</p>
+                                                        </div>
+                                                    </ng-template>
                                                 </div>
                                             </div>
                                         </div>
@@ -322,13 +337,18 @@
                                             <ng-container *ngIf="key_tech_val['sub_stage']">
                                                 <div class="region-substage" *ngIf="key_tech_val?.sub_stage?.length">
                                                     <div class="region-substage-content" *ngFor="let sub_key_tech_val of key_tech_val.sub_stage; let sub_o_index = index;let sub_o_last = last;"> 
-                                                        <p class="sub_stage_name_with_img">
+                                                        <p class="sub_stage_name_with_img pointer" suiPopup #popup="suiPopup" [popupTemplate]="popupTemplateSubstage" popupTrigger="hover">
                                                             <ng-container *ngIf="get_stage_img(sub_key_tech_val.substage_name)">
                                                                 <img [src]="get_stage_img(sub_key_tech_val.substage_name)" class="steps-stage-img" style="width: 3rem; float: left;">
                                                             </ng-container>
                                                             <!-- Substage {{sub_key_tech_val.substage_number}}: -->
                                                             <span>{{sub_key_tech_val.substage_name || 'NA'}}</span>
                                                         </p>
+                                                        <ng-template let-popup #popupTemplateSubstage>
+                                                            <div class="sub_content">
+                                                                <p class="sub_stage_desc" style="max-width: 30rem; height: auto;">{{ sub_key_tech_val.description }}</p>
+                                                            </div>
+                                                        </ng-template>
                                                     </div>
                                                 </div>
                                             </ng-container>
@@ -436,13 +456,18 @@
                                             <ng-container *ngIf="initiative_val['sub_stage']">
                                                 <div class="region-substage" *ngIf="initiative_val?.sub_stage?.length">
                                                     <div class="region-substage-content" *ngFor="let sub_initiative_val of initiative_val.sub_stage; let sub_o_index = index;let sub_o_last = last;"> 
-                                                        <p class="sub_stage_name_with_img">
+                                                        <p class="sub_stage_name_with_img pointer" suiPopup #popup="suiPopup" [popupTemplate]="popupTemplateSubstage" popupTrigger="hover">
                                                             <ng-container *ngIf="get_stage_img(sub_initiative_val.substage_name)">
                                                                 <img [src]="get_stage_img(sub_initiative_val.substage_name)" class="steps-stage-img" style="width: 3rem; float: left;">
                                                             </ng-container>
                                                             <!-- Substage {{sub_initiative_val.substage_number}}: -->
                                                             <span>{{sub_initiative_val.substage_name || 'NA'}}</span>
                                                         </p>
+                                                        <ng-template let-popup #popupTemplateSubstage>
+                                                            <div class="sub_content">
+                                                                <p class="sub_stage_desc" style="max-width: 30rem; height: auto;">{{ sub_initiative_val.description }}</p>
+                                                            </div>
+                                                        </ng-template>
                                                     </div>
                                                 </div>
                                             </ng-container>

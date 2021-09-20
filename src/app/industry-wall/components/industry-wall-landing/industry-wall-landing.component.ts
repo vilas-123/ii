@@ -264,7 +264,7 @@ export class IndustryWallLandingComponent implements OnInit {
         'industry_main_title': 'Thematic View',
         'industry_main_title_key': 'industry_thematic_view',
         'industry_route_link': 'thematic-view',
-        'industry_sub_title': ['Benchmarking', 'Top 10 players in each industry'],
+        'industry_sub_title': ['Benchmarking of Top 10 players in each industry'],
         'industry_view_status':false,
         'industry_inner_data': []
       },
@@ -272,7 +272,7 @@ export class IndustryWallLandingComponent implements OnInit {
         'industry_main_title': 'ICT Spends Of The Industry',
         'industry_main_title_key': 'industry_ict_spends',
         'industry_route_link': 'ict-spends',
-        'industry_sub_title': ['TCL addressable'],
+        'industry_sub_title': ['Tata Comms Addressable'],
         'industry_view_status':false,
         'industry_inner_data': []
       },
@@ -293,7 +293,7 @@ export class IndustryWallLandingComponent implements OnInit {
         'industry_inner_data': []
       },
       {
-        'industry_main_title': 'Customer Reference',
+        'industry_main_title': 'Customer References',
         'industry_main_title_key':'industry_customer_reference',
         'industry_route_link':'customer-reference',
         'industry_sub_title': [],

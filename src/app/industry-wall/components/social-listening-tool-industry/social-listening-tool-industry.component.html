@@ -237,7 +237,7 @@
                                                 <div class="themeBtnGroup" *ngIf="!themeExpandCollapse">
                                                   <!-- <div><label>Select Objective</label></div> -->
                                                   <mat-button-toggle-group [(value)]="selectedValueThemeObjective"  #groupObjective="matButtonToggleGroup" multiple=true>
-                                                      <mat-button-toggle *ngFor="let item of themeObjectiveToggleOptions;" [value]="item" (change)="selectionChangedThemeObjective($event, w_name)">{{item}}</mat-button-toggle>
+                                                      <mat-button-toggle *ngFor="let item of themeObjectiveToggleOptions;" [value]="item" (change)="selectionChangedThemeObjective($event, w_name)"  class="theme_btn">{{item}}</mat-button-toggle>
                                                   </mat-button-toggle-group>
                                                 </div>
                                             </div>

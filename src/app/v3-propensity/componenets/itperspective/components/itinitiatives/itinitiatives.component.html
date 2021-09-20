@@ -1,10 +1,11 @@
 <div class="ui stackable grid it_initiative_container"  >
-  <div class="one column row">
+  <div class="one column row" style="padding-bottom: 0;">
     <div class="sixteen wide column it_initiative_graph">
-      <div style="width: 100%;padding: 0px;position: relative;clear: both;">        
+      <div style="width: 100%;padding: 0px;position: relative;clear: both;">    
         <div class="common-chart-div">
           <div style="text-align: center;" class = "mobile-graph" id="competitor-word-cloud" #childComponentIntiative></div>
         </div>
+        <small style="color: #555;" *ngIf="showWordInsight || keyInsightShow">Tip :- Click on Initiative topic in the word cloud to understand more about it</small> 
       </div>
     </div>
     <!-- <ng-template #datanotfound>
@@ -27,9 +28,15 @@
         <div class="imgWordWrap"><img src="{{ itInitiativeIcon[word] }}" alt="cloud"/></div>
         <div class="it_initiative_info-worddesc_content">
           <h5 class="head">{{word}}</h5>
-          <p class="desc" *ngFor="let data of wordInsignt">
-            <span [innerHTML]="data.display_insight"></span>
-          </p><!--{{data.insight}}-->
+          <ul *ngIf="wordInsignt" style="margin: 0; padding-left: 1rem;">
+              <ng-container *ngFor="let data of wordInsignt">
+              <li>
+                <p class="desc">
+                  <span [innerHTML]="data.display_insight"></span>
+                </p><!--{{data.insight}}-->
+              </li>
+            </ng-container>
+          </ul>
         </div>
     </div>
     </div>

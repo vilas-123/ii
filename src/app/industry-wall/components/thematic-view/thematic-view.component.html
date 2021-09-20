@@ -39,9 +39,11 @@
                                     <ng-container *ngIf="tooltip_header_data[indx_header]; else hdtxt_tooltip">
                                         <h5>Benchmarks Criteria : </h5>
                                         <ul class="ui list">                                            
-                                            <li *ngFor="let tt of tooltip_header_data[indx_header]">
-                                                {{tt}}
-                                            </li>
+                                            <ng-container *ngFor="let tt of tooltip_header_data[indx_header]">
+                                                <li *ngIf="tt">
+                                                    {{tt}}
+                                                </li>
+                                            </ng-container>
                                         </ul>
                                     </ng-container>
                                     <ng-template #hdtxt_tooltip> {{bc_hd}} </ng-template>
@@ -63,6 +65,7 @@
                                     <ng-container *ngIf="!bc_rowV.company_logo">
                                         <h3 class="bcm_name">{{bc_rowV.company_name}}</h3>
                                     </ng-container>
+                                <small style="color: #555;">Click on radio button to understand more about benchmarking criterias </small>
                                 
                             </td>
                             <ng-container *ngFor="let bc_row_inn_V of bc_rowV.technology_list; let inx = index">
@@ -80,11 +83,37 @@
                                 <div class="card-body">
                                     <div class="ict-budget">
                                         <div class="ui grid flex-align">
-                                            <div class="sixteen wide tablet five wide computer column">
+                                            <div class="sixteen wide mobile sixteen wide tablet sixteen wide computer column" style="margin-bottom: 1rem;" *ngIf="bc_rowV.company_description">
                                                 <p class="compny_desc" [innerHTML]="bc_rowV.company_description"></p>
                                             </div>
-                                            <div class="sixteen wide tablet eleven wide computer column">
-                                                <div class="budget-inn">
+                                            <div class="sixteen wide mobile sixteen wide tablet sixteen wide computer column" *ngIf="bc_rowV.market_value_bn || bc_rowV.net_income_mn || bc_rowV.current_revenue_mn || bc_rowV.assets_value_mn">
+                                                <ul class="revenues-list-ul" style="margin: 0;padding-left: 1rem;">
+                                                    <li *ngIf="bc_rowV.market_value_bn">
+                                                        <p class="revenues-list-li">
+                                                            <b>Market Value ($ B) : </b>
+                                                            <b>{{bc_rowV.market_value_bn}}</b>
+                                                        </p>
+                                                    </li>
+                                                    <li *ngIf="bc_rowV.net_income_mn">
+                                                        <p  class="revenues-list-li">
+                                                            <b>Net Income ($ M) : </b>
+                                                            <b>{{bc_rowV.net_income_mn}}</b>
+                                                        </p>
+                                                    </li>
+                                                    <li *ngIf="bc_rowV.current_revenue_mn">
+                                                        <p class="revenues-list-li">
+                                                            <b>Current Revenue ($ M) : </b>
+                                                            <b>{{bc_rowV.current_revenue_mn}}</b>
+                                                        </p>
+                                                    </li>
+                                                    <li *ngIf="bc_rowV.assets_value_mn">
+                                                        <p  class="revenues-list-li">
+                                                            <b>Assets Value ($ M) : </b>
+                                                            <b>{{bc_rowV.assets_value_mn}}</b>
+                                                        </p>
+                                                    </li>
+                                                </ul>
+                                                <!-- <div class="budget-inn">
                                                     <div class="budget-content bg-1">
                                                         <p>Market Value ($ B)</p>
                                                         <h2>{{bc_rowV.market_value_bn}}</h2>
@@ -101,7 +130,7 @@
                                                         <p>Assets Value ($ M)</p>
                                                         <h2>{{bc_rowV.assets_value_mn}}</h2>
                                                     </div>
-                                                </div>
+                                                </div> -->
                                             </div>
                                         </div>
                                     </div>

@@ -694,14 +694,14 @@
         font-size: 17px;
         line-height: 19px;
     }
-    .oyster .key-external .key-external-content:nth-child(even) h4{
+    /* .oyster .key-external .key-external-content:nth-child(even) h4{
         text-align: right;
         width: 100%;
     }
     .oyster .key-external .key-external-content:nth-child(odd) h4{
         text-align: right;
         margin-left: 50px;
-    }
+    } */
     .oyster .key-external .key-external-content .external-content-icon.icon-right {
         right: unset;
         left: 20px;
@@ -856,8 +856,10 @@
         padding-top: 125px;
     }
     .oyster .social-listening-main .select-role {
-        padding: 30px 0;
-        padding-bottom: 40px;
+        padding: 10px 0;
+        padding-bottom: 1rem;
+        /* padding: 30px 0;
+        padding-bottom: 40px; */
     }
     .oyster .key-challenges .key-challenges-inn .challenges-content{ 
         width: 95%;

@@ -1,165 +1,200 @@
 <div class="account-insights">
   <div class="ui container">
     <sui-tabset>
-      <div class="ui secondary menu tabs-ul">
+        <div class="ui secondary menu tabs-ul">
           <a class="item active" data-tab="industry-insights-by-analysts" suiTabHeader="1">Insights Analyst Reports </a>
           <a class="item industry-assets-slide-tab" data-tab="industry-assets" suiTabHeader="2">Chase Assets</a>
-      </div>
-      <div class="tabs-des">
-          <div class="ui tab active" data-tab="industry-insights-by-analysts" suiTabContent="1">
-              <div class="document-table">
-                  <table class="ui celled padded table account-insights-desktop-view">
-                      <tr class="table-head">
-                          <th>Document</th>
-                          <th>Scope</th>
-                          <th>LOBs</th>
-                          <th>Regions</th>
-                          <th>Publish Date</th>
-                          <th>Analyst</th>
-                          <th>Rating</th>
-                      </tr>
-                      <tr>
-                          <td>
-                              <a href="#" target="_blank" class="link-icon ppt-modal">
-                                  <img src="assets/industry-wall/images/icon/power-point-icon.png" alt="">
-                              </a>
-                          </td>
-                          <td>Company Overview, Opportunity Areas, Industry Trends, Vendor Landscape, Decision Makers, IT Challenges, Business Impacts, Business Strategy, Digital - IT strategy and initiatives</td>
-                          <td>Network, Security</td>
-                          <td>India</td>
-                          <td>2020-08-28</td>  
-                          <td>prveen.tripathi@contractor .tatacommunications.com</td>
-                            <td style="width: 10%;text-align: center;">
-                                <div class="ui star rating">
-                                    <i class="ui rating icon active"></i>
-                                    <i class="ui rating icon active"></i>
-                                    <i class="ui rating icon active"></i>
-                                    <i class="ui rating icon"></i>
-                                    <i class="ui rating icon"></i>
-                                </div>
-                            </td>                        
-                      </tr>
-                  </table>
-                  <div class="account-insights-mobile-view">
-                      <div class="account-insights-list-slider">
-                          <div class="insights-slide-content">
-                              <div class="content-inn">
-                                  <h6>Document</h6>
-                                  <a href="#" target="_blank" class="link-icon ppt-modal">
-                                      <img src="assets/industry-wall/images/icon/power-point-icon.png" alt="">
-                                  </a>
-                              </div>
-                              <div class="content-inn">
-                                  <h6>Modules Covered</h6>
-                                  <p>Company Overview, Opportunity Areas, Industry Trends, Vendor Landscape, Decision Makers, IT Challenges, Business Impacts, Business Strategy, Digital - IT strategy and initiatives</p>
-                              </div>
-                              <div class="content-inn">
-                                  <h6>Request Type</h6>
-                                  <p>Account Intelligence</p>
-                              </div>
-                              <div class="content-inn">
-                                  <h6>Request Status</h6>
-                                  <p>Complete</p>
-                              </div>
-                              <div class="content-inn">
-                                  <h6>Delivery Date</h6>
-                                  <p>2020-08-28 13:16:00</p>
-                              </div>
-                              <div class="content-inn">
-                                  <h6>Analyst</h6>
-                                  <p>prveen.tripathi@contractor .tatacommunications.com</p>
-                              </div>
-                              <div class="content-inn">
-                                  <h6>Rating</h6>
-                                  <div class="ratings-main">
-                                      <div class="ui star rating">
-                                          <i class="ui rating icon active"></i>
-                                          <i class="ui rating icon active"></i>
-                                          <i class="ui rating icon active"></i>
-                                          <i class="ui rating icon"></i>
-                                          <i class="ui rating icon"></i>
-                                      </div>
-                                  </div>
-                              </div>
-                          </div>
-                      </div>
-                  </div>
-              </div>
-          </div>
-          <div class="ui tab" data-tab="industry-assets" suiTabContent="2">
-              <div class="document-table">
-                  <table class="ui celled padded table account-insights-desktop-view">
-                      <tr class="table-head">
+        </div>
+      
+        <div class="tabs-des">
+            <div class="ui tab active" data-tab="industry-insights-by-analysts" suiTabContent="1">
+            <div class="ui grid four column doubling stackable row">
+                <div class="column chart-select desktop-left relative select-box-section pull-left industry-wall-top-filter">                    
+                    <ng-select [items]="lobs"  class="marketing-view-select custom"
+                        bindLabel="name" 
+                        bindValue="id" placeholder="LOBs"
+                        [(ngModel)]="selectedlobs"
+                        >
+                    </ng-select>                    
+                </div>
+                <div class="column chart-select desktop-left relative select-box-section pull-left industry-wall-top-filter">                    
+                    <ng-select [items]="regions" class="marketing-view-select custom"
+                        bindLabel="name" 
+                        bindValue="id" placeholder="Regions"
+                        [(ngModel)]="selectedregions">
+                    </ng-select>                    
+                </div>
+            </div>
+            <div class="document-table">
+                <table class="ui celled padded table account-insights-desktop-view">
+                    <tr class="table-head">
                         <th>Document</th>
                         <th>Scope</th>
                         <th>LOBs</th>
                         <th>Regions</th>
                         <th>Publish Date</th>
-                      </tr>
-                      <tr>
-                          <th class="heading-large-none">Document</th>
-                          <td>
-                              <a href="#" target="_blank" class="link-icon pdf-modal">
-                                  <img src="assets/industry-wall/images/icon/pdf.png" alt="">
-                              </a>
-                          </td>
-                          <th class="heading-large-none">Scope</th>
-                          <td style="width: 50%;">Company Overview, Opportunity Areas, Industry Trends, Vendor Landscape, Decision Makers, IT Challenges, Business Impacts, Business Strategy, Digital - IT strategy and initiatives</td>
-                          <th class="heading-large-none">LOBs</th>
-                          <td>Network, Security</td>
-                          <th class="heading-large-none">Regions</th>
-                          <td>India</td>
-                          <th class="heading-large-none">Publish Date</th>
-                          <td>2020-08-28</td>
-                      </tr>
-                  </table>
-                  <div class="account-insights-mobile-view">
-                      <div class="account-insights-list-slider2">
-                          <div class="insights-slide-content">
-                              <div class="content-inn">
-                                  <h6>Document</h6>
-                                  <a href="#" class="link-icon pdf-modal">
-                                      <img src="assets/industry-wall/images/icon/pdf.png" alt="">
-                                  </a>
-                              </div>
-                              <div class="content-inn">
-                                  <h6>Modules Covered</h6>
-                                  <p>Company Overview, Opportunity Areas, Industry Trends, Vendor Landscape, Decision Makers, IT Challenges, Business Impacts, Business Strategy, Digital - IT strategy and initiatives</p>
-                              </div>
-                              <div class="content-inn">
-                                  <h6>Request Type</h6>
-                                  <p>Account Intelligence</p>
-                              </div>
-                              <div class="content-inn">
-                                  <h6>Request Status</h6>
-                                  <p>Complete</p>
-                              </div>
-                              <div class="content-inn">
-                                  <h6>Delivery Date</h6>
-                                  <p>2020-08-28 13:16:00</p>
-                              </div>
-                              <div class="content-inn">
-                                  <h6>Analyst</h6>
-                                  <p>prveen.tripathi@contractor .tatacommunications.com</p>
-                              </div>
-                              <div class="content-inn">
-                                  <h6>Rating</h6>
-                                  <div class="ratings-main">
-                                      <div class="ui star rating">
-                                          <i class="ui rating icon active"></i>
-                                          <i class="ui rating icon active"></i>
-                                          <i class="ui rating icon active"></i>
-                                          <i class="ui rating icon"></i>
-                                          <i class="ui rating icon"></i>
-                                      </div>
-                                  </div>
-                              </div>
-                          </div>
-                      </div>
-                  </div>
-              </div>
-          </div>
-      </div>
+                        <th>Analyst</th>
+                        <th>Rating</th>
+                    </tr>
+                    <tr>
+                        <td>
+                            <a href="#" target="_blank" class="link-icon ppt-modal">
+                                <img src="assets/industry-wall/images/icon/power-point-icon.png" alt="">
+                            </a>
+                        </td>
+                        <td>Company Overview, Opportunity Areas, Industry Trends, Vendor Landscape, Decision Makers, IT Challenges, Business Impacts, Business Strategy, Digital - IT strategy and initiatives</td>
+                        <td>Network, Security</td>
+                        <td>India</td>
+                        <td>2020-08-28</td>  
+                        <td>prveen.tripathi@contractor .tatacommunications.com</td>
+                        <td style="width: 10%;text-align: center;">
+                            <div class="ui star rating">
+                                <i class="ui rating icon active"></i>
+                                <i class="ui rating icon active"></i>
+                                <i class="ui rating icon active"></i>
+                                <i class="ui rating icon"></i>
+                                <i class="ui rating icon"></i>
+                            </div>
+                        </td>                        
+                    </tr>
+                </table>
+                <div class="account-insights-mobile-view">
+                    <div class="account-insights-list-slider">
+                        <div class="insights-slide-content">
+                            <div class="content-inn">
+                                <h6>Document</h6>
+                                <a href="#" target="_blank" class="link-icon ppt-modal">
+                                    <img src="assets/industry-wall/images/icon/power-point-icon.png" alt="">
+                                </a>
+                            </div>
+                            <div class="content-inn">
+                                <h6>Modules Covered</h6>
+                                <p>Company Overview, Opportunity Areas, Industry Trends, Vendor Landscape, Decision Makers, IT Challenges, Business Impacts, Business Strategy, Digital - IT strategy and initiatives</p>
+                            </div>
+                            <div class="content-inn">
+                                <h6>Request Type</h6>
+                                <p>Account Intelligence</p>
+                            </div>
+                            <div class="content-inn">
+                                <h6>Request Status</h6>
+                                <p>Complete</p>
+                            </div>
+                            <div class="content-inn">
+                                <h6>Delivery Date</h6>
+                                <p>2020-08-28 13:16:00</p>
+                            </div>
+                            <div class="content-inn">
+                                <h6>Analyst</h6>
+                                <p>prveen.tripathi@contractor .tatacommunications.com</p>
+                            </div>
+                            <div class="content-inn">
+                                <h6>Rating</h6>
+                                <div class="ratings-main">
+                                    <div class="ui star rating">
+                                        <i class="ui rating icon active"></i>
+                                        <i class="ui rating icon active"></i>
+                                        <i class="ui rating icon active"></i>
+                                        <i class="ui rating icon"></i>
+                                        <i class="ui rating icon"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
+            <div class="ui tab" data-tab="industry-assets" suiTabContent="2">
+                <div class="ui grid four column doubling stackable row">
+                    <div class="column chart-select desktop-left relative select-box-section pull-left industry-wall-top-filter">                    
+                        <ng-select [items]="lobs"  class="marketing-view-select custom"
+                            bindLabel="name" 
+                            bindValue="id" placeholder="LOBs"
+                            [(ngModel)]="selectedlobs"
+                            >
+                        </ng-select>                    
+                    </div>
+                    <div class="column chart-select desktop-left relative select-box-section pull-left industry-wall-top-filter">                    
+                        <ng-select [items]="regions" class="marketing-view-select custom"
+                            bindLabel="name" 
+                            bindValue="id" placeholder="Regions"
+                            [(ngModel)]="selectedregions">
+                        </ng-select>                    
+                    </div>
+                </div>
+                <div class="document-table">
+                    <table class="ui celled padded table account-insights-desktop-view">
+                        <tr class="table-head">
+                        <th>Document</th>
+                        <th>Scope</th>
+                        <th>LOBs</th>
+                        <th>Regions</th>
+                        <th>Publish Date</th>
+                        </tr>
+                        <tr>
+                            <th class="heading-large-none">Document</th>
+                            <td>
+                                <a href="#" target="_blank" class="link-icon pdf-modal">
+                                    <img src="assets/industry-wall/images/icon/pdf.png" alt="">
+                                </a>
+                            </td>
+                            <th class="heading-large-none">Scope</th>
+                            <td style="width: 50%;">Company Overview, Opportunity Areas, Industry Trends, Vendor Landscape, Decision Makers, IT Challenges, Business Impacts, Business Strategy, Digital - IT strategy and initiatives</td>
+                            <th class="heading-large-none">LOBs</th>
+                            <td>Network, Security</td>
+                            <th class="heading-large-none">Regions</th>
+                            <td>India</td>
+                            <th class="heading-large-none">Publish Date</th>
+                            <td>2020-08-28</td>
+                        </tr>
+                    </table>
+                    <div class="account-insights-mobile-view">
+                        <div class="account-insights-list-slider2">
+                            <div class="insights-slide-content">
+                                <div class="content-inn">
+                                    <h6>Document</h6>
+                                    <a href="#" class="link-icon pdf-modal">
+                                        <img src="assets/industry-wall/images/icon/pdf.png" alt="">
+                                    </a>
+                                </div>
+                                <div class="content-inn">
+                                    <h6>Modules Covered</h6>
+                                    <p>Company Overview, Opportunity Areas, Industry Trends, Vendor Landscape, Decision Makers, IT Challenges, Business Impacts, Business Strategy, Digital - IT strategy and initiatives</p>
+                                </div>
+                                <div class="content-inn">
+                                    <h6>Request Type</h6>
+                                    <p>Account Intelligence</p>
+                                </div>
+                                <div class="content-inn">
+                                    <h6>Request Status</h6>
+                                    <p>Complete</p>
+                                </div>
+                                <div class="content-inn">
+                                    <h6>Delivery Date</h6>
+                                    <p>2020-08-28 13:16:00</p>
+                                </div>
+                                <div class="content-inn">
+                                    <h6>Analyst</h6>
+                                    <p>prveen.tripathi@contractor .tatacommunications.com</p>
+                                </div>
+                                <div class="content-inn">
+                                    <h6>Rating</h6>
+                                    <div class="ratings-main">
+                                        <div class="ui star rating">
+                                            <i class="ui rating icon active"></i>
+                                            <i class="ui rating icon active"></i>
+                                            <i class="ui rating icon active"></i>
+                                            <i class="ui rating icon"></i>
+                                            <i class="ui rating icon"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>      
     </sui-tabset>
   </div>
 </div>

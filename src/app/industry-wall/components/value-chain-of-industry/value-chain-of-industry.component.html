@@ -150,6 +150,35 @@
                             </ng-container>
                         </div>
                     </div>
+                    <div class="ui" [hidden]="recommendations_data.length == 0">
+                        <div class="rec-industry" style="margin-top: 1rem;margin-bottom: 1rem;">
+                            <div class="ui grid">
+                                <div class="sixteen wide column">
+                                    <h2 class="sec-title">Recommendations</h2>
+                                </div>
+                            </div>
+                            <div class="ui grid">
+                                <div class="sixteen wide column">
+                                    <div class="rec-slider-inn pcenter w-100" style="padding: 0 1.5rem 0 1rem;">
+                                        <owl-carousel [options]="keyChallengesCarouselOptions" [carouselClasses]="['owl-theme', 'sliding']" [items]="recommendations_data" >
+                                            <ng-container *ngFor="let rec_val of recommendations_data; let r_index = index; ">
+                                                <div carouselSlide class="item rec-slider challenges-content" style="background: linear-gradient(165deg, #8f2aac 25%, #463e87 100%);padding: 1rem;border-radius: 1rem; width: 100%; color: white;">
+                                                    <div class="rec_card" style="display: flex;">
+                                                        <div class="rec_lob" style="margin-right: 1rem; border-right: 1px gray solid;padding-right: 1rem; width: 15%;">
+                                                            <h5>{{rec_val.tata_comms_lob}}</h5>
+                                                        </div>
+                                                        <div class="rec_desc" style="width: 85%;">
+                                                            {{rec_val.recommendations}}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </ng-container>
+                                        </owl-carousel>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </ng-container>
                 <ng-container *ngIf="w_name == 'Key_Challenges_&_Objectives'"> 
                     <div class="ui container">

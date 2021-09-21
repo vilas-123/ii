@@ -283,7 +283,7 @@ export class IndustryWallLandingComponent implements OnInit {
         'industry_inner_data': []
       },
       {
-        'industry_main_title': 'Account Insights Reports',
+        'industry_main_title': 'Industry Assets',
         'industry_main_title_key':'industry_account_insights_reports',
         'industry_route_link': 'account-insights-reports',
         'industry_sub_title': [],

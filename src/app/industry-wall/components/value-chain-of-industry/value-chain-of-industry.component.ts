@@ -59,8 +59,8 @@ export class ValueChainOfIndustryComponent implements OnInit {
   };
   keyChallengesCarouselOptions = {
     items: 1, 
-    dots: false, 
-    nav: true, 
+    dots: true, 
+    nav: false, 
     // navText:["<div class='nav-btn prev-slide'></div>","<div class='nav-btn next-slide'></div>"],
     navSpeed: 750,
     margin: 30,
@@ -68,26 +68,28 @@ export class ValueChainOfIndustryComponent implements OnInit {
     // autoplaySpeed:3000,
     autoplay:false,
     responsiveClass:true,
+    singleItem:true,
+    autoHeight:true,
     responsive: {
         0: {
           items: 1,
-          dots: false,
-          nav:true 
+          dots: true,
+          nav:false 
         },
         400: {
           items: 1,
-          dots: false,
-          nav:true
+          dots: true,
+          nav:false
         },
         767: {
           items: 1,
-          dots: false,
-          nav:true
+          dots: true,
+          nav:false
         },
         1024: {
           items: 1,
-          dots: false,
-          nav:true
+          dots: true,
+          nav:false
         }
     },
     onTranslate: () => {
@@ -311,6 +313,7 @@ export class ValueChainOfIndustryComponent implements OnInit {
     'm_virtual_reality_headsets': 'assets/industry-wall/images/trends/m/Virtual_Reality_Headsets.png',    
   }
   default_company_logo:any = 'assets/images/company-icon.png';
+  recommendations_data:any = [];
   constructor(
     public industryWallService:IndustryWallService,
     public common: CommonServiceService,
@@ -360,6 +363,8 @@ export class ValueChainOfIndustryComponent implements OnInit {
                     this.key_technology_data = elv.widget_data;
                   }else if(elv.sub_widget_name == 'Industry_Initiatives'){
                     this.industry_initiative_data = elv.widget_data;
+                  }else if(elv.sub_widget_name == 'Recommendations'){
+                    this.recommendations_data =  elv.widget_data;
                   }
                   // this.widgetNameArrData[elv.sub_widget_name] = elv.widget_data;
                   // console.log('ppppppppppppppppppppppppppppppp'+elv.sub_widget_name,this.widgetNameArrData);
@@ -379,9 +384,11 @@ export class ValueChainOfIndustryComponent implements OnInit {
     );
     
     //added second call for getting recommendation
-    this.sub_widget_name = 'Recommendation';
-    this.setvalueChainCall();
-    this.sub_widget_name = '';
+    setTimeout(() => {
+      this.sub_widget_name = 'Recommendations';
+      this.setvalueChainCall();
+      this.sub_widget_name = '';
+    }, 1000);
   }
   setvalueChainCall(){
     this.datatosend = {
@@ -432,7 +439,7 @@ export class ValueChainOfIndustryComponent implements OnInit {
     this.showLoader = true;
     this.setvalueChainCall();
     if(w_name == 'Overview'){
-      this.sub_widget_name = 'Recommendation';
+      this.sub_widget_name = 'Recommendations';
       this.setvalueChainCall();
       this.sub_widget_name = '';
     }

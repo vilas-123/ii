@@ -223,8 +223,8 @@
                                         <a href="javascript:void(0)" class="btn expand-collapse-listening" (click)="toggleExpanCollpase( w_name)" *ngIf="themeExpandCollapse"> Collapse </a> 
                                     </ng-container>
                                 </div>
-                                <div class="listening-content">
-                                    <ng-container *ngIf="themes_data.length > 0">
+                                <div class="listening-content"> <!--[hidden]="themes_data.length"-->
+                                    <ng-container *ngIf="themes_data.length > 0" > 
                                         <h4>Select Themes</h4>
                                         <div class="tabs-top">
                                             <div class="themeOption w-100">

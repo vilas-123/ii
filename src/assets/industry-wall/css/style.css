@@ -1655,7 +1655,17 @@
 }
 
 .oyster .thematic-view .table .budget-content {
-    padding: 20px 25px;
+    padding: 10px 15px;
+    text-align: center;
+    height: 8rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-radius: 15px;
+    margin: 0 1px;
+    width: 20%;
+    position: relative;
+    /* padding: 20px 25px;
     text-align: center;
     height: 140px;
     display: flex;
@@ -1664,7 +1674,7 @@
     border-radius: 15px;
     margin: 0 1px;
     width: 25%;
-    position: relative;
+    position: relative; */
 }
 
 .oyster .thematic-view .table .bg-1 {
@@ -1678,14 +1688,14 @@
 .oyster .thematic-view .table .budget-content p {
     margin: 0;
     color: #fff;
-    font-size: 17px;
+    font-size: 1.1rem;/* font-size: 17px; */
     font-weight: 500;
 }
 
 .oyster .thematic-view .table .budget-content h2 {
     color: #fff;
     margin-top: 1rem; /* margin: 0; */
-    font-size: 1.5rem; /*font-size: 40px; */
+    font-size: 1.3rem; /*font-size: 40px; */
 }
 
 .oyster .thematic-view .table .themetic-change {

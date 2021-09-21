@@ -377,6 +377,11 @@ export class ValueChainOfIndustryComponent implements OnInit {
         this.showLoader = false;         
       }
     );
+    
+    //added second call for getting recommendation
+    this.sub_widget_name = 'Recommendation';
+    this.setvalueChainCall();
+    this.sub_widget_name = '';
   }
   setvalueChainCall(){
     this.datatosend = {
@@ -426,6 +431,11 @@ export class ValueChainOfIndustryComponent implements OnInit {
     this.widgetFilter = [];
     this.showLoader = true;
     this.setvalueChainCall();
+    if(w_name == 'Overview'){
+      this.sub_widget_name = 'Recommendation';
+      this.setvalueChainCall();
+      this.sub_widget_name = '';
+    }
   }
   ngOnDestroy(): void {
     // console.log('offfffffffffffffffffff');

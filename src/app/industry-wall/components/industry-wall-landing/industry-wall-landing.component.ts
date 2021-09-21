@@ -56,7 +56,7 @@ export class IndustryWallLandingComponent implements OnInit {
   myCarouselOptions = {
     items: 2, 
     dots: true, 
-    nav: true, 
+    nav: false, 
     // navSpeed: 750,
     margin: 3,
     loop:false,
@@ -163,8 +163,12 @@ export class IndustryWallLandingComponent implements OnInit {
                         // }else{
                         //   this.myCarouselOptions.items = 3;
                         // }
-                        this.industryEventOwlCarousel.reInit();
-                        this.industryEventOwlCarousel.refresh();
+                        setTimeout(() => {
+                          if(this.industryEventOwlCarousel){
+                            this.industryEventOwlCarousel.reInit();
+                            this.industryEventOwlCarousel.refresh();
+                          }
+                        }, 0);
                       }else{
                         this.industryEventsSlider = [];
                         this.eventWidgetFilter = [];
@@ -223,11 +227,13 @@ export class IndustryWallLandingComponent implements OnInit {
     if(filterV.filter_name == 'Industry'){
       this.topFilterValueChange = this.topSelectedFilters[indx];
       this.industryWallService.iw_top_selected_filter[indx] = this.topSelectedFilters[indx];
-      if((this.show_value_chain_tab == false) && (this.show_thematic_view_tab == false) && (this.show_ict_spend_tab == false) &&
-        (this.show_acc_insight_tab == false) && (this.show_social_listing_tab == false) && (this.show_customer_reference_tab == false)){
-          console.log('news call');
-        this.setInitialNewsCall();
-      }
+      console.log('initial call with filters');
+      this.setIndustryTopFilterValue();
+      this.setInitialCall();
+      // if((this.show_value_chain_tab == false) && (this.show_thematic_view_tab == false) && (this.show_ict_spend_tab == false) && (this.show_acc_insight_tab == false) && (this.show_social_listing_tab == false) && (this.show_customer_reference_tab == false)){
+      //     console.log('news call');
+      //   this.setInitialNewsCall();
+      // }
     }
     this.showHideClearFilters();
   }
@@ -624,5 +630,18 @@ export class IndustryWallLandingComponent implements OnInit {
     this.selected_event_widget_filters = [];
     this.showEventClearFilter = false;
     this.setInitialNewsCall();
+  }
+  setIndustryTopFilterValue(){
+    this.selected_event_widget_filters = [];
+    this.showEventClearFilter = false;
+    this.selectedIndustryNewsFilterIndex = null;
+    this.selectedIndustryNewsFilterValue = null;
+    this.top_filters = [{
+      'filter_name' : 'Industry',
+      'top_filter' : true,
+      'widget_filter' : false,
+      'sub_widget_filter' : false,
+      'filter_values':this.industryWallService.iw_top_selected_filter
+    }];
   }
 }

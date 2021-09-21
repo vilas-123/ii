@@ -99,8 +99,13 @@ export class SocialListeningToolIndustryComponent implements OnInit {
                   if(this.themeExpandCollapse) {
                     this.multipleThemeCategory = false;
                     setTimeout(() => {
-                    this.selectedValueThemeCategory = msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.themes[0];
-                    this.selectedValueThemeObjective = msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.objectives;
+                      if(typeof msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.themes == 'string'){
+                        this.selectedValueThemeCategory = msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.themes;
+                        this.selectedValueThemeObjective = msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.objectives;
+                      }else{
+                        this.selectedValueThemeCategory = msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.themes[0];
+                        this.selectedValueThemeObjective = msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.objectives;
+                      }
                     }, 400);
                   } else {
                     this.multipleThemeCategory = true;

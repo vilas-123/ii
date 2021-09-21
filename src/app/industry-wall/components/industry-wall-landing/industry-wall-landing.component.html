@@ -80,11 +80,11 @@
                         </div>
                     </div>
     
-                    <div class="ui column padd-0" [hidden]="industryEventsSlider?.length">
+                    <div class="ui column padd-0" [hidden]="industryEventsSlider.length == 0">
                         <div class="ui segment cmn-segment industry-events-top" [ngClass]="{loading: showLoader}">
                             <div class="industry-events">
                                 <h2 class="sec-title">Industry Events</h2>
-                                <div class="industry_event_filter_div">                                    
+                                <div class="industry_event_filter_div" *ngIf="eventWidgetFilter.length">                                    
                                     <div class="ui grid two column doubling stackable row" *ngIf="eventWidgetFilter.length">
                                         <ng-container  *ngFor="let event_wideget_filter_v of eventWidgetFilter; let event_f_i = index">
                                             <div class="column chart-select relative select-box-section field" *ngIf="event_wideget_filter_v.filter_name != 'Industry'">
@@ -109,7 +109,7 @@
                                         </button>
                                     </div>                                    
                                 </div>
-                                <div class="industry-event-slider">
+                                <div class="industry-event-slider" *ngIf="industryEventsSlider.length > 0">
                                     <owl-carousel #industryEventOwlCarousel [options]="myCarouselOptions" [carouselClasses]="['owl-theme', 'sliding']">
                                         <ng-container *ngFor="let imgV of industryEventsSlider; let i = index">
                                             <div class="item slider-content" carouselSlide>
@@ -145,6 +145,9 @@
                                             </div>
                                         </ng-container>
                                     </owl-carousel>
+                                </div>
+                                <div class="industry-event-slider" *ngIf="industryEventsSlider.length == 0">
+                                    <h5 style="color: white;">Data Not Available</h5>
                                 </div>
                             </div>
                         </div>

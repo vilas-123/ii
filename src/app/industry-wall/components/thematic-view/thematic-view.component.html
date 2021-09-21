@@ -1,4 +1,4 @@
-<div class="ui container">
+<div class="ui container" *ngIf="widgetFilter.length">
   <div class="select-padding">
     <div class="ui grid four column doubling stackable row" *ngIf="widgetFilter.length">
         <ng-container  *ngFor="let bcm_wideget_filter_v of widgetFilter; let f_i = index">
@@ -69,8 +69,9 @@
                                 
                             </td>
                             <ng-container *ngFor="let bc_row_inn_V of bc_rowV.technology_list; let inx = index">
-                                <td (click)="setRowIndex(indx, bc_rowV)">                                    
-                                    <sui-progress [value]="bc_row_inn_V + '%'" [showProgress]="false" [maximum]="100" [precision]="0" class="" >
+                                <td (click)="setRowIndex(indx, bc_rowV)">   
+                                    <!-- {{bc_row_inn_V}}                                  -->
+                                    <sui-progress [value]="bc_row_inn_V.total_rating + '%'" [showProgress]="false" [maximum]="100" [precision]="0" class="" suiPopup [popupText]="bc_row_inn_V.total_rating">
                                     </sui-progress>
                                 </td>
                             </ng-container>
@@ -86,51 +87,26 @@
                                             <div class="sixteen wide mobile sixteen wide tablet sixteen wide computer column" style="margin-bottom: 1rem;" *ngIf="bc_rowV.company_description">
                                                 <p class="compny_desc" [innerHTML]="bc_rowV.company_description"></p>
                                             </div>
-                                            <div class="sixteen wide mobile sixteen wide tablet sixteen wide computer column" *ngIf="bc_rowV.market_value_bn || bc_rowV.net_income_mn || bc_rowV.current_revenue_mn || bc_rowV.assets_value_mn">
-                                                <ul class="revenues-list-ul" style="margin: 0;padding-left: 1rem;">
-                                                    <li *ngIf="bc_rowV.market_value_bn">
-                                                        <p class="revenues-list-li">
-                                                            <b>Market Value ($ B) : </b>
-                                                            <b>{{bc_rowV.market_value_bn}}</b>
-                                                        </p>
-                                                    </li>
-                                                    <li *ngIf="bc_rowV.net_income_mn">
-                                                        <p  class="revenues-list-li">
-                                                            <b>Net Income ($ M) : </b>
-                                                            <b>{{bc_rowV.net_income_mn}}</b>
-                                                        </p>
-                                                    </li>
-                                                    <li *ngIf="bc_rowV.current_revenue_mn">
-                                                        <p class="revenues-list-li">
-                                                            <b>Current Revenue ($ M) : </b>
-                                                            <b>{{bc_rowV.current_revenue_mn}}</b>
-                                                        </p>
-                                                    </li>
-                                                    <li *ngIf="bc_rowV.assets_value_mn">
-                                                        <p  class="revenues-list-li">
-                                                            <b>Assets Value ($ M) : </b>
-                                                            <b>{{bc_rowV.assets_value_mn}}</b>
-                                                        </p>
-                                                    </li>
-                                                </ul>
-                                                <!-- <div class="budget-inn">
-                                                    <div class="budget-content bg-1">
-                                                        <p>Market Value ($ B)</p>
-                                                        <h2>{{bc_rowV.market_value_bn}}</h2>
-                                                    </div>
-                                                    <div class="budget-content bg-2">
-                                                        <p>Net Income ($ M)</p>
-                                                        <h2>{{bc_rowV.net_income_mn}}</h2>
-                                                    </div>
-                                                    <div class="budget-content bg-1">
-                                                        <p>Current Revenue ($ M)</p>
-                                                        <h2>{{bc_rowV.current_revenue_mn}}</h2>
-                                                    </div>
-                                                    <div class="budget-content bg-2">
-                                                        <p>Assets Value ($ M)</p>
-                                                        <h2>{{bc_rowV.assets_value_mn}}</h2>
-                                                    </div>
-                                                </div> -->
+                                            <div class="sixteen wide mobile sixteen wide tablet sixteen wide computer column" *ngIf="bc_rowV.financial_data">
+                                                <!-- <hr class="hr_line" *ngIf="bc_rowV.company_description">
+                                                <h5>Financial Information :- </h5>                                                <ul class="revenues-list-ul" style="margin: 0;padding-left: 1rem;">
+                                                    <ng-container *ngFor="let fi_dt of bc_rowV.financial_data">
+                                                        <li *ngIf="fi_dt.financial_value">
+                                                            <p class="revenues-list-li">
+                                                                <b>{{ fi_dt.financial_key }} : </b>
+                                                                <b>{{ fi_dt.financial_value }}</b>
+                                                            </p>
+                                                        </li>
+                                                    </ng-container>
+                                                </ul> -->
+                                                <div class="budget-inn">
+                                                    <ng-container *ngFor="let fi_dt of bc_rowV.financial_data; let ev = even; let od = odd">
+                                                        <div class="budget-content" [class.bg-1]="ev" [class.bg-2]="od">
+                                                            <p>{{ fi_dt.financial_key }}</p>
+                                                            <h2>{{ fi_dt.financial_value }}</h2>
+                                                        </div>
+                                                    </ng-container>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>

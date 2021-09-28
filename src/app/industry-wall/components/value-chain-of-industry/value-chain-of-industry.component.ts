@@ -58,7 +58,7 @@ export class ValueChainOfIndustryComponent implements OnInit {
     }
   };
   keyChallengesCarouselOptions = {
-    items: 1, 
+    items: 4, 
     dots: true, 
     nav: false, 
     // navText:["<div class='nav-btn prev-slide'></div>","<div class='nav-btn next-slide'></div>"],
@@ -68,29 +68,29 @@ export class ValueChainOfIndustryComponent implements OnInit {
     // autoplaySpeed:3000,
     autoplay:false,
     responsiveClass:true,
-    singleItem:true,
+    // singleItem:true,
     autoHeight:true,
     responsive: {
-        0: {
-          items: 1,
-          dots: true,
-          nav:false 
-        },
-        400: {
-          items: 1,
-          dots: true,
-          nav:false
-        },
-        767: {
-          items: 1,
-          dots: true,
-          nav:false
-        },
-        1024: {
-          items: 1,
-          dots: true,
-          nav:false
-        }
+      0: {
+        items: 1,
+        dots: true,
+        nav:false 
+      },
+      400: {
+        items: 1,
+        dots: true,
+        nav:false
+      },
+      767: {
+        items: 3,
+        dots: true,
+        nav:false
+      },
+      1024: {
+        items: 4,
+        dots: true,
+        nav:false
+      }
     },
     onTranslate: () => {
         // console.log()
@@ -313,6 +313,8 @@ export class ValueChainOfIndustryComponent implements OnInit {
     'm_virtual_reality_headsets': 'assets/industry-wall/images/trends/m/Virtual_Reality_Headsets.png',    
   }
   default_company_logo:any = 'assets/images/company-icon.png';
+  filtericon = 'assets/images/filter-icon.svg';
+  showInnerClearFilter:boolean = false;
   recommendations_data:any = [];
   constructor(
     public industryWallService:IndustryWallService,
@@ -336,7 +338,7 @@ export class ValueChainOfIndustryComponent implements OnInit {
     if (changes.hasOwnProperty('topFilterValueChange')){
       const currentValue_topFilterValueChange = changes['topFilterValueChange']['currentValue'];
       if(currentValue_topFilterValueChange){
-        this.showLoader = true;
+        this.resetCall();
         this.onInitCall();  
       }
     }    
@@ -357,18 +359,22 @@ export class ValueChainOfIndustryComponent implements OnInit {
                   this.widgetNameArr = elv.sub_widget_names_datapresent;
                   if(elv.sub_widget_name == 'Overview'){
                     this.overview_data = elv.widget_data;
+                    this.widgetFilter = elv.filters;
                   }else if(elv.sub_widget_name == 'Key_Challenges_&_Objectives'){
                     this.key_objective_data = elv.widget_data;
+                    this.widgetFilter = elv.filters;
                   }else if(elv.sub_widget_name == 'Key_Technology_Trends'){
                     this.key_technology_data = elv.widget_data;
+                    this.widgetFilter = elv.filters;
                   }else if(elv.sub_widget_name == 'Industry_Initiatives'){
                     this.industry_initiative_data = elv.widget_data;
+                    this.widgetFilter = elv.filters;
                   }else if(elv.sub_widget_name == 'Recommendations'){
                     this.recommendations_data =  elv.widget_data;
                   }
                   // this.widgetNameArrData[elv.sub_widget_name] = elv.widget_data;
                   // console.log('ppppppppppppppppppppppppppppppp'+elv.sub_widget_name,this.widgetNameArrData);
-                  this.widgetFilter = elv.filters;
+                  
                 }
               }
             });
@@ -428,6 +434,7 @@ export class ValueChainOfIndustryComponent implements OnInit {
           this.reqWidgetFilters.push(tmp);
         }
       });
+      this.showInnerClearFilter = true;
       this.setvalueChainCall();
     }
   }
@@ -437,16 +444,46 @@ export class ValueChainOfIndustryComponent implements OnInit {
     this.selectedWidgetFilters = [];
     this.widgetFilter = [];
     this.showLoader = true;
+    this.showInnerClearFilter = false;
     this.setvalueChainCall();
     if(w_name == 'Overview'){
       this.sub_widget_name = 'Recommendations';
       this.setvalueChainCall();
-      this.sub_widget_name = '';
+      this.sub_widget_name = w_name;
     }
   }
   ngOnDestroy(): void {
     // console.log('offfffffffffffffffffff');
     if(this.valueChainPageSubscription){ this.valueChainPageSubscription.unsubscribe();    }
+  }
+  clearInnerFilters(w_name){
+    this.reqWidgetFilters = [{
+      'filter_name' : 'Industry',
+      'top_filter' : true,
+      'widget_filter' : false,
+      'sub_widget_filter' : false,
+      'filter_values':this.industryWallService.iw_top_selected_filter
+    }];
+    this.sub_widget_name = w_name;
+    this.selectedWidgetFilters = [];
+    this.showInnerClearFilter = false;
+    this.showLoader = true;
+    this.setvalueChainCall();
+  }
+  resetCall(){
+    this.selectedWidgetTabIndex = 0;
+    this.sub_widget_name = '';
+    this.selectedWidgetFilters = [];
+    this.widgetFilter = [];
+    this.showLoader = true;
+    this.showInnerClearFilter = false;
+    this.reqWidgetFilters = [{
+      'filter_name' : 'Industry',
+      'top_filter' : true,
+      'widget_filter' : false,
+      'sub_widget_filter' : false,
+      'filter_values':this.industryWallService.iw_top_selected_filter
+    }];
   }
   get_key_stackholder_imgUrl(external_stakeholders_name){
     var tmpStr = external_stakeholders_name.trim();

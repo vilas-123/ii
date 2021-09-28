@@ -19,11 +19,10 @@
             <div class="ui tab" [class.active]="selectedWidgetTabIndex == ind"> 
                 <ng-container *ngIf="w_name == 'Overview'">
                     <div class="ui container">
-                        <div class="select-role">
+                        <div class="select-role" *ngIf="widgetFilter">
                             <div class="ui grid four column doubling stackable row">
                                 <ng-container  *ngFor="let wideget_filter_v of widgetFilter; let f_i = index">
-                                    <div class="column chart-select relative select-box-section field" *ngIf="wideget_filter_v.filter_name != 'Industry'">
-                                                
+                                    <div class="column chart-select relative select-box-section field" *ngIf="wideget_filter_v.filter_name != 'Industry'">                                                
                                         <ng-select class="color-fff-imp marketing-view-select"
                                             [items]="wideget_filter_v.filter_values"
                                             [virtualScroll]="true"
@@ -35,15 +34,17 @@
                                             <ng-template ng-option-tmp let-item="item">
                                                 <div title="{{item}}">{{item}}</div>
                                             </ng-template>
-                                        </ng-select>          
-                                        
+                                        </ng-select>
                                     </div>
                                 </ng-container>
+                                <button class="table-buttton pull-left clearFilters events-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearInnerFilters(w_name)" *ngIf="showInnerClearFilter">
+                                    <img class="filtericon" [src]="filtericon" alt="">
+                                </button>
                             </div>
                         </div>
                         <div class="region-steps">
                             <ng-container *ngIf="overview_data.length">
-                                <div class="ui grid {{englishIntegers[overview_data.length]}} column row doubling stackable md-col-responsible">
+                                <div class="ui grid {{englishIntegers[overview_data.length]}}column row doubling stackable md-col-responsible">
                                     <ng-container  *ngFor="let overview_val of overview_data; let o_index = index;let o_last = last;">
                                         <div class="column">
                                             <div class="media steps-content">
@@ -91,7 +92,7 @@
                                 </div>
                             </div>
                             <ng-container *ngIf="overview_data.length">                                
-                                <div class="ui grid {{englishIntegers[overview_data.length]}} column row doubling stackable">
+                                <div class="ui grid {{englishIntegers[overview_data.length]}}column row doubling stackable">
                                     <ng-container  *ngFor="let overview_val of overview_data; let o_index = index; let o_last = last; let ext_odd = odd; let ext_even = even;">
                                         <div class="column">
                                             <ng-container *ngFor="let ext_val of overview_val.external_stakeholders; let ext_index = index; let key_ext_even = even; let key_ext_odd = odd;">                                            
@@ -121,7 +122,7 @@
                                 </div>
                             </div>
                             <ng-container *ngIf="overview_data.length">
-                                <div class="ui grid {{englishIntegers[overview_data.length]}} column row doubling stackable md-align-center">
+                                <div class="ui grid {{englishIntegers[overview_data.length]}}column row doubling stackable md-align-center">
                                     <ng-container  *ngFor="let overview_val of overview_data; let o_index = index; let o_last = last; let ext_odd = odd; let ext_even = even;">
                                         <div class="column" [ngClass]="ext_odd ? 'bg-1' : 'bg-2'">
                                             <div class="key-industry-slider">
@@ -149,40 +150,11 @@
                                 </div>
                             </ng-container>
                         </div>
-                    </div>
-                    <div class="ui" [hidden]="recommendations_data.length == 0">
-                        <div class="rec-industry" style="margin-top: 1rem;margin-bottom: 1rem;">
-                            <div class="ui grid">
-                                <div class="sixteen wide column">
-                                    <h2 class="sec-title">Recommendations</h2>
-                                </div>
-                            </div>
-                            <div class="ui grid">
-                                <div class="sixteen wide column">
-                                    <div class="rec-slider-inn pcenter w-100" style="padding: 0 1.5rem 0 1rem;">
-                                        <owl-carousel [options]="keyChallengesCarouselOptions" [carouselClasses]="['owl-theme', 'sliding']" [items]="recommendations_data" >
-                                            <ng-container *ngFor="let rec_val of recommendations_data; let r_index = index; ">
-                                                <div carouselSlide class="item rec-slider challenges-content" style="background: linear-gradient(165deg, #8f2aac 25%, #463e87 100%);padding: 1rem;border-radius: 1rem; width: 100%; color: white;">
-                                                    <div class="rec_card" style="display: flex;">
-                                                        <div class="rec_lob" style="margin-right: 1rem; border-right: 1px gray solid;padding-right: 1rem;">
-                                                            <h5>{{rec_val.tata_comms_lob}}</h5>
-                                                        </div>
-                                                        <div class="rec_desc">
-                                                            {{rec_val.recommendations}}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </ng-container>
-                                        </owl-carousel>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    </div>                    
                 </ng-container>
                 <ng-container *ngIf="w_name == 'Key_Challenges_&_Objectives'"> 
                     <div class="ui container">
-                        <div class="select-role">
+                        <div class="select-role" *ngIf="widgetFilter">
                             <div class="ui grid four column doubling stackable row">
                                 <ng-container  *ngFor="let wideget_filter_v of widgetFilter; let f_i = index">
                                     <div class="column chart-select relative select-box-section field" *ngIf="wideget_filter_v.filter_name != 'Industry'">
@@ -202,11 +174,14 @@
                                         
                                     </div>
                                 </ng-container>
+                                <button class="table-buttton pull-left clearFilters events-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearInnerFilters(w_name)" *ngIf="showInnerClearFilter">
+                                    <img class="filtericon" [src]="filtericon" alt="">
+                                </button>
                             </div>
                         </div>
                         <div class="region-steps">
                             <ng-container *ngIf="key_objective_data.length">
-                                <div class="ui grid {{englishIntegers[key_objective_data.length]}} column row doubling stackable md-col-responsible">
+                                <div class="ui grid {{englishIntegers[key_objective_data.length]}}column row doubling stackable md-col-responsible">
                                     <ng-container  *ngFor="let key_obj_val of key_objective_data; let o_index = index;let o_last = last;">
                                         <div class="column">
                                             <div class="media steps-content">
@@ -256,7 +231,7 @@
                                 </div>
                             </div>
                             <ng-container *ngIf="key_objective_data.length">
-                                <div class="ui grid {{englishIntegers[key_objective_data.length]}} column row doubling stackable md-align-center">
+                                <div class="ui grid {{englishIntegers[key_objective_data.length]}}column row doubling stackable md-align-center">
                                     <ng-container  *ngFor="let key_obj_val of key_objective_data; let o_index = index;let o_last = last;let o_dd = odd;let e_ven = even">
                                         <div class="column padd-zero" [class.bg-1]="o_dd" [class.bg-2]="e_ven">
                                             <div class="support-function-inn">
@@ -291,7 +266,7 @@
                                 </div>
                             </div>
                             <ng-container *ngIf="key_objective_data.length">
-                                <div class="ui grid {{englishIntegers[key_objective_data.length]}} column row doubling stackable md-align-center">
+                                <div class="ui grid {{englishIntegers[key_objective_data.length]}}column row doubling stackable md-align-center">
                                     <ng-container  *ngFor="let key_obj_val of key_objective_data; let o_index = index;let o_last = last;let o_dd = odd;let e_ven = even">
                                         <div class="column padd-zero" [class.bg-1]="o_dd" [class.bg-2]="e_ven">
                                             <div class="support-function-inn">
@@ -319,7 +294,7 @@
                 </ng-container>
                 <ng-container *ngIf="w_name == 'Key_Technology_Trends'">
                     <div class="ui container">
-                        <div class="select-role">
+                        <div class="select-role" *ngIf="widgetFilter">
                             <div class="ui grid four column doubling stackable row">
                                 <ng-container  *ngFor="let wideget_filter_v of widgetFilter; let f_i = index">
                                     <div class="column chart-select relative select-box-section field" *ngIf="wideget_filter_v.filter_name != 'Industry'">
@@ -339,11 +314,14 @@
                                         
                                     </div>
                                 </ng-container>
+                                <button class="table-buttton pull-left clearFilters events-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearInnerFilters(w_name)" *ngIf="showInnerClearFilter">
+                                    <img class="filtericon" [src]="filtericon" alt="">
+                                </button>
                             </div>
                         </div>
                         <div class="region-steps">
                             <ng-container *ngIf="key_technology_data.length">
-                                <div class="ui grid {{englishIntegers[key_technology_data.length]}} column row doubling stackable md-col-responsible">
+                                <div class="ui grid {{englishIntegers[key_technology_data.length]}}column row doubling stackable md-col-responsible">
                                     <ng-container  *ngFor="let key_tech_val of key_technology_data; let o_index = index;let o_last = last;">
                                         <div class="column">
                                             <div class="media steps-content">
@@ -395,7 +373,7 @@
                                 </div>
                             </div>
                             <ng-container *ngIf="key_technology_data.length">
-                                <div class="ui grid {{englishIntegers[key_technology_data.length]}} column row doubling stackable md-align-center">
+                                <div class="ui grid {{englishIntegers[key_technology_data.length]}}column row doubling stackable md-align-center">
                                     <ng-container  *ngFor="let key_tech_val of key_technology_data; let o_index = index;let o_last = last;let o_dd = odd;let e_ven = even">
                                         <div class="column padd-zero" [class.bg-1]="o_dd" [class.bg-2]="e_ven">
                                             <div class="support-function-inn">
@@ -437,7 +415,7 @@
                     </div>                        
                 </ng-container>
                 <ng-container *ngIf="w_name == 'Industry_Initiatives'">
-                    <div class="ui container">
+                    <div class="ui container" *ngIf="widgetFilter">
                         <div class="select-role">
                             <div class="ui grid four column doubling stackable row">
                                 <ng-container  *ngFor="let wideget_filter_v of widgetFilter; let f_i = index">
@@ -458,11 +436,14 @@
                                         
                                     </div>
                                 </ng-container>
+                                <button class="table-buttton pull-left clearFilters events-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearInnerFilters(w_name)" *ngIf="showInnerClearFilter">
+                                    <img class="filtericon" [src]="filtericon" alt="">
+                                </button>
                             </div>
                         </div>
                         <div class="region-steps">
                             <ng-container *ngIf="industry_initiative_data.length">
-                                <div class="ui grid {{englishIntegers[industry_initiative_data.length]}} column row doubling stackable md-col-responsible">
+                                <div class="ui grid {{englishIntegers[industry_initiative_data.length]}}column row doubling stackable md-col-responsible">
                                     <ng-container  *ngFor="let initiative_val of industry_initiative_data; let o_index = index;let o_last = last;">
                                         <div class="column">
                                             <div class="media steps-content">
@@ -514,7 +495,7 @@
                                 </div>
                             </div>
                             <ng-container *ngIf="industry_initiative_data.length">
-                                <div class="ui grid {{englishIntegers[industry_initiative_data.length]}} column row doubling stackable md-align-center">
+                                <div class="ui grid {{englishIntegers[industry_initiative_data.length]}}column row doubling stackable md-align-center">
                                     <ng-container  *ngFor="let key_init_val of industry_initiative_data; let o_index = index;let o_last = last;let o_dd = odd;let e_ven = even">
                                         <div class="column padd-zero" [class.bg-1]="o_dd" [class.bg-2]="e_ven">
                                             <div class="support-function-inn">
@@ -564,5 +545,44 @@
                 </ng-container>
             </div>
         </ng-container>
+        <div class="ui" [hidden]="recommendations_data.length == 0">
+            <div class="rec-industry" style="margin-top: 1rem;margin-bottom: 1rem;">
+                <div class="ui grid">
+                    <div class="sixteen wide column">
+                        <h2 class="sec-title">Recommendations</h2>
+                    </div>
+                </div>
+                <div class="ui grid">
+                    <div class="sixteen wide column">
+                        <div class="rec-slider-inn pcenter w-100" style="padding: 0 1.5rem 0 1rem;">
+                            <owl-carousel [options]="keyChallengesCarouselOptions" [carouselClasses]="['owl-theme', 'sliding']" [items]="recommendations_data" >
+                                <ng-container *ngFor="let rec_val of recommendations_data; let r_index = index; ">
+                                    <div carouselSlide class="item rec-slider challenges-content" style="/*! background: linear-gradient(165deg, #8f2aac 25%, #463e87 100%); */padding: 1rem;border-radius: 1rem; width: 100%; color: black;background-color: #fff;box-shadow: 2px 0px 3px 0px rgb(0 0 0 / 20%);">
+                                        <div class="rec_card" style="display: flex; flex-direction: column;">
+                                            <div class="rec_lob" style="margin-bottom: 1rem;/* border-bottom: 1px white solid;padding-bottom: 1rem;*/">
+                                                <h5>{{rec_val.tata_comms_lob}}</h5>
+                                            </div>
+                                            <div class="rec_desc">
+                                                <span style="display: -webkit-box;max-width: 400px;height: 100px;-webkit-line-clamp: 4;-webkit-box-orient: vertical;overflow: hidden;text-overflow: ellipsis;line-height: 1.725; margin-bottom: 2px;">{{rec_val.recommendations | slice:0:200 }}{{ rec_val.recommendations.length > 200 ? '...' : ''}}</span>
+                                                <ng-container *ngIf="rec_val.recommendations.length > 200">
+                                                    <a class="ui button w-100" suiPopup [popupTemplate]="popupTemplateRecomendation" popupTrigger="outsideClick" style="color:black !important;"><!--headCustomBtn-->
+                                                        View More
+                                                    </a>
+                                                </ng-container>
+                                                <ng-template let-popup #popupTemplateRecomendation>
+                                                    <div class="r_desc" style="max-width: 40rem; overflow: auto;">
+                                                        {{rec_val.recommendations}}
+                                                    </div>
+                                                </ng-template>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </ng-container>
+                            </owl-carousel>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </div>

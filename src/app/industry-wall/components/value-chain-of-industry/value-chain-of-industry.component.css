@@ -68,3 +68,4 @@
     display: flex; align-items: center;
 }
 .sub_stage_name_with_img .steps-stage-img{ margin-right: 1rem; }
+.clearFilters{ padding: 8px; }

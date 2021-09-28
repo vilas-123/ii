@@ -3,7 +3,6 @@
     <div class="ui grid four column doubling stackable row" *ngIf="widgetFilter.length">
         <ng-container  *ngFor="let bcm_wideget_filter_v of widgetFilter; let f_i = index">
             <div class="column chart-select relative select-box-section field" *ngIf="bcm_wideget_filter_v.filter_name != 'Industry'">
-                         
                 <ng-select class="color-fff-imp marketing-view-select"
                     [items]="bcm_wideget_filter_v.filter_values"
                     [virtualScroll]="true"
@@ -15,10 +14,12 @@
                     <ng-template ng-option-tmp let-item="item">
                         <div title="{{item}}">{{item}}</div>
                     </ng-template>
-                </ng-select>          
-                
+                </ng-select>
             </div>
         </ng-container>
+        <button class="table-buttton pull-left clearFilters events-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearInnerFilters()" *ngIf="showInnerClearFilter">
+            <img class="filtericon" [src]="filtericon" alt="">
+        </button>
       </div>
   </div>
 </div>
@@ -65,13 +66,12 @@
                                     <ng-container *ngIf="!bc_rowV.company_logo">
                                         <h3 class="bcm_name">{{bc_rowV.company_name}}</h3>
                                     </ng-container>
-                                <small style="color: #555;">Click on radio button to understand more about benchmarking criterias </small>
+                                <!-- <small style="color: #555;">Click on radio button to understand more about benchmarking criterias </small> -->
                                 
                             </td>
                             <ng-container *ngFor="let bc_row_inn_V of bc_rowV.technology_list; let inx = index">
-                                <td (click)="setRowIndex(indx, bc_rowV)">   
-                                    <!-- {{bc_row_inn_V}}                                  -->
-                                    <sui-progress [value]="bc_row_inn_V.total_rating + '%'" [showProgress]="false" [maximum]="100" [precision]="0" class="" suiPopup [popupText]="bc_row_inn_V.total_rating">
+                                <td (click)="setRowIndex(indx, bc_rowV)" suiPopup [popupText]="'Click to view more'">   
+                                    <sui-progress [value]="bc_row_inn_V.total_rating" [showProgress]="false" [maximum]="100" [precision]="0" class="" suiPopup [popupText]="bc_row_inn_V.total_rating">
                                     </sui-progress>
                                 </td>
                             </ng-container>

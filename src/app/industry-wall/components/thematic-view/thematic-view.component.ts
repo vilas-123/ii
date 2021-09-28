@@ -20,6 +20,9 @@ export class ThematicViewComponent implements OnInit {
   widgetFilter:any = [];
   tooltip_header_data:any = [];
   showLoader:boolean = true;
+  filtericon = 'assets/images/filter-icon.svg';
+  showInnerClearFilter:boolean = false;
+  changeTopFilterVal:boolean = false;
   constructor(
     public industryWallService: IndustryWallService,
     public common : CommonServiceService, 
@@ -41,11 +44,16 @@ export class ThematicViewComponent implements OnInit {
       const currentValue_topFilterValueChange = changes['topFilterValueChange']['currentValue'];
       if(currentValue_topFilterValueChange){
         // this.showTableLoader = true;
+        this.changeTopFilterVal = true;
         this.setInitialCall();  
       }
     }
   }
   setInitialCall(){
+    if(this.changeTopFilterVal){
+      this.callOnlyTopFilterValue();
+      this.changeTopFilterVal = false;
+    }
     let sendData = {
       'job_type':'widget_data_request',
       'widget_name':'Benchmarking_input',
@@ -97,7 +105,7 @@ export class ThematicViewComponent implements OnInit {
       });
   }
   onChangedWidgetFilterValue(event, bcm_wideget_filter_v, f_i){
-    console.log('fffffffffffffffff'+f_i,event);
+    // console.log('fffffffffffffffff'+f_i,event);
     if(event){
       this.selectedWidgetFilters[f_i] = event;
       this.reqWidgetFilters = [];
@@ -121,6 +129,7 @@ export class ThematicViewComponent implements OnInit {
           this.reqWidgetFilters.push(tmp);
         }
       });
+      this.showInnerClearFilter = true;
       this.showLoader = true;
       this.setInitialCall();
     }
@@ -133,6 +142,31 @@ export class ThematicViewComponent implements OnInit {
     var win = window.open(url, '_blank');
     win.opener = null;
     win.focus();
+  }
+  clearInnerFilters(){
+    this.reqWidgetFilters = [{
+      'filter_name' : 'Industry',
+      'top_filter' : true,
+      'widget_filter' : false,
+      'sub_widget_filter' : false,
+      'filter_values':this.industryWallService.iw_top_selected_filter
+    }];
+    this.selectedWidgetFilters = [];
+    this.showInnerClearFilter = false;
+    this.showLoader = true;
+    this.setInitialCall();
+  }
+  callOnlyTopFilterValue(){
+    this.reqWidgetFilters = [{
+      'filter_name' : 'Industry',
+      'top_filter' : true,
+      'widget_filter' : false,
+      'sub_widget_filter' : false,
+      'filter_values':this.industryWallService.iw_top_selected_filter
+    }];
+    this.selectedWidgetFilters = [];
+    this.showInnerClearFilter = false;
+    this.showLoader = true;
   }
   ngOnDestroy(): void {
     console.log('on destory thematic view');

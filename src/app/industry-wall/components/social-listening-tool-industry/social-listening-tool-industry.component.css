@@ -27,7 +27,7 @@
 .listening-lob-tool{
     justify-content: flex-start !important;
 }
-.theme_btn{
+.theme_btn, .mat-button-toggle{
     text-transform: capitalize !important;
     background-color: #363c88;
     color: #fff;
@@ -42,3 +42,31 @@
     color: #fff;
 }
 .clearFilters{ padding: 8px; }
+.legendsDiv {
+    background: #363c88;
+    float: left;
+    padding: 10px 15px;
+    border-radius: 4px;
+    color: #fff;
+    margin: 10px 0px 10px 10px;
+    width: 190px;
+}
+.legendsDiv label {
+    font-weight: bold;
+}
+.legendsDiv ul {
+    list-style: none;
+    margin: 10px 0 0 0;
+    padding: 0;
+    font-size: 13px;
+}
+.themeGraphChart {
+    width: 500px;
+    height: 300px;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    float: left;
+    margin: 10px;
+}
+.listening-themes .listening-content{
+    min-height: 550px;
+}

@@ -2,6 +2,8 @@ import { Component, Input, OnInit, SimpleChange } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
 import { IndustryWallService } from '../../services/industry-wall.service';
+import * as d3 from 'd3';
+import * as d3Cloud from "d3-cloud";
 
 @Component({
   selector: 'app-social-listening-tool-industry',
@@ -46,6 +48,7 @@ export class SocialListeningToolIndustryComponent implements OnInit {
   themeObjectiveToggleOptions: Array<String> = ["Awareness", "Consideration", "Decision"];
   selectedValueThemeCategory:any;
   selectedValueThemeObjective : String[];
+  themeChartContent;
   lobItemTheme1:any = {};  lobItemTheme2:any = {};  lobItemTheme3:any = {};
   themeGraphCaption1:any; themeGraphCaption2:any; themeGraphCaption3:any;
   themesSubFilter = {};
@@ -53,7 +56,8 @@ export class SocialListeningToolIndustryComponent implements OnInit {
   setExpand:boolean =  true;
   filtericon = 'assets/images/filter-icon.svg';
   showTweetsClearFilter:boolean = false;
-
+  loadMoreTweets_flag:boolean =  true;
+  active_sub_widget_name:any = '';//"Competitor";
   constructor(
     public industryWallService: IndustryWallService,
     public common : CommonServiceService, 
@@ -73,22 +77,27 @@ export class SocialListeningToolIndustryComponent implements OnInit {
       (msg: any)  => {
         this.showLoader = false;
         this.showTwitterLoader = false;
+        this.showThemesLoader = false;
         console.log("social listening tool response==>", msg);
         if(!this.common.isEmpty(msg)){
           if(!this.common.isEmpty(msg.widgets_data)){
             var socail_listening_data =  (msg.widgets_data[0]) ? msg.widgets_data[0] : [];
             if(socail_listening_data['widget_name'] == 'Twitter')
             {
+              this.active_sub_widget_name = socail_listening_data['sub_widget_name'];
               this.widgetNameArr = socail_listening_data['sub_widget_names_datapresent']
               if(!this.common.isEmpty(msg.widgets_data[0].widget_data.hasOwnProperty('tweets_data'))){
                 this.tweets_data = msg.widgets_data[0].widget_data.tweets_data.data;
                 this.tweets_count = msg.widgets_data[0].widget_data.tweets_data.count;
+                this.totalCount = this.tweets_count;
                 this.tweets_call = false;
+                if(this.tweets_data.length == 0){ this.loadMoreTweets_flag =  false; }
                 // this.socialListeningData = msg.widgets_data[0].widget_data;                
               }
               if(!this.common.isEmpty(msg.widgets_data[0].widget_data.hasOwnProperty('themes_data'))){
                 this.themes_data = msg.widgets_data[0].widget_data.themes_data.data;
                 this.themeExpandCollapse = msg.widgets_data[0].widget_data.themes_data.themes_expand; 
+                this.themeChartContent = JSON.parse(JSON.stringify(msg.widgets_data[0].widget_data.themes_data.data));
                 // if(msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.themes) {
                 //   this.selectedValueThemeCategory = msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.themes;
                 // } 
@@ -114,7 +123,24 @@ export class SocialListeningToolIndustryComponent implements OnInit {
                       this.selectedValueThemeObjective = msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.objectives;
                     }, 400);
                   }
+
+                  Array.from(document.querySelectorAll('div.themeTooltip')).forEach(function(a){
+                    a.remove()
+                  });
+                  for (let i = 0; i < this.themes_data.length; i++) { 
+                    let cnt = i+1;
+                    if(!this.common.isEmpty(this.themes_data[i].lob)){
+                      this['lobItemTheme' + cnt] = this.themes_data[i].lob;
+                    }else{
+                      this['lobItemTheme' + cnt] = {};
+                    }
+                    this['themeGraphCaption'+cnt] = this.themes_data[i].objectives;
+                    var idName:string = 'theme-word-cloud'+ cnt+'_'+this.active_sub_widget_name;
+                    console.log('idName==>',idName);
+                    this.createWordCloudTheme(this.themeChartContent[i].wordcloud_data,idName);
+                  }
                 }, 200);
+                this.isScroll = true;
               }
               if(!this.common.isEmpty(msg.widgets_data[0].filters)){
                 this.widgetFilter = msg.widgets_data[0].filters;
@@ -128,8 +154,9 @@ export class SocialListeningToolIndustryComponent implements OnInit {
     if (changes.hasOwnProperty('topFilterValueChange')){
       const currentValue_topFilterValueChange = changes['topFilterValueChange']['currentValue'];
       if(currentValue_topFilterValueChange){
-        // this.showTableLoader = true;
-        this.setInitialCall();  
+        this.showLoader = true;
+        this.clearTweetsFilters();
+        // this.setInitialCall();  
       }
     }
   }
@@ -147,7 +174,7 @@ export class SocialListeningToolIndustryComponent implements OnInit {
     };
     
     this.industryWallService.requestForAsmiIndustryWallFromUItoDev(sendData);
-    
+    this.showThemesLoader = true;
   }
   onChangedWidgetFilterValue(event, slt_wideget_filter_v, f_i, w_name){
     // console.log('fffffffffffffffff'+f_i,event);
@@ -175,6 +202,7 @@ export class SocialListeningToolIndustryComponent implements OnInit {
           this.reqWidgetFilters.push(tmp);
         }
       });
+      this.tweets_offset = 0;
       this.showTweetsClearFilter = true;
       this.showLoader = true;
       this.setInitialCall();
@@ -183,19 +211,21 @@ export class SocialListeningToolIndustryComponent implements OnInit {
   //on scroll twitter div
   onScroll(event, w_name){
     this.sub_widget_name = w_name;
-    if (!this.stopScroll){
-      event.preventDefault();
-      if (event.target.offsetHeight + event.target.scrollTop >= event.target.scrollHeight) {
-        this.showTwitterLoader = true;
-        this.tweets_call = true;
-        if(((this.totalCount - (this.offset * this.recordLimit)) > 1) && this.tweets_data.length < this.totalCount && this.isScroll){
-          this.offset++;
-          this.setInitialCall();
+    console.log('scroll:', !this.stopScroll);
+      if (!this.stopScroll){
+        event.preventDefault();
+        if (event.target.offsetHeight + event.target.scrollTop >= event.target.scrollHeight) {
+          this.showTwitterLoader = true;
+          this.tweets_call = true;
+          if(((this.totalCount - (this.offset * this.recordLimit)) > 1) && this.tweets_data.length < this.totalCount && this.isScroll){
+            this.offset++;
+            this.setInitialCall();
+          }
+        }  else {
+          this.isScroll = true;
         }
-      }  else {
-        this.isScroll = true;
       }
-    }
+      // setTimeout(() => {}, 500);
   } 
   onUserChange(){
     this.showDateRangeSubmitBtn = true;
@@ -337,4 +367,109 @@ export class SocialListeningToolIndustryComponent implements OnInit {
     this.showLoader = true;
     this.setInitialCall();
   }
+  createWordCloudTheme(themeWords, idName){    
+    var themeWordCloud = document.getElementById(idName);
+    themeWordCloud.innerHTML = "";console.log('themeWords',themeWords);
+    if(themeWords.length > 0){
+      themeWordCloud.style.margin  = "0px";
+      themeWordCloud.style.textAlign  = "left";
+      // var ww = Object.keys(themeWords);
+      // console.log(ww);
+      var words = themeWords.map(function(d) {
+        var retVal = {
+          text: '#'+d.name, 
+          size: 10 + Math.random() * 30, 
+          color: getRandomColor() ,
+        }
+        var tooltipStr = '<div style="text-align:left; padding:0px 10px;"><br/><b>Count : '+d.count+'</b>';
+        if(d.tooltip.length){
+          tooltipStr += '<hr>';
+          tooltipStr += '<ul style="list-style:none; margin:0; padding:0;">';
+          d.tooltip.map(function(val){
+            tooltipStr += '<li style="margin:0px; padding:5px 0px;"><b>'+val.name+' : '+val.count+'</b></li>';
+          });
+          tooltipStr += '</ul>';
+        }
+        tooltipStr += '</div>';
+        retVal['tooltip'] = tooltipStr ;
+        return retVal;
+      });
+      var width=500, height=300;
+      d3Cloud().size([width, height])
+      .words(words)
+      .padding(2)
+      .rotate(0)
+      .font("Impact")
+      .fontSize(function(d) { return d.size; })
+      .on("end", (d)=>{
+        this.drawTheme(d,idName);
+      })
+      .start();  
+    }else{
+      themeWordCloud.style.margin = '120px 10px 10px 10px';
+      themeWordCloud.style.textAlign = "center";
+      themeWordCloud.innerHTML = "Data not found";
+    }
+  
+  }
+
+  drawTheme(words,idName) {
+  if (words.length > 0){
+    var index = words[0].custIndex;
+    var tooltipDiv = d3.select("body").append("div").attr("class", "wordcloud-tooltip themeTooltip");
+    var width=500, height=300;
+
+    d3.select('#'+idName).append("svg")
+        .attr("width", width)
+        .attr("height", height)
+        .attr("text-align", "center")
+      .append("g")
+        .attr("transform", "translate(" + [width >> 1, height >> 1] + ")")
+      .selectAll("text")
+        .data(words)
+      .enter().append("text")
+        .style("font-size", function(d) { return d.size + "px"; })
+        .style("font-family", "Impact")
+        .style("fill", function(d, i) { return d['color'];})
+        .attr("text-anchor", "middle")
+        .attr("transform", function(d) {                          
+          let tmpD = "translate(" + [d.x, d.y] + ")rotate(" + d.rotate + ")";
+          //let tmpD = "translate(" + [Math.abs(d.x), d.y] + ")rotate(" + d.rotate + ")";
+          return tmpD;            
+        })
+        .text(function(d) { return d['text']; })
+        .on("mouseover", function(d){
+          tooltipDiv.transition()
+              .duration(200)
+              .style("opacity", .9);
+          tooltipDiv.html(d['text']+': '+d['tooltip'])
+              .style("left", (d3.event.pageX) + "px")
+              .style("top", (d3.event.pageY - 28) + "px");
+          // return d.text;
+        })
+        .on("mouseout",function(d){
+          tooltipDiv.transition()
+            .style("opacity",0);
+        });
+    }
+  }
+  loadMoreTweets(event, w_name){
+    this.showTwitterLoader = true;
+    this.tweets_call = true;
+    if(((this.totalCount - (this.offset * this.recordLimit)) > 1) && this.tweets_data.length < this.totalCount){
+      this.offset++;
+      this.setInitialCall();
+    }else{
+      this.loadMoreTweets_flag = false;
+      console.log('no more tweets..........');
+    }
+  }
+}
+function getRandomColor() {
+  var letters = '0123456789ABCDEF';
+  var color = '#';
+  for (var i = 0; i < 6; i++) {
+    color += letters[Math.floor(Math.random() * 16)];
+  }
+  return color;
 }

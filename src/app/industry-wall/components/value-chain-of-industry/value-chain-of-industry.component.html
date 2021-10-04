@@ -555,7 +555,33 @@
                 <div class="ui grid">
                     <div class="sixteen wide column">
                         <div class="rec-slider-inn pcenter w-100" style="padding: 0 1.5rem 0 1rem;">
-                            <owl-carousel [options]="keyChallengesCarouselOptions" [carouselClasses]="['owl-theme', 'sliding']" [items]="recommendations_data" >
+                            <div class="rec-card-container">
+                                <ng-container *ngFor="let rec_val of recommendations_data; let r_index = index; ">
+                                    <div class="item rec-slider-item challenges-content">
+                                        <div class="rec_card" style="display: flex; flex-direction: column;">
+                                            <div class="rec_lob" style="margin-bottom: 1rem;/* border-bottom: 1px white solid;padding-bottom: 1rem;*/">
+                                                <h5>{{rec_val.tata_comms_lob}}</h5>
+                                            </div>
+                                            <div class="rec_desc">
+                                                <span *ngIf="rec_val.recommendations.length <= 200">{{rec_val.recommendations}} </span>
+                                                <app-v3-read-more *ngIf="rec_val.recommendations.length > 200" [text]="rec_val.recommendations" [maxLength]="200"></app-v3-read-more>
+                                                <!-- <span style="display: -webkit-box;max-width: 400px;height: 100px;-webkit-line-clamp: 4;-webkit-box-orient: vertical;overflow: hidden;text-overflow: ellipsis;line-height: 1.725; margin-bottom: 2px;">{{rec_val.recommendations | slice:0:200 }}{{ rec_val.recommendations.length > 200 ? '...' : ''}}</span>
+                                                <ng-container *ngIf="rec_val.recommendations.length > 200">
+                                                    <a class="ui button w-100" suiPopup [popupTemplate]="popupTemplateRecomendation" popupTrigger="outsideClick" style="color:black !important;">
+                                                        View More
+                                                    </a>
+                                                </ng-container>
+                                                <ng-template let-popup #popupTemplateRecomendation>
+                                                    <div class="r_desc" style="max-width: 40rem; overflow: auto;">
+                                                        {{rec_val.recommendations}}
+                                                    </div>
+                                                </ng-template> -->
+                                            </div>
+                                        </div>
+                                    </div>
+                                </ng-container>
+                            </div>
+                            <!-- <owl-carousel [options]="keyChallengesCarouselOptions" [carouselClasses]="['owl-theme', 'sliding']" [items]="recommendations_data" >
                                 <ng-container *ngFor="let rec_val of recommendations_data; let r_index = index; ">
                                     <div carouselSlide class="item rec-slider challenges-content" style="/*! background: linear-gradient(165deg, #8f2aac 25%, #463e87 100%); */padding: 1rem;border-radius: 1rem; width: 100%; color: black;background-color: #fff;box-shadow: 2px 0px 3px 0px rgb(0 0 0 / 20%);">
                                         <div class="rec_card" style="display: flex; flex-direction: column;">
@@ -565,7 +591,7 @@
                                             <div class="rec_desc">
                                                 <span style="display: -webkit-box;max-width: 400px;height: 100px;-webkit-line-clamp: 4;-webkit-box-orient: vertical;overflow: hidden;text-overflow: ellipsis;line-height: 1.725; margin-bottom: 2px;">{{rec_val.recommendations | slice:0:200 }}{{ rec_val.recommendations.length > 200 ? '...' : ''}}</span>
                                                 <ng-container *ngIf="rec_val.recommendations.length > 200">
-                                                    <a class="ui button w-100" suiPopup [popupTemplate]="popupTemplateRecomendation" popupTrigger="outsideClick" style="color:black !important;"><!--headCustomBtn-->
+                                                    <a class="ui button w-100" suiPopup [popupTemplate]="popupTemplateRecomendation" popupTrigger="outsideClick" style="color:black !important;">
                                                         View More
                                                     </a>
                                                 </ng-container>
@@ -578,7 +604,7 @@
                                         </div>
                                     </div>
                                 </ng-container>
-                            </owl-carousel>
+                            </owl-carousel> -->
                         </div>
                     </div>
                 </div>

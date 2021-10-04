@@ -65,7 +65,7 @@
                 <div class="listening-themes">
                     <div class="ui container">
                         <div class="ui grid row doubling stackable">
-                            <div class="ten wide column">
+                            <div class="ten wide computer twelve wide tablet sixteen wide mobile column">
                                 <div class="title-main">
                                     <h5>Themes</h5>
                                     <ng-container *ngIf="themes_data.length > 0">
@@ -73,7 +73,7 @@
                                         <a href="javascript:void(0)" class="btn expand-collapse-listening" (click)="toggleExpanCollpase( w_name)" *ngIf="themeExpandCollapse"> Collapse </a> 
                                     </ng-container>
                                 </div>
-                                <div class="listening-content">
+                                <div class="listening-content ui segment full-bg in" [ngClass]="{loading: (showLoader || showThemesLoader)}">
                                     <ng-container *ngIf="themes_data.length > 0">
                                         <h4>Select Themes</h4>
                                         <div class="tabs-top">
@@ -94,7 +94,53 @@
                                         </div>
                                         <div class="tabs-des">
                                             <div class="ui tab active" data-tab="listening-theme-technology">
-                                                <ng-container *ngFor="let theme_val of themes_data">
+                                                <div class="themeGraphChartWrapper clear">
+                                                    <!-- Theme content 1 -->
+                                                    <div class="clear"></div>
+                                                    <div class="themeChartContent">
+                                                        <h4 *ngIf="themeGraphCaption1" style="margin:10px 20px 0px 20px">{{themeGraphCaption1}}</h4>
+                                                      <div class="themeGraphChart">
+                                                        <div id="theme-word-cloud1_{{w_name}}" style="width:100%; height:100%;"></div>
+                                                      </div>
+                                                      <div class="legendsDiv" *ngIf="(lobItemTheme1 | json) != '{}'">
+                                                        <label for="lob">LOB</label>
+                                                        <ul>
+                                                          <li *ngFor="let itemLob of lobItemTheme1 | keyvalue: returnZero;">{{ itemLob.key }} - {{ itemLob.value }}</li>
+                                                        </ul>
+                                                      </div>
+                                                    </div>
+                                                    <div class="clear"></div>
+                                                    <!-- Theme content 2 -->   
+                                                    <div class="themeChartContent" [ngStyle]="{'display': themeExpandCollapse ? 'block' : 'none'}">
+                                                        <h4 *ngIf="themeGraphCaption2" style="margin:10px 20px 0px 20px">{{themeGraphCaption2}}</h4>       
+                                                      <div class="themeGraphChart common-chart-div">
+                                                        <div id="theme-word-cloud2_{{w_name}}"></div>
+                                                      </div>
+                                                      <div class="legendsDiv" *ngIf="(lobItemTheme2 | json) != '{}'">
+                                                        <label for="lob">LOB</label>
+                                                        <ul>
+                                                          <li *ngFor="let itemLob of lobItemTheme2 | keyvalue: returnZero;">{{ itemLob.key }} - {{ itemLob.value }}</li>
+                                                        </ul>
+                                                      </div>
+                                                    </div>
+                                                    <div class="clear"></div>
+                                                    <!-- Theme content 3 -->
+                                                    <div class="themeChartContent" [ngStyle]="{'display': themeExpandCollapse ? 'block' : 'none'}">
+                                                      <h4 *ngIf="themeGraphCaption3" style="margin:10px 20px 0px 20px">{{themeGraphCaption3}}</h4>       
+                                                      <div class="themeGraphChart common-chart-div">
+                                                        <div id="theme-word-cloud3_{{w_name}}"></div>
+                                                      </div>
+                                                      <div class="legendsDiv" *ngIf="(lobItemTheme3 | json) != '{}'">
+                                                        <label for="lob">LOB</label>
+                                                        <ul>
+                                                          <li *ngFor="let itemLob of lobItemTheme3 | keyvalue: returnZero;">{{ itemLob.key }} - {{ itemLob.value }}</li>
+                                                        </ul>
+                                                      </div>
+                                                    </div>
+                                                    <div class="clear"></div>
+                                                </div>
+                                                <div class="clear"></div>
+                                                <!-- <ng-container *ngFor="let theme_val of themes_data">
                                                     <div class="listening-tool-wrap btn-awareness" *ngIf="(theme_val.lob | json) != '{}' || theme_val.wordcloud_data.length > 0">
                                                         <div class="listening-awareness">
                                                             <h4 *ngIf="theme_val.objectives != ''">{{theme_val.objectives}}</h4>
@@ -126,7 +172,7 @@
                                                             </div>
                                                         </div>
                                                     </div>
-                                                </ng-container>                                                
+                                                </ng-container>                                                 -->
                                             </div>                                        
                                         </div>
                                     </ng-container>
@@ -135,14 +181,14 @@
                                     </ng-container>
                                 </div>
                             </div>
-                            <div class="six wide column">
+                            <div class="six wide computer four wide tablet sixteen wide mobile column">
                                 <div class="title-main">
                                     <h5 style="float:left;">Tweets</h5>
                                     <span style="float:right;" class="badge badge--info badge--small btn">{{tweets_count}}</span>
                                 </div>
                                 <div class="tweets-content ui segment in" style="padding:0px !important;" [ngClass]="{loading: (showLoader || showTwitterLoader)}">
                                     <ng-container *ngIf="tweets_data.length > 0">
-                                        <div class="tweets-content-wrap"  (scroll)="onScroll($event, w_name)">
+                                        <div class="tweets-content-wrap" > <!-- (scroll)="onScroll($event, w_name)"-->
                                             <div class="tweets-content-inn" *ngFor="let tweet of tweets_data; let i = index;" >
                                                 <div style="float: left;width: 10%;margin: 0px 10px;text-align: center;" *ngIf="tweet.profile_image_url">
                                                     <a href="https://twitter.com/{{tweet.screen_name}}" target="_blank"><img class="auto-option-img img" src="{{tweet.profile_image_url}}" style="height:35px; width:35px;"></a>
@@ -164,14 +210,9 @@
                                                         <mat-chip color="primary" selected *ngFor="let tag of tweet.tags" class="btn">{{tag}}</mat-chip>
                                                       </mat-chip-list>
                                                     </div>
-                                                    
-                                                    <!-- <h5>Dummy Name</h5>
-                                                    <span class="hash">@tweetname</span>
-                                                    <span class="date">10:00 AM - 15 Aug 2021</span>
-                                                    <p>Lorem ipsum, dolor sit amet consectetur adipisicing elit. Unde vel vero laboriosam iste est molestias, atque quidem reprehenderit numquam dolorum dolor commodi natus deleniti.</p>
-                                                    <a href="#" class="btn">Awareness</a> -->
                                                 </div>
                                             </div>
+                                            <a (click)="loadMoreTweets($event, w_name)" class="ui relative center aligned w-100" style="display: block;padding: 1rem;" *ngIf="loadMoreTweets_flag">Load More Tweets...!</a>
                                         </div>
                                     </ng-container>
                                     <ng-container *ngIf="tweets_data.length == 0">
@@ -223,8 +264,8 @@
                                         <a href="javascript:void(0)" class="btn expand-collapse-listening" (click)="toggleExpanCollpase( w_name)" *ngIf="themeExpandCollapse"> Collapse </a> 
                                     </ng-container>
                                 </div>
-                                <div class="listening-content"> <!--[hidden]="themes_data.length"-->
-                                    <ng-container *ngIf="themes_data.length > 0" > 
+                                <div class="listening-content ui segment full-bg in" [ngClass]="{loading: (showLoader || showThemesLoader)}">
+                                    <ng-container *ngIf="themes_data.length > 0">
                                         <h4>Select Themes</h4>
                                         <div class="tabs-top">
                                             <div class="themeOption w-100">
@@ -237,14 +278,60 @@
                                                 <div class="themeBtnGroup" *ngIf="!themeExpandCollapse">
                                                   <!-- <div><label>Select Objective</label></div> -->
                                                   <mat-button-toggle-group [(value)]="selectedValueThemeObjective"  #groupObjective="matButtonToggleGroup" multiple=true>
-                                                      <mat-button-toggle *ngFor="let item of themeObjectiveToggleOptions;" [value]="item" (change)="selectionChangedThemeObjective($event, w_name)"  class="theme_btn">{{item}}</mat-button-toggle>
+                                                      <mat-button-toggle *ngFor="let item of themeObjectiveToggleOptions;" [value]="item" (change)="selectionChangedThemeObjective($event, w_name)">{{item}}</mat-button-toggle>
                                                   </mat-button-toggle-group>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="tabs-des">
                                             <div class="ui tab active" data-tab="listening-theme-technology">
-                                                <ng-container *ngFor="let theme_val of themes_data">
+                                                <div class="themeGraphChartWrapper clear">
+                                                    <!-- Theme content 1 -->
+                                                    <div class="clear"></div>
+                                                    <div class="themeChartContent">
+                                                        <h4 *ngIf="themeGraphCaption1" style="margin:10px 20px 0px 20px">{{themeGraphCaption1}}</h4>
+                                                      <div class="themeGraphChart">
+                                                        <div id="theme-word-cloud1_{{w_name}}" style="width:100%; height:100%;"></div>
+                                                      </div>
+                                                      <div class="legendsDiv" *ngIf="(lobItemTheme1 | json) != '{}'">
+                                                        <label for="lob">LOB</label>
+                                                        <ul>
+                                                          <li *ngFor="let itemLob of lobItemTheme1 | keyvalue: returnZero;">{{ itemLob.key }} - {{ itemLob.value }}</li>
+                                                        </ul>
+                                                      </div>
+                                                    </div>
+                                                    <div class="clear"></div>
+                                                    <!-- Theme content 2 -->   
+                                                    <div class="themeChartContent" [ngStyle]="{'display': themeExpandCollapse ? 'block' : 'none'}">
+                                                        <h4 *ngIf="themeGraphCaption2" style="margin:10px 20px 0px 20px">{{themeGraphCaption2}}</h4>       
+                                                      <div class="themeGraphChart common-chart-div">
+                                                        <div id="theme-word-cloud2_{{w_name}}"></div>
+                                                      </div>
+                                                      <div class="legendsDiv" *ngIf="(lobItemTheme2 | json) != '{}'">
+                                                        <label for="lob">LOB</label>
+                                                        <ul>
+                                                          <li *ngFor="let itemLob of lobItemTheme2 | keyvalue: returnZero;">{{ itemLob.key }} - {{ itemLob.value }}</li>
+                                                        </ul>
+                                                      </div>
+                                                    </div>
+                                                    <div class="clear"></div>
+                                                    <!-- Theme content 3 -->
+                                                    <div class="themeChartContent" [ngStyle]="{'display': themeExpandCollapse ? 'block' : 'none'}">
+                                                      <h4 *ngIf="themeGraphCaption3" style="margin:10px 20px 0px 20px">{{themeGraphCaption3}}</h4>       
+                                                      <div class="themeGraphChart common-chart-div">
+                                                        <div id="theme-word-cloud3_{{w_name}}"></div>
+                                                      </div>
+                                                      <div class="legendsDiv" *ngIf="(lobItemTheme3 | json) != '{}'">
+                                                        <label for="lob">LOB</label>
+                                                        <ul>
+                                                          <li *ngFor="let itemLob of lobItemTheme3 | keyvalue: returnZero;">{{ itemLob.key }} - {{ itemLob.value }}</li>
+                                                        </ul>
+                                                      </div>
+                                                    </div>
+                                                    <div class="clear"></div>
+                                                </div>
+                                                <div class="clear"></div>
+                                                <!-- <ng-container *ngFor="let theme_val of themes_data">
                                                     <div class="listening-tool-wrap btn-awareness" *ngIf="(theme_val.lob | json) != '{}' || theme_val.wordcloud_data.length > 0">
                                                         <div class="listening-awareness">
                                                             <h4 *ngIf="theme_val.objectives != ''">{{theme_val.objectives}}</h4>
@@ -276,7 +363,7 @@
                                                             </div>
                                                         </div>
                                                     </div>
-                                                </ng-container>                                                
+                                                </ng-container>                                                 -->
                                             </div>                                        
                                         </div>
                                     </ng-container>
@@ -292,7 +379,7 @@
                                 </div>
                                 <div class="tweets-content ui segment in" style="padding:0px !important;" [ngClass]="{loading: (showLoader || showTwitterLoader)}">
                                     <ng-container *ngIf="tweets_data.length > 0">
-                                        <div class="tweets-content-wrap"  (scroll)="onScroll($event, w_name)">
+                                        <div class="tweets-content-wrap" > <!-- (scroll)="onScroll($event, w_name)"-->
                                             <div class="tweets-content-inn" *ngFor="let tweet of tweets_data; let i = index;" >
                                                 <div style="float: left;width: 10%;margin: 0px 10px;text-align: center;" *ngIf="tweet.profile_image_url">
                                                     <a href="https://twitter.com/{{tweet.screen_name}}" target="_blank"><img class="auto-option-img img" src="{{tweet.profile_image_url}}" style="height:35px; width:35px;"></a>
@@ -314,9 +401,9 @@
                                                         <mat-chip color="primary" selected *ngFor="let tag of tweet.tags" class="btn">{{tag}}</mat-chip>
                                                       </mat-chip-list>
                                                     </div>
-                                                    
                                                 </div>
                                             </div>
+                                            <a (click)="loadMoreTweets($event, w_name)" class="ui relative center aligned w-100" style="display: block;padding: 1rem;" *ngIf="loadMoreTweets_flag">Load More Tweets...!</a>
                                         </div>
                                     </ng-container>
                                     <ng-container *ngIf="tweets_data.length == 0">

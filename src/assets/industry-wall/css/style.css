@@ -2795,3 +2795,4 @@
     -webkit-box-shadow: none;
     box-shadow: none;
 }
+.wordcloud-tooltip{ z-index: 2;}

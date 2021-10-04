@@ -2,7 +2,10 @@
   <div class="ui container">
       <div class="tabs-ul" *ngIf="widgetNameArr">
         <ng-container *ngFor="let w_name of widgetNameArr; let ind = index">
-            <a class="item" [class.active]="selectedWidgetTabIndex == ind" (click)="onChangeWidgetTab(ind, w_name)">{{ w_name | removeUnderscore }}</a>
+            <a class="item" [class.active]="selectedWidgetTabIndex == ind" (click)="onChangeWidgetTab(ind, w_name)">
+                <span *ngIf="w_name != 'Complaints'">{{ w_name | removeUnderscore }}</span>
+                <span *ngIf="w_name == 'Complaints'">Customers</span>
+            </a>
         </ng-container>
       </div>
       <div class="select-padding"  *ngIf="showLoader">
@@ -81,7 +84,10 @@
                                                 <div class="themeBtnGroup">
                                                   <!-- <div><h4>Select Theme</h4></div> -->
                                                   <mat-button-toggle-group [(value)]="selectedValueThemeCategory"  #groupCategory="matButtonToggleGroup" [multiple]="multipleThemeCategory">
-                                                      <mat-button-toggle *ngFor="let item of themeCategoryToggleOptions;" [value]="item" (change)="selectionChangedThemeCategory($event, w_name)"  style="text-transform: capitalize !important;" class="theme_btn">{{item}}</mat-button-toggle>
+                                                      <mat-button-toggle *ngFor="let item of themeCategoryToggleOptions;" [value]="item" (change)="selectionChangedThemeCategory($event, w_name)"  style="text-transform: capitalize !important;" class="theme_btn">
+                                                        <span *ngIf="item == 'Testimony'">Feedback</span>
+                                                        <span *ngIf="item != 'Testimony'">{{item}}</span>
+                                                    </mat-button-toggle>
                                                   </mat-button-toggle-group>
                                                 </div>
                                                 <div class="themeBtnGroup" *ngIf="!themeExpandCollapse">
@@ -272,7 +278,11 @@
                                                 <div class="themeBtnGroup">
                                                   <!-- <div><h4>Select Theme</h4></div> -->
                                                   <mat-button-toggle-group [(value)]="selectedValueThemeCategory"  #groupCategory="matButtonToggleGroup" [multiple]="multipleThemeCategory">
-                                                      <mat-button-toggle *ngFor="let item of themeCategoryToggleOptions;" [value]="item" (change)="selectionChangedThemeCategory($event, w_name)"  style="text-transform: capitalize !important;" class="theme_btn">{{item}}</mat-button-toggle>
+                                                      <mat-button-toggle *ngFor="let item of themeCategoryToggleOptions;" [value]="item" (change)="selectionChangedThemeCategory($event, w_name)"  style="text-transform: capitalize !important;" class="theme_btn">
+                                                        <span *ngIf="item == 'Testimony'">Feedback</span>
+                                                        <span *ngIf="item != 'Testimony'">{{item}}</span>
+                                                        <!-- {{item}} -->
+                                                    </mat-button-toggle>
                                                   </mat-button-toggle-group>
                                                 </div>
                                                 <div class="themeBtnGroup" *ngIf="!themeExpandCollapse">

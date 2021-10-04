@@ -44,7 +44,7 @@ export class SocialListeningToolIndustryComponent implements OnInit {
   themeExpandCollapse:boolean;
   multipleThemeCategory:boolean = true; //true;
   showThemesLoader:boolean =  true;
-  themeCategoryToggleOptions: Array<String> = ["Technology", "Business", "Testimony"];
+  themeCategoryToggleOptions: Array<String> = ["Technology", "Business", "Testimony"]; //"Feedback"
   themeObjectiveToggleOptions: Array<String> = ["Awareness", "Consideration", "Decision"];
   selectedValueThemeCategory:any;
   selectedValueThemeObjective : String[];
@@ -64,6 +64,7 @@ export class SocialListeningToolIndustryComponent implements OnInit {
   ) { }
 
   ngOnInit() {
+    this.resetOffset();
     this.reqWidgetFilters = [{
       'filter_name' : 'Industry',
       'top_filter' : true,
@@ -91,7 +92,11 @@ export class SocialListeningToolIndustryComponent implements OnInit {
                 this.tweets_count = msg.widgets_data[0].widget_data.tweets_data.count;
                 this.totalCount = this.tweets_count;
                 this.tweets_call = false;
-                if(this.tweets_data.length == 0){ this.loadMoreTweets_flag =  false; }
+                if(this.tweets_data.length == 0){ 
+                  this.loadMoreTweets_flag =  false; 
+                }else{
+                  this.loadMoreTweets_flag = true;
+                }
                 // this.socialListeningData = msg.widgets_data[0].widget_data;                
               }
               if(!this.common.isEmpty(msg.widgets_data[0].widget_data.hasOwnProperty('themes_data'))){
@@ -202,7 +207,7 @@ export class SocialListeningToolIndustryComponent implements OnInit {
           this.reqWidgetFilters.push(tmp);
         }
       });
-      this.tweets_offset = 0;
+      this.resetOffset();
       this.showTweetsClearFilter = true;
       this.showLoader = true;
       this.setInitialCall();
@@ -365,6 +370,7 @@ export class SocialListeningToolIndustryComponent implements OnInit {
     this.selectedWidgetFilters = [];
     this.showTweetsClearFilter = false;
     this.showLoader = true;
+    this.resetOffset();
     this.setInitialCall();
   }
   createWordCloudTheme(themeWords, idName){    
@@ -461,8 +467,12 @@ export class SocialListeningToolIndustryComponent implements OnInit {
       this.setInitialCall();
     }else{
       this.loadMoreTweets_flag = false;
+      this.showTwitterLoader = false;
       console.log('no more tweets..........');
     }
+  }
+  resetOffset(){
+    this.tweets_offset = 0; this.offset = 0;
   }
 }
 function getRandomColor() {

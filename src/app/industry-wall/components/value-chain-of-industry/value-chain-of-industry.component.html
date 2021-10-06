@@ -42,12 +42,22 @@
                                 </button>
                             </div>
                         </div>
+                        <!-- <div class="relative"> 
+                            <div style="position: absolute;right: 8px;top: 0;">
+                                <button *ngIf="collapsed_sub_stages" (click)="expand('sub_stages_1')" class="ui compact icon button" suiPopup popupText="Expand" popupPlacement="right">
+                                    <i class="angle down icon"></i>
+                                </button>
+                                <button *ngIf="!collapsed_sub_stages" (click)="collapse('sub_stages_1')"  class="ui compact icon button" suiPopup popupText="Collapse" popupPlacement="right" >
+                                    <i class="angle up icon"></i>
+                                </button>
+                            </div>
+                        </div> -->
                         <div class="region-steps">
                             <ng-container *ngIf="overview_data.length">
                                 <div class="ui grid {{englishIntegers[overview_data.length]}}column row doubling stackable md-col-responsible">
                                     <ng-container  *ngFor="let overview_val of overview_data; let o_index = index;let o_last = last;">
                                         <div class="column">
-                                            <div class="media steps-content">
+                                            <div class="media steps-content" (click)="toggle('sub_stages_1')" >
                                                 <div class="steps-stage">
                                                     <img [src]="get_stage_img(overview_val.stage_name)" class="steps-stage-img">
                                                     <!-- <span>stage <h5>{{ overview_val.stage_number | number:'2.0'}}</h5></span> -->                                                    
@@ -64,8 +74,8 @@
                                                     <div class="arrow"></div>
                                                 </div>
                                             </div>
-                                            <div class="region-substage" *ngIf="overview_val.sub_stage.length">
-                                                <div class="region-substage-content" *ngFor="let sub_overview_val of overview_val.sub_stage; let sub_o_index = index;let sub_o_last = last;"> <!-- ng-step-->
+                                            <div class="region-substage collapsible" *ngIf="overview_val.sub_stage.length" [@collapse]="collapsed_sub_stages_1">
+                                                <div class="region-substage-content" *ngFor="let sub_overview_val of overview_val.sub_stage; let sub_o_index = index;let sub_o_last = last;" > <!-- ng-step-->
                                                     <p class="sub_stage_name_with_img pointer" suiPopup #popup="suiPopup" [popupTemplate]="popupTemplateSubstage" popupTrigger="hover">
                                                         <ng-container *ngIf="get_stage_img(sub_overview_val.substage_name)">
                                                             <img [src]="get_stage_img(sub_overview_val.substage_name)" class="steps-stage-img" style="width: 3rem; float: left;margin-right: 1rem;">
@@ -87,12 +97,20 @@
                         </div>
                         <div class="key-external" *ngIf="overview_data.length">
                             <div class="ui grid">
-                                <div class="sixteen wide column">
+                                <div class="sixteen wide column relative">
                                     <h2 class="sec-title">Key External Stackholders</h2>
+                                    <div style="position: absolute;top: 0;right: 10px;"> 
+                                        <button *ngIf="collapsed_key_external" (click)="expand('key_external')" class="ui compact icon button" suiPopup popupText="Expand" popupPlacement="right">
+                                            <i class="angle down icon"></i>
+                                        </button>
+                                        <button *ngIf="!collapsed_key_external" (click)="collapse('key_external')"  class="ui compact icon button" suiPopup popupText="Collapse" popupPlacement="right" >
+                                            <i class="angle up icon"></i>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                             <ng-container *ngIf="overview_data.length">                                
-                                <div class="ui grid {{englishIntegers[overview_data.length]}}column row doubling stackable">
+                                <div class="ui grid {{englishIntegers[overview_data.length]}}column row doubling stackable collapsible" [@collapse]="collapsed_key_external">
                                     <ng-container  *ngFor="let overview_val of overview_data; let o_index = index; let o_last = last; let ext_odd = odd; let ext_even = even;">
                                         <div class="column">
                                             <ng-container *ngFor="let ext_val of overview_val.external_stakeholders; let ext_index = index; let key_ext_even = even; let key_ext_odd = odd;">                                            
@@ -179,12 +197,22 @@
                                 </button>
                             </div>
                         </div>
+                        <!-- <div class="relative"> 
+                            <div style="position: absolute;right: 8px;top: 0;">
+                                <button *ngIf="collapsed_sub_stages" (click)="expand('sub_stages_2')" class="ui compact icon button" suiPopup popupText="Expand" popupPlacement="right">
+                                    <i class="angle down icon"></i>
+                                </button>
+                                <button *ngIf="!collapsed_sub_stages" (click)="collapse('sub_stages_2')"  class="ui compact icon button" suiPopup popupText="Collapse" popupPlacement="right" >
+                                    <i class="angle up icon"></i>
+                                </button>
+                            </div>
+                        </div> -->
                         <div class="region-steps">
                             <ng-container *ngIf="key_objective_data.length">
                                 <div class="ui grid {{englishIntegers[key_objective_data.length]}}column row doubling stackable md-col-responsible">
                                     <ng-container  *ngFor="let key_obj_val of key_objective_data; let o_index = index;let o_last = last;">
                                         <div class="column">
-                                            <div class="media steps-content">
+                                            <div class="media steps-content" (click)="toggle('sub_stages_2')">
                                                 <div class="steps-stage">
                                                     <img [src]="get_stage_img(key_obj_val.stage_name)" class="steps-stage-img">
                                                     <!-- <span>stage <h5>{{ key_obj_val.stage_number | number:'2.0'}}</h5></span> -->
@@ -201,7 +229,7 @@
                                                     <div class="arrow"></div>
                                                 </div>
                                             </div>
-                                            <div class="region-substage" *ngIf="key_obj_val.sub_stage.length">
+                                            <div class="region-substage collapsible" *ngIf="key_obj_val.sub_stage.length" [@collapse]="collapsed_sub_stages_2">
                                                 <div class="region-substage-content" *ngFor="let sub_key_obj_val of key_obj_val.sub_stage; let sub_o_index = index;let sub_o_last = last;"> 
                                                     <p class="sub_stage_name_with_img pointer" suiPopup #popup="suiPopup" [popupTemplate]="popupTemplateSubstage" popupTrigger="hover">
                                                         <ng-container *ngIf="get_stage_img(sub_key_obj_val.substage_name)">
@@ -223,15 +251,23 @@
                             </ng-container>
                         </div>
                     </div>
-                    <div class="ui key-challenges">
+                    <div class="ui key-challenges" *ngIf="key_objective_data.length">
                         <div class="support-function">                                
                             <div class="ui grid">
-                                <div class="sixteen wide column">
+                                <div class="sixteen wide column relative">
                                     <h2 class="sec-title">Challenges</h2>
+                                    <div style="position: absolute;top: 0;right: 10px;"> 
+                                        <button *ngIf="collapsed_challenges" (click)="expand('challenges')" class="ui compact icon button" suiPopup popupText="Expand" popupPlacement="right">
+                                            <i class="angle down icon"></i>
+                                        </button>
+                                        <button *ngIf="!collapsed_challenges" (click)="collapse('challenges')"  class="ui compact icon button" suiPopup popupText="Collapse" popupPlacement="right" >
+                                            <i class="angle up icon"></i>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                             <ng-container *ngIf="key_objective_data.length">
-                                <div class="ui grid {{englishIntegers[key_objective_data.length]}}column row doubling stackable md-align-center">
+                                <div class="ui grid {{englishIntegers[key_objective_data.length]}}column row doubling stackable md-align-center collapsible" [@collapse]="collapsed_challenges">
                                     <ng-container  *ngFor="let key_obj_val of key_objective_data; let o_index = index;let o_last = last;let o_dd = odd;let e_ven = even">
                                         <div class="column padd-zero" [class.bg-1]="o_dd" [class.bg-2]="e_ven">
                                             <div class="support-function-inn">
@@ -258,15 +294,23 @@
                             </ng-container>
                         </div>
                     </div>
-                    <div class="ui key-challenges">
+                    <div class="ui key-challenges" *ngIf="key_objective_data.length">
                         <div class="support-function"style="padding-top: 1rem;">                                
                             <div class="ui grid">
-                                <div class="sixteen wide column">
+                                <div class="sixteen wide column relative">
                                     <h2 class="sec-title">Priorities</h2>
+                                    <div style="position: absolute;top: 0;right: 10px;"> 
+                                        <button *ngIf="collapsed_priority" (click)="expand('priority')" class="ui compact icon button" suiPopup popupText="Expand" popupPlacement="right">
+                                            <i class="angle down icon"></i>
+                                        </button>
+                                        <button *ngIf="!collapsed_priority" (click)="collapse('priority')"  class="ui compact icon button" suiPopup popupText="Collapse" popupPlacement="right" >
+                                            <i class="angle up icon"></i>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                             <ng-container *ngIf="key_objective_data.length">
-                                <div class="ui grid {{englishIntegers[key_objective_data.length]}}column row doubling stackable md-align-center">
+                                <div class="ui grid {{englishIntegers[key_objective_data.length]}}column row doubling stackable md-align-center collapsible" [@collapse]="collapsed_priority">
                                     <ng-container  *ngFor="let key_obj_val of key_objective_data; let o_index = index;let o_last = last;let o_dd = odd;let e_ven = even">
                                         <div class="column padd-zero" [class.bg-1]="o_dd" [class.bg-2]="e_ven">
                                             <div class="support-function-inn">
@@ -319,12 +363,22 @@
                                 </button>
                             </div>
                         </div>
+                        <!-- <div class="relative"> 
+                            <div style="position: absolute;right: 8px;top: 0;">
+                                <button *ngIf="collapsed_sub_stages" (click)="expand('sub_stages_3')" class="ui compact icon button" suiPopup popupText="Expand" popupPlacement="right">
+                                    <i class="angle down icon"></i>
+                                </button>
+                                <button *ngIf="!collapsed_sub_stages" (click)="collapse('sub_stages_3')"  class="ui compact icon button" suiPopup popupText="Collapse" popupPlacement="right" >
+                                    <i class="angle up icon"></i>
+                                </button>
+                            </div>
+                        </div> -->
                         <div class="region-steps">
                             <ng-container *ngIf="key_technology_data.length">
                                 <div class="ui grid {{englishIntegers[key_technology_data.length]}}column row doubling stackable md-col-responsible">
                                     <ng-container  *ngFor="let key_tech_val of key_technology_data; let o_index = index;let o_last = last;">
                                         <div class="column">
-                                            <div class="media steps-content">
+                                            <div class="media steps-content" (click)="toggle('sub_stages_3')">
                                                 <div class="steps-stage">
                                                     <img [src]="get_stage_img(key_tech_val.stage_name)" class="steps-stage-img">
                                                     <!-- <span>stage <h5>{{ key_tech_val.stage_number | number:'2.0'}}</h5></span> -->
@@ -342,7 +396,7 @@
                                                 </div>
                                             </div>
                                             <ng-container *ngIf="key_tech_val['sub_stage']">
-                                                <div class="region-substage" *ngIf="key_tech_val?.sub_stage?.length">
+                                                <div class="region-substage collapsible" *ngIf="key_tech_val?.sub_stage?.length"  [@collapse]="collapsed_sub_stages_3">
                                                     <div class="region-substage-content" *ngFor="let sub_key_tech_val of key_tech_val.sub_stage; let sub_o_index = index;let sub_o_last = last;"> 
                                                         <p class="sub_stage_name_with_img pointer" suiPopup #popup="suiPopup" [popupTemplate]="popupTemplateSubstage" popupTrigger="hover">
                                                             <ng-container *ngIf="get_stage_img(sub_key_tech_val.substage_name)">
@@ -368,14 +422,22 @@
                     <div class="ui" >
                         <div class="support-function">
                             <div class="ui grid">
-                                <div class="sixteen wide column">
+                                <div class="sixteen wide column relative">
                                     <h2 class="sec-title">Technology Trends</h2>
+                                    <div style="position: absolute;top: 0;right: 10px;"> 
+                                        <button *ngIf="collapsed_tech_trend" (click)="expand('tech_trend')" class="ui compact icon button" suiPopup popupText="Expand" popupPlacement="right">
+                                            <i class="angle down icon"></i>
+                                        </button>
+                                        <button *ngIf="!collapsed_tech_trend" (click)="collapse('tech_trend')"  class="ui compact icon button" suiPopup popupText="Collapse" popupPlacement="right" >
+                                            <i class="angle up icon"></i>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                             <ng-container *ngIf="key_technology_data.length">
-                                <div class="ui grid {{englishIntegers[key_technology_data.length]}}column row doubling stackable md-align-center">
+                                <div class="ui grid {{englishIntegers[key_technology_data.length]}}column row doubling stackable md-align-center collapsible">
                                     <ng-container  *ngFor="let key_tech_val of key_technology_data; let o_index = index;let o_last = last;let o_dd = odd;let e_ven = even">
-                                        <div class="column padd-zero" [class.bg-1]="o_dd" [class.bg-2]="e_ven">
+                                        <div class="column padd-zero" [class.bg-1]="o_dd" [class.bg-2]="e_ven" [@collapse]="collapsed_tech_trend">
                                             <div class="support-function-inn">
                                                 <ng-container  *ngFor="let key_trend_val of key_tech_val.trends; let o_index = index;let o_last = last;">
                                                     <div class="content">
@@ -441,12 +503,22 @@
                                 </button>
                             </div>
                         </div>
+                        <!-- <div class="relative"> 
+                            <div style="position: absolute;right: 8px;top: 0;">
+                                <button *ngIf="collapsed_sub_stages" (click)="expand('sub_stages_4')" class="ui compact icon button" suiPopup popupText="Expand" popupPlacement="right">
+                                    <i class="angle down icon"></i>
+                                </button>
+                                <button *ngIf="!collapsed_sub_stages" (click)="collapse('sub_stages_4')"  class="ui compact icon button" suiPopup popupText="Collapse" popupPlacement="right" >
+                                    <i class="angle up icon"></i>
+                                </button>
+                            </div>
+                        </div> -->
                         <div class="region-steps">
                             <ng-container *ngIf="industry_initiative_data.length">
                                 <div class="ui grid {{englishIntegers[industry_initiative_data.length]}}column row doubling stackable md-col-responsible">
                                     <ng-container  *ngFor="let initiative_val of industry_initiative_data; let o_index = index;let o_last = last;">
                                         <div class="column">
-                                            <div class="media steps-content">
+                                            <div class="media steps-content" (click)="toggle('sub_stages_4')">
                                                 <div class="steps-stage">
                                                     <img [src]="get_stage_img(initiative_val.stage_name)" class="steps-stage-img">
                                                     <!-- <span>stage <h5>{{ initiative_val.stage_number | number:'2.0'}}</h5></span> -->
@@ -464,7 +536,7 @@
                                                 </div>
                                             </div>
                                             <ng-container *ngIf="initiative_val['sub_stage']">
-                                                <div class="region-substage" *ngIf="initiative_val?.sub_stage?.length">
+                                                <div class="region-substage collapsible" *ngIf="initiative_val?.sub_stage?.length" [@collapse]="collapsed_sub_stages_4">
                                                     <div class="region-substage-content" *ngFor="let sub_initiative_val of initiative_val.sub_stage; let sub_o_index = index;let sub_o_last = last;"> 
                                                         <p class="sub_stage_name_with_img pointer" suiPopup #popup="suiPopup" [popupTemplate]="popupTemplateSubstage" popupTrigger="hover">
                                                             <ng-container *ngIf="get_stage_img(sub_initiative_val.substage_name)">

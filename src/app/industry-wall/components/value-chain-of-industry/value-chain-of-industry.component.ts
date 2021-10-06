@@ -3,11 +3,21 @@ import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
 import { IndustryWallService } from '../../services/industry-wall.service';
+import { AUTO_STYLE, animate, state, style, transition, trigger } from '@angular/animations';
 declare var $: any;
+const DEFAULT_DURATION = 300;
 @Component({
   selector: 'app-value-chain-of-industry',
   templateUrl: './value-chain-of-industry.component.html',
-  styleUrls: ['./value-chain-of-industry.component.css']
+  styleUrls: ['./value-chain-of-industry.component.css'],
+  animations: [
+    trigger('collapse', [
+      state('false', style({ height: AUTO_STYLE, visibility: AUTO_STYLE })),
+      state('true', style({ height: '0', visibility: 'hidden' })),
+      transition('false => true', animate(DEFAULT_DURATION + 'ms ease-in')),
+      transition('true => false', animate(DEFAULT_DURATION + 'ms ease-out'))
+    ])
+  ]
 })
 export class ValueChainOfIndustryComponent implements OnInit {
   @Input() industrySectionName:string;
@@ -316,6 +326,14 @@ export class ValueChainOfIndustryComponent implements OnInit {
   filtericon = 'assets/images/filter-icon.svg';
   showInnerClearFilter:boolean = false;
   recommendations_data:any = [];
+  collapsed_key_external:boolean = false;
+  collapsed_sub_stages_1:boolean = false;
+  collapsed_sub_stages_2:boolean = false;
+  collapsed_sub_stages_3:boolean = false;
+  collapsed_sub_stages_4:boolean = false;
+  collapsed_challenges:boolean = false;
+  collapsed_priority:boolean = false;
+  collapsed_tech_trend:boolean = false;
   constructor(
     public industryWallService:IndustryWallService,
     public common: CommonServiceService,
@@ -484,6 +502,13 @@ export class ValueChainOfIndustryComponent implements OnInit {
       'sub_widget_filter' : false,
       'filter_values':this.industryWallService.iw_top_selected_filter
     }];
+    this.collapsed_key_external = false;
+    this.collapsed_sub_stages_1 = false;
+    this.collapsed_sub_stages_2 = false;
+    this.collapsed_sub_stages_3 = false;
+    this.collapsed_sub_stages_4 = false;
+    this.collapsed_challenges = false;
+    this.collapsed_priority = false;
   }
   get_key_stackholder_imgUrl(external_stakeholders_name){
     var tmpStr = external_stakeholders_name.trim();
@@ -567,5 +592,64 @@ export class ValueChainOfIndustryComponent implements OnInit {
   }
   openCompanyLogoLink(url){
     window.open(url, '_blank');
+  }
+  toggle(key) {
+    if(key == 'key_external'){
+      this.collapsed_key_external = !this.collapsed_key_external;
+    } else if(key == 'sub_stages_1'){
+      this.collapsed_sub_stages_1 = !this.collapsed_sub_stages_1;
+    } else if(key == 'sub_stages_2'){
+      this.collapsed_sub_stages_2 = !this.collapsed_sub_stages_2;
+    } else if(key == 'sub_stages_3'){
+      this.collapsed_sub_stages_3 = !this.collapsed_sub_stages_3;
+    } else if(key == 'sub_stages_4'){
+      this.collapsed_sub_stages_4 = !this.collapsed_sub_stages_4;
+    } else if(key == 'challenges'){
+      this.collapsed_challenges = !this.collapsed_challenges;
+    } else if(key == 'priority'){
+      this.collapsed_priority = !this.collapsed_priority;
+    } else if(key == 'tech_trend'){
+      this.collapsed_tech_trend = !this.collapsed_tech_trend;
+    }
+  }
+
+  expand(key) {
+    if(key == 'key_external'){
+      this.collapsed_key_external = false;
+    } else if(key == 'sub_stages_1'){
+      this.collapsed_sub_stages_1 = false;
+    } else if(key == 'sub_stages_2'){
+      this.collapsed_sub_stages_2 = false;
+    } else if(key == 'sub_stages_3'){
+      this.collapsed_sub_stages_3 = false;
+    } else if(key == 'sub_stages_4'){
+      this.collapsed_sub_stages_4 = false;
+    } else if(key == 'challenges'){
+      this.collapsed_challenges = false;
+    } else if(key == 'priority'){
+      this.collapsed_priority = false;
+    } else if(key == 'tech_trend'){
+      this.collapsed_tech_trend = false;
+    }
+  }
+
+  collapse(key) {
+    if(key == 'key_external'){
+      this.collapsed_key_external = true;
+    } else if(key == 'sub_stages_1'){
+      this.collapsed_sub_stages_1 = true;
+    } else if(key == 'sub_stages_2'){
+      this.collapsed_sub_stages_2 = true;
+    } else if(key == 'sub_stages_3'){
+      this.collapsed_sub_stages_3 = true;
+    } else if(key == 'sub_stages_4'){
+      this.collapsed_sub_stages_4 = true;
+    } else if(key == 'challenges'){
+      this.collapsed_challenges = true;
+    } else if(key == 'priority'){
+      this.collapsed_priority = true;
+    } else if(key == 'tech_trend'){
+      this.collapsed_tech_trend = true;
+    }
   }
 }

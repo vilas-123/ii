@@ -116,7 +116,7 @@ export class IndustryWallLandingComponent implements OnInit {
   selected_event_widget_filters:any = [];
   industry_event_loader:boolean = true;
   showEventClearFilter:boolean = false;
-
+  industry_summery:any;
   constructor(
     public industryWallService:IndustryWallService,
     public common: CommonServiceService, 
@@ -173,6 +173,8 @@ export class IndustryWallLandingComponent implements OnInit {
                         this.industryEventsSlider = [];
                         this.eventWidgetFilter = [];
                       }
+                    } else if(wele.widget_name == 'Industry_Summary_Header'){
+                      this.industry_summery =  wele.widget_data;
                     }
                   });
                 }

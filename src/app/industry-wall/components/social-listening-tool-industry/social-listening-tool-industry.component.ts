@@ -237,6 +237,9 @@ export class SocialListeningToolIndustryComponent implements OnInit {
   }
   ngOnDestroy(): void {
     if(this.getSLTSubscription){      this.getSLTSubscription.unsubscribe();    }
+    Array.from(document.querySelectorAll('div.themeTooltip')).forEach(function(a){
+      a.remove()
+    });
   }
   onChangeWidgetTab(ind, w_name){
     this.selectedWidgetTabIndex = ind;

@@ -31,7 +31,28 @@
                     </button> -->
                   
                 </div>
-            </div>            
+            </div>
+            <div class="" *ngIf="!common.isEmpty(industry_summery)">
+                <table class="ui table" style="background: transparent;border: 0;color: #fff;">
+                    <tbody>
+                        <tr style="display: flex;">
+                            <td>
+                                <img class="ui top aligned image" src="assets/industry-wall/images/{{industry_summery.industry}}.png" style="width: 20rem;"/>
+                            </td>
+                            <td style="padding-right: 2rem;">
+                                <div class="header">{{industry_summery.industry}}</div>
+                                <div class="description" style="color: #fff; text-align: justify;">
+                                    {{industry_summery.industry_summary}}
+                                    <div class="" style="color: white; display: flex;justify-content: space-between; font-size: 1rem;margin-top: 0.5rem;">
+                                        <b>Email: <a href="mailto:{{industry_summery.analyst_email_id}}" target="_blank" style="color: #fff;">{{industry_summery.analyst_email_id}}</a> </b>
+                                        <span>Date: {{industry_summery.date}}</span>
+                                    </div>
+                                </div>
+                            </td>   
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
             <div class="ui grid accordion" #accordianIndustryWallEl>
                 <div class="ui three column row doubling stackable">
                     <div class="ui column card" *ngFor="let industryItem of accourdianIndustryData; let i = index">
@@ -198,10 +219,12 @@
                                                         </a>
                                                     </p>
                                                     <p [innerHTML]="newsVal.snippet"></p>
-                                                    <span>Source: {{newsVal.source}} </span>
-                                                    <span style="margin-left: 1rem;">
-                                                        Date: {{newsVal.date }} <!--| date:"MM/dd/yy"}} -->
-                                                    </span>
+                                                    <div style="display: flex; justify-content: space-between;">
+                                                        <span>Source: {{newsVal.source}} </span>
+                                                        <span>
+                                                            Date: {{newsVal.date }} <!--| date:"MM/dd/yy"}} -->
+                                                        </span>
+                                                    </div>
                                                 </div>
                                             </td>
                                         </tr>

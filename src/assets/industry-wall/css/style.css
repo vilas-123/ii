@@ -589,7 +589,7 @@
     display: block;
     overflow-y: auto;
     overflow-x: hidden;
-    max-height: 430px; /* height: 430px; */
+    max-height: 36rem; /* height: 430px; */
 }
 
 .oyster .industry-news-content tr {
@@ -1068,7 +1068,7 @@
 }
 
 .oyster .key-industry .key-industry-slider {
-    padding: 40px 20px;
+    padding: 10px 20px;/* padding: 40px 20px; */
     margin: 0;
 }
 
@@ -1080,7 +1080,8 @@
     margin: 0 15px;
     display: flex;
     align-items: center;
-    height: 40px
+    justify-content: center;
+    height: 75px;/* height: 40px */
 }
 
 .oyster .key-industry .key-slider-inn img {
@@ -1230,6 +1231,8 @@
     margin: 0;
     margin-bottom: 8px;
     font-weight: 400;
+    min-height: 38px;
+    overflow: hidden;
 }
 
 .oyster .industry-event-slider p {
@@ -2716,6 +2719,15 @@
 }
 
 .oyster .tweets-content-wrap .tweets-content-right .btn {
+    background: linear-gradient( 110deg, #d2388e 0, #f06143 100%);
+    color: #fff;
+    border-radius: 20px;
+    padding: 6px 25px;
+    display: inline-block;
+    margin-top: 5px;
+    margin-right: 10px;
+}
+.oyster .industry-event-btn {
     background: linear-gradient( 110deg, #d2388e 0, #f06143 100%);
     color: #fff;
     border-radius: 20px;

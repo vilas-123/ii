@@ -151,7 +151,7 @@
                                                         {{imgV.event_description__events_df | slice:0:100 }}{{ imgV.event_description__events_df.length > 100 ? '...' : ''}}
                                                     <!-- </span> -->
                                                     <ng-container *ngIf="imgV.event_description__events_df.length > 100">
-                                                        <a class="ui button headCustomBtn w-100" suiPopup [popupTemplate]="popupTemplateEvent" popupTrigger="outsideClick">
+                                                        <a class="ui" suiPopup [popupTemplate]="popupTemplateEvent" popupTrigger="outsideClick"> <!--ui button headCustomBtn w-100-->
                                                             View More
                                                         </a>
                                                     </ng-container>
@@ -162,6 +162,12 @@
                                                     </ng-template>
                                                     <!-- <app-v3-read-more *ngIf="imgV.event_description__events_df.length > 140" [text]="imgV.event_description__events_df" [maxLength]="140"></app-v3-read-more> -->
                                                 </p>
+                                                <div *ngIf="imgV.frequency__events_df || imgV.edition__events_df" style="margin-top: 5px;">
+                                                    <mat-chip-list aria-label="Fish selection">
+                                                      <mat-chip color="primary" selected class="industry-event-btn" *ngIf="imgV.frequency__events_df">Frequency: {{ imgV.frequency__events_df }}</mat-chip>
+                                                      <mat-chip color="primary" selected class="industry-event-btn" *ngIf="imgV.edition__events_df">Edition: {{ imgV.edition__events_df }}</mat-chip>
+                                                    </mat-chip-list>
+                                                </div>
                                                 <span><i class="fa fa-calendar"></i>{{ imgV.event_date__events_df }}</span>
                                             </div>
                                         </ng-container>
@@ -174,11 +180,11 @@
                         </div>
                     </div>
     
-                    <div class="ui column2">
+                    <div class="ui column2" style="background-color: #d9dbda;">
                         <div class="industry-news">
                             <div class="industry-news-title">
                                 <h4>Industry News</h4>
-                                <div>
+                                <!-- <div style="flex-grow: 1;">                                    
                                     <ng-container *ngFor="let newsdFilter of industryNewsFilters; let newsIndex = index">
                                         <div class="ui pointing dropdown top right" suiDropdown *ngIf="newsdFilter.filter_name != 'Industry'">
                                             <div class="text btn">
@@ -197,7 +203,32 @@
                                     <button class="table-buttton pull-right clearFilters industry-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearNewsFilters()" *ngIf="selectedIndustryNewsFilterValue">
                                         <img class="filtericon" [src]="filtericon" alt="">
                                     </button>
-                                </div>
+                                </div> -->
+                            </div>
+                            <div class="industry_news_filter_div" *ngIf="industryNewsFilters.length">                                    
+                                <div class="ui grid three column doubling stackable row" *ngIf="industryNewsFilters.length" >
+                                    <ng-container  *ngFor="let news_wideget_filter_v of industryNewsFilters; let news_f_i = index">
+                                        <div class="column chart-select relative select-box-section field" *ngIf="news_wideget_filter_v.filter_name != 'Industry'">
+                                                    
+                                            <ng-select class=" marketing-view-select custom"
+                                                [items]="news_wideget_filter_v.filter_values"
+                                                [virtualScroll]="true"
+                                                [bindLabel]="news_wideget_filter_v.filter_name"
+                                                [(ngModel)]="selected_news_widget_filters[news_f_i]"
+                                                [multiple]="news_wideget_filter_v.filter_multiselect"
+                                                placeholder="{{news_wideget_filter_v.filter_name | removeUnderscore }}"
+                                                (change)="onChangedNewsWidgetFilterValue($event, news_wideget_filter_v, news_f_i)" style="cursor: pointer;">
+                                                <ng-template ng-option-tmp let-item="item">
+                                                    <div title="{{item}}">{{item}}</div>
+                                                </ng-template>
+                                            </ng-select>          
+                                            
+                                        </div>
+                                    </ng-container>
+                                    <button class="table-buttton pull-left clearFilters events-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearNewsFilters()" *ngIf="showNewsClearFilter">
+                                        <img class="filtericon" [src]="filtericon" alt="">
+                                    </button>
+                                </div>                                    
                             </div>
                             <div class="industry-news-content">
                                 <table class="table table-fixed table-striped">
@@ -210,22 +241,24 @@
                                     <tbody>
                                         <tr *ngFor="let newsVal of industryNewsData; let industryNewsIndex = index">
                                             <th class="th-none">Category</th>
-                                            <td><b>{{newsVal.category}}</b></td>
+                                            <td><b>{{newsVal.news_category}}</b></td>
                                             <th class="th-none">Recent Development</th>
                                             <td>
-                                                <div class="listing f">
-                                                    <p><a class="link" [href]="newsVal.link">
-                                                            <b>{{newsVal.title}}</b>
-                                                        </a>
-                                                    </p>
-                                                    <p [innerHTML]="newsVal.snippet"></p>
-                                                    <div style="display: flex; justify-content: space-between;">
-                                                        <span>Source: {{newsVal.source}} </span>
-                                                        <span>
-                                                            Date: {{newsVal.date }} <!--| date:"MM/dd/yy"}} -->
-                                                        </span>
+                                                <ng-container *ngFor="let nws_v of newsVal.news_data">
+                                                    <div class="listing f">
+                                                        <p><a class="link" [href]="nws_v.link">
+                                                                <b>{{nws_v.title}}</b>
+                                                            </a>
+                                                        </p>
+                                                        <p [innerHTML]="nws_v.snippet"></p>
+                                                        <div style="display: flex; justify-content: space-between;">
+                                                            <span>Source: {{nws_v.source}} </span>
+                                                            <span>
+                                                                Date: {{nws_v.date }} <!--| date:"MM/dd/yy"}} -->
+                                                            </span>
+                                                        </div>
                                                     </div>
-                                                </div>
+                                                </ng-container>
                                             </td>
                                         </tr>
                                         <tr *ngIf="industryNewsData.length == 0">

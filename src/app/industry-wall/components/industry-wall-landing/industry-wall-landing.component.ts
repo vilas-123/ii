@@ -55,12 +55,13 @@ export class IndustryWallLandingComponent implements OnInit {
   industryEventsSlider:any = []; // industryEventsSlider:any = [1,2,3,4,5,6];
   myCarouselOptions = {
     items: 2, 
-    dots: true, 
-    nav: false, 
+    dots: false, 
+    nav: true, 
     // navSpeed: 750,
     margin: 3,
     loop:false,
-    autoplaySpeed:3000,
+    // autoplaySpeed:5000,
+    autoplayTimeout:8000, 
     autoplay:true,
     responsiveClass:true,
     responsive: {
@@ -113,9 +114,9 @@ export class IndustryWallLandingComponent implements OnInit {
   topSelectedFilters:any = [];
   showClearFilter = false;
   eventWidgetFilter:any = [];
-  selected_event_widget_filters:any = [];
+  selected_event_widget_filters:any = []; selected_news_widget_filters:any = [];
   industry_event_loader:boolean = true;
-  showEventClearFilter:boolean = false;
+  showEventClearFilter:boolean = false; showNewsClearFilter:boolean = false; 
   industry_summery:any;
   constructor(
     public industryWallService:IndustryWallService,
@@ -585,7 +586,49 @@ export class IndustryWallLandingComponent implements OnInit {
         this.industryWallService.requestForAsmiIndustryWallFromUItoDev(datatosend);
       }
   }
+  onChangedNewsWidgetFilterValue($event, news_wideget_filter_v, event_f_i){
+    if($event){
+      this.showLoader = true;
+      this.selected_news_widget_filters[event_f_i] = $event;
+      var reqWidgetFilters = [];
+      reqWidgetFilters = [{
+        'filter_name' : 'Industry',
+        'top_filter' : true,
+        'widget_filter' : false,
+        'sub_widget_filter' : false,
+        'filter_values':this.industryWallService.iw_top_selected_filter
+      }];
+      this.industryNewsFilters.forEach((elev, k) => {
+        if(elev.filter_name != 'Industry' && !this.common.isEmpty(this.selected_news_widget_filters[k])){
+          var tmp = {
+            'filter_name' : elev.filter_name,
+            'top_filter' : false,
+            'widget_filter' : true,
+            'widget_name' : 'News',
+            'sub_widget_filter' : false,
+            'filter_values':this.selected_news_widget_filters[k]
+          };
+          reqWidgetFilters.push(tmp);
+        }
+      });
+      var req_data = {
+        'job_type': 'widget_data_request',
+        'widget_name': 'News',
+        'sub_widget_name': '',
+        'filters' : reqWidgetFilters
+      }
+      // console.log('reqWidgetFilters=====>', req_data);
+      this.industryWallService.requestForAsmiIndustryWallFromUItoDev(req_data);
+      if(this.selected_news_widget_filters.length == 0){
+        this.showNewsClearFilter = false;
+      }else{
+        this.showNewsClearFilter = true;
+      }
+    }
+  }
   clearNewsFilters(){
+    this.selected_news_widget_filters = [];
+    this.showNewsClearFilter = false;
     this.setInitialNewsCall();
   }
   onChangedEventWidgetFilterValue($event, event_wideget_filter_v, event_f_i){

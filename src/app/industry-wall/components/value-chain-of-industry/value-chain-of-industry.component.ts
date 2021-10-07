@@ -39,7 +39,7 @@ export class ValueChainOfIndustryComponent implements OnInit {
     'Wholesalers': 'assets/industry-wall/images/key-external/Wholesalers.png',
   };
   keyPlayerCarouselOptions = {
-    items: 3, 
+    // items: 3, 
     dots: false, 
     nav: true, 
     // navText:["<div class='nav-btn prev-slide'></div>","<div class='nav-btn next-slide'></div>"],
@@ -54,13 +54,13 @@ export class ValueChainOfIndustryComponent implements OnInit {
           items: 1 
         },
         400: {
-          items: 1
-        },
-        767: {
           items: 2
         },
+        767: {
+          items: 4
+        },
         1024: {
-          items: 3
+          items: 6
         }
     },
     onTranslate: () => {
@@ -272,6 +272,11 @@ export class ValueChainOfIndustryComponent implements OnInit {
     'ucc_ucaas': 'assets/industry-wall/images/technologies/UCC_UCaaS.png',
     'video_conferencing': 'assets/industry-wall/images/technologies/Video_Conferencing.png',
     'video_streaming': 'assets/industry-wall/images/technologies/Video_Streaming.png',
+    'ai_&_analytics': 'assets/industry-wall/images/technologies/AI_&_Analytics_1.png',
+    '3d_printing_additive_manufacturing': 'assets/industry-wall/images/technologies/3D_Printing_Additive_Manufacturing_1.png',
+    'ar_vr': 'assets/industry-wall/images/technologies/AR_VR_1.png',
+    'cloud_manufacturing': 'assets/industry-wall/images/technologies/cloud_manufacturing_1.png',
+    'iiot_factory4.0': 'assets/industry-wall/images/technologies/IIoT_Factory4.0_1.png',
   }
   trend_img:any = {
     'advanced_process_automation': 'assets/industry-wall/images/trends/Advanced_Process_Automation.png',

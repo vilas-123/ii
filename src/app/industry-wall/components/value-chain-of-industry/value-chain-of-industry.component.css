@@ -2,13 +2,13 @@
 ::ng-deep .key-industry-slider .owl-theme .owl-nav .owl-prev {
     position: absolute;
     left: -20px;
-    top: -50px;
+    top: -65px;/* top: -50px; */
     font-size: 3rem;
 }
 ::ng-deep .key-industry-slider .owl-theme .owl-nav .owl-next {
     position: absolute;
     right: -20px;
-    top: -50px;
+    top: -65px;/* top: -50px; */
     font-size: 3rem;
 }
 ::ng-deep .key-industry-slider .owl-theme .owl-nav [class*="owl-"]:hover {

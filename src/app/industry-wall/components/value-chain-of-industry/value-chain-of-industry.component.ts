@@ -6,6 +6,8 @@ import { IndustryWallService } from '../../services/industry-wall.service';
 import { AUTO_STYLE, animate, state, style, transition, trigger } from '@angular/animations';
 declare var $: any;
 const DEFAULT_DURATION = 300;
+import LeaderLine from "../../../../assets/js/leader-line.min.js"; //"../../../../assets/js/leader-line.min.js";
+// declare var LeaderLine: any;
 @Component({
   selector: 'app-value-chain-of-industry',
   templateUrl: './value-chain-of-industry.component.html',
@@ -339,6 +341,7 @@ export class ValueChainOfIndustryComponent implements OnInit {
   collapsed_challenges:boolean = false;
   collapsed_priority:boolean = false;
   collapsed_tech_trend:boolean = false;
+  substage_linking:any = [];
   constructor(
     public industryWallService:IndustryWallService,
     public common: CommonServiceService,
@@ -383,15 +386,87 @@ export class ValueChainOfIndustryComponent implements OnInit {
                   if(elv.sub_widget_name == 'Overview'){
                     this.overview_data = elv.widget_data;
                     this.widgetFilter = elv.filters;
+                    this.removeLeaderLine();
+                    this.substage_linking = [];
+                    for (let index = 0; index < this.overview_data.length; index++) {
+                      const sub_stage_data = this.overview_data[index].sub_stage;
+                      if(sub_stage_data){
+                        sub_stage_data.forEach(element_v => {
+                          if(element_v.connects_to_substage_number){
+                            this.substage_linking.push({ 
+                              'id1': elv.sub_widget_name + '_sub_stage_' + element_v.substage_number, 
+                              'id2': elv.sub_widget_name+'_sub_stage_' + element_v.connects_to_substage_number
+                            });
+                          }
+                        });
+                      }
+                    }
+                    setTimeout(() => {
+                      this.setSubstage();
+                    }, 1000);
                   }else if(elv.sub_widget_name == 'Key_Challenges_&_Objectives'){
                     this.key_objective_data = elv.widget_data;
                     this.widgetFilter = elv.filters;
+                    this.removeLeaderLine();
+                    this.substage_linking = [];
+                    for (let index = 0; index < this.key_objective_data.length; index++) {
+                      const sub_stage_data = this.key_objective_data[index].sub_stage;
+                      if(sub_stage_data){
+                        sub_stage_data.forEach(element_v => {
+                          if(element_v.connects_to_substage_number){
+                            this.substage_linking.push({ 
+                              'id1': elv.sub_widget_name + '_sub_stage_' + element_v.substage_number, 
+                              'id2': elv.sub_widget_name+'_sub_stage_' + element_v.connects_to_substage_number
+                            });
+                          }
+                        });
+                      }
+                    }
+                    setTimeout(() => {
+                      this.setSubstage();
+                    }, 1000);
                   }else if(elv.sub_widget_name == 'Key_Technology_Trends'){
                     this.key_technology_data = elv.widget_data;
                     this.widgetFilter = elv.filters;
+                    this.removeLeaderLine();
+                    this.substage_linking = [];
+                    for (let index = 0; index < this.key_technology_data.length; index++) {
+                      const sub_stage_data = this.key_technology_data[index].sub_stage;
+                      if(sub_stage_data){
+                        sub_stage_data.forEach(element_v => {
+                          if(element_v.connects_to_substage_number){
+                            this.substage_linking.push({ 
+                              'id1': elv.sub_widget_name + '_sub_stage_' + element_v.substage_number, 
+                              'id2': elv.sub_widget_name+'_sub_stage_' + element_v.connects_to_substage_number
+                            });
+                          }
+                        });
+                      }
+                    }
+                    setTimeout(() => {
+                      this.setSubstage();
+                    }, 1000);
                   }else if(elv.sub_widget_name == 'Industry_Initiatives'){
                     this.industry_initiative_data = elv.widget_data;
                     this.widgetFilter = elv.filters;
+                    this.removeLeaderLine();
+                    this.substage_linking = [];
+                    for (let index = 0; index < this.industry_initiative_data.length; index++) {
+                      const sub_stage_data = this.industry_initiative_data[index].sub_stage;
+                      if(sub_stage_data){
+                        sub_stage_data.forEach(element_v => {
+                          if(element_v.connects_to_substage_number){
+                            this.substage_linking.push({ 
+                              'id1': elv.sub_widget_name + '_sub_stage_' + element_v.substage_number, 
+                              'id2': elv.sub_widget_name+'_sub_stage_' + element_v.connects_to_substage_number
+                            });
+                          }
+                        });
+                      }
+                    }
+                    setTimeout(() => {
+                      this.setSubstage();
+                    }, 1000);
                   }else if(elv.sub_widget_name == 'Recommendations'){
                     this.recommendations_data =  elv.widget_data;
                   }
@@ -468,6 +543,7 @@ export class ValueChainOfIndustryComponent implements OnInit {
     this.widgetFilter = [];
     this.showLoader = true;
     this.showInnerClearFilter = false;
+    this.removeLeaderLine();
     this.setvalueChainCall();
     if(w_name == 'Overview'){
       this.sub_widget_name = 'Recommendations';
@@ -477,7 +553,20 @@ export class ValueChainOfIndustryComponent implements OnInit {
   }
   ngOnDestroy(): void {
     // console.log('offfffffffffffffffffff');
-    if(this.valueChainPageSubscription){ this.valueChainPageSubscription.unsubscribe();    }
+    if(this.valueChainPageSubscription){ this.valueChainPageSubscription.unsubscribe();    }    
+    this.removeLeaderLine();
+  }
+  setSubstage(){
+    if(this.substage_linking.length){
+      this.substage_linking.forEach(elev => {
+        this.leader(elev.id1, elev.id2);
+      });
+    }
+  }
+  removeLeaderLine(){
+    Array.from(document.querySelectorAll('svg.leader-line')).forEach(function(a){
+      a.remove()
+    });
   }
   clearInnerFilters(w_name){
     this.reqWidgetFilters = [{
@@ -514,6 +603,8 @@ export class ValueChainOfIndustryComponent implements OnInit {
     this.collapsed_sub_stages_4 = false;
     this.collapsed_challenges = false;
     this.collapsed_priority = false;
+    this.removeLeaderLine();
+    this.substage_linking = [];
   }
   get_key_stackholder_imgUrl(external_stakeholders_name){
     var tmpStr = external_stakeholders_name.trim();
@@ -603,12 +694,32 @@ export class ValueChainOfIndustryComponent implements OnInit {
       this.collapsed_key_external = !this.collapsed_key_external;
     } else if(key == 'sub_stages_1'){
       this.collapsed_sub_stages_1 = !this.collapsed_sub_stages_1;
+      if(this.collapsed_sub_stages_1){
+        this.removeLeaderLine();
+      }else{
+        this.setSubstage();
+      }
     } else if(key == 'sub_stages_2'){
       this.collapsed_sub_stages_2 = !this.collapsed_sub_stages_2;
+      if(this.collapsed_sub_stages_2){
+        this.removeLeaderLine();
+      }else{
+        this.setSubstage();
+      }
     } else if(key == 'sub_stages_3'){
       this.collapsed_sub_stages_3 = !this.collapsed_sub_stages_3;
+      if(this.collapsed_sub_stages_3){
+        this.removeLeaderLine();
+      }else{
+        this.setSubstage();
+      }
     } else if(key == 'sub_stages_4'){
       this.collapsed_sub_stages_4 = !this.collapsed_sub_stages_4;
+      if(this.collapsed_sub_stages_4){
+        this.removeLeaderLine();
+      }else{
+        this.setSubstage();
+      }
     } else if(key == 'challenges'){
       this.collapsed_challenges = !this.collapsed_challenges;
     } else if(key == 'priority'){
@@ -656,5 +767,19 @@ export class ValueChainOfIndustryComponent implements OnInit {
     } else if(key == 'tech_trend'){
       this.collapsed_tech_trend = true;
     }
+  }
+  leaderDraw(start, end) { return new LeaderLine(start, end); }
+  leader(id, id2) {
+    console.log(id, id2);
+    let startEl = document.getElementById(id);
+    let endEl = document.getElementById(id2);
+    return new LeaderLine(
+      startEl,
+      endEl, {
+        endPlugOutline: false,
+        color: '#383838', size: 3,
+        animOptions: { duration: 3000, timing: 'linear' }
+      }
+    );
   }
 }

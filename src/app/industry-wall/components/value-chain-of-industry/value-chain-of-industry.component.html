@@ -75,7 +75,7 @@
                                                 </div>
                                             </div>
                                             <div class="region-substage collapsible" *ngIf="overview_val.sub_stage.length" [@collapse]="collapsed_sub_stages_1">
-                                                <div class="region-substage-content" *ngFor="let sub_overview_val of overview_val.sub_stage; let sub_o_index = index;let sub_o_last = last;" id="sub_stage_{{sub_overview_val.substage_number}}"> <!-- ng-step-->
+                                                <div class="region-substage-content" *ngFor="let sub_overview_val of overview_val.sub_stage; let sub_o_index = index;let sub_o_last = last;" id="{{w_name}}_sub_stage_{{sub_overview_val.substage_number}}"> <!-- ng-step-->
                                                     <p class="sub_stage_name_with_img pointer" suiPopup #popup="suiPopup" [popupTemplate]="popupTemplateSubstage" popupTrigger="hover">
                                                         <ng-container *ngIf="get_stage_img(sub_overview_val.substage_name)">
                                                             <img [src]="get_stage_img(sub_overview_val.substage_name)" class="steps-stage-img" style="width: 3rem; float: left;margin-right: 1rem;">
@@ -254,7 +254,7 @@
                                                 </div>
                                             </div>
                                             <div class="region-substage collapsible" *ngIf="key_obj_val.sub_stage.length" [@collapse]="collapsed_sub_stages_2">
-                                                <div class="region-substage-content" *ngFor="let sub_key_obj_val of key_obj_val.sub_stage; let sub_o_index = index;let sub_o_last = last;" id="sub_stage_{{sub_key_obj_val.substage_number}}"> 
+                                                <div class="region-substage-content" *ngFor="let sub_key_obj_val of key_obj_val.sub_stage; let sub_o_index = index;let sub_o_last = last;" id="{{w_name}}_sub_stage_{{sub_key_obj_val.substage_number}}"> 
                                                     <p class="sub_stage_name_with_img pointer" suiPopup #popup="suiPopup" [popupTemplate]="popupTemplateSubstage" popupTrigger="hover">
                                                         <ng-container *ngIf="get_stage_img(sub_key_obj_val.substage_name)">
                                                             <img [src]="get_stage_img(sub_key_obj_val.substage_name)" class="steps-stage-img" style="width: 3rem; float: left;">
@@ -435,7 +435,7 @@
                                             </div>
                                             <ng-container *ngIf="key_tech_val['sub_stage']">
                                                 <div class="region-substage collapsible" *ngIf="key_tech_val?.sub_stage?.length"  [@collapse]="collapsed_sub_stages_3">
-                                                    <div class="region-substage-content" *ngFor="let sub_key_tech_val of key_tech_val.sub_stage; let sub_o_index = index;let sub_o_last = last;" id="sub_stage_{{sub_key_tech_val.substage_number}}"> 
+                                                    <div class="region-substage-content" *ngFor="let sub_key_tech_val of key_tech_val.sub_stage; let sub_o_index = index;let sub_o_last = last;" id="{{w_name}}_sub_stage_{{sub_key_tech_val.substage_number}}"> 
                                                         <p class="sub_stage_name_with_img pointer" suiPopup #popup="suiPopup" [popupTemplate]="popupTemplateSubstage" popupTrigger="hover">
                                                             <ng-container *ngIf="get_stage_img(sub_key_tech_val.substage_name)">
                                                                 <img [src]="get_stage_img(sub_key_tech_val.substage_name)" class="steps-stage-img" style="width: 3rem; float: left;">
@@ -575,7 +575,7 @@
                                             </div>
                                             <ng-container *ngIf="initiative_val['sub_stage']">
                                                 <div class="region-substage collapsible" *ngIf="initiative_val?.sub_stage?.length" [@collapse]="collapsed_sub_stages_4">
-                                                    <div class="region-substage-content" *ngFor="let sub_initiative_val of initiative_val.sub_stage; let sub_o_index = index;let sub_o_last = last;" id="sub_stage_{{sub_initiative_val.substage_number}}"> 
+                                                    <div class="region-substage-content" *ngFor="let sub_initiative_val of initiative_val.sub_stage; let sub_o_index = index;let sub_o_last = last;" id="{{w_name}}_sub_stage_{{sub_initiative_val.substage_number}}"> 
                                                         <p class="sub_stage_name_with_img pointer" suiPopup #popup="suiPopup" [popupTemplate]="popupTemplateSubstage" popupTrigger="hover">
                                                             <ng-container *ngIf="get_stage_img(sub_initiative_val.substage_name)">
                                                                 <img [src]="get_stage_img(sub_initiative_val.substage_name)" class="steps-stage-img" style="width: 3rem; float: left;">

@@ -672,7 +672,7 @@
     position: relative;
     padding-left: 20px;
     padding-right: 0px;/* padding-right: 50px; */
-    margin-bottom: 5px;
+    margin-bottom: 1rem;
 }
 
 .oyster .industry-news-content .listing:before {
@@ -918,7 +918,7 @@
     height: 99%;/* height: 115%; */
     border: 1px dashed #383838;
     top: -19px;
-    left: 51%;
+    left: 50%;
     z-index: 0;
 }
 
@@ -2809,3 +2809,4 @@
 }
 .wordcloud-tooltip{ z-index: 2;}
 .collapsible {    overflow: hidden;  }
+.leader-line{ z-index: 1; }

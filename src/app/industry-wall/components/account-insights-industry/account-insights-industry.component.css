@@ -12,4 +12,20 @@
 }
       
     
-  
+.account-insights .chase-assets-table .table tbody{
+    max-height: 35rem;
+    overflow: auto;
+    border-collapse: collapse;
+}
+.clearFilters{ padding: 8px; }
+
+.account-insights .chase-assets-table .table tr td{
+    border: 1px solid initial !important;
+}
+.account-insights-mobile-view .content-inn .ratings-main{
+    margin-left: 2.4rem;
+}
+.select-box-section .ng-select .ng-select-container .ng-value-container .ng-input > input{
+    color: #000 !important;
+}
+::ng-deep .ng-select .ng-select-container .ng-value-container .ng-placeholder{ color: #000 !important; }

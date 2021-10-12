@@ -35,7 +35,7 @@ export class UploadAsmiDataComponent implements OnInit {
   filesArr: any;
   disableSubmit = true;
   showErrorMsg = false;
-  
+  industry_arr:any = [];
   constructor(
     private fb: FormBuilder, 
     private elRef:ElementRef,
@@ -62,23 +62,28 @@ export class UploadAsmiDataComponent implements OnInit {
     // ];
     this.updateAsmiDataForm = this.fb.group({
       usage:[null, [Validators.required]],
-      upload_file_name:[null,[Validators.required]]
+      upload_file_name:[null,[Validators.required]],
+      industry:[null]
     });
     this.uploadAsmiDataResponse();
   }
 
   sendupdateAsmiDataForm(){
+    // console.log('this.f : ', this.f);
     this.submitted = true;
     if (this.updateAsmiDataForm.invalid) {
       return;
     }
     this.showLoader = true;
     this.disableSubmit = true;
-    var sendData = {
+    var sendData:any = {
       section : 'update_data', 
       job_name: this.f.usage.value,
       last:true
       // uploaded_sheet_object: this.uploadedFile
+    }
+    if(this.f.industry.value){
+      sendData.industry = this.f.industry.value;
     }
     console.log('sendData : ', sendData);
     let fileData = this.uploadedFile;
@@ -110,7 +115,8 @@ export class UploadAsmiDataComponent implements OnInit {
               }else{
                 if(element.response){
                   this.toastr.success(element.response, '');
-                  this.resetPopupForm();            
+                  this.resetPopupForm();     
+                  this.clearIndustryValue();    
                 }
               }  
             });
@@ -213,7 +219,32 @@ export class UploadAsmiDataComponent implements OnInit {
     if(this.updateAsmiDataSubscription){
       this.updateAsmiDataSubscription.unsubscribe();
     }
+    this.clearIndustryValue();
   } 
-  onChangeUsage($event){}
-
+  industry_wall_flag:boolean = false;
+  selectedIndustry:any = null; 
+  onChangeUsage(value: any){
+    this.industry_wall_flag = false;
+    // console.log('Usage ==============',value);
+    if(value){
+      this.clearIndustryValue();
+      if(value.id == 3 || value.id == 4 || value.id == 5){  
+        this.industry_arr = value.industry;
+        this.industry_wall_flag = true;
+        this.updateAsmiDataForm.get('industry').setValidators([Validators.required]);
+        this.updateAsmiDataForm.get('industry').updateValueAndValidity();
+      }else{
+        this.updateAsmiDataForm.get('industry').clearValidators();
+        this.updateAsmiDataForm.get('industry').updateValueAndValidity();
+      }
+    }
+  }
+  onChangeIndutry($event){
+    if($event){
+      this.selectedIndustry = $event;
+    }
+  }
+  clearIndustryValue(){
+    this.selectedIndustry = null;
+  }
 }

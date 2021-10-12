@@ -6,7 +6,7 @@
   <div *ngIf="formLoader" #formLoaderDiv>Loading Update ASMI Data Form...!</div>
   <div mat-dialog-content class="updateAsmiDataFormWrapper" *ngIf="!formLoader">
     <div class="ui segment h-100" [ngClass]="{'loading': showLoader }">
-      <form style="width: 100%; height: 100%;" [formGroup]="updateAsmiDataForm" (ngSubmit)="sendupdateAsmiDataForm()" method="post" autocomplete="off" enctype="multipart/form-data" class="example-form">
+      <form style="width: 100%; height: 100%;margin-bottom: 3rem;" [formGroup]="updateAsmiDataForm" (ngSubmit)="sendupdateAsmiDataForm()" method="post" autocomplete="off" enctype="multipart/form-data" class="example-form">
         <div class="ui horizontal segments" style="opacity: 1;display: block; border:none;width: 100%;padding-top: 0px; position: relative;box-shadow: none; min-height: 32vh;">
           <div class="row form-group">
             <ng-select [items]="usageData" (change)="onChangeUsage($event)" bindLabel="name" bindValue="name" placeholder="Select Report Type" name="usage" formControlName="usage" autocomplete="off" [ngClass]="{ 'is-invalid': submitted && f.usage.invalid }" required style="padding-bottom: 0;">
@@ -15,6 +15,14 @@
             <mat-error *ngIf="submitted && f.usage.invalid" class="alert alert-danger" style="padding-top: 15px;">
                 <mat-error *ngIf="f.usage.errors.required" style="line-height: 1.125;font-size: 11px;margin-top: -10px; font-weight: 400;">Please select report type !</mat-error>
             </mat-error>            
+          </div>
+          <div class="row form-group" *ngIf="industry_wall_flag">
+            <ng-select [items]="industry_arr" (change)="onChangeIndutry($event)" placeholder="Select Industry" name="industry" formControlName="industry" autocomplete="off" [ngClass]="{ 'is-invalid': submitted && f.industry.invalid }" required style="padding-bottom: 0;" [(ngModel)]="selectedIndustry">
+            </ng-select>
+            
+            <mat-error *ngIf="submitted && f.industry.invalid" class="alert alert-danger" style="padding-top: 15px;">
+                <mat-error *ngIf="f.industry.errors.required" style="line-height: 1.125;font-size: 11px;margin-top: -10px; font-weight: 400;">Please select industry type !</mat-error>
+            </mat-error> 
           </div>
           <div class="row form-group">
             <div class="file-upload">

@@ -8,103 +8,6 @@
       
         <div class="tabs-des">
             <div class="ui tab active" data-tab="industry-insights-by-analysts" suiTabContent="1">
-            <div class="ui grid four column doubling stackable row">
-                <div class="column chart-select desktop-left relative select-box-section pull-left industry-wall-top-filter">                    
-                    <ng-select [items]="lobs"  class="marketing-view-select custom"
-                        bindLabel="name" 
-                        bindValue="id" placeholder="LOBs"
-                        [(ngModel)]="selectedlobs"
-                        >
-                    </ng-select>                    
-                </div>
-                <div class="column chart-select desktop-left relative select-box-section pull-left industry-wall-top-filter">                    
-                    <ng-select [items]="regions" class="marketing-view-select custom"
-                        bindLabel="name" 
-                        bindValue="id" placeholder="Regions"
-                        [(ngModel)]="selectedregions">
-                    </ng-select>                    
-                </div>
-            </div>
-            <div class="document-table">
-                <table class="ui celled padded table account-insights-desktop-view">
-                    <tr class="table-head">
-                        <th>Document</th>
-                        <th>Scope</th>
-                        <th>LOBs</th>
-                        <th>Regions</th>
-                        <th>Publish Date</th>
-                        <th>Analyst</th>
-                        <th>Rating</th>
-                    </tr>
-                    <tr>
-                        <td>
-                            <a href="#" target="_blank" class="link-icon ppt-modal">
-                                <img src="assets/industry-wall/images/icon/power-point-icon.png" alt="">
-                            </a>
-                        </td>
-                        <td>Company Overview, Opportunity Areas, Industry Trends, Vendor Landscape, Decision Makers, IT Challenges, Business Impacts, Business Strategy, Digital - IT strategy and initiatives</td>
-                        <td>Network, Security</td>
-                        <td>India</td>
-                        <td>2020-08-28</td>  
-                        <td>prveen.tripathi@contractor .tatacommunications.com</td>
-                        <td style="width: 10%;text-align: center;">
-                            <div class="ui star rating">
-                                <i class="ui rating icon active"></i>
-                                <i class="ui rating icon active"></i>
-                                <i class="ui rating icon active"></i>
-                                <i class="ui rating icon"></i>
-                                <i class="ui rating icon"></i>
-                            </div>
-                        </td>                        
-                    </tr>
-                </table>
-                <div class="account-insights-mobile-view">
-                    <div class="account-insights-list-slider">
-                        <div class="insights-slide-content">
-                            <div class="content-inn">
-                                <h6>Document</h6>
-                                <a href="#" target="_blank" class="link-icon ppt-modal">
-                                    <img src="assets/industry-wall/images/icon/power-point-icon.png" alt="">
-                                </a>
-                            </div>
-                            <div class="content-inn">
-                                <h6>Modules Covered</h6>
-                                <p>Company Overview, Opportunity Areas, Industry Trends, Vendor Landscape, Decision Makers, IT Challenges, Business Impacts, Business Strategy, Digital - IT strategy and initiatives</p>
-                            </div>
-                            <div class="content-inn">
-                                <h6>Request Type</h6>
-                                <p>Account Intelligence</p>
-                            </div>
-                            <div class="content-inn">
-                                <h6>Request Status</h6>
-                                <p>Complete</p>
-                            </div>
-                            <div class="content-inn">
-                                <h6>Delivery Date</h6>
-                                <p>2020-08-28 13:16:00</p>
-                            </div>
-                            <div class="content-inn">
-                                <h6>Analyst</h6>
-                                <p>prveen.tripathi@contractor .tatacommunications.com</p>
-                            </div>
-                            <div class="content-inn">
-                                <h6>Rating</h6>
-                                <div class="ratings-main">
-                                    <div class="ui star rating">
-                                        <i class="ui rating icon active"></i>
-                                        <i class="ui rating icon active"></i>
-                                        <i class="ui rating icon active"></i>
-                                        <i class="ui rating icon"></i>
-                                        <i class="ui rating icon"></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            </div>
-            <div class="ui tab" data-tab="industry-assets" suiTabContent="2">
                 <div class="ui grid four column doubling stackable row">
                     <div class="column chart-select desktop-left relative select-box-section pull-left industry-wall-top-filter">                    
                         <ng-select [items]="lobs"  class="marketing-view-select custom"
@@ -125,36 +28,43 @@
                 <div class="document-table">
                     <table class="ui celled padded table account-insights-desktop-view">
                         <tr class="table-head">
-                        <th>Document</th>
-                        <th>Scope</th>
-                        <th>LOBs</th>
-                        <th>Regions</th>
-                        <th>Publish Date</th>
+                            <th>Document</th>
+                            <th>Scope</th>
+                            <th>LOBs</th>
+                            <th>Regions</th>
+                            <th>Publish Date</th>
+                            <th>Analyst</th>
+                            <th>Rating</th>
                         </tr>
                         <tr>
-                            <th class="heading-large-none">Document</th>
                             <td>
-                                <a href="#" target="_blank" class="link-icon pdf-modal">
-                                    <img src="assets/industry-wall/images/icon/pdf.png" alt="">
+                                <a href="#" target="_blank" class="link-icon ppt-modal">
+                                    <img src="assets/industry-wall/images/icon/power-point-icon.png" alt="">
                                 </a>
                             </td>
-                            <th class="heading-large-none">Scope</th>
-                            <td style="width: 50%;">Company Overview, Opportunity Areas, Industry Trends, Vendor Landscape, Decision Makers, IT Challenges, Business Impacts, Business Strategy, Digital - IT strategy and initiatives</td>
-                            <th class="heading-large-none">LOBs</th>
+                            <td>Company Overview, Opportunity Areas, Industry Trends, Vendor Landscape, Decision Makers, IT Challenges, Business Impacts, Business Strategy, Digital - IT strategy and initiatives</td>
                             <td>Network, Security</td>
-                            <th class="heading-large-none">Regions</th>
                             <td>India</td>
-                            <th class="heading-large-none">Publish Date</th>
-                            <td>2020-08-28</td>
+                            <td>2020-08-28</td>  
+                            <td>prveen.tripathi@contractor .tatacommunications.com</td>
+                            <td style="width: 10%;text-align: center;">
+                                <div class="ui star rating">
+                                    <i class="ui rating icon active"></i>
+                                    <i class="ui rating icon active"></i>
+                                    <i class="ui rating icon active"></i>
+                                    <i class="ui rating icon"></i>
+                                    <i class="ui rating icon"></i>
+                                </div>
+                            </td>                        
                         </tr>
                     </table>
                     <div class="account-insights-mobile-view">
-                        <div class="account-insights-list-slider2">
+                        <div class="account-insights-list-slider">
                             <div class="insights-slide-content">
                                 <div class="content-inn">
                                     <h6>Document</h6>
-                                    <a href="#" class="link-icon pdf-modal">
-                                        <img src="assets/industry-wall/images/icon/pdf.png" alt="">
+                                    <a href="#" target="_blank" class="link-icon ppt-modal">
+                                        <img src="assets/industry-wall/images/icon/power-point-icon.png" alt="">
                                     </a>
                                 </div>
                                 <div class="content-inn">
@@ -189,6 +99,83 @@
                                         </div>
                                     </div>
                                 </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="ui tab" data-tab="industry-assets" suiTabContent="2">
+                <div class="ui grid four column doubling stackable row" *ngIf="widgetFilter.length">
+                    <ng-container  *ngFor="let chase_wideget_filter_v of widgetFilter; let f_i = index">
+                        <div class="column chart-select desktop-left relative select-box-section pull-left industry-wall-top-filter" *ngIf="chase_wideget_filter_v.filter_name != 'Industry'">
+                            <ng-select class="marketing-view-select custom"
+                                [items]="chase_wideget_filter_v.filter_values"
+                                [virtualScroll]="true"
+                                [bindLabel]="chase_wideget_filter_v.filter_name"
+                                [(ngModel)]="selectedWidgetFilters[f_i]"
+                                [multiple]="chase_wideget_filter_v.filter_multiselect"
+                                placeholder="{{chase_wideget_filter_v.filter_name | removeUnderscore }}"
+                                (change)="onChangedWidgetFilterValue($event, chase_wideget_filter_v, f_i)" style="cursor: pointer;">
+                                <ng-template ng-option-tmp let-item="item">
+                                    <div title="{{item}}">{{item}}</div>
+                                </ng-template>
+                            </ng-select>
+                        </div>
+                    </ng-container>
+                    <button class="table-buttton pull-left clearFilters events-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearInnerFilters()" *ngIf="showInnerClearFilter">
+                        <img class="filtericon" [src]="filtericon" alt="">
+                    </button>
+                </div>
+                <div class="chase-assets-table document-table">
+                    <table class="ui celled padded table account-insights-desktop-view" *ngIf="chase_assets_data.length">
+                        <tr class="table-head">
+                            <th>Document</th>
+                            <th>Document Title</th>
+                            <th>Chase Link</th>
+                            <th>Scope</th>
+                            <th style="width: 12%;">Publish Date</th>
+                        </tr>                    
+                        <ng-container *ngFor="let chase_v of chase_assets_data; let indx = index">
+                            <tr>
+                                <td>
+                                    <a href="{{chase_v.chase_link}}" target="_blank" class="link-icon ppt-modal" title="{{chase_v.document_title}}">
+                                        <img src="assets/industry-wall/images/icon/pdf.png" alt="">
+                                    </a>
+                                </td>
+                                <td>{{chase_v.document_title}}</td>
+                                <td>{{chase_v.chase_link}}</td>
+                                <td>{{chase_v.scope}}</td>
+                                <td>{{chase_v.published_date}}</td>
+                            </tr>
+                        </ng-container>
+                    </table>
+                    <div class="account-insights-mobile-view">
+                        <div class="account-insights-list-slider2">
+                            <div class="insights-slide-content" *ngIf="chase_assets_data.length">
+                                <ng-container  *ngFor="let chase_v of chase_assets_data; let indx = index">
+                                    <div class="content-inn">
+                                        <h6>Document</h6>
+                                        <a href="{{chase_v.chase_link}" class="link-icon pdf-modal" target="_blank">
+                                            <img src="assets/industry-wall/images/icon/pdf.png" alt="">
+                                        </a>
+                                    </div>
+                                    <div class="content-inn">
+                                        <h6>Document Title</h6>
+                                        <p>{{chase_v.document_title}}</p>
+                                    </div>
+                                    <div class="content-inn">
+                                        <h6>Chase Link</h6>
+                                        <p>{{chase_v.chase_link}}</p>
+                                    </div>
+                                    <div class="content-inn">
+                                        <h6>Scope</h6>
+                                        <p>{{chase_v.scope}}</p>
+                                    </div>
+                                    <div class="content-inn">
+                                        <h6>Published Date</h6>
+                                        <p>{{chase_v.published_date}}</p>
+                                    </div>
+                                </ng-container>                                
                             </div>
                         </div>
                     </div>

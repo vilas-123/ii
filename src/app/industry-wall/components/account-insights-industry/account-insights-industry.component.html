@@ -129,54 +129,38 @@
                 <div class="chase-assets-table document-table">
                     <table class="ui celled padded table account-insights-desktop-view" *ngIf="chase_assets_data.length">
                         <tr class="table-head">
-                            <th>Document</th>
                             <th>Document Title</th>
-                            <th>Chase Link</th>
                             <th>Scope</th>
                             <th style="width: 12%;">Publish Date</th>
                         </tr>                    
                         <ng-container *ngFor="let chase_v of chase_assets_data; let indx = index">
                             <tr>
-                                <td>
-                                    <a href="{{chase_v.chase_link}}" target="_blank" class="link-icon ppt-modal" title="{{chase_v.document_title}}">
-                                        <img src="assets/industry-wall/images/icon/pdf.png" alt="">
-                                    </a>
-                                </td>
-                                <td>{{chase_v.document_title}}</td>
-                                <td>{{chase_v.chase_link}}</td>
+                                <td><a href="{{chase_v.chase_link}}" target="_blank" class="link-icon ppt-modal" title="{{chase_v.document_title}}">{{chase_v.document_title}}</a></td>
                                 <td>{{chase_v.scope}}</td>
                                 <td>{{chase_v.published_date}}</td>
                             </tr>
                         </ng-container>
                     </table>
                     <div class="account-insights-mobile-view">
-                        <div class="account-insights-list-slider2">
-                            <div class="insights-slide-content" *ngIf="chase_assets_data.length">
-                                <ng-container  *ngFor="let chase_v of chase_assets_data; let indx = index">
-                                    <div class="content-inn">
-                                        <h6>Document</h6>
-                                        <a href="{{chase_v.chase_link}" class="link-icon pdf-modal" target="_blank">
-                                            <img src="assets/industry-wall/images/icon/pdf.png" alt="">
-                                        </a>
+                        <div class="account-insights-list-slider2 relative" [hidden]="!chase_assets_data.length" style="margin-top: 1rem;">
+                            <owl-carousel [options]="chaseAssetsCarouselOptions" [carouselClasses]="['owl-theme','row','sliding']" [items]="chase_assets_data">
+                                <ng-container  *ngFor="let chase_v_mob of chase_assets_data; let indx = index">
+                                    <div class="item insights-slide-content">
+                                        <div class="content-inn">
+                                            <h6>Document Title</h6>
+                                            <p><a href="{{chase_v_mob.chase_link}}" class="link-icon pdf-modal" target="_blank">{{chase_v_mob.document_title}}</a></p>
+                                        </div>
+                                        <div class="content-inn">
+                                            <h6>Scope</h6>
+                                            <p>{{chase_v_mob.scope}}</p>
+                                        </div>
+                                        <div class="content-inn">
+                                            <h6>Published Date</h6>
+                                            <p>{{chase_v_mob.published_date}}</p>
+                                        </div>
                                     </div>
-                                    <div class="content-inn">
-                                        <h6>Document Title</h6>
-                                        <p>{{chase_v.document_title}}</p>
-                                    </div>
-                                    <div class="content-inn">
-                                        <h6>Chase Link</h6>
-                                        <p>{{chase_v.chase_link}}</p>
-                                    </div>
-                                    <div class="content-inn">
-                                        <h6>Scope</h6>
-                                        <p>{{chase_v.scope}}</p>
-                                    </div>
-                                    <div class="content-inn">
-                                        <h6>Published Date</h6>
-                                        <p>{{chase_v.published_date}}</p>
-                                    </div>
-                                </ng-container>                                
-                            </div>
+                                </ng-container>  
+                            </owl-carousel>
                         </div>
                     </div>
                 </div>

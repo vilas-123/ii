@@ -744,8 +744,10 @@
         margin: 5px 0;
     }
     .oyster .account-insights .tabs-ul {
-        margin-bottom: 30px;
+        margin-bottom: 10px; /* margin-bottom: 30px; */
+        flex-direction: column;
     }
+    .oyster .industry-wall-banner-img{ width: 100%; }
     .oyster .thematic-view .table .rating-content {
         width: 100%;
     }

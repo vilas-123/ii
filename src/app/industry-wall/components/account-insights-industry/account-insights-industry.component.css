@@ -1,13 +1,13 @@
 .marketing-view-select{ color: black;}
 
-::ng-deep .ng-select.custom  .ng-select-container {
+::ng-deep .account-insights .ng-select.custom  .ng-select-container {
       background-color: transparent;
       border-bottom: 1px solid #000;
 }
-::ng-deep .ng-select.custom  .ng-select-container .ng-value-container {
+::ng-deep .account-insights .ng-select.custom  .ng-select-container .ng-value-container {
     color: #000 !important;
 } 
-::ng-deep .ng-select.custom  .ng-select-container .ng-placeholder {
+::ng-deep .account-insights .ng-select.custom  .ng-select-container .ng-placeholder {
     color: #000 !important;
 }
       
@@ -22,10 +22,31 @@
 .account-insights .chase-assets-table .table tr td{
     border: 1px solid initial !important;
 }
-.account-insights-mobile-view .content-inn .ratings-main{
+.account-insights .account-insights-mobile-view .content-inn .ratings-main{
     margin-left: 2.4rem;
 }
-.select-box-section .ng-select .ng-select-container .ng-value-container .ng-input > input{
+.account-insights .select-box-section .ng-select .ng-select-container .ng-value-container .ng-input > input{
     color: #000 !important;
 }
-::ng-deep .ng-select .ng-select-container .ng-value-container .ng-placeholder{ color: #000 !important; }
+::ng-deep .account-insights .ng-select .ng-select-container .ng-value-container .ng-placeholder{ color: #000 !important; }
+
+
+
+::ng-deep .account-insights-list-slider2 .owl-theme .owl-nav { position: relative; }
+::ng-deep .account-insights-list-slider2 .owl-theme .owl-nav .owl-prev {
+    position: absolute;
+    left: 0px;
+    top: -12px;
+    font-size: 3rem;
+}
+::ng-deep .account-insights-list-slider2 .owl-theme .owl-nav .owl-next {
+    position: absolute;
+    right: 0px;
+    top: -12px;
+    font-size: 3rem;
+}
+::ng-deep .account-insights-list-slider2 .owl-theme .owl-nav [class*="owl-"]:hover {
+    background: transparent;
+    color: inherit;
+    text-decoration: none;
+}

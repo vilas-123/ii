@@ -41,7 +41,35 @@ export class AccountInsightsIndustryComponent implements OnInit {
     { id: 3, name: 'Europe' },
     { id: 4, name: 'India' }
   ];
-  
+  chaseAssetsCarouselOptions = {
+    // items: 1, 
+    dots: true, 
+    nav: true, 
+    // navText:["<div class='nav-btn prev-slide'></div>","<div class='nav-btn next-slide'></div>"],
+    navSpeed: 750,
+    margin: 30,
+    loop:true,
+    autoplaySpeed:1000,
+    autoplay:true,
+    responsiveClass:true,
+    responsive: {
+        0: {
+          items: 1 
+        },
+        400: {
+          items: 1
+        },
+        767: {
+          items: 1
+        },
+        1024: {
+          items: 1
+        }
+    },
+    onTranslate: () => {
+        // console.log()
+    }
+  };
   constructor(
     public industryWallService: IndustryWallService,
     public common : CommonServiceService, 
@@ -94,7 +122,7 @@ export class AccountInsightsIndustryComponent implements OnInit {
             {
               if(!this.common.isEmpty(msg.widgets_data[0].widget_data)){
                 this.chase_assets_data = msg.widgets_data[0].widget_data;
-                console.log('chase_assets_data=========>',this.chase_assets_data);
+                // console.log('chase_assets_data=========>',this.chase_assets_data);
               }
               if(!this.common.isEmpty(msg.widgets_data[0].filters)){
                 this.widgetFilter = msg.widgets_data[0].filters;

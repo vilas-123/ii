@@ -37,7 +37,7 @@
                     <tbody>
                         <tr style="display: flex;">
                             <td>
-                                <img class="ui top aligned image" src="assets/industry-wall/images/{{industry_summery.industry}}.png" style="width: 20rem;"/>
+                                <img class="ui top aligned image industry-wall-banner-img" src="assets/industry-wall/images/{{industry_summery.industry}}.png"/>
                             </td>
                             <td style="padding-right: 2rem;">
                                 <div class="header">{{industry_summery.industry}}</div>
@@ -146,6 +146,10 @@
                                                     </ng-container>
                                                     
                                                 </h4>
+                                                <div *ngIf="imgV.frequency__events_df || imgV.edition__events_df" style="margin-top: 5px;">                                                    
+                                                      <span class="industry-event-hash" *ngIf="imgV.frequency__events_df">#{{ imgV.frequency__events_df }}</span>
+                                                      <span class="industry-event-hash" *ngIf="imgV.edition__events_df && imgV.edition__events_df != '-' && imgV.edition__events_df != '_'">#{{ imgV.edition__events_df }}</span>
+                                                </div>
                                                 <p *ngIf="imgV.event_description__events_df">
                                                     <!-- <span *ngIf="imgV.event_description__events_df.length <= 140"> -->
                                                         {{imgV.event_description__events_df | slice:0:100 }}{{ imgV.event_description__events_df.length > 100 ? '...' : ''}}
@@ -162,12 +166,12 @@
                                                     </ng-template>
                                                     <!-- <app-v3-read-more *ngIf="imgV.event_description__events_df.length > 140" [text]="imgV.event_description__events_df" [maxLength]="140"></app-v3-read-more> -->
                                                 </p>
-                                                <div *ngIf="imgV.frequency__events_df || imgV.edition__events_df" style="margin-top: 5px;">
+                                                <!-- <div *ngIf="imgV.frequency__events_df || imgV.edition__events_df" style="margin-top: 5px;">
                                                     <mat-chip-list aria-label="Fish selection">
                                                       <mat-chip color="primary" selected class="industry-event-btn" *ngIf="imgV.frequency__events_df">Frequency: {{ imgV.frequency__events_df }}</mat-chip>
                                                       <mat-chip color="primary" selected class="industry-event-btn" *ngIf="imgV.edition__events_df">Edition: {{ imgV.edition__events_df }}</mat-chip>
                                                     </mat-chip-list>
-                                                </div>
+                                                </div> -->
                                                 <span><i class="fa fa-calendar"></i>{{ imgV.event_date__events_df }}</span>
                                             </div>
                                         </ng-container>
@@ -234,14 +238,14 @@
                                 <table class="table table-fixed table-striped">
                                     <thead>
                                         <tr>
-                                            <th>Category</th>
+                                            <!-- <th>Category</th> -->
                                             <th>Recent Development</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <tr *ngFor="let newsVal of industryNewsData; let industryNewsIndex = index">
-                                            <th class="th-none">Category</th>
-                                            <td><b>{{newsVal.news_category}}</b></td>
+                                            <!-- <th class="th-none">Category</th> -->
+                                            <!-- <td><b>{{newsVal.news_category}}</b></td> -->
                                             <th class="th-none">Recent Development</th>
                                             <td>
                                                 <ng-container *ngFor="let nws_v of newsVal.news_data">

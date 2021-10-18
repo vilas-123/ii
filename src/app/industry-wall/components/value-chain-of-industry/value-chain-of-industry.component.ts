@@ -781,5 +781,5 @@ export class ValueChainOfIndustryComponent implements OnInit {
         animOptions: { duration: 3000, timing: 'linear' }
       }
     );
-  }
+  }  
 }

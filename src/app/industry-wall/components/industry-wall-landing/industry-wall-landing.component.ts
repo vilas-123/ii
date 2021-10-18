@@ -689,4 +689,8 @@ export class IndustryWallLandingComponent implements OnInit {
       'filter_values':this.industryWallService.iw_top_selected_filter
     }];
   }
+  onImgError(event){
+    event.target.src = 'assets/industry-wall/images/events/event.png';
+    //event.target.src = 'assets/images/no-image-icon.png';
+  }
 }

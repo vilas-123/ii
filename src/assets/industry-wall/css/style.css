@@ -1220,10 +1220,14 @@
 
 .oyster .industry-event-slider .img-main {
     margin-bottom: 10px;
+    padding: 4px;
+    background: white;
+    border-radius: 4px;
 }
 
 .oyster .industry-event-slider .img-main img {
     margin: 0;
+    border-radius: 3px;
 }
 
 .oyster .industry-event-slider h4 {

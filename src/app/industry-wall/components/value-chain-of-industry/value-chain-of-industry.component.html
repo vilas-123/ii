@@ -302,20 +302,20 @@
                                                                 <img [src]="get_challenges_img(key_ch_val.challenge_header)" alt="" style="width: 3rem;">
                                                             </div>
                                                             <h4 style="margin-top: 0px;" suiPopup [popupText]="key_ch_val.challenge_header">
-                                                                <ng-container *ngIf="key_ch_val.sources">
-                                                                    <a href="{{key_ch_val.sources}}" target="_blank" class="ui pointer">
-                                                                        {{ (key_ch_val.challenge_header.length > 35)? (key_ch_val.challenge_header | slice:0:35)+'...':(key_ch_val.challenge_header) }}
-                                                                    </a>
-                                                                </ng-container>
-                                                                <ng-container *ngIf="!key_ch_val.sources">
-                                                                    {{ (key_ch_val.challenge_header.length > 35)? (key_ch_val.challenge_header | slice:0:35)+'...':(key_ch_val.challenge_header) }}
-                                                                </ng-container>
+                                                                {{ (key_ch_val.challenge_header.length > 35)? (key_ch_val.challenge_header | slice:0:35)+'...':(key_ch_val.challenge_header) }}
                                                             </h4>
                                                         </div>
                                                         <p>
                                                             <span *ngIf="key_ch_val.challenge_description_proofpoints.length <= 200">{{key_ch_val.challenge_description_proofpoints}} </span>
                                                             <app-v3-read-more *ngIf="key_ch_val.challenge_description_proofpoints.length > 200" [text]="key_ch_val.challenge_description_proofpoints" [maxLength]="200"></app-v3-read-more>
                                                         </p>
+                                                        <ng-container *ngIf="key_ch_val.sources">
+                                                            <div class="w-100">
+                                                                <a href="{{key_ch_val.sources}}" target="_blank" class="ui tag label pointer">
+                                                                    Source
+                                                                </a>
+                                                            </div>
+                                                        </ng-container>
                                                     </div>
                                                 </ng-container>
                                             </div>
@@ -352,18 +352,18 @@
                                                                 <img [src]="get_priority_img(key_priority_obj_val.priority_header)" alt="" style="width: 3rem;">
                                                             </div>
                                                             <h4 style="margin-top: 0px;">
-                                                                <ng-container *ngIf="key_priority_obj_val.sources">
-                                                                    <a href="{{key_priority_obj_val.sources}}" target="_blank" class="ui pointer">{{key_priority_obj_val.priority_header}}</a>
-                                                                </ng-container>
-                                                                <ng-container *ngIf="!key_priority_obj_val.sources">
-                                                                    {{key_priority_obj_val.priority_header}}
-                                                                </ng-container>
+                                                                {{key_priority_obj_val.priority_header}}
                                                             </h4>
                                                         </div>
                                                         <p>
                                                             <span *ngIf="key_priority_obj_val.priority_description_proofpoints.length <= 200">{{key_priority_obj_val.priority_description_proofpoints}} </span>
                                                             <app-v3-read-more *ngIf="key_priority_obj_val.priority_description_proofpoints.length > 200" [text]="key_priority_obj_val.priority_description_proofpoints" [maxLength]="200"></app-v3-read-more>
                                                         </p>
+                                                        <ng-container *ngIf="key_priority_obj_val.sources">
+                                                            <div class="w-100">
+                                                                <a href="{{key_priority_obj_val.sources}}" target="_blank" class="ui tag label pointer"> Source </a>
+                                                            </div>
+                                                        </ng-container>
                                                     </div>
                                                 </ng-container>
                                             </div>
@@ -616,20 +616,20 @@
                                                                 <img [src]="get_tech_img(init_trend_val.trend_header, 'Trend')" alt="" style="width: 3rem;">
                                                             </div>
                                                             <h4 style="margin-top: 0px;" *ngIf="init_trend_val.trend_header" suiPopup [popupText]="init_trend_val.trend_header" >
-                                                                <ng-container *ngIf="init_trend_val.sources">
-                                                                    <a href="{{init_trend_val.sources}}" target="_blank" class="ui pointer">
-                                                                        {{ (init_trend_val.trend_header.length > 35)? (init_trend_val.trend_header | slice:0:35)+'...':(init_trend_val.trend_header) }} 
-                                                                    </a>
-                                                                </ng-container>
-                                                                <ng-container *ngIf="!init_trend_val.sources">
-                                                                    {{ (init_trend_val.trend_header.length > 35)? (init_trend_val.trend_header | slice:0:35)+'...':(init_trend_val.trend_header) }}
-                                                                </ng-container>
+                                                                {{ (init_trend_val.trend_header.length > 35)? (init_trend_val.trend_header | slice:0:35)+'...':(init_trend_val.trend_header) }}
                                                             </h4>
                                                         </div>
                                                         <p>
                                                             <span *ngIf="init_trend_val.description_1.length <= 200">{{init_trend_val.description_1}} </span>
                                                             <app-v3-read-more *ngIf="init_trend_val.description_1.length > 200" [text]="init_trend_val.description_1" [maxLength]="200"></app-v3-read-more>
                                                         </p>
+                                                        <ng-container *ngIf="init_trend_val.sources">
+                                                            <div class="w-100">
+                                                                <a href="{{init_trend_val.sources}}" target="_blank" class="ui tag label pointer">
+                                                                    Source
+                                                                </a>
+                                                            </div>
+                                                        </ng-container>
                                                         <div class="img-main h-100 pointer" *ngIf="init_trend_val.company_logo" (click)="openCompanyLogoLink(init_trend_val.asmi_link_website_link)">
                                                             <div class="search-top-section w-100 pull-left search-common-padd" style="display: flex;align-items: center;">
                                                                 <div class="pull-left search-company-logo">
@@ -638,6 +638,7 @@
                                                                 <h4 style="margin-top: 0rem;margin-left: 1rem;" *ngIf="init_trend_val.example_company">{{init_trend_val.example_company}}</h4>
                                                             </div>
                                                         </div>
+                                                        
                                                         <!-- <div class="listing" style="display: inline-flex; ">
                                                             <ng-container *ngFor="let t_val of init_trend_val.technology">
                                                                 <ng-container *ngIf="get_tech_img(t_val, 'Technology'); else showTechName">

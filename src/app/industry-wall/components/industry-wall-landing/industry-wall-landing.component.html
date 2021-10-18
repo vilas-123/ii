@@ -135,7 +135,7 @@
                                         <ng-container *ngFor="let imgV of industryEventsSlider; let i = index">
                                             <div class="item slider-content" carouselSlide>
                                                 <div class="img-main">
-                                                    <img src="assets/industry-wall/images/events/event.png" alt="">
+                                                    <img [src]="imgV.event_image__events_df" (error)="onImgError($event)" alt="event image">
                                                 </div>
                                                 <h4>
                                                     <ng-container *ngIf="imgV.event_header__events_df.length > 30">

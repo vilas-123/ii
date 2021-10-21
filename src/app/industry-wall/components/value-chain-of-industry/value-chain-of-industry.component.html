@@ -57,7 +57,7 @@
                                 <div class="ui grid {{englishIntegers[overview_data.length]}}column row doubling stackable md-col-responsible">
                                     <ng-container  *ngFor="let overview_val of overview_data; let o_index = index;let o_last = last;">
                                         <div class="column">
-                                            <div class="media steps-content" (click)="toggle('sub_stages_1')" >
+                                            <div class="media steps-content" (click)="toggle('sub_stages_1', w_name, overview_val.stage_name)" >
                                                 <div class="steps-stage">
                                                     <img [src]="get_stage_img(overview_val.stage_name)" class="steps-stage-img">
                                                     <!-- <span>stage <h5>{{ overview_val.stage_number | number:'2.0'}}</h5></span> -->                                                    
@@ -115,7 +115,7 @@
                                         <div class="column">
                                             <ng-container *ngFor="let ext_val of overview_val.external_stakeholders; let ext_index = index; let key_ext_even = even; let key_ext_odd = odd;">                                            
                                                 <div class="key-external-content pointer" [class.theme]="ext_odd">
-                                                    <h4 suiPopup #popup="suiPopup" [popupTemplate]="popupTemplateExaternalStakeholder" popupTrigger="hover">{{ext_val.external_stakeholders}}</h4>
+                                                    <h4 suiPopup #popup="suiPopup" [popupTemplate]="popupTemplateExaternalStakeholder" popupTrigger="hover"  (mouseenter) ="setUserTracking('ReadMore',{sheet_name: 'Key External Stackholders', text:ext_val.external_stakeholders},'hover')">{{ext_val.external_stakeholders}}</h4>
                                                     <ng-template let-popup #popupTemplateExaternalStakeholder>
                                                         <div class="sub_content">
                                                             <p class="sub_stage_desc" style="max-width: 30rem; height: auto;">{{ ext_val.nature_of_collaboration }}</p>
@@ -236,7 +236,7 @@
                                 <div class="ui grid {{englishIntegers[key_objective_data.length]}}column row doubling stackable md-col-responsible">
                                     <ng-container  *ngFor="let key_obj_val of key_objective_data; let o_index = index;let o_last = last;">
                                         <div class="column">
-                                            <div class="media steps-content" (click)="toggle('sub_stages_2')">
+                                            <div class="media steps-content" (click)="toggle('sub_stages_2', w_name, key_obj_val.stage_name )">
                                                 <div class="steps-stage">
                                                     <img [src]="get_stage_img(key_obj_val.stage_name)" class="steps-stage-img">
                                                     <!-- <span>stage <h5>{{ key_obj_val.stage_number | number:'2.0'}}</h5></span> -->
@@ -307,13 +307,20 @@
                                                         </div>
                                                         <p>
                                                             <span *ngIf="key_ch_val.challenge_description_proofpoints.length <= 200">{{key_ch_val.challenge_description_proofpoints}} </span>
-                                                            <app-v3-read-more *ngIf="key_ch_val.challenge_description_proofpoints.length > 200" [text]="key_ch_val.challenge_description_proofpoints" [maxLength]="200"></app-v3-read-more>
+                                                            <app-v3-read-more *ngIf="key_ch_val.challenge_description_proofpoints.length > 200" [text]="key_ch_val.challenge_description_proofpoints" [maxLength]="200" (click)="setUserTracking('ReadMore',{sheet_name: 'Challenges', heading: key_ch_val.challenge_header, text:key_ch_val.challenge_description_proofpoints})"></app-v3-read-more>
                                                         </p>
                                                         <ng-container *ngIf="key_ch_val.sources">
-                                                            <div class="w-100">
-                                                                <a href="{{key_ch_val.sources}}" target="_blank" class="ui tag label pointer">
-                                                                    Source
-                                                                </a>
+                                                            <div class="w-100" *ngIf="key_ch_val.sources.length">
+                                                                <ng-container *ngFor="let src_val of key_ch_val.sources; let indx = index">
+                                                                    <a href="{{src_val}}" target="_blank" class="ui tag label pointer" style="margin: 0 1.5rem 10px 0;" *ngIf="src_val"  (click)="setUserTracking('SourceLink',{sheet_name: 'Challenges', heading: key_ch_val.challenge_header, source_link: src_val})">
+                                                                        <span *ngIf="key_ch_val.sources.length == 1">
+                                                                            Source
+                                                                        </span>  
+                                                                        <span *ngIf="key_ch_val.sources.length != 1">
+                                                                            Source {{indx+1}}
+                                                                        </span>  
+                                                                    </a>
+                                                                </ng-container>
                                                             </div>
                                                         </ng-container>
                                                     </div>
@@ -357,11 +364,20 @@
                                                         </div>
                                                         <p>
                                                             <span *ngIf="key_priority_obj_val.priority_description_proofpoints.length <= 200">{{key_priority_obj_val.priority_description_proofpoints}} </span>
-                                                            <app-v3-read-more *ngIf="key_priority_obj_val.priority_description_proofpoints.length > 200" [text]="key_priority_obj_val.priority_description_proofpoints" [maxLength]="200"></app-v3-read-more>
+                                                            <app-v3-read-more *ngIf="key_priority_obj_val.priority_description_proofpoints.length > 200" [text]="key_priority_obj_val.priority_description_proofpoints" [maxLength]="200" (click)="setUserTracking('ReadMore',{sheet_name: 'Priorities', heading: key_priority_obj_val.priority_header, text:key_priority_obj_val.priority_description_proofpoints})"></app-v3-read-more>
                                                         </p>
                                                         <ng-container *ngIf="key_priority_obj_val.sources">
-                                                            <div class="w-100">
-                                                                <a href="{{key_priority_obj_val.sources}}" target="_blank" class="ui tag label pointer"> Source </a>
+                                                            <div class="w-100" *ngIf="key_priority_obj_val.sources.length">
+                                                                <ng-container *ngFor="let src_val of key_priority_obj_val.sources; let indx = index">
+                                                                    <a href="{{src_val}}" target="_blank" class="ui tag label pointer" style="margin: 0 1.5rem 10px 0;" *ngIf="src_val" (click)="setUserTracking('SourceLink',{sheet_name: 'Priorities', heading: key_priority_obj_val.priority_header, source_link: src_val})">
+                                                                        <span *ngIf="key_priority_obj_val.sources.length == 1">
+                                                                            Source
+                                                                        </span>  
+                                                                        <span *ngIf="key_priority_obj_val.sources.length != 1">
+                                                                            Source {{indx+1}}
+                                                                        </span>  
+                                                                    </a>
+                                                                </ng-container>
                                                             </div>
                                                         </ng-container>
                                                     </div>
@@ -416,7 +432,7 @@
                                 <div class="ui grid {{englishIntegers[key_technology_data.length]}}column row doubling stackable md-col-responsible">
                                     <ng-container  *ngFor="let key_tech_val of key_technology_data; let o_index = index;let o_last = last;">
                                         <div class="column">
-                                            <div class="media steps-content" (click)="toggle('sub_stages_3')">
+                                            <div class="media steps-content" (click)="toggle('sub_stages_3', w_name, key_tech_val.stage_name)">
                                                 <div class="steps-stage">
                                                     <img [src]="get_stage_img(key_tech_val.stage_name)" class="steps-stage-img">
                                                     <!-- <span>stage <h5>{{ key_tech_val.stage_number | number:'2.0'}}</h5></span> -->
@@ -490,12 +506,12 @@
                                                         <!-- <p><b>{{key_trend_val.tatacomm_transformation_theme}}</b></p> -->
                                                         <p>
                                                             <span *ngIf="key_trend_val.trend_description_proofpoints.length <= 200">{{key_trend_val.trend_description_proofpoints}} </span>
-                                                            <app-v3-read-more *ngIf="key_trend_val.trend_description_proofpoints.length > 200" [text]="key_trend_val.trend_description_proofpoints" [maxLength]="200"></app-v3-read-more>
+                                                            <app-v3-read-more *ngIf="key_trend_val.trend_description_proofpoints.length > 200" [text]="key_trend_val.trend_description_proofpoints" [maxLength]="200" (click)="setUserTracking('ReadMore',{sheet_name: 'Technology Trends', heading: key_trend_val.trend_header, text:key_trend_val.trend_description_proofpoints})"></app-v3-read-more>
                                                         </p>
                                                         <div class="listing" style="display: inline-flex;">
                                                             <ng-container *ngFor="let kt_val of key_trend_val.technology">
                                                                 <ng-container *ngIf="get_tech_img(kt_val, 'Technology'); else showTechName">
-                                                                    <div class="theme-1" style="width: 3rem;border-radius: 50%;height: auto; margin-right: 5px;"  suiPopup [popupText]="kt_val">
+                                                                    <div class="theme-1" style="width: 3rem;border-radius: 50%;height: auto; margin-right: 5px;"  suiPopup [popupText]="kt_val" >
                                                                         <img [src]="get_tech_img(kt_val,'Technology')" alt=""  style="width: 3rem;" />
                                                                     </div>
                                                                 </ng-container>
@@ -556,7 +572,7 @@
                                 <div class="ui grid {{englishIntegers[industry_initiative_data.length]}}column row doubling stackable md-col-responsible">
                                     <ng-container  *ngFor="let initiative_val of industry_initiative_data; let o_index = index;let o_last = last;">
                                         <div class="column">
-                                            <div class="media steps-content" (click)="toggle('sub_stages_4')">
+                                            <div class="media steps-content" (click)="toggle('sub_stages_4', w_name, initiative_val.stage_name)">
                                                 <div class="steps-stage">
                                                     <img [src]="get_stage_img(initiative_val.stage_name)" class="steps-stage-img">
                                                     <!-- <span>stage <h5>{{ initiative_val.stage_number | number:'2.0'}}</h5></span> -->
@@ -621,16 +637,23 @@
                                                         </div>
                                                         <p>
                                                             <span *ngIf="init_trend_val.description_1.length <= 200">{{init_trend_val.description_1}} </span>
-                                                            <app-v3-read-more *ngIf="init_trend_val.description_1.length > 200" [text]="init_trend_val.description_1" [maxLength]="200"></app-v3-read-more>
+                                                            <app-v3-read-more *ngIf="init_trend_val.description_1.length > 200" [text]="init_trend_val.description_1" [maxLength]="200" (click)="setUserTracking('ReadMore',{sheet_name: 'Initiatives', heading: init_trend_val.trend_header, text:init_trend_val.description_1})"></app-v3-read-more>
                                                         </p>
                                                         <ng-container *ngIf="init_trend_val.sources">
-                                                            <div class="w-100">
-                                                                <a href="{{init_trend_val.sources}}" target="_blank" class="ui tag label pointer">
-                                                                    Source
-                                                                </a>
+                                                            <div class="w-100" *ngIf="init_trend_val.sources.length">
+                                                                <ng-container *ngFor="let src_val of init_trend_val.sources; let indx = index">
+                                                                    <a href="{{src_val}}" target="_blank" class="ui tag label pointer" style="margin: 0 1.5rem 10px 0;" (click)="setUserTracking('SourceLink',{sheet_name: 'Initiatives', heading: init_trend_val.trend_header, source_link: src_val})">
+                                                                        <span *ngIf="init_trend_val.sources.length == 1">
+                                                                            Source
+                                                                        </span>  
+                                                                        <span *ngIf="init_trend_val.sources.length != 1">
+                                                                            Source {{indx+1}}
+                                                                        </span>  
+                                                                    </a>
+                                                                </ng-container>
                                                             </div>
                                                         </ng-container>
-                                                        <div class="img-main h-100 pointer" *ngIf="init_trend_val.company_logo" (click)="openCompanyLogoLink(init_trend_val.asmi_link_website_link)">
+                                                        <div class="img-main h-100 pointer" *ngIf="init_trend_val.company_logo" (click)="openCompanyLogoLink(init_trend_val.asmi_link_website_link,init_trend_val.trend_header,init_trend_val.example_company)">
                                                             <div class="search-top-section w-100 pull-left search-common-padd" style="display: flex;align-items: center;">
                                                                 <div class="pull-left search-company-logo">
                                                                     <img [src]="init_trend_val.company_logo" alt="{{init_trend_val.example_company}}" (error) ="onImgError($event)" suiPopup [popupText]="init_trend_val.example_company" class="w-100 d-inline-block">
@@ -682,7 +705,7 @@
                                             </div>
                                             <div class="rec_desc">
                                                 <span *ngIf="rec_val.recommendations.length <= 200">{{rec_val.recommendations}} </span>
-                                                <app-v3-read-more *ngIf="rec_val.recommendations.length > 200" [text]="rec_val.recommendations" [maxLength]="200"></app-v3-read-more>
+                                                <app-v3-read-more *ngIf="rec_val.recommendations.length > 200" [text]="rec_val.recommendations" [maxLength]="200" (click)="setUserTracking('ReadMore',{sheet_name: 'Recommandation', heading: rec_val.tata_comms_lob, text:rec_val.recommendations})"></app-v3-read-more>
                                                 <!-- <span style="display: -webkit-box;max-width: 400px;height: 100px;-webkit-line-clamp: 4;-webkit-box-orient: vertical;overflow: hidden;text-overflow: ellipsis;line-height: 1.725; margin-bottom: 2px;">{{rec_val.recommendations | slice:0:200 }}{{ rec_val.recommendations.length > 200 ? '...' : ''}}</span>
                                                 <ng-container *ngIf="rec_val.recommendations.length > 200">
                                                     <a class="ui button w-100" suiPopup [popupTemplate]="popupTemplateRecomendation" popupTrigger="outsideClick" style="color:black !important;">

@@ -34,7 +34,7 @@
                         let lastCol = last">
                           <ng-container *ngIf="firstCol || lastCol">{{bc_hd}}</ng-container>
                           <ng-container *ngIf="!firstCol && !lastCol">
-                            <span class="pointer" suiPopup [popupTemplate]="popupTemplateTechnology" popupTrigger="hover">{{bc_hd}}</span>  
+                            <span class="pointer" suiPopup [popupTemplate]="popupTemplateTechnology" popupTrigger="hover"  (mouseenter)="setUserTracking('ReadMore',{sheet_name: 'Consolidated Sheet', technology : bc_hd, benchmarks_criteria: tooltip_header_data[indx_header]}, 'hover')">{{bc_hd}}</span>  
                             <ng-template let-popup #popupTemplateTechnology>
                                 <div class="tech_desc_tooltip" style="padding: 0 0.5rem;">
                                     <ng-container *ngIf="tooltip_header_data[indx_header]; else hdtxt_tooltip">
@@ -55,7 +55,7 @@
                     </tr>
                     <ng-container *ngFor="let bc_rowV of benchmarkingData; let indx = index;let even = even">
                         <tr class="themetic-change title" [ngClass]="{'bg-grey': !even }" [class.active]="selectedRowIndex[indx]" >
-                            <td class="center aligned pointer" (click)="openCompanyLink(bc_rowV.asmi_link)">
+                            <td class="center aligned pointer" (click)="openCompanyLink(bc_rowV.asmi_link, bc_rowV.company_name)">
                                 
                                     <div class="thumb-image w-100 center aligned" *ngIf="bc_rowV.company_logo" style="box-sizing: content-box;">
                                         <div class="search-company-logo"  style="margin: 0 auto;" suiPopup [popupText]="bc_rowV.company_name"> 
@@ -70,8 +70,9 @@
                                 
                             </td>
                             <ng-container *ngFor="let bc_row_inn_V of bc_rowV.technology_list; let inx = index">
-                                <td (click)="setRowIndex(indx, bc_rowV)" suiPopup [popupText]="'Click to view more'">   
-                                    <sui-progress [value]="bc_row_inn_V.total_rating" [showProgress]="false" [maximum]="100" [precision]="0" class="" suiPopup [popupText]="bc_row_inn_V.total_rating">
+                                <td (click)="setRowIndex(indx, bc_row_inn_V, bc_rowV)" suiPopup [popupText]="'Click to view more'">   
+                                    <sui-progress [value]="bc_row_inn_V.total_rating" [showProgress]="false" [maximum]="100" [precision]="0" class="" suiPopup [popupText]="bc_row_inn_V.total_rating" 
+                                    >
                                     </sui-progress>
                                 </td>
                             </ng-container>
@@ -124,6 +125,20 @@
                                                                 <td>{{bc_row_inn_V1.technology}}</td>
                                                                 <td style="font-size: 0.899rem;white-space: pre-line;padding: 0.5rem 1rem !important;">
                                                                     <span [innerHTML]="bc_row_inn_V1.description"></span>
+                                                                    <ng-container *ngIf="bc_row_inn_V1.sources">
+                                                                        <div class="w-100" *ngIf="bc_row_inn_V1.sources.length">
+                                                                            <ng-container *ngFor="let src_val of bc_row_inn_V1.sources; let indx = index">
+                                                                                <a href="{{src_val}}" target="_blank" class="ui tag label pointer" (click)="setUserTracking('SourceLink',{sheet_name: 'Consolidated Sheet', company_name: bc_rowV.company_name , technology : bc_row_inn_V1.technology, source_link: src_val})">
+                                                                                    <span *ngIf="bc_row_inn_V1.sources.length == 1">
+                                                                                        Source
+                                                                                    </span>  
+                                                                                    <span *ngIf="bc_row_inn_V1.sources.length != 1">
+                                                                                        Source {{indx+1}}
+                                                                                    </span> 
+                                                                                </a>
+                                                                            </ng-container>
+                                                                        </div>
+                                                                    </ng-container>
                                                                 </td>
                                                             </tr>
                                                         </ng-container>

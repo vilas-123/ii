@@ -23,6 +23,8 @@ export class ThematicViewComponent implements OnInit {
   filtericon = 'assets/images/filter-icon.svg';
   showInnerClearFilter:boolean = false;
   changeTopFilterVal:boolean = false;
+  widget_name = 'Benchmarking_input';
+  sub_widget_name = '';
   constructor(
     public industryWallService: IndustryWallService,
     public common : CommonServiceService, 
@@ -56,8 +58,8 @@ export class ThematicViewComponent implements OnInit {
     }
     let sendData = {
       'job_type':'widget_data_request',
-      'widget_name':'Benchmarking_input',
-      'sub_widget_name':'',
+      'widget_name': this.widget_name,
+      'sub_widget_name': this.sub_widget_name,
       'filters' : this.reqWidgetFilters
     };
     
@@ -122,7 +124,7 @@ export class ThematicViewComponent implements OnInit {
             'filter_name' : elev.filter_name,
             'top_filter' : false,
             'widget_filter' : true,
-            'widget_name' : 'Benchmarking_input',
+            'widget_name' : this.widget_name,
             'sub_widget_filter' : false,
             'filter_values':this.selectedWidgetFilters[k]
           };
@@ -134,10 +136,12 @@ export class ThematicViewComponent implements OnInit {
       this.setInitialCall();
     }
   }
-  setRowIndex(i, bc_rowV){
+  setRowIndex(i, tech_V, bc_rowV){
+    this.setUserTracking('Expand/Collapse',{sheet_name: 'Consolidated Sheet', company_name: bc_rowV.company_name, technology: tech_V.technology});
     this.selectedRowIndex[i] = !this.selectedRowIndex[i];
   }
-  openCompanyLink(asmi_link){
+  openCompanyLink(asmi_link, company_name){
+    this.setUserTracking('SourceLink',{sheet_name: 'Company Details',company_name: company_name, source_link: asmi_link});
     var url = asmi_link;
     var win = window.open(url, '_blank');
     win.opener = null;
@@ -169,9 +173,11 @@ export class ThematicViewComponent implements OnInit {
     this.showLoader = true;
   }
   ngOnDestroy(): void {
-    console.log('on destory thematic view');
     if(this.getTVSubscription){
       this.getTVSubscription.unsubscribe();
     }
+  }
+  setUserTracking(click_type?:any, tracking_data?:any, event_name:any = 'click'){
+    this.industryWallService.setUserTracking(this.widget_name, this.sub_widget_name, this.reqWidgetFilters, click_type, tracking_data, event_name);
   }
 }

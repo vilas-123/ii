@@ -85,7 +85,9 @@
                                 <app-ict-spends-of-industry *ngIf="show_ict_spend_tab"></app-ict-spends-of-industry>
                             </ng-container>
                             <ng-container *ngIf="industryItem.industry_main_title_key == 'industry_account_insights_reports'">
-                                <app-account-insights-industry *ngIf="show_acc_insight_tab"></app-account-insights-industry>
+                                <app-account-insights-industry *ngIf="show_acc_insight_tab"
+                                [industrySectionName]="industrySectionName" 
+                                [topFilterValueChange]="topFilterValueChange" ></app-account-insights-industry>
                             </ng-container>
                             <ng-container *ngIf="industryItem.industry_main_title_key == 'industry_social_listening_tool'">
                                 <app-social-listening-tool-industry *ngIf="show_social_listing_tab" 
@@ -139,10 +141,10 @@
                                                 </div>
                                                 <h4>
                                                     <ng-container *ngIf="imgV.event_header__events_df.length > 30">
-                                                        <a [href]="imgV.event_link__events_df" class="event_link" target="_blank" suiPopup  [popupText]="imgV.event_header__events_df">{{ imgV.event_header__events_df | slice:0:30 }}{{ imgV.event_header__events_df.length > 30 ? '...' : ''}}</a>
+                                                        <a [href]="imgV.event_link__events_df" class="event_link" target="_blank" suiPopup  [popupText]="imgV.event_header__events_df" (click)="setUserTrackingEvent('SourceLink',{sheet_name: 'Events', heading: imgV.event_header__events_df, source_link: imgV.event_link__events_df})">{{ imgV.event_header__events_df | slice:0:30 }}{{ imgV.event_header__events_df.length > 30 ? '...' : ''}}</a>
                                                     </ng-container>
                                                     <ng-container *ngIf="imgV.event_header__events_df.length < 30">
-                                                        <a [href]="imgV.event_link__events_df" class="event_link" target="_blank" suiPopup  [popupText]="imgV.event_header__events_df">{{ imgV.event_header__events_df }}</a>
+                                                        <a [href]="imgV.event_link__events_df" class="event_link" target="_blank" suiPopup  [popupText]="imgV.event_header__events_df" (click)="setUserTrackingEvent('SourceLink',{sheet_name: 'Events', heading: imgV.event_header__events_df, source_link: imgV.event_link__events_df})">{{ imgV.event_header__events_df }}</a>
                                                     </ng-container>
                                                     
                                                 </h4>
@@ -155,7 +157,7 @@
                                                         {{imgV.event_description__events_df | slice:0:100 }}{{ imgV.event_description__events_df.length > 100 ? '...' : ''}}
                                                     <!-- </span> -->
                                                     <ng-container *ngIf="imgV.event_description__events_df.length > 100">
-                                                        <a class="ui" suiPopup [popupTemplate]="popupTemplateEvent" popupTrigger="outsideClick"> <!--ui button headCustomBtn w-100-->
+                                                        <a class="ui pointer" suiPopup [popupTemplate]="popupTemplateEvent" popupTrigger="outsideClick" (click)="setUserTrackingEvent('ReadMore',{sheet_name: 'Events', heading: imgV.event_header__events_df, text: imgV.event_description__events_df})"> <!--ui button headCustomBtn w-100-->
                                                             View More
                                                         </a>
                                                     </ng-container>
@@ -250,7 +252,8 @@
                                             <td>
                                                 <ng-container *ngFor="let nws_v of newsVal.news_data">
                                                     <div class="listing f">
-                                                        <p><a class="link" [href]="nws_v.link">
+                                                        <p>
+                                                            <a class="link" [href]="nws_v.link" (click)="setUserTrackingNews('SourceLink',{ sheet_name: 'News', heading: nws_v.title , source_link: nws_v.link })" target="_blank">
                                                                 <b>{{nws_v.title}}</b>
                                                             </a>
                                                         </p>

@@ -402,7 +402,11 @@ export class ValueChainOfIndustryComponent implements OnInit {
                       }
                     }
                     setTimeout(() => {
-                      this.setSubstage();
+                      if(this.collapsed_sub_stages_1){
+                        this.removeLeaderLine();
+                      }else{
+                        this.setSubstage();
+                      }
                     }, 1000);
                   }else if(elv.sub_widget_name == 'Key_Challenges_&_Objectives'){
                     this.key_objective_data = elv.widget_data;
@@ -423,7 +427,11 @@ export class ValueChainOfIndustryComponent implements OnInit {
                       }
                     }
                     setTimeout(() => {
-                      this.setSubstage();
+                      if(this.collapsed_sub_stages_2){
+                        this.removeLeaderLine();
+                      }else{
+                        this.setSubstage();
+                      }
                     }, 1000);
                   }else if(elv.sub_widget_name == 'Key_Technology_Trends'){
                     this.key_technology_data = elv.widget_data;
@@ -444,7 +452,11 @@ export class ValueChainOfIndustryComponent implements OnInit {
                       }
                     }
                     setTimeout(() => {
-                      this.setSubstage();
+                      if(this.collapsed_sub_stages_3){
+                        this.removeLeaderLine();
+                      }else{
+                        this.setSubstage();
+                      }
                     }, 1000);
                   }else if(elv.sub_widget_name == 'Industry_Initiatives'){
                     this.industry_initiative_data = elv.widget_data;
@@ -465,7 +477,11 @@ export class ValueChainOfIndustryComponent implements OnInit {
                       }
                     }
                     setTimeout(() => {
-                      this.setSubstage();
+                      if(this.collapsed_sub_stages_4){
+                        this.removeLeaderLine();
+                      }else{
+                        this.setSubstage();
+                      }               
                     }, 1000);
                   }else if(elv.sub_widget_name == 'Recommendations'){
                     this.recommendations_data =  elv.widget_data;
@@ -489,9 +505,10 @@ export class ValueChainOfIndustryComponent implements OnInit {
     
     //added second call for getting recommendation
     setTimeout(() => {
+      var temp = this.sub_widget_name;
       this.sub_widget_name = 'Recommendations';
       this.setvalueChainCall();
-      this.sub_widget_name = '';
+      this.sub_widget_name = temp;
     }, 1000);
   }
   setvalueChainCall(){
@@ -686,12 +703,19 @@ export class ValueChainOfIndustryComponent implements OnInit {
   onImgError(event) { 
     event.target.src = this.default_company_logo;
   }
-  openCompanyLogoLink(url){
+  openCompanyLogoLink(url,heading,company_name){
+    this.setUserTracking('SourceLink',{sheet_name: 'Initiatives','heading': heading +' - '+ company_name, source_link: url});
     window.open(url, '_blank');
   }
-  toggle(key) {
+  toggle(key, w_name = '', click_text = '') {
+    if(w_name){
+      if(this.sub_widget_name == ''){
+        this.sub_widget_name = w_name;
+      }
+    }
     if(key == 'key_external'){
       this.collapsed_key_external = !this.collapsed_key_external;
+      this.setUserTracking('Expand/Collapse', {'sheet_name': 'Key External Stackholders'});
     } else if(key == 'sub_stages_1'){
       this.collapsed_sub_stages_1 = !this.collapsed_sub_stages_1;
       if(this.collapsed_sub_stages_1){
@@ -699,6 +723,7 @@ export class ValueChainOfIndustryComponent implements OnInit {
       }else{
         this.setSubstage();
       }
+      this.setUserTracking('Expand/Collapse', {'stage_name': click_text });
     } else if(key == 'sub_stages_2'){
       this.collapsed_sub_stages_2 = !this.collapsed_sub_stages_2;
       if(this.collapsed_sub_stages_2){
@@ -706,6 +731,7 @@ export class ValueChainOfIndustryComponent implements OnInit {
       }else{
         this.setSubstage();
       }
+      this.setUserTracking('Expand/Collapse', {'stage_name': click_text });
     } else if(key == 'sub_stages_3'){
       this.collapsed_sub_stages_3 = !this.collapsed_sub_stages_3;
       if(this.collapsed_sub_stages_3){
@@ -713,6 +739,7 @@ export class ValueChainOfIndustryComponent implements OnInit {
       }else{
         this.setSubstage();
       }
+      this.setUserTracking('Expand/Collapse', {'stage_name': click_text });
     } else if(key == 'sub_stages_4'){
       this.collapsed_sub_stages_4 = !this.collapsed_sub_stages_4;
       if(this.collapsed_sub_stages_4){
@@ -720,18 +747,23 @@ export class ValueChainOfIndustryComponent implements OnInit {
       }else{
         this.setSubstage();
       }
+      this.setUserTracking('Expand/Collapse', {'stage_name': click_text });
     } else if(key == 'challenges'){
       this.collapsed_challenges = !this.collapsed_challenges;
+      this.setUserTracking('Expand/Collapse', {'sheet_name': 'Challenges'});
     } else if(key == 'priority'){
       this.collapsed_priority = !this.collapsed_priority;
+      this.setUserTracking('Expand/Collapse', {'sheet_name': 'Priority'});
     } else if(key == 'tech_trend'){
       this.collapsed_tech_trend = !this.collapsed_tech_trend;
+      this.setUserTracking('Expand/Collapse', {'sheet_name': 'Technology Trends'});
     }
   }
 
   expand(key) {
     if(key == 'key_external'){
       this.collapsed_key_external = false;
+      this.setUserTracking('Expand/Collapse', {'sheet_name': 'Key External Stackholders'});
     } else if(key == 'sub_stages_1'){
       this.collapsed_sub_stages_1 = false;
     } else if(key == 'sub_stages_2'){
@@ -742,16 +774,20 @@ export class ValueChainOfIndustryComponent implements OnInit {
       this.collapsed_sub_stages_4 = false;
     } else if(key == 'challenges'){
       this.collapsed_challenges = false;
+      this.setUserTracking('Expand/Collapse', {'sheet_name': 'Challenges'});
     } else if(key == 'priority'){
       this.collapsed_priority = false;
+      this.setUserTracking('Expand/Collapse', {'sheet_name': 'Priority'});
     } else if(key == 'tech_trend'){
       this.collapsed_tech_trend = false;
+      this.setUserTracking('Expand/Collapse', {'sheet_name': 'Technology Trends'});
     }
   }
 
   collapse(key) {
     if(key == 'key_external'){
       this.collapsed_key_external = true;
+      this.setUserTracking('Expand/Collapse', {'sheet_name': 'Key External Stackholders'});
     } else if(key == 'sub_stages_1'){
       this.collapsed_sub_stages_1 = true;
     } else if(key == 'sub_stages_2'){
@@ -762,10 +798,13 @@ export class ValueChainOfIndustryComponent implements OnInit {
       this.collapsed_sub_stages_4 = true;
     } else if(key == 'challenges'){
       this.collapsed_challenges = true;
+      this.setUserTracking('Expand/Collapse', {'sheet_name': 'Challenges'});
     } else if(key == 'priority'){
       this.collapsed_priority = true;
+      this.setUserTracking('Expand/Collapse', {'sheet_name': 'Priority'});
     } else if(key == 'tech_trend'){
       this.collapsed_tech_trend = true;
+      this.setUserTracking('Expand/Collapse', {'sheet_name': 'Technology Trends'});
     }
   }
   leaderDraw(start, end) { return new LeaderLine(start, end); }
@@ -782,4 +821,7 @@ export class ValueChainOfIndustryComponent implements OnInit {
       }
     );
   }  
+  setUserTracking(click_type?:any, tracking_data?:any, event_name:any = 'click'){
+    this.industryWallService.setUserTracking(this.widget_name, this.sub_widget_name, this.reqWidgetFilters, click_type, tracking_data, event_name);
+  }
 }

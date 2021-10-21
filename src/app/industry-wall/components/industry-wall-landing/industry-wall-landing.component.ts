@@ -693,4 +693,52 @@ export class IndustryWallLandingComponent implements OnInit {
     event.target.src = 'assets/industry-wall/images/events/event.png';
     //event.target.src = 'assets/images/no-image-icon.png';
   }
+  setUserTrackingEvent(click_type?:any, tracking_data?:any, event_name:any = 'click'){
+    var reqWidgetFilters = [];
+    reqWidgetFilters = [{
+      'filter_name' : 'Industry',
+      'top_filter' : true,
+      'widget_filter' : false,
+      'sub_widget_filter' : false,
+      'filter_values':this.industryWallService.iw_top_selected_filter
+    }];
+    this.eventWidgetFilter.forEach((elev, k) => {
+      if(elev.filter_name != 'Industry' && !this.common.isEmpty(this.selected_event_widget_filters[k])){
+        var tmp = {
+          'filter_name' : elev.filter_name,
+          'top_filter' : false,
+          'widget_filter' : true,
+          'widget_name' : 'Events',
+          'sub_widget_filter' : false,
+          'filter_values':this.selected_event_widget_filters[k]
+        };
+        reqWidgetFilters.push(tmp);
+      }
+    });
+    this.industryWallService.setUserTracking('Events', '', reqWidgetFilters, click_type, tracking_data, event_name);
+  }
+  setUserTrackingNews(click_type?:any, tracking_data?:any, event_name:any = 'click'){
+    var reqWidgetFilters = [];
+    reqWidgetFilters = [{
+      'filter_name' : 'Industry',
+      'top_filter' : true,
+      'widget_filter' : false,
+      'sub_widget_filter' : false,
+      'filter_values':this.industryWallService.iw_top_selected_filter
+    }];
+    this.industryNewsFilters.forEach((elev, k) => {
+      if(elev.filter_name != 'Industry' && !this.common.isEmpty(this.selected_news_widget_filters[k])){
+        var tmp = {
+          'filter_name' : elev.filter_name,
+          'top_filter' : false,
+          'widget_filter' : true,
+          'widget_name' : 'News',
+          'sub_widget_filter' : false,
+          'filter_values':this.selected_news_widget_filters[k]
+        };
+        reqWidgetFilters.push(tmp);
+      }
+    });
+    this.industryWallService.setUserTracking('News', '', reqWidgetFilters, click_type, tracking_data, event_name);
+  }
 }

@@ -132,7 +132,7 @@
         padding: 10px 15px !important;
     }
     .oyster .thematic-view .table .budget-content h2 {
-        font-size: 31px;
+        font-size: inherit;/* font-size: 31px; */
     }
     .oyster .thematic-view .table .rating-content h5 {
         font-size: 18px;

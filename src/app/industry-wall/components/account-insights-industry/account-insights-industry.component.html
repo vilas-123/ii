@@ -2,12 +2,12 @@
   <div class="ui container">
     <sui-tabset>
         <div class="ui secondary menu tabs-ul">
-          <a class="item active" data-tab="industry-insights-by-analysts" suiTabHeader="1">Insights Analyst Reports </a>
+          <!-- <a class="item active" data-tab="industry-insights-by-analysts" suiTabHeader="1">Insights Analyst Reports </a> -->
           <a class="item industry-assets-slide-tab" data-tab="industry-assets" suiTabHeader="2">Chase Assets</a>
         </div>
       
         <div class="tabs-des">
-            <div class="ui tab active" data-tab="industry-insights-by-analysts" suiTabContent="1">
+            <!-- <div class="ui tab active" data-tab="industry-insights-by-analysts" suiTabContent="1">
                 <div class="ui grid four column doubling stackable row">
                     <div class="column chart-select desktop-left relative select-box-section pull-left industry-wall-top-filter">                    
                         <ng-select [items]="lobs"  class="marketing-view-select custom"
@@ -103,8 +103,8 @@
                         </div>
                     </div>
                 </div>
-            </div>
-            <div class="ui tab" data-tab="industry-assets" suiTabContent="2">
+            </div> -->
+            <div class="ui tab active" data-tab="industry-assets" suiTabContent="2">
                 <div class="ui grid four column doubling stackable row" *ngIf="widgetFilter.length">
                     <ng-container  *ngFor="let chase_wideget_filter_v of widgetFilter; let f_i = index">
                         <div class="column chart-select desktop-left relative select-box-section pull-left industry-wall-top-filter" *ngIf="chase_wideget_filter_v.filter_name != 'Industry'">
@@ -135,7 +135,7 @@
                         </tr>                    
                         <ng-container *ngFor="let chase_v of chase_assets_data; let indx = index">
                             <tr>
-                                <td><a href="{{chase_v.chase_link}}" target="_blank" class="link-icon ppt-modal" title="{{chase_v.document_title}}">{{chase_v.document_title}}</a></td>
+                                <td><a href="{{chase_v.chase_link}}" target="_blank" class="link-icon ppt-modal" title="{{chase_v.document_title}}" (click)="setUserTracking('SourceLink',{sheet_name: 'Chase Link', document_title: chase_v.document_title, source_link: chase_v.chase_link})">{{chase_v.document_title}}</a></td>
                                 <td>{{chase_v.scope}}</td>
                                 <td>{{chase_v.published_date}}</td>
                             </tr>
@@ -148,7 +148,9 @@
                                     <div class="item insights-slide-content">
                                         <div class="content-inn">
                                             <h6>Document Title</h6>
-                                            <p><a href="{{chase_v_mob.chase_link}}" class="link-icon pdf-modal" target="_blank">{{chase_v_mob.document_title}}</a></p>
+                                            <p>
+                                                <a href="{{chase_v_mob.chase_link}}" class="link-icon pdf-modal" target="_blank" (click)="setUserTracking('SourceLink',{sheet_name: 'Chase Link', document_title: chase_v_mob.document_title, source_link: chase_v_mob.chase_link})">{{chase_v_mob.document_title}}</a>
+                                            </p>
                                         </div>
                                         <div class="content-inn">
                                             <h6>Scope</h6>

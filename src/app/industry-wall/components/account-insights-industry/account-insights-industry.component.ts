@@ -25,7 +25,7 @@ export class AccountInsightsIndustryComponent implements OnInit {
   filtericon = 'assets/images/filter-icon.svg';
   showInnerClearFilter:boolean = false;
   changeTopFilterVal:boolean = false;
-  widget_name = 'Chase_Assets';
+  widget_name = 'Industry_Assets';
   sub_widget_name = 'Chase_Assets';
   lobs = [
     { id: 1, name: 'Security' },
@@ -114,20 +114,25 @@ export class AccountInsightsIndustryComponent implements OnInit {
     }
     this.getAssetsSubscription = this.industryWallService.responseForAsmiIndustryWallFromDevtoUI().subscribe(
       (msg: any)  => {
-        console.log("chase assets response==>", msg);
+        // console.log("chase assets response==>", msg);
         this.showLoader = false;
         if(!this.common.isEmpty(msg)){
           if(!this.common.isEmpty(msg.widgets_data)){
-            if(msg.widgets_data[0]['widget_name'] == 'Chase_Assets')
-            {
-              if(!this.common.isEmpty(msg.widgets_data[0].widget_data)){
-                this.chase_assets_data = msg.widgets_data[0].widget_data;
-                // console.log('chase_assets_data=========>',this.chase_assets_data);
+            msg.widgets_data.forEach(elv => {
+              console.log('chase_assets_data=========>',elv);
+              if(elv.widget_name == this.widget_name){
+                if(elv.sub_widget_name == 'Chase_Assets')
+                {
+    
+                  if(!this.common.isEmpty(elv.widget_data)){
+                    this.chase_assets_data = elv.widget_data;
+                  }
+                  if(!this.common.isEmpty(elv.filters)){
+                    this.widgetFilter = elv.filters;
+                  }
+                }
               }
-              if(!this.common.isEmpty(msg.widgets_data[0].filters)){
-                this.widgetFilter = msg.widgets_data[0].filters;
-              }
-            }
+            });
           }
         } //END OF Empyt msg DATA     
         

@@ -7,12 +7,14 @@ import { ToastrService } from 'ngx-toastr';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material';
 import { environment } from 'src/environments/environment';
 import { Subscription } from 'rxjs';
+import { DatePipe } from '@angular/common';
 // import * as ss from './socket.io-stream';
 var ss = require('./socket.io-stream');
 @Component({
   selector: 'app-upload-asmi-data',
   templateUrl: './upload-asmi-data.component.html',
-  styleUrls: ['./upload-asmi-data.component.css']
+  styleUrls: ['./upload-asmi-data.component.css'],
+  providers: [ DatePipe ]
 })
 export class UploadAsmiDataComponent implements OnInit {
   // stream1 = ss.createStream();
@@ -26,7 +28,7 @@ export class UploadAsmiDataComponent implements OnInit {
   
   showUpload = true; //show/hide upload file part
   excelTypeFlag = false;
-  fileExt = 'xls, xlsx';
+  fileExt = 'xls, xlsx, pdf, ppt, pptx';
   fileErrorMessage;
   fileName = "No file chosen....";
   uploadingFileName;
@@ -36,12 +38,17 @@ export class UploadAsmiDataComponent implements OnInit {
   disableSubmit = true;
   showErrorMsg = false;
   industry_arr:any = [];
+
+  regionData: any = [];
+  lobData: any = [];
+  industry_Update_Analyst_Insights_Data_flag:boolean = false;
   constructor(
     private fb: FormBuilder, 
     private elRef:ElementRef,
     private common: CommonServiceService,
     private http: HttpClient,
     private v3PropensityService: V3PropensityService,
+    private datePipe: DatePipe,
     private toastr: ToastrService,
     private dialogRef: MatDialogRef<UploadAsmiDataComponent>,
     @Inject(MAT_DIALOG_DATA) data
@@ -63,7 +70,13 @@ export class UploadAsmiDataComponent implements OnInit {
     this.updateAsmiDataForm = this.fb.group({
       usage:[null, [Validators.required]],
       upload_file_name:[null,[Validators.required]],
-      industry:[null]
+      industry:[null], //active for - 3:Update Industry Wall Valuechain Data, 4:Update Industry Wall Benchmarking Data, 5:Update Industry Wall Events Data
+      scope:[null],
+      lobs:[null],
+      regions:[null],
+      publish_date:[null],
+      analyst_email_id:[null],
+      rating:[null]
     });
     this.uploadAsmiDataResponse();
   }
@@ -85,6 +98,15 @@ export class UploadAsmiDataComponent implements OnInit {
     if(this.f.industry.value){
       sendData.industry = this.f.industry.value;
     }
+    if(this.f.usage.value == 'Update Analyst Insights Data'){
+      if(this.f.scope.value){            sendData.scope = this.f.scope.value;    }
+      if(this.f.lobs.value){             sendData.lobs = this.f.lobs.value;    }
+      if(this.f.regions.value){          sendData.regions = this.f.regions.value;    }
+      if(this.f.publish_date.value){     sendData.publish_date = this.datePipe.transform(this.f.publish_date.value, 'dd-MMM-yyyy');   }
+      if(this.f.analyst_email_id.value){ sendData.analyst_email_id = this.f.analyst_email_id.value    }
+      if(this.f.rating.value){           sendData.rating = this.f.rating.value   }
+    }
+
     console.log('sendData : ', sendData);
     let fileData = this.uploadedFile;
     var stream222 = ss.createStream();
@@ -117,6 +139,11 @@ export class UploadAsmiDataComponent implements OnInit {
                   this.toastr.success(element.response, '');
                   this.resetPopupForm();     
                   this.clearIndustryValue();    
+                }else{
+                  this.toastr.success('Data Updated Successfully', '');
+                  this.resetPopupForm(); 
+                  this.clearIndustryValue(); 
+                  this.resetFormVal();   
                 }
               }  
             });
@@ -170,10 +197,11 @@ export class UploadAsmiDataComponent implements OnInit {
     // Make array of file extensions
     const extensions = (this.fileExt.split(','))
         .map(function (x) { return x.toLocaleUpperCase().trim(); });
-
+    console.log('extensions==>',extensions);
     for (let i = 0; i < files.length; i++) {
         // Get file extension
         const ext = files[i].name.toUpperCase().split('.').pop() || files[i].name;
+        console.log('ext==>',ext);
         // Check the extension exists
         const exists = extensions.includes(ext);
         if (!exists) {
@@ -194,6 +222,15 @@ export class UploadAsmiDataComponent implements OnInit {
         break;
       case 'XLSX':
         this.docType = 'xls';
+        break;
+      case 'PDF':
+        this.docType = 'pdf';
+        break;
+      case 'PPT':
+        this.docType = 'ppt';
+        break;
+      case 'PPTX':
+        this.docType = 'pptx';
         break;
       default:
         break;
@@ -225,6 +262,7 @@ export class UploadAsmiDataComponent implements OnInit {
   selectedIndustry:any = null; 
   onChangeUsage(value: any){
     this.industry_wall_flag = false;
+    this.industry_Update_Analyst_Insights_Data_flag =  false;
     // console.log('Usage ==============',value);
     if(value){
       this.clearIndustryValue();
@@ -237,6 +275,36 @@ export class UploadAsmiDataComponent implements OnInit {
         this.updateAsmiDataForm.get('industry').clearValidators();
         this.updateAsmiDataForm.get('industry').updateValueAndValidity();
       }
+
+      if(value.id == 7) { // "Update Analyst Insights Data"
+        this.getLobsAndRegionsData();
+        this.industry_Update_Analyst_Insights_Data_flag =  true;
+        this.updateAsmiDataForm.get('scope').setValidators([Validators.required]);
+        this.updateAsmiDataForm.get('scope').updateValueAndValidity();
+        this.updateAsmiDataForm.get('lobs').setValidators([Validators.required]);
+        this.updateAsmiDataForm.get('lobs').updateValueAndValidity();
+        this.updateAsmiDataForm.get('regions').setValidators([Validators.required]);
+        this.updateAsmiDataForm.get('regions').updateValueAndValidity();
+        this.updateAsmiDataForm.get('publish_date').setValidators([Validators.required]);
+        this.updateAsmiDataForm.get('publish_date').updateValueAndValidity();
+        this.updateAsmiDataForm.get('analyst_email_id').setValidators([Validators.required]);
+        this.updateAsmiDataForm.get('analyst_email_id').updateValueAndValidity();
+        this.updateAsmiDataForm.get('rating').setValidators([Validators.required]);
+        this.updateAsmiDataForm.get('rating').updateValueAndValidity();
+      }else{
+        this.updateAsmiDataForm.get('scope').updateValueAndValidity();
+        this.updateAsmiDataForm.get('scope').clearValidators();
+        this.updateAsmiDataForm.get('lobs').updateValueAndValidity();
+        this.updateAsmiDataForm.get('lobs').clearValidators();
+        this.updateAsmiDataForm.get('regions').updateValueAndValidity();
+        this.updateAsmiDataForm.get('regions').clearValidators();
+        this.updateAsmiDataForm.get('publish_date').updateValueAndValidity();
+        this.updateAsmiDataForm.get('publish_date').clearValidators();
+        this.updateAsmiDataForm.get('analyst_email_id').updateValueAndValidity();
+        this.updateAsmiDataForm.get('analyst_email_id').clearValidators();
+        this.updateAsmiDataForm.get('rating').updateValueAndValidity();
+        this.updateAsmiDataForm.get('rating').clearValidators();
+      }
     }
   }
   onChangeIndutry($event){
@@ -246,5 +314,33 @@ export class UploadAsmiDataComponent implements OnInit {
   }
   clearIndustryValue(){
     this.selectedIndustry = null;
+  }
+  getLobsAndRegionsData(){
+    this.v3PropensityService.getAllregion().subscribe(
+      (data:any) => {
+        this.regionData = data;
+      }
+    );
+    this.v3PropensityService.getAlllob().subscribe(
+      (data:any) => {
+        this.lobData = data;
+      }
+    );
+  }
+  resetFormVal(){
+    this.updateAsmiDataForm.get('scope').updateValueAndValidity();
+    this.updateAsmiDataForm.get('scope').clearValidators();
+    this.updateAsmiDataForm.get('lobs').updateValueAndValidity();
+    this.updateAsmiDataForm.get('lobs').clearValidators();
+    this.updateAsmiDataForm.get('regions').updateValueAndValidity();
+    this.updateAsmiDataForm.get('regions').clearValidators();
+    this.updateAsmiDataForm.get('publish_date').updateValueAndValidity();
+    this.updateAsmiDataForm.get('publish_date').clearValidators();
+    this.updateAsmiDataForm.get('analyst_email_id').updateValueAndValidity();
+    this.updateAsmiDataForm.get('analyst_email_id').clearValidators();
+    this.updateAsmiDataForm.get('rating').updateValueAndValidity();
+    this.updateAsmiDataForm.get('rating').clearValidators();
+    this.updateAsmiDataForm.reset();
+    this.industry_Update_Analyst_Insights_Data_flag =  false;
   }
 }

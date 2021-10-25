@@ -364,7 +364,7 @@ export class AccountNameComponent implements OnInit {
       userEmailId = userData.email;
     }
     const dialogRef = this.dialog.open(UploadAsmiDataComponent, {
-      width: '50%',
+      width: '65%',
       height: 'auto',
       disableClose: true,
       data: {

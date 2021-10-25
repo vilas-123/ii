@@ -63,7 +63,7 @@
                                                     <!-- <span>stage <h5>{{ overview_val.stage_number | number:'2.0'}}</h5></span> -->                                                    
                                                 </div>
                                                 <div class="media-body w-100">
-                                                    <h6 class="pointer center aligned" suiPopup [popupTemplate]="popupTemplate" popupTrigger="hover">{{ overview_val.stage_name }}</h6>
+                                                    <h6 class="pointer center aligned" suiPopup [popupTemplate]="popupTemplate" popupTrigger="hover" (mouseenter)="setUserTracking('ReadMore',{ stage_name:overview_val.stage_name, text:overview_val.description},'hover')">{{ overview_val.stage_name }}</h6>
                                                     <ng-template let-popup #popupTemplate>
                                                         <div class="content">
                                                             <p class="stage_desc" style="max-width: 30rem; height: auto;">{{ overview_val.description }}</p>
@@ -76,7 +76,7 @@
                                             </div>
                                             <div class="region-substage collapsible" *ngIf="overview_val.sub_stage.length" [@collapse]="collapsed_sub_stages_1">
                                                 <div class="region-substage-content" *ngFor="let sub_overview_val of overview_val.sub_stage; let sub_o_index = index;let sub_o_last = last;" id="{{w_name}}_sub_stage_{{sub_overview_val.substage_number}}"> <!-- ng-step-->
-                                                    <p class="sub_stage_name_with_img pointer" suiPopup #popup="suiPopup" [popupTemplate]="popupTemplateSubstage" popupTrigger="hover">
+                                                    <p class="sub_stage_name_with_img pointer" suiPopup #popup="suiPopup" [popupTemplate]="popupTemplateSubstage" popupTrigger="hover" (mouseenter)="setUserTracking('ReadMore',{ stage_name:overview_val.stage_name, sub_stage_name: sub_overview_val.substage_name, heading: sub_overview_val.substage_name, text:sub_overview_val.description},'hover')">
                                                         <ng-container *ngIf="get_stage_img(sub_overview_val.substage_name)">
                                                             <img [src]="get_stage_img(sub_overview_val.substage_name)" class="steps-stage-img" style="width: 3rem; float: left;margin-right: 1rem;">
                                                         </ng-container>
@@ -115,7 +115,7 @@
                                         <div class="column">
                                             <ng-container *ngFor="let ext_val of overview_val.external_stakeholders; let ext_index = index; let key_ext_even = even; let key_ext_odd = odd;">                                            
                                                 <div class="key-external-content pointer" [class.theme]="ext_odd">
-                                                    <h4 suiPopup #popup="suiPopup" [popupTemplate]="popupTemplateExaternalStakeholder" popupTrigger="hover"  (mouseenter) ="setUserTracking('ReadMore',{sheet_name: 'Key External Stackholders', text:ext_val.external_stakeholders},'hover')">{{ext_val.external_stakeholders}}</h4>
+                                                    <h4 suiPopup #popup="suiPopup" [popupTemplate]="popupTemplateExaternalStakeholder" popupTrigger="hover" (mouseenter) ="setUserTracking('ReadMore',{sheet_name: 'Key External Stackholders', heading:ext_val.external_stakeholders, text:ext_val.nature_of_collaboration},'hover')">{{ext_val.external_stakeholders}}</h4>
                                                     <ng-template let-popup #popupTemplateExaternalStakeholder>
                                                         <div class="sub_content">
                                                             <p class="sub_stage_desc" style="max-width: 30rem; height: auto;">{{ ext_val.nature_of_collaboration }}</p>
@@ -242,7 +242,7 @@
                                                     <!-- <span>stage <h5>{{ key_obj_val.stage_number | number:'2.0'}}</h5></span> -->
                                                 </div>
                                                 <div class="media-body w-100">
-                                                    <h6 class="pointer center aligned" suiPopup [popupTemplate]="popupTemplate" popupTrigger="outsideClick">{{ key_obj_val.stage_name }}</h6>
+                                                    <h6 class="pointer center aligned" suiPopup [popupTemplate]="popupTemplate" popupTrigger="outsideClick" (mouseenter)="setUserTracking('ReadMore',{ stage_name:key_obj_val.stage_name, text:key_obj_val.description},'hover')">{{ key_obj_val.stage_name }}</h6>
                                                     <ng-template let-popup #popupTemplate>
                                                         <div class="content">
                                                             <p class="stage_desc" style="max-width: 30rem; height: auto;">{{ key_obj_val.description }}</p>
@@ -255,7 +255,7 @@
                                             </div>
                                             <div class="region-substage collapsible" *ngIf="key_obj_val.sub_stage.length" [@collapse]="collapsed_sub_stages_2">
                                                 <div class="region-substage-content" *ngFor="let sub_key_obj_val of key_obj_val.sub_stage; let sub_o_index = index;let sub_o_last = last;" id="{{w_name}}_sub_stage_{{sub_key_obj_val.substage_number}}"> 
-                                                    <p class="sub_stage_name_with_img pointer" suiPopup #popup="suiPopup" [popupTemplate]="popupTemplateSubstage" popupTrigger="hover">
+                                                    <p class="sub_stage_name_with_img pointer" suiPopup #popup="suiPopup" [popupTemplate]="popupTemplateSubstage" popupTrigger="hover" (mouseenter)="setUserTracking('ReadMore',{ stage_name:key_obj_val.stage_name, sub_stage_name: sub_key_obj_val.substage_name, heading: sub_key_obj_val.substage_name, text:sub_key_obj_val.description},'hover')">
                                                         <ng-container *ngIf="get_stage_img(sub_key_obj_val.substage_name)">
                                                             <img [src]="get_stage_img(sub_key_obj_val.substage_name)" class="steps-stage-img" style="width: 3rem; float: left;">
                                                         </ng-container>
@@ -438,7 +438,7 @@
                                                     <!-- <span>stage <h5>{{ key_tech_val.stage_number | number:'2.0'}}</h5></span> -->
                                                 </div>
                                                 <div class="media-body w-100">
-                                                    <h6 class="pointer center aligned" suiPopup [popupTemplate]="popupTemplate" popupTrigger="outsideClick">{{ key_tech_val.stage_name }}</h6>
+                                                    <h6 class="pointer center aligned" suiPopup [popupTemplate]="popupTemplate" popupTrigger="outsideClick" (mouseenter)="setUserTracking('ReadMore',{ stage_name:key_tech_val.stage_name, text:key_tech_val.description},'hover')">{{ key_tech_val.stage_name }}</h6>
                                                     <ng-template let-popup #popupTemplate>
                                                         <div class="content">
                                                             <p class="stage_desc" style="max-width: 30rem; height: auto;">{{ key_tech_val.description }}</p>
@@ -452,7 +452,7 @@
                                             <ng-container *ngIf="key_tech_val['sub_stage']">
                                                 <div class="region-substage collapsible" *ngIf="key_tech_val?.sub_stage?.length"  [@collapse]="collapsed_sub_stages_3">
                                                     <div class="region-substage-content" *ngFor="let sub_key_tech_val of key_tech_val.sub_stage; let sub_o_index = index;let sub_o_last = last;" id="{{w_name}}_sub_stage_{{sub_key_tech_val.substage_number}}"> 
-                                                        <p class="sub_stage_name_with_img pointer" suiPopup #popup="suiPopup" [popupTemplate]="popupTemplateSubstage" popupTrigger="hover">
+                                                        <p class="sub_stage_name_with_img pointer" suiPopup #popup="suiPopup" [popupTemplate]="popupTemplateSubstage" popupTrigger="hover" (mouseenter)="setUserTracking('ReadMore',{ stage_name:key_tech_val.stage_name, sub_stage_name: sub_key_tech_val.substage_name, heading: sub_key_tech_val.substage_name, text:sub_key_tech_val.description},'hover')">
                                                             <ng-container *ngIf="get_stage_img(sub_key_tech_val.substage_name)">
                                                                 <img [src]="get_stage_img(sub_key_tech_val.substage_name)" class="steps-stage-img" style="width: 3rem; float: left;">
                                                             </ng-container>
@@ -578,7 +578,7 @@
                                                     <!-- <span>stage <h5>{{ initiative_val.stage_number | number:'2.0'}}</h5></span> -->
                                                 </div>
                                                 <div class="media-body w-100">
-                                                    <h6 class="pointer center aligned" suiPopup [popupTemplate]="popupTemplate" popupTrigger="outsideClick">{{ initiative_val.stage_name }}</h6>
+                                                    <h6 class="pointer center aligned" suiPopup [popupTemplate]="popupTemplate" popupTrigger="outsideClick" (mouseenter)="setUserTracking('ReadMore',{ stage_name:initiative_val.stage_name, text:initiative_val.description},'hover')">{{ initiative_val.stage_name }}</h6>
                                                     <ng-template let-popup #popupTemplate>
                                                         <div class="content">
                                                             <p class="stage_desc" style="max-width: 30rem; height: auto;">{{ initiative_val.description }}</p>
@@ -592,7 +592,7 @@
                                             <ng-container *ngIf="initiative_val['sub_stage']">
                                                 <div class="region-substage collapsible" *ngIf="initiative_val?.sub_stage?.length" [@collapse]="collapsed_sub_stages_4">
                                                     <div class="region-substage-content" *ngFor="let sub_initiative_val of initiative_val.sub_stage; let sub_o_index = index;let sub_o_last = last;" id="{{w_name}}_sub_stage_{{sub_initiative_val.substage_number}}"> 
-                                                        <p class="sub_stage_name_with_img pointer" suiPopup #popup="suiPopup" [popupTemplate]="popupTemplateSubstage" popupTrigger="hover">
+                                                        <p class="sub_stage_name_with_img pointer" suiPopup #popup="suiPopup" [popupTemplate]="popupTemplateSubstage" popupTrigger="hover" (mouseenter)="setUserTracking('ReadMore',{ stage_name:initiative_val.stage_name, sub_stage_name: sub_initiative_val.substage_name, heading: sub_initiative_val.substage_name, text:sub_initiative_val.description},'hover')">
                                                             <ng-container *ngIf="get_stage_img(sub_initiative_val.substage_name)">
                                                                 <img [src]="get_stage_img(sub_initiative_val.substage_name)" class="steps-stage-img" style="width: 3rem; float: left;">
                                                             </ng-container>
@@ -705,7 +705,7 @@
                                             </div>
                                             <div class="rec_desc">
                                                 <span *ngIf="rec_val.recommendations.length <= 200">{{rec_val.recommendations}} </span>
-                                                <app-v3-read-more *ngIf="rec_val.recommendations.length > 200" [text]="rec_val.recommendations" [maxLength]="200" (click)="setUserTracking('ReadMore',{sheet_name: 'Recommandation', heading: rec_val.tata_comms_lob, text:rec_val.recommendations})"></app-v3-read-more>
+                                                <app-v3-read-more *ngIf="rec_val.recommendations.length > 200" [text]="rec_val.recommendations" [maxLength]="200" (click)="setUserTracking('ReadMore',{sheet_name: 'Recommendation', heading: rec_val.tata_comms_lob, text:rec_val.recommendations})"></app-v3-read-more>
                                                 <!-- <span style="display: -webkit-box;max-width: 400px;height: 100px;-webkit-line-clamp: 4;-webkit-box-orient: vertical;overflow: hidden;text-overflow: ellipsis;line-height: 1.725; margin-bottom: 2px;">{{rec_val.recommendations | slice:0:200 }}{{ rec_val.recommendations.length > 200 ? '...' : ''}}</span>
                                                 <ng-container *ngIf="rec_val.recommendations.length > 200">
                                                     <a class="ui button w-100" suiPopup [popupTemplate]="popupTemplateRecomendation" popupTrigger="outsideClick" style="color:black !important;">

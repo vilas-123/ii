@@ -715,7 +715,7 @@ export class ValueChainOfIndustryComponent implements OnInit {
     }
     if(key == 'key_external'){
       this.collapsed_key_external = !this.collapsed_key_external;
-      this.setUserTracking('Expand/Collapse', {'sheet_name': 'Key External Stackholders'});
+      this.setUserTracking('Expand/Collapse', {'sheet_name': 'Key External Stakeholders'});
     } else if(key == 'sub_stages_1'){
       this.collapsed_sub_stages_1 = !this.collapsed_sub_stages_1;
       if(this.collapsed_sub_stages_1){

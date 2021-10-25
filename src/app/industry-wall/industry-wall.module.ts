@@ -20,6 +20,9 @@ import { SharedModule } from '../shared/shared.module';
 import { SocialListeningToolIndustryComponent } from './components/social-listening-tool-industry/social-listening-tool-industry.component';
 import { IndustryTabDirective } from './services/industry-tab.directive';
 import { V3PropensityModule } from '../v3-propensity/v3-propensity.module';
+import {MatFormFieldModule} from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import {MatInputModule} from '@angular/material/input';
 @NgModule({
   imports: [
     CommonModule,
@@ -36,7 +39,10 @@ import { V3PropensityModule } from '../v3-propensity/v3-propensity.module';
     MatButtonModule,
     ChartsModule,
     LayoutModule,
-    V3PropensityModule
+    V3PropensityModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule
   ],
   declarations: [IndustryWallLandingComponent, ValueChainOfIndustryComponent, ThematicViewComponent, IctSpendsOfIndustryComponent, AccountInsightsIndustryComponent, CustomerRefernceIndustryComponent, SocialListeningToolIndustryComponent, IndustryTabDirective]
 })

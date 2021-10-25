@@ -212,11 +212,11 @@
                                 </div> -->
                             </div>
                             <div class="industry_news_filter_div" *ngIf="industryNewsFilters.length">                                    
-                                <div class="ui grid three column doubling stackable row" *ngIf="industryNewsFilters.length" >
+                                <div class="ui grid two column doubling stackable row" *ngIf="industryNewsFilters.length" >
                                     <ng-container  *ngFor="let news_wideget_filter_v of industryNewsFilters; let news_f_i = index">
                                         <div class="column chart-select relative select-box-section field" *ngIf="news_wideget_filter_v.filter_name != 'Industry'">
                                                     
-                                            <ng-select class=" marketing-view-select custom"
+                                            <ng-select class="marketing-view-select custom"
                                                 [items]="news_wideget_filter_v.filter_values"
                                                 [virtualScroll]="true"
                                                 [bindLabel]="news_wideget_filter_v.filter_name"
@@ -231,6 +231,19 @@
                                             
                                         </div>
                                     </ng-container>
+                                </div>
+                                <div class="ui grid two column doubling stackable row" *ngIf="industryNewsFilters.length" >
+                                    <div class="column relative field news-searchbar">
+                                        <form class="example dropdown h-100" action="#">
+                                            <mat-form-field class="w-100 example-full-width news-search-field">
+                                                <input type="text" matInput [(ngModel)]="newsSearchText" placeholder="Search News..." name="news_search" />
+                                                <mat-icon *ngIf="newsSearchText" (click)="clearSearchBoxText()" style="float: right;font-size: 1rem;right: 2rem;position: absolute;top: .6em;width: 24px;height: 24px;cursor: pointer;">close</mat-icon>
+                                                <button type="submit" (click)="applyNewsSearchFilter()" class="pointer">
+                                                    <img src="assets/images/search_icon.svg" />
+                                                </button>
+                                            </mat-form-field>
+                                        </form>
+                                    </div>
                                     <button class="table-buttton pull-left clearFilters events-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearNewsFilters()" *ngIf="showNewsClearFilter">
                                         <img class="filtericon" [src]="filtericon" alt="">
                                     </button>

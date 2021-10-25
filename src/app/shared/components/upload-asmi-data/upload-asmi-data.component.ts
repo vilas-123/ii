@@ -267,7 +267,7 @@ export class UploadAsmiDataComponent implements OnInit {
     // console.log('Usage ==============',value);
     if(value){
       this.clearIndustryValue();
-      if(value.id == 3 || value.id == 4 || value.id == 5){  
+      if(value.id == 3 || value.id == 4 || value.id == 5 || value.id == 7){  
         this.industry_arr = value.industry;
         this.industry_wall_flag = true;
         this.updateAsmiDataForm.get('industry').setValidators([Validators.required]);

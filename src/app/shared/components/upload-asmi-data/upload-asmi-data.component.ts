@@ -138,7 +138,8 @@ export class UploadAsmiDataComponent implements OnInit {
                 if(element.response){
                   this.toastr.success(element.response, '');
                   this.resetPopupForm();     
-                  this.clearIndustryValue();    
+                  this.clearIndustryValue(); 
+                  this.resetFormVal();    
                 }else{
                   this.toastr.success('Data Updated Successfully', '');
                   this.resetPopupForm(); 

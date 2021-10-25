@@ -118,7 +118,7 @@ export class IndustryWallLandingComponent implements OnInit {
   industry_event_loader:boolean = true;
   showEventClearFilter:boolean = false; showNewsClearFilter:boolean = false; 
   industry_summery:any;
-  newsSearchText:any = null;
+  newsSearchText:any = '';
   constructor(
     public industryWallService:IndustryWallService,
     public common: CommonServiceService, 
@@ -599,7 +599,7 @@ export class IndustryWallLandingComponent implements OnInit {
         'sub_widget_filter' : false,
         'filter_values':this.industryWallService.iw_top_selected_filter
       }];
-      if(this.newsSearchText.length > 0){
+      if(this.newsSearchText){
         reqWidgetFilters.push({
           'filter_name' : 'Search',
           'top_filter' : false,

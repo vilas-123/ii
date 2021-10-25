@@ -341,7 +341,10 @@ export class UploadAsmiDataComponent implements OnInit {
     this.updateAsmiDataForm.get('analyst_email_id').clearValidators();
     this.updateAsmiDataForm.get('rating').updateValueAndValidity();
     this.updateAsmiDataForm.get('rating').clearValidators();
+    this.updateAsmiDataForm.get('industry').clearValidators();
+    this.updateAsmiDataForm.get('industry').updateValueAndValidity();
     this.updateAsmiDataForm.reset();
     this.industry_Update_Analyst_Insights_Data_flag =  false;
+    this.industry_wall_flag =  false;
   }
 }

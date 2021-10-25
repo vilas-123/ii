@@ -234,9 +234,10 @@
                                 </div>
                                 <div class="ui grid two column doubling stackable row" *ngIf="industryNewsFilters.length" >
                                     <div class="column relative field news-searchbar">
-                                        <form class="example dropdown h-100" action="#">
+                                        <form class="h-100" action="#">
                                             <mat-form-field class="w-100 example-full-width news-search-field">
-                                                <input type="text" matInput [(ngModel)]="newsSearchText" placeholder="Search News..." name="news_search" />
+                                                <mat-label>Search News </mat-label>
+                                                <input type="text" matInput [(ngModel)]="newsSearchText" name="news_search" style="width: 85%;"/>
                                                 <mat-icon *ngIf="newsSearchText" (click)="clearSearchBoxText()" style="float: right;font-size: 1rem;right: 2rem;position: absolute;top: .6em;width: 24px;height: 24px;cursor: pointer;">close</mat-icon>
                                                 <button type="submit" (click)="applyNewsSearchFilter()" class="pointer">
                                                     <img src="assets/images/search_icon.svg" />

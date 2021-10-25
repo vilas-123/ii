@@ -72,13 +72,7 @@
     position: absolute;
     right: 0;
 }
-.news-searchbar .news-search-field .mat-form-field-empty.mat-form-field-label {
-    color:black;
-}
-::ng-deep .news-searchbar .news-search-field .mat-input-element::placeholder {
-    color: black;
-}
 
-::ng-deep .news-searchbar .news-search-field .mat-form-field .mat-form-field-label {
-    color: black;
+::ng-deep .news-searchbar .mat-form-field-appearance-legacy .mat-form-field-label {
+    color: black !important;
 }

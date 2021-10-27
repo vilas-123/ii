@@ -23,6 +23,7 @@ import { V3PropensityModule } from '../v3-propensity/v3-propensity.module';
 import {MatFormFieldModule} from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import {MatInputModule} from '@angular/material/input';
+import { StarRatingModule } from 'angular-star-rating';
 @NgModule({
   imports: [
     CommonModule,
@@ -42,6 +43,7 @@ import {MatInputModule} from '@angular/material/input';
     V3PropensityModule,
     MatFormFieldModule,
     MatIconModule,
+    StarRatingModule.forRoot(),
     MatInputModule
   ],
   declarations: [IndustryWallLandingComponent, ValueChainOfIndustryComponent, ThematicViewComponent, IctSpendsOfIndustryComponent, AccountInsightsIndustryComponent, CustomerRefernceIndustryComponent, SocialListeningToolIndustryComponent, IndustryTabDirective]

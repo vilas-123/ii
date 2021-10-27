@@ -211,7 +211,7 @@
                                     </button>
                                 </div> -->
                             </div>
-                            <div class="industry_news_filter_div" *ngIf="industryNewsFilters.length">                                    
+                            <div class="industry_news_filter_div">                                    
                                 <div class="ui grid two column doubling stackable row" *ngIf="industryNewsFilters.length" >
                                     <ng-container  *ngFor="let news_wideget_filter_v of industryNewsFilters; let news_f_i = index">
                                         <div class="column chart-select relative select-box-section field" *ngIf="news_wideget_filter_v.filter_name != 'Industry'">
@@ -232,7 +232,7 @@
                                         </div>
                                     </ng-container>
                                 </div>
-                                <div class="ui grid two column doubling stackable row" *ngIf="industryNewsFilters.length" >
+                                <div class="ui grid two column doubling stackable row">
                                     <div class="column relative field news-searchbar">
                                         <form class="h-100" action="#">
                                             <mat-form-field class="w-100 example-full-width news-search-field">

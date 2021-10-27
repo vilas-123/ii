@@ -1457,6 +1457,7 @@
 .oyster .thematic-view table {
     border: 0;
     border-collapse: collapse;
+    overflow: auto;
 }
 
 .oyster .thematic-view table th {

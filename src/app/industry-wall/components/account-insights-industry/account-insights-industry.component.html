@@ -1,173 +1,201 @@
 <div class="account-insights">
   <div class="ui container">
-    <sui-tabset>
-        <div class="ui secondary menu tabs-ul">
-          <!-- <a class="item active" data-tab="industry-insights-by-analysts" suiTabHeader="1">Insights Analyst Reports </a> -->
-          <a class="item industry-assets-slide-tab" data-tab="industry-assets" suiTabHeader="2">Chase Assets</a>
+    
+        <div class="ui secondary menu tabs-ul" *ngIf="widgetNameArr">
+            <ng-container *ngFor="let w_name of widgetNameArr; let ind = index">
+                <a class="item" [class.active]="selectedWidgetTabIndex == ind" (click)="onChangeWidgetTab(ind, w_name)">
+                    {{ w_name | removeUnderscore }}
+                </a>
+            </ng-container>
         </div>
       
-        <div class="tabs-des">
-            <!-- <div class="ui tab active" data-tab="industry-insights-by-analysts" suiTabContent="1">
-                <div class="ui grid four column doubling stackable row">
-                    <div class="column chart-select desktop-left relative select-box-section pull-left industry-wall-top-filter">                    
-                        <ng-select [items]="lobs"  class="marketing-view-select custom"
-                            bindLabel="name" 
-                            bindValue="id" placeholder="LOBs"
-                            [(ngModel)]="selectedlobs"
-                            >
-                        </ng-select>                    
-                    </div>
-                    <div class="column chart-select desktop-left relative select-box-section pull-left industry-wall-top-filter">                    
-                        <ng-select [items]="regions" class="marketing-view-select custom"
-                            bindLabel="name" 
-                            bindValue="id" placeholder="Regions"
-                            [(ngModel)]="selectedregions">
-                        </ng-select>                    
-                    </div>
-                </div>
-                <div class="document-table">
-                    <table class="ui celled padded table account-insights-desktop-view">
-                        <tr class="table-head">
-                            <th>Document</th>
-                            <th>Scope</th>
-                            <th>LOBs</th>
-                            <th>Regions</th>
-                            <th>Publish Date</th>
-                            <th>Analyst</th>
-                            <th>Rating</th>
-                        </tr>
-                        <tr>
-                            <td>
-                                <a href="#" target="_blank" class="link-icon ppt-modal">
-                                    <img src="assets/industry-wall/images/icon/power-point-icon.png" alt="">
-                                </a>
-                            </td>
-                            <td>Company Overview, Opportunity Areas, Industry Trends, Vendor Landscape, Decision Makers, IT Challenges, Business Impacts, Business Strategy, Digital - IT strategy and initiatives</td>
-                            <td>Network, Security</td>
-                            <td>India</td>
-                            <td>2020-08-28</td>  
-                            <td>prveen.tripathi@contractor .tatacommunications.com</td>
-                            <td style="width: 10%;text-align: center;">
-                                <div class="ui star rating">
-                                    <i class="ui rating icon active"></i>
-                                    <i class="ui rating icon active"></i>
-                                    <i class="ui rating icon active"></i>
-                                    <i class="ui rating icon"></i>
-                                    <i class="ui rating icon"></i>
+        <div class="tabs-des" *ngIf="widgetNameArr && !showLoader">
+            <ng-container *ngFor="let w_name of widgetNameArr; let ind = index">
+                <div class="ui tab" [class.active]="selectedWidgetTabIndex == ind"> 
+                    <ng-container *ngIf="w_name == 'Chase_Assets'">
+                        <div class="ui grid four column doubling stackable row" *ngIf="widgetFilter.length">
+                            <ng-container  *ngFor="let chase_wideget_filter_v of widgetFilter; let f_i = index">
+                                <div class="column chart-select desktop-left relative select-box-section pull-left industry-wall-top-filter" *ngIf="chase_wideget_filter_v.filter_name != 'Industry'">
+                                    <ng-select class="marketing-view-select custom"
+                                        [items]="chase_wideget_filter_v.filter_values"
+                                        [virtualScroll]="true"
+                                        [bindLabel]="chase_wideget_filter_v.filter_name"
+                                        [(ngModel)]="selectedWidgetFilters[f_i]"
+                                        [multiple]="chase_wideget_filter_v.filter_multiselect"
+                                        placeholder="{{chase_wideget_filter_v.filter_name | removeUnderscore }}"
+                                        (change)="onChangedWidgetFilterValue($event, chase_wideget_filter_v, f_i)" style="cursor: pointer;">
+                                        <ng-template ng-option-tmp let-item="item">
+                                            <div title="{{item}}">{{item}}</div>
+                                        </ng-template>
+                                    </ng-select>
                                 </div>
-                            </td>                        
-                        </tr>
-                    </table>
-                    <div class="account-insights-mobile-view">
-                        <div class="account-insights-list-slider">
-                            <div class="insights-slide-content">
-                                <div class="content-inn">
-                                    <h6>Document</h6>
-                                    <a href="#" target="_blank" class="link-icon ppt-modal">
-                                        <img src="assets/industry-wall/images/icon/power-point-icon.png" alt="">
-                                    </a>
-                                </div>
-                                <div class="content-inn">
-                                    <h6>Modules Covered</h6>
-                                    <p>Company Overview, Opportunity Areas, Industry Trends, Vendor Landscape, Decision Makers, IT Challenges, Business Impacts, Business Strategy, Digital - IT strategy and initiatives</p>
-                                </div>
-                                <div class="content-inn">
-                                    <h6>Request Type</h6>
-                                    <p>Account Intelligence</p>
-                                </div>
-                                <div class="content-inn">
-                                    <h6>Request Status</h6>
-                                    <p>Complete</p>
-                                </div>
-                                <div class="content-inn">
-                                    <h6>Delivery Date</h6>
-                                    <p>2020-08-28 13:16:00</p>
-                                </div>
-                                <div class="content-inn">
-                                    <h6>Analyst</h6>
-                                    <p>prveen.tripathi@contractor .tatacommunications.com</p>
-                                </div>
-                                <div class="content-inn">
-                                    <h6>Rating</h6>
-                                    <div class="ratings-main">
-                                        <div class="ui star rating">
-                                            <i class="ui rating icon active"></i>
-                                            <i class="ui rating icon active"></i>
-                                            <i class="ui rating icon active"></i>
-                                            <i class="ui rating icon"></i>
-                                            <i class="ui rating icon"></i>
-                                        </div>
-                                    </div>
+                            </ng-container>
+                            <button class="table-buttton pull-left clearFilters events-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearInnerFilters()" *ngIf="showInnerClearFilter">
+                                <img class="filtericon" [src]="filtericon" alt="">
+                            </button>
+                        </div>
+                        <div class="chase-assets-table document-table">
+                            <table class="ui celled padded table account-insights-desktop-view" *ngIf="chase_assets_data.length">
+                                <tr class="table-head">
+                                    <th>Document Title</th>
+                                    <th>Scope</th>
+                                    <th style="width: 12%;">Publish Date</th>
+                                </tr>                    
+                                <ng-container *ngFor="let chase_v of chase_assets_data; let indx = index">
+                                    <tr>
+                                        <td><a href="{{chase_v.chase_link}}" target="_blank" class="link-icon ppt-modal" title="{{chase_v.document_title}}" (click)="setUserTracking('SourceLink',{sheet_name: 'Chase Assets', document_title: chase_v.document_title, source_link: chase_v.chase_link})">{{chase_v.document_title}}</a></td>
+                                        <td>{{chase_v.scope}}</td>
+                                        <td>{{chase_v.published_date}}</td>
+                                    </tr>
+                                </ng-container>
+                            </table>
+                            <div class="account-insights-mobile-view">
+                                <div class="account-insights-list-slider2 relative" [hidden]="!chase_assets_data.length" style="margin-top: 1rem;">
+                                    <owl-carousel [options]="chaseAssetsCarouselOptions" [carouselClasses]="['owl-theme','row','sliding']" [items]="chase_assets_data">
+                                        <ng-container  *ngFor="let chase_v_mob of chase_assets_data; let indx = index">
+                                            <div class="item insights-slide-content">
+                                                <div class="content-inn">
+                                                    <h6>Document Title</h6>
+                                                    <p>
+                                                        <a href="{{chase_v_mob.chase_link}}" class="link-icon pdf-modal" target="_blank" (click)="setUserTracking('SourceLink',{sheet_name: 'Chase Assets', document_title: chase_v_mob.document_title, source_link: chase_v_mob.chase_link})">{{chase_v_mob.document_title}}</a>
+                                                    </p>
+                                                </div>
+                                                <div class="content-inn">
+                                                    <h6>Scope</h6>
+                                                    <p>{{chase_v_mob.scope}}</p>
+                                                </div>
+                                                <div class="content-inn">
+                                                    <h6>Published Date</h6>
+                                                    <p>{{chase_v_mob.published_date}}</p>
+                                                </div>
+                                            </div>
+                                        </ng-container>  
+                                    </owl-carousel>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                </div>
-            </div> -->
-            <div class="ui tab active" data-tab="industry-assets" suiTabContent="2">
-                <div class="ui grid four column doubling stackable row" *ngIf="widgetFilter.length">
-                    <ng-container  *ngFor="let chase_wideget_filter_v of widgetFilter; let f_i = index">
-                        <div class="column chart-select desktop-left relative select-box-section pull-left industry-wall-top-filter" *ngIf="chase_wideget_filter_v.filter_name != 'Industry'">
-                            <ng-select class="marketing-view-select custom"
-                                [items]="chase_wideget_filter_v.filter_values"
-                                [virtualScroll]="true"
-                                [bindLabel]="chase_wideget_filter_v.filter_name"
-                                [(ngModel)]="selectedWidgetFilters[f_i]"
-                                [multiple]="chase_wideget_filter_v.filter_multiselect"
-                                placeholder="{{chase_wideget_filter_v.filter_name | removeUnderscore }}"
-                                (change)="onChangedWidgetFilterValue($event, chase_wideget_filter_v, f_i)" style="cursor: pointer;">
-                                <ng-template ng-option-tmp let-item="item">
-                                    <div title="{{item}}">{{item}}</div>
-                                </ng-template>
-                            </ng-select>
+                    </ng-container>
+                    <ng-container *ngIf="w_name == 'Analyst_Insight_Reports'">
+                        <div class="ui grid four column doubling stackable row" *ngIf="widgetFilter.length">
+                            <ng-container  *ngFor="let chase_wideget_filter_v of widgetFilter; let f_i = index">
+                                <div class="column chart-select desktop-left relative select-box-section pull-left industry-wall-top-filter" *ngIf="chase_wideget_filter_v.filter_name != 'Industry'">
+                                    <ng-select class="marketing-view-select custom"
+                                        [items]="chase_wideget_filter_v.filter_values"
+                                        [virtualScroll]="true"
+                                        [bindLabel]="chase_wideget_filter_v.filter_name"
+                                        [(ngModel)]="selectedWidgetFilters[f_i]"
+                                        [multiple]="chase_wideget_filter_v.filter_multiselect"
+                                        placeholder="{{chase_wideget_filter_v.filter_name | removeUnderscore }}"
+                                        (change)="onChangedWidgetFilterValue($event, chase_wideget_filter_v, f_i)" style="cursor: pointer;">
+                                        <ng-template ng-option-tmp let-item="item">
+                                            <div title="{{item}}">{{item}}</div>
+                                        </ng-template>
+                                    </ng-select>
+                                </div>
+                            </ng-container>
+                            <button class="table-buttton pull-left clearFilters events-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearInnerFilters()" *ngIf="showInnerClearFilter">
+                                <img class="filtericon" [src]="filtericon" alt="">
+                            </button>
+                        </div>
+                        <div class="chase-assets-table document-table">
+                            <table class="ui celled padded table account-insights-desktop-view" *ngIf="analyst_insight_report_data.length">
+                                <tr class="table-head">
+                                    <th>Document Title</th>
+                                    <th>Scope</th>
+                                    <th>Lobs</th>
+                                    <th>Region</th>
+                                    <th>Publish Date</th>
+                                    <th>Analyst</th>
+                                    <th>Rating</th>
+                                </tr>                    
+                                <ng-container *ngFor="let air_v of analyst_insight_report_data; let indx = index">
+                                    <tr>
+                                        <td style="width: 20%;">
+                                            <span class="ppt-modal pointer" title="{{air_v.document_title}}" (click)="downloadFile(air_v)" style="color: #1e70bf;">
+                                                {{air_v.file_name}}
+                                            </span>
+                                        </td>
+                                        <td style="width: 25%;">
+                                            <span *ngIf="air_v.scope.length <= 80">{{air_v.scope}}</span>
+                                            <app-v3-read-more *ngIf="air_v.scope.length > 80" [text]="air_v.scope" [maxLength]="80"  (click)="setUserTracking('ReadMore',{sheet_name: 'Analyst Insight Reports', heading:'Scope', text:air_v.scope})"></app-v3-read-more>
+                                        </td>
+                                        <td>{{air_v.lob}}</td>
+                                        <td>{{air_v.region}}</td>
+                                        <td>{{air_v.published_date}}</td>
+                                        <td style="width: 10%;">{{air_v.analyst_email_id}}</td>
+                                        <td>
+                                            <div *ngIf="air_v.rating" style="pointer-events: none;">
+                                                <star-rating class="pointer disabled" id="starRating_{{indx}}" [starType]="'svg'" staticColor="ok" [showHalfStars]="false"
+                                                [rating]="(air_v.rating ? air_v.rating : 0)" 
+                                                [hoverEnabled]="false"
+                                                (starClickChange)="onClickRating($event, air_v.user_id, air_v.rating, indx)"
+                                                (ratingChange)="air_v.rating = $event.rating"
+                                                (hoverRatingChange)="onHoverRatingChange($event)"></star-rating>
+                                            </div>
+                                            <div *ngIf="!air_v.rating">-</div>
+                                            <!-- {{air_v.rating}} -->
+                                        </td>
+                                    </tr>
+                                </ng-container>
+                            </table>
+                            <div class="account-insights-mobile-view">
+                                <div class="account-insights-list-slider2 relative" [hidden]="!analyst_insight_report_data.length" style="margin-top: 1rem;">
+                                    <owl-carousel [options]="chaseAssetsCarouselOptions" [carouselClasses]="['owl-theme','row','sliding']" [items]="analyst_insight_report_data">
+                                        <ng-container  *ngFor="let anlyastreport_v_mob of analyst_insight_report_data; let indx = index">
+                                            <div class="item insights-slide-content">
+                                                <div class="content-inn">
+                                                    <h6>Document Title</h6>
+                                                    <p>
+                                                        <span class="ppt-modal pointer" title="{{anlyastreport_v_mob.document_title}}" (click)="downloadFile(anlyastreport_v_mob)" style="color: #1e70bf;">
+                                                            {{anlyastreport_v_mob.file_name}}
+                                                        </span>
+                                                    </p>
+                                                </div>
+                                                <div class="content-inn">
+                                                    <h6>Scope</h6>
+                                                    <p>{{anlyastreport_v_mob.scope}}</p>
+                                                </div>
+                                                <div class="content-inn">
+                                                    <h6>Lobs</h6>
+                                                    <p>{{anlyastreport_v_mob.lob}}</p>
+                                                </div>
+                                                <div class="content-inn">
+                                                    <h6>Region</h6>
+                                                    <p>{{anlyastreport_v_mob.region}}</p>
+                                                </div>
+                                                <div class="content-inn">
+                                                    <h6>Published Date</h6>
+                                                    <p>{{anlyastreport_v_mob.published_date}}</p>
+                                                </div>
+                                                <div class="content-inn">
+                                                    <h6>Analyst</h6>
+                                                    <p>{{anlyastreport_v_mob.analyst_email_id}}</p>
+                                                </div>
+                                                <div class="content-inn">
+                                                    <h6>Rating</h6>
+                                                    <div>
+                                                        <div *ngIf="anlyastreport_v_mob.rating" style="pointer-events: none;">
+                                                            <star-rating class="pointer disabled" id="starRating_{{indx}}" [starType]="'svg'" staticColor="ok" [showHalfStars]="false"
+                                                            [rating]="(anlyastreport_v_mob.rating ? anlyastreport_v_mob.rating : 0)" 
+                                                            [hoverEnabled]="false"
+                                                            (starClickChange)="onClickRating($event, anlyastreport_v_mob.user_id, anlyastreport_v_mob.rating, indx)"
+                                                            (ratingChange)="anlyastreport_v_mob.rating = $event.rating"
+                                                            (hoverRatingChange)="onHoverRatingChange($event)"></star-rating>
+                                                        </div>
+                                                        <div *ngIf="!anlyastreport_v_mob.rating">-</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </ng-container>  
+                                    </owl-carousel>
+                                </div>
+                            </div>
                         </div>
                     </ng-container>
-                    <button class="table-buttton pull-left clearFilters events-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearInnerFilters()" *ngIf="showInnerClearFilter">
-                        <img class="filtericon" [src]="filtericon" alt="">
-                    </button>
                 </div>
-                <div class="chase-assets-table document-table">
-                    <table class="ui celled padded table account-insights-desktop-view" *ngIf="chase_assets_data.length">
-                        <tr class="table-head">
-                            <th>Document Title</th>
-                            <th>Scope</th>
-                            <th style="width: 12%;">Publish Date</th>
-                        </tr>                    
-                        <ng-container *ngFor="let chase_v of chase_assets_data; let indx = index">
-                            <tr>
-                                <td><a href="{{chase_v.chase_link}}" target="_blank" class="link-icon ppt-modal" title="{{chase_v.document_title}}" (click)="setUserTracking('SourceLink',{sheet_name: 'Chase Assets', document_title: chase_v.document_title, source_link: chase_v.chase_link})">{{chase_v.document_title}}</a></td>
-                                <td>{{chase_v.scope}}</td>
-                                <td>{{chase_v.published_date}}</td>
-                            </tr>
-                        </ng-container>
-                    </table>
-                    <div class="account-insights-mobile-view">
-                        <div class="account-insights-list-slider2 relative" [hidden]="!chase_assets_data.length" style="margin-top: 1rem;">
-                            <owl-carousel [options]="chaseAssetsCarouselOptions" [carouselClasses]="['owl-theme','row','sliding']" [items]="chase_assets_data">
-                                <ng-container  *ngFor="let chase_v_mob of chase_assets_data; let indx = index">
-                                    <div class="item insights-slide-content">
-                                        <div class="content-inn">
-                                            <h6>Document Title</h6>
-                                            <p>
-                                                <a href="{{chase_v_mob.chase_link}}" class="link-icon pdf-modal" target="_blank" (click)="setUserTracking('SourceLink',{sheet_name: 'Chase Assets', document_title: chase_v_mob.document_title, source_link: chase_v_mob.chase_link})">{{chase_v_mob.document_title}}</a>
-                                            </p>
-                                        </div>
-                                        <div class="content-inn">
-                                            <h6>Scope</h6>
-                                            <p>{{chase_v_mob.scope}}</p>
-                                        </div>
-                                        <div class="content-inn">
-                                            <h6>Published Date</h6>
-                                            <p>{{chase_v_mob.published_date}}</p>
-                                        </div>
-                                    </div>
-                                </ng-container>  
-                            </owl-carousel>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            </ng-container>            
+            
         </div>      
-    </sui-tabset>
+    
   </div>
 </div>

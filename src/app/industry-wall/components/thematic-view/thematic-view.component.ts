@@ -133,6 +133,7 @@ export class ThematicViewComponent implements OnInit {
       });
       this.showInnerClearFilter = true;
       this.showLoader = true;
+      if(this.selectedRowIndex){ this.selectedRowIndex = []; }
       this.setInitialCall();
     }
   }
@@ -158,6 +159,7 @@ export class ThematicViewComponent implements OnInit {
     this.selectedWidgetFilters = [];
     this.showInnerClearFilter = false;
     this.showLoader = true;
+    if(this.selectedRowIndex){ this.selectedRowIndex = []; }
     this.setInitialCall();
   }
   callOnlyTopFilterValue(){
@@ -171,6 +173,7 @@ export class ThematicViewComponent implements OnInit {
     this.selectedWidgetFilters = [];
     this.showInnerClearFilter = false;
     this.showLoader = true;
+    if(this.selectedRowIndex){ this.selectedRowIndex = []; }
   }
   ngOnDestroy(): void {
     if(this.getTVSubscription){

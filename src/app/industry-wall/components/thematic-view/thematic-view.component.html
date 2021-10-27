@@ -128,7 +128,7 @@
                                                                     <ng-container *ngIf="bc_row_inn_V1.sources">
                                                                         <div class="w-100" *ngIf="bc_row_inn_V1.sources.length">
                                                                             <ng-container *ngFor="let src_val of bc_row_inn_V1.sources; let indx = index">
-                                                                                <a href="{{src_val}}" target="_blank" class="ui tag label pointer" (click)="setUserTracking('SourceLink',{sheet_name: 'Consolidated Sheet', company_name: bc_rowV.company_name , technology : bc_row_inn_V1.technology, source_link: src_val})">
+                                                                                <a href="{{src_val}}" target="_blank" class="ui tag label pointer" (click)="setUserTracking('SourceLink',{sheet_name: 'Consolidated Sheet', company_name: bc_rowV.company_name , technology : bc_row_inn_V1.technology, source_link: src_val})" style="margin-bottom: 5px;">
                                                                                     <span *ngIf="bc_row_inn_V1.sources.length == 1">
                                                                                         Source
                                                                                     </span>  

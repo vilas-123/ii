@@ -545,7 +545,7 @@
         left: 0;
         width: 100%;
     }
-    .oyster .document-table .ui.table:not(.unstackable) tr {
+    .oyster .document-table .ui.table:not(.unstackable) tr ,.oyster .technology-table .ui.table:not(.unstackable) tr {
         padding-top: 0;
         padding-bottom: 0;
     }
@@ -756,9 +756,11 @@
     }
     .oyster .thematic-view .table .budget-content {
         margin: 10px 0;
-        height: 125px;
+        height: 5rem;/* height: 125px; */
         width: 100%;
     }
+    .oyster .thematic-view .table .budget-content:last-child:before { border: inherit; }
+    .oyster .thematic-view .table .budget-content:last-child:after { border: inherit; }
     .oyster .thematic-view .table .ict-budget h3,
     .oyster .thematic-view .table .ict-rating h3 {
         font-size: 22px;
@@ -766,11 +768,11 @@
     .oyster .thematic-view .table .budget-content p {
         margin: 0;
         color: #fff;
-        font-size: 16px;
+        font-size: .895rem;/* font-size: 16px; */
         font-weight: 500;
     }
     .oyster .thematic-view .table .budget-content h2 {
-        font-size: 28px;
+        font-size: 1.2rem; /* font-size: 28px; */
     }
     .oyster .thematic-view {
         padding: 45px 0;

@@ -98,7 +98,7 @@
                         <div class="key-external" *ngIf="overview_data.length">
                             <div class="ui grid">
                                 <div class="sixteen wide column relative">
-                                    <h2 class="sec-title">Key External Stackholders</h2>
+                                    <h2 class="sec-title">Key External Stakeholders</h2>
                                     <div style="position: absolute;top: 0;right: 10px;"> 
                                         <button *ngIf="collapsed_key_external" (click)="expand('key_external')" class="ui compact icon button" suiPopup popupText="Expand" popupPlacement="right">
                                             <i class="angle down icon"></i>
@@ -115,7 +115,7 @@
                                         <div class="column">
                                             <ng-container *ngFor="let ext_val of overview_val.external_stakeholders; let ext_index = index; let key_ext_even = even; let key_ext_odd = odd;">                                            
                                                 <div class="key-external-content pointer" [class.theme]="ext_odd">
-                                                    <h4 suiPopup #popup="suiPopup" [popupTemplate]="popupTemplateExaternalStakeholder" popupTrigger="hover" (mouseenter) ="setUserTracking('ReadMore',{sheet_name: 'Key External Stackholders', heading:ext_val.external_stakeholders, text:ext_val.nature_of_collaboration},'hover')">{{ext_val.external_stakeholders}}</h4>
+                                                    <h4 suiPopup #popup="suiPopup" [popupTemplate]="popupTemplateExaternalStakeholder" popupTrigger="hover" (mouseenter) ="setUserTracking('ReadMore',{sheet_name: 'Key External Stakeholders', heading:ext_val.external_stakeholders, text:ext_val.nature_of_collaboration},'hover')">{{ext_val.external_stakeholders}}</h4>
                                                     <ng-template let-popup #popupTemplateExaternalStakeholder>
                                                         <div class="sub_content">
                                                             <p class="sub_stage_desc" style="max-width: 30rem; height: auto;">{{ ext_val.nature_of_collaboration }}</p>
@@ -309,6 +309,24 @@
                                                             <span *ngIf="key_ch_val.challenge_description_proofpoints.length <= 200">{{key_ch_val.challenge_description_proofpoints}} </span>
                                                             <app-v3-read-more *ngIf="key_ch_val.challenge_description_proofpoints.length > 200" [text]="key_ch_val.challenge_description_proofpoints" [maxLength]="200" (click)="setUserTracking('ReadMore',{sheet_name: 'Challenges', heading: key_ch_val.challenge_header, text:key_ch_val.challenge_description_proofpoints})"></app-v3-read-more>
                                                         </p>
+                                                        <div class="w-100" *ngIf="key_ch_val.example1 || key_ch_val.example2">
+                                                            <ng-container *ngIf="key_ch_val.example1">
+                                                                <a class="ui teal tag label pointer" suiPopup [popupTemplate]="popupTemplateEx1" popupTrigger="hover" (mouseenter)="setUserTracking('ReadMore',{sheet_name: 'Challenges', heading: key_ch_val.challenge_header, text:key_ch_val.example1, type:'example'})" style="margin: 0 1.5rem 10px 0;" >Example <ng-container *ngIf="key_ch_val.example2">1</ng-container></a>
+                                                                <ng-template let-popup #popupTemplateEx1>
+                                                                    <div class="content">
+                                                                        <p style="max-width: 30rem; height: auto;">{{ key_ch_val.example1 }}</p>
+                                                                    </div>
+                                                                </ng-template>
+                                                            </ng-container>
+                                                            <ng-container *ngIf="key_ch_val.example2">
+                                                                <a class="ui teal tag label pointer" suiPopup [popupTemplate]="popupTemplateEx2" popupTrigger="hover" (mouseenter)="setUserTracking('ReadMore',{sheet_name: 'Challenges', heading: key_ch_val.challenge_header, text:key_ch_val.example2, type:'example'})" style="margin: 0 1.5rem 10px 0;" >Example <ng-container *ngIf="key_ch_val.example1">2</ng-container></a>
+                                                                <ng-template let-popup #popupTemplateEx2>
+                                                                    <div class="content">
+                                                                        <p style="max-width: 30rem; height: auto;">{{ key_ch_val.example2 }}</p>
+                                                                    </div>
+                                                                </ng-template>
+                                                            </ng-container>
+                                                        </div>
                                                         <ng-container *ngIf="key_ch_val.sources">
                                                             <div class="w-100" *ngIf="key_ch_val.sources.length">
                                                                 <ng-container *ngFor="let src_val of key_ch_val.sources; let indx = index">

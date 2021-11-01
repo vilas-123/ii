@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, SimpleChange } from '@angular/core';
+import { Component, Input, OnInit, SimpleChange, ChangeDetectorRef } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
 import { IndustryWallService } from '../../services/industry-wall.service';
@@ -51,6 +51,7 @@ export class SocialListeningToolIndustryComponent implements OnInit {
   themeChartContent;
   lobItemTheme1:any = {};  lobItemTheme2:any = {};  lobItemTheme3:any = {};
   themeGraphCaption1:any; themeGraphCaption2:any; themeGraphCaption3:any;
+  themeGraphCaption1_Complaints:any; themeGraphCaption2_Complaints:any; themeGraphCaption3_Complaints:any;
   themesSubFilter = {};
   TAExpandCollapse: boolean = false;
   setExpand:boolean =  true;
@@ -58,9 +59,17 @@ export class SocialListeningToolIndustryComponent implements OnInit {
   showTweetsClearFilter:boolean = false;
   loadMoreTweets_flag:boolean =  true;
   active_sub_widget_name:any = '';//"Competitor";
+
+  // Customer
+  customer_themeCategoryToggleOptions: Array<String> = ["Technology", "Business", "Feedback"]; //
+  customer_themeObjectiveToggleOptions: Array<String> = ["Positive", "Neutral", "Negative"];
+  customer_selectedValueThemeCategory:any;
+  customer_selectedValueThemeObjective : String[];
+  customer_multipleThemeCategory:boolean = true; //true;
   constructor(
     public industryWallService: IndustryWallService,
     public common : CommonServiceService, 
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit() {
@@ -111,22 +120,50 @@ export class SocialListeningToolIndustryComponent implements OnInit {
                 // } 
                 setTimeout(() => {
                   if(this.themeExpandCollapse) {
-                    this.multipleThemeCategory = false;
-                    setTimeout(() => {
-                      if(typeof msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.themes == 'string'){
+                    if(this.active_sub_widget_name == 'Competitor'){
+                      this.multipleThemeCategory = false;
+                      setTimeout(() => {
+                        if(typeof msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.themes == 'string'){
+                          this.selectedValueThemeCategory = msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.themes;
+                          this.selectedValueThemeObjective = msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.objectives;
+
+                        }else{
+                          this.selectedValueThemeCategory = msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.themes[0];
+                          this.selectedValueThemeObjective = msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.objectives;
+
+                        }
+                      }, 400);
+                    }else if(this.active_sub_widget_name == 'Complaints'){
+                      this.customer_multipleThemeCategory = false;
+                      setTimeout(() => {
+                        if(typeof msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.themes == 'string'){
+                          this.customer_selectedValueThemeCategory = msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.themes;
+                          this.customer_selectedValueThemeObjective = msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.objectives;
+
+                        }else{
+                          this.customer_selectedValueThemeCategory = msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.themes[0];
+                          this.customer_selectedValueThemeObjective = msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.objectives;
+                        }
+                      }, 400);
+                    }
+                  } else {
+                    if(this.active_sub_widget_name == 'Competitor'){
+                      this.multipleThemeCategory = true;
+                      setTimeout(() => {
                         this.selectedValueThemeCategory = msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.themes;
                         this.selectedValueThemeObjective = msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.objectives;
-                      }else{
-                        this.selectedValueThemeCategory = msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.themes[0];
-                        this.selectedValueThemeObjective = msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.objectives;
-                      }
-                    }, 400);
-                  } else {
-                    this.multipleThemeCategory = true;
-                    setTimeout(() => {
-                      this.selectedValueThemeCategory = msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.themes;
-                      this.selectedValueThemeObjective = msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.objectives;
-                    }, 400);
+  
+                      }, 400);
+
+                    }else if(this.active_sub_widget_name == 'Complaints'){
+                      this.customer_multipleThemeCategory = true;
+                      setTimeout(() => {
+                        this.customer_selectedValueThemeCategory = msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.themes;
+                        this.customer_selectedValueThemeObjective = msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.objectives;
+
+                      }, 400);
+                    }
+                    
                   }
 
                   Array.from(document.querySelectorAll('div.themeTooltip')).forEach(function(a){
@@ -140,10 +177,14 @@ export class SocialListeningToolIndustryComponent implements OnInit {
                       this['lobItemTheme' + cnt] = {};
                     }
                     this['themeGraphCaption'+cnt] = this.themes_data[i].objectives;
+                    if(this.active_sub_widget_name == 'Complaints'){
+                      this['themeGraphCaption'+cnt+'_'+this.active_sub_widget_name] = this.themes_data[i].objectives;
+                    }
                     var idName:string = 'theme-word-cloud'+ cnt+'_'+this.active_sub_widget_name;
                     console.log('idName==>',idName);
                     this.createWordCloudTheme(this.themeChartContent[i].wordcloud_data,idName);
                   }
+                  
                 }, 200);
                 this.isScroll = true;
               }
@@ -248,6 +289,7 @@ export class SocialListeningToolIndustryComponent implements OnInit {
     this.widgetFilter = [];
     this.showLoader = true;
     this.tweets_call = false;
+    this.clearTweetsFilters();
     this.setInitialCall();
   }
   toggleExpanCollpaseTA(){
@@ -311,6 +353,7 @@ export class SocialListeningToolIndustryComponent implements OnInit {
     this.setFilterWithThemes(w_name);
     // this.getThemesData(); 
   }
+
   setFilterWithThemes(w_name){
     this.reqWidgetFilters = [];
     this.reqWidgetFilters = [{
@@ -476,6 +519,48 @@ export class SocialListeningToolIndustryComponent implements OnInit {
   }
   resetOffset(){
     this.tweets_offset = 0; this.offset = 0;
+  }
+  customer_selectionChangedThemeCategory(item, w_name) {
+    console.log('item cat ====================>',item);
+    if(!item.source.checked){
+      if(this.customer_selectedValueThemeCategory.length){
+        this.themesSubFilter['themes'] = this.customer_selectedValueThemeCategory;
+        this.themesSubFilter['objectives'] = this.customer_selectedValueThemeObjective;
+      } else{
+        item.source.checked = true;
+        this.themesSubFilter['themes'] = this.customer_selectedValueThemeCategory;
+        this.themesSubFilter['objectives'] = this.customer_selectedValueThemeObjective;
+      } 
+    }else{
+      this.themesSubFilter['themes'] = this.customer_selectedValueThemeCategory;
+      this.themesSubFilter['objectives'] = this.customer_selectedValueThemeObjective;
+    }
+    console.log('themes theme====================>',this.themesSubFilter);
+    this.sub_widget_name = w_name;
+    this.setExpand = false;
+    this.setFilterWithThemes(w_name);
+    // this.getThemesData(); 
+  } 
+  
+  customer_selectionChangedThemeObjective(item, w_name){
+    if(!item.source.checked){
+      if(this.customer_selectedValueThemeObjective.length){
+        this.themesSubFilter['themes'] = this.customer_selectedValueThemeCategory
+        this.themesSubFilter['objectives'] = this.customer_selectedValueThemeObjective
+      } else{
+        item.source.checked = true;
+        this.themesSubFilter['themes'] = this.customer_selectedValueThemeCategory;
+        this.themesSubFilter['objectives'] = this.customer_selectedValueThemeObjective;
+      } 
+    }else{
+      this.themesSubFilter['themes'] = this.customer_selectedValueThemeCategory;
+      this.themesSubFilter['objectives'] = this.customer_selectedValueThemeObjective;
+    }
+    console.log('themes objective====================>',this.themesSubFilter);
+    this.sub_widget_name = w_name;
+    this.setExpand = false;
+    this.setFilterWithThemes(w_name);
+    // this.getThemesData(); 
   }
 }
 function getRandomColor() {

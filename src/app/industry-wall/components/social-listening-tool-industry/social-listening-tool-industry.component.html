@@ -85,8 +85,7 @@
                                                   <!-- <div><h4>Select Theme</h4></div> -->
                                                   <mat-button-toggle-group [(value)]="selectedValueThemeCategory"  #groupCategory="matButtonToggleGroup" [multiple]="multipleThemeCategory">
                                                       <mat-button-toggle *ngFor="let item of themeCategoryToggleOptions;" [value]="item" (change)="selectionChangedThemeCategory($event, w_name)"  style="text-transform: capitalize !important;" class="theme_btn">
-                                                        <span *ngIf="item == 'Testimony'">Feedback</span>
-                                                        <span *ngIf="item != 'Testimony'">{{item}}</span>
+                                                        <span>{{item}}</span>
                                                     </mat-button-toggle>
                                                   </mat-button-toggle-group>
                                                 </div>
@@ -277,18 +276,17 @@
                                             <div class="themeOption w-100">
                                                 <div class="themeBtnGroup">
                                                   <!-- <div><h4>Select Theme</h4></div> -->
-                                                  <mat-button-toggle-group [(value)]="selectedValueThemeCategory"  #groupCategory="matButtonToggleGroup" [multiple]="multipleThemeCategory">
-                                                      <mat-button-toggle *ngFor="let item of themeCategoryToggleOptions;" [value]="item" (change)="selectionChangedThemeCategory($event, w_name)"  style="text-transform: capitalize !important;" class="theme_btn">
-                                                        <span *ngIf="item == 'Testimony'">Feedback</span>
-                                                        <span *ngIf="item != 'Testimony'">{{item}}</span>
+                                                  <mat-button-toggle-group [(value)]="customer_selectedValueThemeCategory"  #groupCategory="matButtonToggleGroup" [multiple]="customer_multipleThemeCategory">
+                                                      <mat-button-toggle *ngFor="let item of customer_themeCategoryToggleOptions;" [value]="item" (change)="customer_selectionChangedThemeCategory($event, w_name)"  style="text-transform: capitalize !important;" class="theme_btn">
+                                                        <span>{{item}}</span>
                                                         <!-- {{item}} -->
                                                     </mat-button-toggle>
                                                   </mat-button-toggle-group>
                                                 </div>
                                                 <div class="themeBtnGroup" *ngIf="!themeExpandCollapse">
                                                   <!-- <div><label>Select Objective</label></div> -->
-                                                  <mat-button-toggle-group [(value)]="selectedValueThemeObjective"  #groupObjective="matButtonToggleGroup" multiple=true>
-                                                      <mat-button-toggle *ngFor="let item of themeObjectiveToggleOptions;" [value]="item" (change)="selectionChangedThemeObjective($event, w_name)">{{item}}</mat-button-toggle>
+                                                  <mat-button-toggle-group [(value)]="customer_selectedValueThemeObjective"  #groupObjective="matButtonToggleGroup" multiple=true>
+                                                      <mat-button-toggle *ngFor="let item of customer_themeObjectiveToggleOptions;" [value]="item" (change)="customer_selectionChangedThemeObjective($event, w_name)">{{item}}</mat-button-toggle>
                                                   </mat-button-toggle-group>
                                                 </div>
                                             </div>
@@ -299,7 +297,7 @@
                                                     <!-- Theme content 1 -->
                                                     <div class="clear"></div>
                                                     <div class="themeChartContent">
-                                                        <h4 *ngIf="themeGraphCaption1" style="margin:10px 20px 0px 20px">{{themeGraphCaption1}}</h4>
+                                                        <h4 *ngIf="customer_themeObjectiveToggleOptions[0]" style="margin:10px 20px 0px 20px"  [ngStyle]="{'display': themeExpandCollapse ? 'block' : 'none'}">{{customer_themeObjectiveToggleOptions[0]}}</h4>
                                                       <div class="themeGraphChart">
                                                         <div id="theme-word-cloud1_{{w_name}}" style="width:100%; height:100%;"></div>
                                                       </div>
@@ -313,7 +311,7 @@
                                                     <div class="clear"></div>
                                                     <!-- Theme content 2 -->   
                                                     <div class="themeChartContent" [ngStyle]="{'display': themeExpandCollapse ? 'block' : 'none'}">
-                                                        <h4 *ngIf="themeGraphCaption2" style="margin:10px 20px 0px 20px">{{themeGraphCaption2}}</h4>       
+                                                        <h4 *ngIf="customer_themeObjectiveToggleOptions[1]" style="margin:10px 20px 0px 20px">{{customer_themeObjectiveToggleOptions[1]}}</h4>       
                                                       <div class="themeGraphChart common-chart-div">
                                                         <div id="theme-word-cloud2_{{w_name}}"></div>
                                                       </div>
@@ -327,7 +325,7 @@
                                                     <div class="clear"></div>
                                                     <!-- Theme content 3 -->
                                                     <div class="themeChartContent" [ngStyle]="{'display': themeExpandCollapse ? 'block' : 'none'}">
-                                                      <h4 *ngIf="themeGraphCaption3" style="margin:10px 20px 0px 20px">{{themeGraphCaption3}}</h4>       
+                                                      <h4 *ngIf="customer_themeObjectiveToggleOptions[2]" style="margin:10px 20px 0px 20px">{{customer_themeObjectiveToggleOptions[2]}}</h4>       
                                                       <div class="themeGraphChart common-chart-div">
                                                         <div id="theme-word-cloud3_{{w_name}}"></div>
                                                       </div>

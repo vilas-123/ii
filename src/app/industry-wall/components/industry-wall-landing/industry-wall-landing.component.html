@@ -37,7 +37,7 @@
                     <tbody>
                         <tr style="display: flex;">
                             <td>
-                                <img class="ui top aligned image industry-wall-banner-img" src="assets/industry-wall/images/{{industry_summery.industry}}.png"/>
+                                <img class="ui top aligned image industry-wall-banner-img" [src]="getBannerImage(industry_summery)"/>
                             </td>
                             <td style="padding-right: 2rem;">
                                 <div class="header">{{industry_summery.industry}}</div>

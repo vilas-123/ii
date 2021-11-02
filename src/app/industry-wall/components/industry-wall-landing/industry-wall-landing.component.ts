@@ -806,4 +806,9 @@ export class IndustryWallLandingComponent implements OnInit {
     // this.newsSearchText = '';
     this.clearNewsFilters();
   }
+  getBannerImage(banner_img){
+    var str = banner_img.industry.replace(' ','-');
+    var newImgUrl = 'assets/industry-wall/images/'+str+'.png';
+    return newImgUrl;
+  }
 }

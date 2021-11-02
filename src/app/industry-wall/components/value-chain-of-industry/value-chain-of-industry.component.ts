@@ -172,7 +172,20 @@ export class ValueChainOfIndustryComponent implements OnInit {
     'l_clinical_development': 'assets/industry-wall/images/stages/L/Clinical_Development.png',
     'l_discovery': 'assets/industry-wall/images/stages/L/Discovery.png',
     'l_logistics_and_warehousing': 'assets/industry-wall/images/stages/L/Logistics_and_Warehousing.png',
-    'l_preclinical_research': 'assets/industry-wall/images/stages/L/Preclinical_Research.png' 
+    'l_preclinical_research': 'assets/industry-wall/images/stages/L/Preclinical_Research.png',
+    
+    // Ites
+    'ites_analysis_and_planning': 'assets/industry-wall/images/stages/ites/Analysis_and_Planning.png',
+    'ites_application_management': 'assets/industry-wall/images/stages/ites/Application_management.png',
+    'ites_design': 'assets/industry-wall/images/stages/ites/Design.png',
+    'ites_development': 'assets/industry-wall/images/stages/ites/Development.png',
+    'ites_implementation': 'assets/industry-wall/images/stages/ites/Implementation.png',
+    'ites_infrastructure_management': 'assets/industry-wall/images/stages/ites/Infrastructure_management.png',
+    'ites_infrastructure_provisioning': 'assets/industry-wall/images/stages/ites/Infrastructure_Provisioning.png',
+    'ites_integration_and_testing': 'assets/industry-wall/images/stages/ites/Integration_and_Testing.png',
+    'ites_product_and_solution_development': 'assets/industry-wall/images/stages/ites/Product_and_Solution_Development.png',
+    'ites_research_&_development_consulting': 'assets/industry-wall/images/stages/ites/Research_&_Development_Consulting.png',
+    'ites_service_delivery_outbound': 'assets/industry-wall/images/stages/ites/Service_Delivery_Outbound.png'
   }
   challenges_img:any = {
     'rising_cost_of_r&d_1': 'assets/industry-wall/images/key-challenges/Rising_Cost_of_R&D.png',
@@ -235,6 +248,17 @@ export class ValueChainOfIndustryComponent implements OnInit {
     'non_streamlined_supply_chains': 'assets/industry-wall/images/key-challenges/lifesciences/Non-streamlined_Supply_Chains.png',
     'stringent_regulatory_approvals': 'assets/industry-wall/images/key-challenges/lifesciences/Stringent_regulatory_approvals.png',
     'workplace_safety': 'assets/industry-wall/images/key-challenges/lifesciences/Workplace_Safety.png',
+    
+    // IT ITes
+    // 'increasing_competition_from_new_entrants': 'assets/industry-wall/images/key-challenges/ites/Increasing_competition_from_new_entrants.png',
+    'increasing_cyber_threats': 'assets/industry-wall/images/key-challenges/ites/Increasing_Cyber_Threats.png',
+    'lack_of_cross_platform_functionality': 'assets/industry-wall/images/key-challenges/ites/Lack_of_Cross_Platform_Functionality.png',
+    'lack_of_skilled_workforce': 'assets/industry-wall/images/key-challenges/ites/Lack_of_skilled_workforce.png',
+    'lack_of_teamwork_and_collaboration': 'assets/industry-wall/images/key-challenges/ites/Lack_of_skilled_workforce.png',
+    'legacy_&_outdated_technologies': 'assets/industry-wall/images/key-challenges/ites/Legacy_&_Outdated_Technologies.png',
+    'low_level_of_innovation_and_digital_transformation': 'assets/industry-wall/images/key-challenges/ites/Low_level_of_Innovation_and_digital_transformation.png',
+    'network_downtime': 'assets/industry-wall/images/key-challenges/ites/Network_downtime.png',
+    'varying_data_protection_compliance_across_geographies': 'assets/industry-wall/images/key-challenges/ites/Varying_Data_Protection_compliance_across_geographies.png',
   }
   priority_img:any = {
     'increasing_collaboration_to_drive_product_innovation': 'assets/industry-wall/images/priorities/Increasing_Collaboration_to_Drive_Product_Innovation.png',
@@ -283,6 +307,17 @@ export class ValueChainOfIndustryComponent implements OnInit {
     'primary_laboratory_safety': 'assets/industry-wall/images/priorities/lifesciences/Primary_Laboratory_Safety.png',
     'seamless_collaboration': 'assets/industry-wall/images/priorities/lifesciences/Seamless_Collaboration.png',
     'work_from_office': 'assets/industry-wall/images/priorities/lifesciences/Work_From_Office.png',
+
+    // IT ITes
+    'building_expertise_through_m&a': 'assets/industry-wall/images/priorities/ites/Building_expertise_through_M&A.png',
+    // 'digitally_transforming_operations': 'assets/industry-wall/images/priorities/ites/Digitally_transforming_operations.png',
+    'improve_analytical_capability_for_better_decision-making': 'assets/industry-wall/images/priorities/ites/Improve_analytical_capability_for_better_decision-making.png',
+    'improve_analytical_capability_for_better_decision_making': 'assets/industry-wall/images/priorities/ites/Improve_analytical_capability_for_better_decision-making.png',
+    'talent_acquisition_to_fill_skill_gaps': 'assets/industry-wall/images/priorities/ites/Talent_acquisition_to_fill_skill_gaps.png',
+    'cybersecurity_to_reduce_business_risk': 'assets/industry-wall/images/priorities/ites/Cybersecurity_to_reduce_business_risk.png',
+    'enhance_customer_experience_and_engagement': 'assets/industry-wall/images/priorities/ites/Enhance_customer_experience_and_engagement.png',
+    'outsourcing_businesses_to_reduce_cost': 'assets/industry-wall/images/priorities/ites/Outsourcing_businesses_to_reduce_cost.png',
+    'virtual_workspaces_collaboration_to_better_productivity': 'assets/industry-wall/images/priorities/ites/Virtual_workspaces_collaboration_to_better_productivity.png',
   }
   tech_img:any = {
     'a2p_messaging': 'assets/industry-wall/images/technologies/A2P_Messaging.png',
@@ -306,9 +341,11 @@ export class ValueChainOfIndustryComponent implements OnInit {
     'rfid': 'assets/industry-wall/images/technologies/RFID.png',
     'rfid_nfc': 'assets/industry-wall/images/technologies/RFID_NFC.png',
     'robots': 'assets/industry-wall/images/technologies/Robots.png',
+    'robotic_process_automation': 'assets/industry-wall/images/technologies/Robots.png',
     'rpa': 'assets/industry-wall/images/technologies/RPA.png',
     'rule_based_tasks': 'assets/industry-wall/images/technologies/Rule-based_tasks.png',
     'ucc_ucaas': 'assets/industry-wall/images/technologies/UCC_UCaaS.png',
+    'ucaas': 'assets/industry-wall/images/technologies/UCC_UCaaS.png',
     'video_conferencing': 'assets/industry-wall/images/technologies/Video_Conferencing.png',
     'video_streaming': 'assets/industry-wall/images/technologies/Video_Streaming.png',
     'ai_&_analytics': 'assets/industry-wall/images/technologies/AI_&_Analytics_1.png',
@@ -322,6 +359,11 @@ export class ValueChainOfIndustryComponent implements OnInit {
     // 'ar_vr': 'assets/industry-wall/images/technologies/AR_VR_1.png',
     'iot_smart_laboratories': 'assets/industry-wall/images/technologies/IoT_Smart_Laboratories_1.png',
     'digital_platform_channel': 'assets/industry-wall/images/technologies/Digital_platform_channel_1.png',
+
+    'augmented_analytics': 'assets/industry-wall/images/technologies/Augmented_analytics.png',
+    'blockchain_distributed_ledger':'assets/industry-wall/images/technologies/Blockchain_Distributed_ledger.png',
+    'distributed_ledger':'assets/industry-wall/images/technologies/Blockchain_Distributed_ledger.png',
+    '5g':'assets/industry-wall/images/technologies/5G.png',
   }
   trend_img:any = {
     'advanced_process_automation': 'assets/industry-wall/images/trends/Advanced_Process_Automation.png',
@@ -389,7 +431,23 @@ export class ValueChainOfIndustryComponent implements OnInit {
     'l_supply_chain_transparency': 'assets/industry-wall/images/trends/lifesciences/Supply_Chain_Transparency.png', 
     'l_telemedicine': 'assets/industry-wall/images/trends/lifesciences/Telemedicine.png', 
     'l_workplace_safety': 'assets/industry-wall/images/trends/lifesciences/Workplace_Safety.png', 
+
+    // IT ITes
+    '5g_spurring_new_opportunities': 'assets/industry-wall/images/trends/ites/5G_Spurring_New_Opportunities.png',
+    'ai-driven_applications_across_business_functions': 'assets/industry-wall/images/trends/ites/AI-driven_applications_across_business_functions.png',
+    'ai_driven_applications_across_business_functions': 'assets/industry-wall/images/trends/ites/AI-driven_applications_across_business_functions.png',
+    'analytics_for_better_productivity': 'assets/industry-wall/images/trends/ites/Analytics_for_better_productivity.png',
+    'automation_to_increase_productivity': 'assets/industry-wall/images/trends/ites/Automation_to_increase_productivity.png',
+    'business_transformations_with_cloud': 'assets/industry-wall/images/trends/ites/Business_transformations_with_Cloud.png',
+    'focus_on_blockchain_for_better_data_transparency': 'assets/industry-wall/images/trends/ites/Focus_on_Blockchain_for_better_data_transparency.png',
+    'growth_in_iot_networks': 'assets/industry-wall/images/trends/ites/Growth_in_IoT_Networks.png',
+    'hybrid_working_model': 'assets/industry-wall/images/trends/ites/Hybrid_working_model.png',
+    'investing_on_r&d_innovations': 'assets/industry-wall/images/trends/ites/Investing_on_R&D_innovations.png',
+    'predictive_analytics_to_track_customer_behavior': 'assets/industry-wall/images/trends/ites/Predictive_Analytics_to_track_customer_behavior.png',
+    'prevalence_of_artificial_intelligence_for_it_operations_(aiops)': 'assets/industry-wall/images/trends/ites/Prevalence_of_Artificial_Intelligence_for_IT_Operations_(AIOps).png',
+    'upskilling_employees_with_technology_tools': 'assets/industry-wall/images/trends/ites/Upskilling_employees_with_technology_tools.png', 
   }
+  tech_img_display:any = {};
   default_company_logo:any = 'assets/images/company-icon.png';
   filtericon = 'assets/images/filter-icon.svg';
   showInnerClearFilter:boolean = false;
@@ -411,6 +469,7 @@ export class ValueChainOfIndustryComponent implements OnInit {
 
   ngOnInit() {
     console.log('onnnnnnnnnnnnnnnnnn');
+    this.tech_img_display = this.tech_img;
     this.reqWidgetFilters = [{
       'filter_name' : 'Industry',
       'top_filter' : true,
@@ -701,11 +760,14 @@ export class ValueChainOfIndustryComponent implements OnInit {
       img_name = 'm_' + img_name;
     }else if(this.industryWallService.iw_top_selected_filter[0] == 'LifeSciences'){
       img_name = 'l_' + img_name;
+    }else if(this.industryWallService.iw_top_selected_filter[0] == 'IT ITes'){
+      img_name = img_name.replace(/_+/g, '_');
+      img_name = 'ites_' + img_name;
     }
     if(this.stagesImages[img_name]){
       return this.stagesImages[img_name];
     }else{
-      // console.log(img_name);
+      // console.log('sssssssss   ',img_name);
       return this.stagesImages['Research_&_Development'];
       // return false;
     }
@@ -743,6 +805,7 @@ export class ValueChainOfIndustryComponent implements OnInit {
       img_name = img_name.split('/').join('_').toLowerCase();
       img_name = img_name.replace(/ /g,"_").replace('-',"_");
       if(type == 'Technology'){
+        img_name = img_name.replace(/_+/g, '_');
         if(this.tech_img[img_name]){
           return this.tech_img[img_name];
         }else{

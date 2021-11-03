@@ -953,4 +953,11 @@ export class ValueChainOfIndustryComponent implements OnInit {
   setUserTracking(click_type?:any, tracking_data?:any, event_name:any = 'click'){
     this.industryWallService.setUserTracking(this.widget_name, this.sub_widget_name, this.reqWidgetFilters, click_type, tracking_data, event_name);
   }
+  getTechInfoIcon(iconImg){
+    if(iconImg.indexOf('_1') > -1){
+      return true;
+    }else{
+      return false;
+    }
+  }
 }

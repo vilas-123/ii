@@ -760,7 +760,7 @@ export class ValueChainOfIndustryComponent implements OnInit {
       img_name = 'm_' + img_name;
     }else if(this.industryWallService.iw_top_selected_filter[0] == 'LifeSciences'){
       img_name = 'l_' + img_name;
-    }else if(this.industryWallService.iw_top_selected_filter[0] == 'IT ITes'){
+    }else if(this.industryWallService.iw_top_selected_filter[0] == 'IT ITes' || this.industryWallService.iw_top_selected_filter[0] == 'IT-ITes'){
       img_name = img_name.replace(/_+/g, '_');
       img_name = 'ites_' + img_name;
     }

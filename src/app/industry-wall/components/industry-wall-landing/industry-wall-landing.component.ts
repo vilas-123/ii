@@ -98,6 +98,7 @@ export class IndustryWallLandingComponent implements OnInit {
   show_customer_reference_tab:boolean = false;
 
   showLoader: boolean = true;
+  showLoaderEvent: boolean = true;
   dataNotFound: boolean = false;
   selectedTabIndex: string = null;
   industrySectionName:string = null;
@@ -140,6 +141,7 @@ export class IndustryWallLandingComponent implements OnInit {
         console.log("Industry wall landing page data :=====> ",msg);
         if(!this.common.isEmpty(industryWallHomePageData)){
           this.showLoader = false;  
+          this.showLoaderEvent = false;  
           if(industryWallHomePageData.widget_names_datapresent){
             if(!this.common.isEmpty(industryWallHomePageData.widget_names_datapresent)){
               if(this.isInArray("News",industryWallHomePageData.widget_names_datapresent) && !this.common.isEmpty(industryWallHomePageData.widget_names_datapresent)){
@@ -646,6 +648,7 @@ export class IndustryWallLandingComponent implements OnInit {
   onChangedEventWidgetFilterValue($event, event_wideget_filter_v, event_f_i){
     if($event){
       this.showLoader = true;
+      this.showLoaderEvent = true;  
       this.selected_event_widget_filters[event_f_i] = $event;
       var reqWidgetFilters = [];
       reqWidgetFilters = [{

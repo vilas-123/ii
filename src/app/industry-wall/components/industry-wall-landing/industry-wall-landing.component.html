@@ -104,7 +104,7 @@
                     </div>
     
                     <div class="ui column padd-0" [hidden]="industryEventsSlider.length == 0">
-                        <div class="ui segment cmn-segment industry-events-top" [ngClass]="{loading: showLoader}">
+                        <div class="ui segment cmn-segment industry-events-top" [ngClass]="{loading: showLoader && showLoaderEvent}">
                             <div class="industry-events">
                                 <h2 class="sec-title">Industry Events</h2>
                                 <div class="industry_event_filter_div" *ngIf="eventWidgetFilter.length">                                    

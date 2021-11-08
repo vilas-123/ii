@@ -811,4 +811,53 @@ export class IndustryWallLandingComponent implements OnInit {
     var newImgUrl = 'assets/industry-wall/images/'+str+'.png';
     return newImgUrl;
   }
+  givePositiveFeedback(newsV,index, type){
+    var upvoteVal = 0; var downvoteVal = 0;
+    if(type == 'up'){
+      upvoteVal = 1;
+    }else if(type == 'down'){
+      downvoteVal = 1;
+    }
+    var reqWidgetFilters = [];
+      reqWidgetFilters = [{
+        'filter_name' : 'Industry',
+        'top_filter' : true,
+        'widget_filter' : false,
+        'sub_widget_filter' : false,
+        'filter_values':this.industryWallService.iw_top_selected_filter
+      }];
+      if(this.newsSearchText){
+        reqWidgetFilters.push({
+          'filter_name' : 'Search',
+          'top_filter' : false,
+          'widget_filter' : true,
+          'widget_name' : 'News',
+          'sub_widget_filter' : false,
+          'filter_values': this.newsSearchText
+        });
+      }
+      this.industryNewsFilters.forEach((elev, k) => {
+        if(elev.filter_name != 'Industry' && !this.common.isEmpty(this.selected_news_widget_filters[k])){
+          var tmp = {
+            'filter_name' : elev.filter_name,
+            'top_filter' : false,
+            'widget_filter' : true,
+            'widget_name' : 'News',
+            'sub_widget_filter' : false,
+            'filter_values':this.selected_news_widget_filters[k]
+          };
+          reqWidgetFilters.push(tmp);
+        }
+      });
+      var req_data = {
+        'job_type': 'widget_data_request',
+        'widget_name': 'News',
+        'sub_widget_name': '',
+        'filters' : reqWidgetFilters,
+        'feedback': { "upvote": upvoteVal, "downvote":downvoteVal, 'news_id': newsV.news_id }
+      }
+      // newsV.feedback = { "upvote": upvoteVal, "downvote":downvoteVal };
+      // console.log('reqWidgetFilters=====>', req_data);
+      this.industryWallService.requestForAsmiIndustryWallFromUItoDev(req_data);
+  }
 }

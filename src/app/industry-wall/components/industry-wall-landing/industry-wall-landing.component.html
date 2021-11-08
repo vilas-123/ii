@@ -259,27 +259,37 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr *ngFor="let newsVal of industryNewsData; let industryNewsIndex = index">
+                                        <tr *ngFor="let nws_v of industryNewsData; let industryNewsIndex = index">
                                             <!-- <th class="th-none">Category</th> -->
                                             <!-- <td><b>{{newsVal.news_category}}</b></td> -->
                                             <th class="th-none">Recent Development</th>
                                             <td>
-                                                <ng-container *ngFor="let nws_v of newsVal.news_data">
+                                                <!-- <ng-container *ngFor="let nws_v of newsVal.news_data; let newsIndex = index"> -->
                                                     <div class="listing f">
-                                                        <p>
+                                                        <p class="news-title">
                                                             <a class="link" [href]="nws_v.link" (click)="setUserTrackingNews('SourceLink',{ sheet_name: 'News', heading: nws_v.title , source_link: nws_v.link })" target="_blank">
                                                                 <b>{{nws_v.title}}</b>
                                                             </a>
                                                         </p>
-                                                        <p [innerHTML]="nws_v.snippet"></p>
+                                                        <p class="news-desc" [innerHTML]="nws_v.snippet"></p>
                                                         <div style="display: flex; justify-content: space-between;">
                                                             <span>Source: {{nws_v.source}} </span>
                                                             <span>
                                                                 Date: {{nws_v.date }} <!--| date:"MM/dd/yy"}} -->
                                                             </span>
                                                         </div>
+                                                        <div style="display: flex; justify-content: flex-end; /*border-bottom: 1px solid #cecece;*/" class="">
+                                                            <div>
+                                                                <img *ngIf="nws_v?.feedback_upvote && nws_v?.feedback_upvote == 1" src="assets/industry-wall/images/positive-response-blue.png" alt="Positive" style="height: 30px;width: 30px;" />
+                                                                <img class="pointer" *ngIf="!nws_v?.feedback_upvote" src="assets/industry-wall/images/positive-response.png" alt="Positive" style="height: 30px;width: 30px;" (click)="givePositiveFeedback(nws_v,industryNewsIndex, 'up')"/>
+                                                            </div>
+                                                            <div>
+                                                                <img *ngIf="nws_v?.feedback_downvote && nws_v?.feedback_downvote == 1" src="assets/industry-wall/images/negative-response-blue.png" alt="Negative" style="height: 30px;width: 30px;" />
+                                                                <img class="pointer" *ngIf="!nws_v?.feedback_downvote" src="assets/industry-wall/images/negative-response.png" alt="Negative" style="height: 30px;width: 30px;" (click)="givePositiveFeedback(nws_v,industryNewsIndex, 'down')"/>
+                                                            </div>
+                                                        </div>
                                                     </div>
-                                                </ng-container>
+                                                <!-- </ng-container> -->
                                             </td>
                                         </tr>
                                         <tr *ngIf="industryNewsData.length == 0">

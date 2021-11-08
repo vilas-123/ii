@@ -68,11 +68,18 @@
     padding: 9px 6px 7px 8px;
     border: none;
     background-color: transparent;
-    top: 0;
+    top: -3px;
     position: absolute;
     right: 0;
 }
 
 ::ng-deep .news-searchbar .mat-form-field-appearance-legacy .mat-form-field-label {
     color: black !important;
+}
+.industry-news-content td{
+    font-size: 1rem;
+}
+
+.industry-news-content td p.news-title{
+    font-size: 1.2rem;
 }

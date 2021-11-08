@@ -669,6 +669,7 @@
     .oyster .ui.accordion .column .card:nth-child(5) .column.content{
         left: 0%;
     }
+    .oyster .news-searchbar form{ margin-bottom: 1rem; }
 }
 
 @media screen and (max-width: 575px) {

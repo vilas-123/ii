@@ -817,9 +817,9 @@ export class IndustryWallLandingComponent implements OnInit {
   givePositiveFeedback(newsV,index, type){
     var upvoteVal = 0; var downvoteVal = 0;
     if(type == 'up'){
-      upvoteVal = 1;
+      upvoteVal = (newsV.feedback_upvote == 1) ? 0 : 1;
     }else if(type == 'down'){
-      downvoteVal = 1;
+      downvoteVal = (newsV.feedback_downvote == 1) ? 0 : 1;
     }
     var reqWidgetFilters = [];
       reqWidgetFilters = [{

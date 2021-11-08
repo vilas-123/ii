@@ -280,11 +280,11 @@
                                                         </div>
                                                         <div style="display: flex; justify-content: flex-end; /*border-bottom: 1px solid #cecece;*/" class="">
                                                             <div>
-                                                                <img *ngIf="nws_v?.feedback_upvote && nws_v?.feedback_upvote == 1" src="assets/industry-wall/images/positive-response-blue.png" alt="Positive" style="height: 30px;width: 30px;" />
+                                                                <img *ngIf="nws_v?.feedback_upvote && nws_v?.feedback_upvote == 1" src="assets/industry-wall/images/positive-response-blue.png" class="pointer" alt="Positive" style="height: 30px;width: 30px;"  (click)="givePositiveFeedback(nws_v,industryNewsIndex, 'up')"/>
                                                                 <img class="pointer" *ngIf="!nws_v?.feedback_upvote" src="assets/industry-wall/images/positive-response.png" alt="Positive" style="height: 30px;width: 30px;" (click)="givePositiveFeedback(nws_v,industryNewsIndex, 'up')"/>
                                                             </div>
                                                             <div>
-                                                                <img *ngIf="nws_v?.feedback_downvote && nws_v?.feedback_downvote == 1" src="assets/industry-wall/images/negative-response-blue.png" alt="Negative" style="height: 30px;width: 30px;" />
+                                                                <img *ngIf="nws_v?.feedback_downvote && nws_v?.feedback_downvote == 1" src="assets/industry-wall/images/negative-response-blue.png" class="pointer" alt="Negative" style="height: 30px;width: 30px;"  (click)="givePositiveFeedback(nws_v,industryNewsIndex, 'down')"/>
                                                                 <img class="pointer" *ngIf="!nws_v?.feedback_downvote" src="assets/industry-wall/images/negative-response.png" alt="Negative" style="height: 30px;width: 30px;" (click)="givePositiveFeedback(nws_v,industryNewsIndex, 'down')"/>
                                                             </div>
                                                         </div>

@@ -259,6 +259,8 @@ export class ValueChainOfIndustryComponent implements OnInit {
     'low_level_of_innovation_and_digital_transformation': 'assets/industry-wall/images/key-challenges/ites/Low_level_of_Innovation_and_digital_transformation.png',
     'network_downtime': 'assets/industry-wall/images/key-challenges/ites/Network_downtime.png',
     'varying_data_protection_compliance_across_geographies': 'assets/industry-wall/images/key-challenges/ites/Varying_Data_Protection_compliance_across_geographies.png',
+    'timely_meeting_slas': 'assets/industry-wall/images/key-challenges/ites/Timely_Meeting_SLAs.png',
+    'lacking_investment_towards_customer_experience': 'assets/industry-wall/images/key-challenges/ites/Lacking_Investment_towards_Customer_experience.png',
   }
   priority_img:any = {
     'increasing_collaboration_to_drive_product_innovation': 'assets/industry-wall/images/priorities/Increasing_Collaboration_to_Drive_Product_Innovation.png',
@@ -341,7 +343,7 @@ export class ValueChainOfIndustryComponent implements OnInit {
     'rfid': 'assets/industry-wall/images/technologies/RFID.png',
     'rfid_nfc': 'assets/industry-wall/images/technologies/RFID_NFC.png',
     'robots': 'assets/industry-wall/images/technologies/Robots.png',
-    'robotic_process_automation': 'assets/industry-wall/images/technologies/Robots.png',
+    'robotic_process_automation': 'assets/industry-wall/images/technologies/RPA.png',
     'rpa': 'assets/industry-wall/images/technologies/RPA.png',
     'rule_based_tasks': 'assets/industry-wall/images/technologies/Rule-based_tasks.png',
     'ucc_ucaas': 'assets/industry-wall/images/technologies/UCC_UCaaS.png',
@@ -364,6 +366,8 @@ export class ValueChainOfIndustryComponent implements OnInit {
     'blockchain_distributed_ledger':'assets/industry-wall/images/technologies/Blockchain_Distributed_ledger.png',
     'distributed_ledger':'assets/industry-wall/images/technologies/Blockchain_Distributed_ledger.png',
     '5g':'assets/industry-wall/images/technologies/5G.png',
+    'automation': 'assets/industry-wall/images/technologies/RPA.png',
+    'al': 'assets/industry-wall/images/technologies/AI_ML.png',
   }
   trend_img:any = {
     'advanced_process_automation': 'assets/industry-wall/images/trends/Advanced_Process_Automation.png',

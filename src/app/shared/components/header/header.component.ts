@@ -1929,7 +1929,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
     showCompetitionIntelligenceHubLink(){
       this.collapseSidebar();
       let link = document.createElement("a");
-      link.href = 'https://bit.ly/AsmiCompete';
+      link.href = 'https://myapps.microsoft.com/signin/d2282e44-a620-451e-9f3d-607d42b84330?tenantId=20210462-2c5e-4ec8-b3e2-0be950f292ca'; //'https://bit.ly/AsmiCompete';
+      console.log('link.href====>',link.href);
       link.target = '_blank';
       link.click();
     }

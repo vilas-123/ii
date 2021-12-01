@@ -1,9 +1,38 @@
-<div class="thematic-view">
+<div class="thematic-view ict-spends-main">
   <div class="ui container">
-    <div class="ui grid">
-      <div class="sixteen wide column ui">
-        <h3 class="center aligned"> Data Not Available ! </h3>
+      <div class="ict-spends-graph">
+          <div class="spend-title">
+            <h2>ICT Spends of the industry</h2>
+          </div>
+          <div class="spends-graph-filter1" *ngIf="widgetFilter.length">   
+            <div class="ui grid four column doubling stackable row" *ngIf="widgetFilter.length">
+              <ng-container  *ngFor="let ict_wideget_filter_v of widgetFilter; let f_i = index">
+                  <div class="column chart-select relative select-box-section field" *ngIf="ict_wideget_filter_v.filter_name != 'Industry'">
+                      <ng-select class="w-100 industry-wall-top-filter marketing-view-select"
+                          [items]="ict_wideget_filter_v.filter_values"
+                          [virtualScroll]="true"
+                          [bindLabel]="ict_wideget_filter_v.filter_name"
+                          [(ngModel)]="selectedWidgetFilters[f_i]"
+                          [multiple]="ict_wideget_filter_v.filter_multiselect"
+                          placeholder="{{ict_wideget_filter_v.filter_name | removeUnderscore }}"
+                          (change)="onChangedWidgetFilterValue($event, ict_wideget_filter_v, f_i)" style="cursor: pointer;">
+                          <ng-template ng-option-tmp let-item="item">
+                              <div title="{{item}}">{{item}}</div>
+                          </ng-template>
+                      </ng-select>
+                  </div>
+              </ng-container>
+              <button class="table-buttton pull-left clearFilters events-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearInnerFilters()" *ngIf="showInnerClearFilter">
+                  <img class="filtericon" [src]="filtericon" alt="">
+              </button>
+            </div>                
+          </div>
+          <div class="ict_chart" style="position: relative; ">
+            <div class="budget-bar-chart"  [hidden]="dataNotFound">
+              <canvas id="bar-chart" style="max-height: 45rem;" #childComponent></canvas>
+            </div>
+            <h3 class="center aligned" *ngIf="dataNotFound"> Data Not Available ! </h3>
+          </div>
       </div>
-    </div>
   </div>
 </div>

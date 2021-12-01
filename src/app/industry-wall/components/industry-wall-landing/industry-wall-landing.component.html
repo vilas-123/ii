@@ -58,13 +58,17 @@
                     <div class="ui column card" *ngFor="let industryItem of accourdianIndustryData; let i = index">
                         <div class="header theme-color-{{numMapArr[i]}} title" 
                         [class.active]="selectedTabIndex === industryItem.industry_main_title_key" 
-                        (click)="setTabIndex(industryItem.industry_main_title_key, i, industryItem)"> 
+                        (click)="setTabIndex(industryItem.industry_main_title_key, i, industryItem)"
+                        [class.dataNotAvailable]="ict_data_not_available_flag && industryItem.industry_main_title_key == 'industry_ict_spends'"> 
                             <div class="main-title">
                                 <h6>{{industryItem.industry_main_title}}</h6>
                                 <ng-container *ngIf="industryItem.industry_sub_title">
                                     <p *ngFor="let industrySubItem of industryItem.industry_sub_title">
                                        - {{industrySubItem}}
                                     </p>
+                                </ng-container>
+                                <ng-container *ngIf="ict_data_not_available_flag && industryItem.industry_main_title_key == 'industry_ict_spends'">
+                                    <p style="color: red; text-align: center;">Data Not Available !</p>
                                 </ng-container>
                             </div>
                         </div>
@@ -82,7 +86,9 @@
                                 ></app-thematic-view>
                             </ng-container>
                             <ng-container *ngIf="industryItem.industry_main_title_key == 'industry_ict_spends'">
-                                <app-ict-spends-of-industry *ngIf="show_ict_spend_tab"></app-ict-spends-of-industry>
+                                <app-ict-spends-of-industry *ngIf="show_ict_spend_tab" 
+                                [industrySectionName]="industrySectionName" 
+                                [topFilterValueChange]="topFilterValueChange" (onICTDataNotFoundFlag)="checkIctDataFlag($event)"></app-ict-spends-of-industry>
                             </ng-container>
                             <ng-container *ngIf="industryItem.industry_main_title_key == 'industry_account_insights_reports'">
                                 <app-account-insights-industry *ngIf="show_acc_insight_tab"

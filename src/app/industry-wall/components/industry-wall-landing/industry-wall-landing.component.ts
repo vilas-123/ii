@@ -120,6 +120,7 @@ export class IndustryWallLandingComponent implements OnInit {
   showEventClearFilter:boolean = false; showNewsClearFilter:boolean = false; 
   industry_summery:any;
   newsSearchText:any = '';
+  ict_data_not_available_flag:boolean = false;
   constructor(
     public industryWallService:IndustryWallService,
     public common: CommonServiceService, 
@@ -141,7 +142,8 @@ export class IndustryWallLandingComponent implements OnInit {
         console.log("Industry wall landing page data :=====> ",msg);
         if(!this.common.isEmpty(industryWallHomePageData)){
           this.showLoader = false;  
-          this.showLoaderEvent = false;  
+          this.showLoaderEvent = false; 
+          this.ict_data_not_available_flag = false; 
           if(industryWallHomePageData.widget_names_datapresent){
             if(!this.common.isEmpty(industryWallHomePageData.widget_names_datapresent)){
               if(this.isInArray("News",industryWallHomePageData.widget_names_datapresent) && !this.common.isEmpty(industryWallHomePageData.widget_names_datapresent)){
@@ -179,6 +181,10 @@ export class IndustryWallLandingComponent implements OnInit {
                       }
                     } else if(wele.widget_name == 'Industry_Summary_Header'){
                       this.industry_summery =  wele.widget_data;
+                    } else if(wele.widget_name == 'ICT_Data'){
+                      if(this.common.isEmpty(wele.widget_data)){
+                        this.ict_data_not_available_flag = true; 
+                      }
                     }
                   });
                 }
@@ -862,5 +868,15 @@ export class IndustryWallLandingComponent implements OnInit {
       // newsV.feedback = { "upvote": upvoteVal, "downvote":downvoteVal };
       // console.log('reqWidgetFilters=====>', req_data);
       this.industryWallService.requestForAsmiIndustryWallFromUItoDev(req_data);
+  }
+  public checkIctDataFlag(flag: any):void {
+    console.log('ICT flag : ', flag);
+    if(flag){
+      this.ict_data_not_available_flag = true;
+      this.showCardBody = false;
+      this.selectedTabIndex = null;
+      this.industrySectionName = null;
+    }
+    
   }
 }

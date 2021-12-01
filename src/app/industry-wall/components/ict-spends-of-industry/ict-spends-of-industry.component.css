@@ -1,0 +1,37 @@
+.ict-spends-main {
+    padding: 35px 0;
+    background-color: #f1f1f1;
+}
+
+.ict-spends-main .ict-spends-graph {
+    padding: 25px;
+    border-radius: 8px;
+    box-shadow: 0 0 5px 1px rgb(0 0 0 / 30%);
+    background: #fff;
+}
+
+.ict-spends-main .spend-title {
+    display: flex;
+    justify-content: space-between;
+}
+
+.ict-spends-main .spend-title h4 {
+    margin: 0;
+}
+
+.ict-spends-main .spends-graph-filter {
+    width: 50%;
+}
+
+.ict-spends-main .select2-container--default .select2-selection--single .select2-selection__rendered {
+    color: #9799a0;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.ict-spends-main .select2-container--default .select2-selection--single .select2-selection__arrow b {
+    border-color: #000 transparent transparent transparent;
+}
+.clearFilters{ padding: 8px; }
+
+::ng-deep .ict-spends-main .ng-select .ng-select-container .ng-value-container .ng-placeholder{ color: #000 !important; }

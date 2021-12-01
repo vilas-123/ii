@@ -83,3 +83,8 @@
 .industry-news-content td p.news-title{
     font-size: 1.2rem;
 }
+
+.dataNotAvailable{ 
+    pointer-events: none;
+    background: #bbbaba;
+}

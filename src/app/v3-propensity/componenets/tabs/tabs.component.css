@@ -51,6 +51,8 @@
 .main_menu{
     display: flex;
     justify-content: space-between;
+    width: 100%;
+    overflow: auto;
     /* margin-bottom: 20px; */
     /* width: 80vw; */
 }

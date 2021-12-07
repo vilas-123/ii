@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, SimpleChange, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, OnInit, SimpleChange, ChangeDetectorRef, HostListener } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
 import { IndustryWallService } from '../../services/industry-wall.service';
@@ -66,6 +66,8 @@ export class SocialListeningToolIndustryComponent implements OnInit {
   customer_selectedValueThemeCategory:any;
   customer_selectedValueThemeObjective : String[];
   customer_multipleThemeCategory:boolean = true; //true;
+  svgWidth = 650; // svgWidth = 500;
+  svgHeight = 300; // svgHeight = 300;
   constructor(
     public industryWallService: IndustryWallService,
     public common : CommonServiceService, 
@@ -166,25 +168,8 @@ export class SocialListeningToolIndustryComponent implements OnInit {
                     
                   }
 
-                  Array.from(document.querySelectorAll('div.themeTooltip')).forEach(function(a){
-                    a.remove()
-                  });
-                  for (let i = 0; i < this.themes_data.length; i++) { 
-                    let cnt = i+1;
-                    if(!this.common.isEmpty(this.themes_data[i].lob)){
-                      this['lobItemTheme' + cnt] = this.themes_data[i].lob;
-                    }else{
-                      this['lobItemTheme' + cnt] = {};
-                    }
-                    this['themeGraphCaption'+cnt] = this.themes_data[i].objectives;
-                    if(this.active_sub_widget_name == 'Complaints'){
-                      this['themeGraphCaption'+cnt+'_'+this.active_sub_widget_name] = this.themes_data[i].objectives;
-                    }
-                    var idName:string = 'theme-word-cloud'+ cnt+'_'+this.active_sub_widget_name;
-                    console.log('idName==>',idName);
-                    this.createWordCloudTheme(this.themeChartContent[i].wordcloud_data,idName);
-                  }
-                  
+                  this.createTheme();
+
                 }, 200);
                 this.isScroll = true;
               }
@@ -195,6 +180,26 @@ export class SocialListeningToolIndustryComponent implements OnInit {
           }
         }         
       });
+  }
+  createTheme(){
+    Array.from(document.querySelectorAll('div.themeTooltip')).forEach(function(a){
+      a.remove()
+    });
+    for (let i = 0; i < this.themes_data.length; i++) { 
+      let cnt = i+1;
+      if(!this.common.isEmpty(this.themes_data[i].lob)){
+        this['lobItemTheme' + cnt] = this.themes_data[i].lob;
+      }else{
+        this['lobItemTheme' + cnt] = {};
+      }
+      this['themeGraphCaption'+cnt] = this.themes_data[i].objectives;
+      if(this.active_sub_widget_name == 'Complaints'){
+        this['themeGraphCaption'+cnt+'_'+this.active_sub_widget_name] = this.themes_data[i].objectives;
+      }
+      var idName:string = 'theme-word-cloud'+ cnt+'_'+this.active_sub_widget_name;
+      console.log('idName==>',idName);
+      this.createWordCloudTheme(this.themeChartContent[i].wordcloud_data,idName);
+    }
   }
   ngOnChanges(changes: SimpleChange){
     if (changes.hasOwnProperty('topFilterValueChange')){
@@ -421,10 +426,10 @@ export class SocialListeningToolIndustryComponent implements OnInit {
   }
   createWordCloudTheme(themeWords, idName){    
     var themeWordCloud = document.getElementById(idName);
-    themeWordCloud.innerHTML = "";console.log('themeWords',themeWords);
+    themeWordCloud.innerHTML = ""; //console.log('themeWordCloud==>',themeWordCloud.offsetWidth);
     if(themeWords.length > 0){
       themeWordCloud.style.margin  = "0px";
-      themeWordCloud.style.textAlign  = "left";
+      themeWordCloud.style.textAlign  = "center" // "left";      
       // var ww = Object.keys(themeWords);
       // console.log(ww);
       var words = themeWords.map(function(d) {
@@ -446,7 +451,9 @@ export class SocialListeningToolIndustryComponent implements OnInit {
         retVal['tooltip'] = tooltipStr ;
         return retVal;
       });
-      var width=500, height=300;
+      var newWidth = (themeWordCloud) ? themeWordCloud.offsetWidth : this.svgWidth;
+      this.svgWidth = newWidth;
+      var width = this.svgWidth, height = this.svgHeight; // var width=500, height=300;
       d3Cloud().size([width, height])
       .words(words)
       .padding(2)
@@ -469,7 +476,7 @@ export class SocialListeningToolIndustryComponent implements OnInit {
   if (words.length > 0){
     var index = words[0].custIndex;
     var tooltipDiv = d3.select("body").append("div").attr("class", "wordcloud-tooltip themeTooltip");
-    var width=500, height=300;
+    var width = this.svgWidth, height = this.svgHeight; // var width=500, height=300;
 
     d3.select('#'+idName).append("svg")
         .attr("width", width)
@@ -561,6 +568,11 @@ export class SocialListeningToolIndustryComponent implements OnInit {
     this.setExpand = false;
     this.setFilterWithThemes(w_name);
     // this.getThemesData(); 
+  }
+  @HostListener('window:resize', ['$event'])
+  onResize(event) {
+    // console.log(event.target.innerWidth);
+    this.createTheme();
   }
 }
 function getRandomColor() {

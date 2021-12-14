@@ -42,9 +42,9 @@ export class SocialListeningToolIndustryComponent implements OnInit {
   themes_data:any = [];
 
   themeExpandCollapse:boolean;
-  multipleThemeCategory:boolean = true; //true;
+  multipleThemeCategory:boolean = false; //true;
   showThemesLoader:boolean =  true;
-  themeCategoryToggleOptions: Array<String> = ["Technology", "Business", "Testimony"]; //"Feedback"
+  themeCategoryToggleOptions: Array<String> = ["Technology", "Business"]; //, "Testimony" //"Feedback"
   themeObjectiveToggleOptions: Array<String> = ["Awareness", "Consideration", "Decision"];
   selectedValueThemeCategory:any;
   selectedValueThemeObjective : String[];
@@ -65,9 +65,10 @@ export class SocialListeningToolIndustryComponent implements OnInit {
   customer_themeObjectiveToggleOptions: Array<String> = ["Positive", "Neutral", "Negative"];
   customer_selectedValueThemeCategory:any;
   customer_selectedValueThemeObjective : String[];
-  customer_multipleThemeCategory:boolean = true; //true;
+  customer_multipleThemeCategory:boolean = false; //true;
   svgWidth = 650; // svgWidth = 500;
   svgHeight = 300; // svgHeight = 300;
+  changeTabFlag:boolean = false;
   constructor(
     public industryWallService: IndustryWallService,
     public common : CommonServiceService, 
@@ -150,7 +151,7 @@ export class SocialListeningToolIndustryComponent implements OnInit {
                     }
                   } else {
                     if(this.active_sub_widget_name == 'Competitor'){
-                      this.multipleThemeCategory = true;
+                      this.multipleThemeCategory = false; //true;
                       setTimeout(() => {
                         this.selectedValueThemeCategory = msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.themes;
                         this.selectedValueThemeObjective = msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.objectives;
@@ -158,7 +159,7 @@ export class SocialListeningToolIndustryComponent implements OnInit {
                       }, 400);
 
                     }else if(this.active_sub_widget_name == 'Complaints'){
-                      this.customer_multipleThemeCategory = true;
+                      this.customer_multipleThemeCategory = false; //true;
                       setTimeout(() => {
                         this.customer_selectedValueThemeCategory = msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.themes;
                         this.customer_selectedValueThemeObjective = msg.widgets_data[0].widget_data.themes_data.themes_sub_filter.objectives;
@@ -226,6 +227,7 @@ export class SocialListeningToolIndustryComponent implements OnInit {
     
     this.industryWallService.requestForAsmiIndustryWallFromUItoDev(sendData);
     this.showThemesLoader = true;
+    this.showTwitterLoader = true;
   }
   onChangedWidgetFilterValue(event, slt_wideget_filter_v, f_i, w_name){
     // console.log('fffffffffffffffff'+f_i,event);
@@ -287,7 +289,9 @@ export class SocialListeningToolIndustryComponent implements OnInit {
       a.remove()
     });
   }
+  
   onChangeWidgetTab(ind, w_name){
+    this.changeTabFlag = true;
     this.selectedWidgetTabIndex = ind;
     this.sub_widget_name = w_name;
     this.selectedWidgetFilters = [];
@@ -295,6 +299,8 @@ export class SocialListeningToolIndustryComponent implements OnInit {
     this.showLoader = true;
     this.tweets_call = false;
     this.clearTweetsFilters();
+    this.themesSubFilter = {};
+    this.themeExpandCollapse = false; this.themes_expand = false; 
     this.setInitialCall();
   }
   toggleExpanCollpaseTA(){
@@ -304,13 +310,13 @@ export class SocialListeningToolIndustryComponent implements OnInit {
     setTimeout(() => {
       // CHANGE THE NAME OF THE BUTTON.
       this.themeExpandCollapse = !this.themeExpandCollapse;
-      if(this.themeExpandCollapse)  { // expand true
-        this.multipleThemeCategory = false;
-      } else {
-        this.multipleThemeCategory = true;
-      }
+      // if(this.themeExpandCollapse)  { // expand true
+      //   this.multipleThemeCategory = false;
+      // } else {
+      //   this.multipleThemeCategory = true;
+      // }
       this.themes_expand = this.themeExpandCollapse;
-      this.themesSubFilter = {};
+      // this.themesSubFilter = {};
       this.setExpand = true;
       // this.getThemesData();    
       this.setFilterWithThemes(w_name);    
@@ -422,7 +428,11 @@ export class SocialListeningToolIndustryComponent implements OnInit {
     this.showTweetsClearFilter = false;
     this.showLoader = true;
     this.resetOffset();
-    this.setInitialCall();
+    if(this.changeTabFlag){
+      this.changeTabFlag = false;
+    }else{
+      this.setInitialCall();
+    }
   }
   createWordCloudTheme(themeWords, idName){    
     var themeWordCloud = document.getElementById(idName);

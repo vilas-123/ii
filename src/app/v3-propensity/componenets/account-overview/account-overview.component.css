@@ -212,4 +212,6 @@
     .search-company-logo-link{
         font-size: 0.5rem; margin-bottom: 5px;
     }
+    .setOverflow{ overflow: auto; scrollbar-width: thin; }
 }
+.setOverflow{ overflow: auto; scrollbar-width: thin; }

@@ -107,12 +107,12 @@
                                                       <div class="themeGraphChart">
                                                         <div id="theme-word-cloud1_{{w_name}}"></div>
                                                       </div>
-                                                      <!-- <div class="legendsDiv" *ngIf="(lobItemTheme1 | json) != '{}'">
+                                                      <div class="legendsDiv" *ngIf="(lobItemTheme1 | json) != '{}'">
                                                         <label for="lob">LOB</label>
                                                         <ul>
                                                           <li *ngFor="let itemLob of lobItemTheme1 | keyvalue: returnZero;">{{ itemLob.key }} - {{ itemLob.value }}</li>
                                                         </ul>
-                                                      </div> -->
+                                                      </div>
                                                     </div>
                                                     <div class="clear"></div>
                                                     <!-- Theme content 2 -->   
@@ -121,12 +121,12 @@
                                                       <div class="themeGraphChart common-chart-div">
                                                         <div id="theme-word-cloud2_{{w_name}}"></div>
                                                       </div>
-                                                      <!-- <div class="legendsDiv" *ngIf="(lobItemTheme2 | json) != '{}'">
+                                                      <div class="legendsDiv" *ngIf="(lobItemTheme2 | json) != '{}'">
                                                         <label for="lob">LOB</label>
                                                         <ul>
                                                           <li *ngFor="let itemLob of lobItemTheme2 | keyvalue: returnZero;">{{ itemLob.key }} - {{ itemLob.value }}</li>
                                                         </ul>
-                                                      </div> -->
+                                                      </div>
                                                     </div>
                                                     <div class="clear"></div>
                                                     <!-- Theme content 3 -->
@@ -135,12 +135,12 @@
                                                       <div class="themeGraphChart common-chart-div">
                                                         <div id="theme-word-cloud3_{{w_name}}"></div>
                                                       </div>
-                                                      <!-- <div class="legendsDiv" *ngIf="(lobItemTheme3 | json) != '{}'">
+                                                      <div class="legendsDiv" *ngIf="(lobItemTheme3 | json) != '{}'">
                                                         <label for="lob">LOB</label>
                                                         <ul>
                                                           <li *ngFor="let itemLob of lobItemTheme3 | keyvalue: returnZero;">{{ itemLob.key }} - {{ itemLob.value }}</li>
                                                         </ul>
-                                                      </div> -->
+                                                      </div>
                                                     </div>
                                                     <div class="clear"></div>
                                                 </div>
@@ -278,8 +278,8 @@
                                                   <!-- <div><h4>Select Theme</h4></div> -->
                                                   <mat-button-toggle-group [(value)]="customer_selectedValueThemeCategory"  #groupCategory="matButtonToggleGroup" [multiple]="customer_multipleThemeCategory">
                                                       <mat-button-toggle *ngFor="let item of customer_themeCategoryToggleOptions;" [value]="item" (change)="customer_selectionChangedThemeCategory($event, w_name)"  style="text-transform: capitalize !important;" class="theme_btn">
-                                                        <span>{{item}}</span>
-                                                        <!-- {{item}} -->
+                                                        <span *ngIf="item != 'Technology'">{{item}}</span>
+                                                        <span *ngIf="item == 'Technology'">{{item}} & Business</span>
                                                     </mat-button-toggle>
                                                   </mat-button-toggle-group>
                                                 </div>
@@ -298,7 +298,7 @@
                                                     <div class="clear"></div>
                                                     <div class="themeChartContent">
                                                         <h4 *ngIf="customer_themeObjectiveToggleOptions[0]" style="margin:10px 20px 0px 20px"  [ngStyle]="{'display': themeExpandCollapse ? 'block' : 'none'}">{{customer_themeObjectiveToggleOptions[0]}}</h4>
-                                                      <div class="themeGraphChart">
+                                                      <div class="themeGraphChartWithoutLobs">
                                                         <div id="theme-word-cloud1_{{w_name}}"></div>
                                                       </div>
                                                       <!-- <div class="legendsDiv" *ngIf="(lobItemTheme1 | json) != '{}'">
@@ -312,7 +312,7 @@
                                                     <!-- Theme content 2 -->   
                                                     <div class="themeChartContent" [ngStyle]="{'display': themeExpandCollapse ? 'block' : 'none'}">
                                                         <h4 *ngIf="customer_themeObjectiveToggleOptions[1]" style="margin:10px 20px 0px 20px">{{customer_themeObjectiveToggleOptions[1]}}</h4>       
-                                                      <div class="themeGraphChart common-chart-div">
+                                                      <div class="themeGraphChartWithoutLobs common-chart-div">
                                                         <div id="theme-word-cloud2_{{w_name}}"></div>
                                                       </div>
                                                       <!-- <div class="legendsDiv" *ngIf="(lobItemTheme2 | json) != '{}'">
@@ -326,7 +326,7 @@
                                                     <!-- Theme content 3 -->
                                                     <div class="themeChartContent" [ngStyle]="{'display': themeExpandCollapse ? 'block' : 'none'}">
                                                       <h4 *ngIf="customer_themeObjectiveToggleOptions[2]" style="margin:10px 20px 0px 20px">{{customer_themeObjectiveToggleOptions[2]}}</h4>       
-                                                      <div class="themeGraphChart common-chart-div">
+                                                      <div class="themeGraphChartWithoutLobs common-chart-div">
                                                         <div id="theme-word-cloud3_{{w_name}}"></div>
                                                       </div>
                                                       <!-- <div class="legendsDiv" *ngIf="(lobItemTheme3 | json) != '{}'">

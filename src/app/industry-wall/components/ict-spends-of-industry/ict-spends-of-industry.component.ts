@@ -190,6 +190,10 @@ export class IctSpendsOfIndustryComponent implements OnInit {
                 fontColor: '#737373', //#747272
                 padding: 10
               },
+              scaleLabel: {
+                display: true,
+                labelString: '(USD m)'
+              },
               gridLines: { 
                 display: true,
                 // borderDash: [4, 2],

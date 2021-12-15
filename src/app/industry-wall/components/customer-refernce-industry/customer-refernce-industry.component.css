@@ -327,7 +327,7 @@
     left: 50%;
     transform: translate(-50%, -50%);
     background-color: #fff;
-    width: 1200px;
+    width: 100%;/* width: 1200px; */
     height: 80%;
     /* overflow: auto; */
     overflow: hidden;

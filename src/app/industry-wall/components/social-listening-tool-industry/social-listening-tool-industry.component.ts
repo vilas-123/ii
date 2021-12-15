@@ -61,7 +61,7 @@ export class SocialListeningToolIndustryComponent implements OnInit {
   active_sub_widget_name:any = '';//"Competitor";
 
   // Customer
-  customer_themeCategoryToggleOptions: Array<String> = ["Technology", "Business", "Feedback"]; //
+  customer_themeCategoryToggleOptions: Array<String> = ["Technology", "Feedback"]; //"Business",
   customer_themeObjectiveToggleOptions: Array<String> = ["Positive", "Neutral", "Negative"];
   customer_selectedValueThemeCategory:any;
   customer_selectedValueThemeObjective : String[];

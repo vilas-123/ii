@@ -16,6 +16,7 @@
     max-height: 35rem;
     overflow: auto;
     border-collapse: collapse;
+    scrollbar-width: thin;
 }
 .clearFilters{ padding: 8px; }
 

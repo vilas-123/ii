@@ -309,6 +309,7 @@
     box-shadow: 0 0 1px rgba(0, 0, 0, 0.1);
     position: relative;
     overflow: auto;
+    width: 100%;
 }
 
 .oyster .industrywall-main .ui.grid {
@@ -2428,15 +2429,37 @@
 }
 
 .oyster .social-listening-main .tabs-ul .item {
-    background-color: #fff;
-    color: #000;
-    font-size: 17px;
+    /* background-color: #fff;
+    color: #000; */
+    font-size: 1.1rem;/* font-size: 17px; */
+    border-radius: 4px;
+    padding: 6px 20px;
+    font-weight: 500;
+    margin-right: 10px;
+    border: 1px solid #bbbbf1;
+    height: 46px;
+    width: 155px;
+    min-height: 46px;
+    text-align: center;
+    /* font-size: 14px; */
+    line-height: 18px;
+    font-weight: 400;
+    background-color: #353c82;
+    color: #bbbbf1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.4s ease-in-out;
 }
 
 .oyster .social-listening-main .tabs-ul .item.active,
 .oyster .social-listening-main .tabs-ul .item:hover {
-    background: linear-gradient( 40deg, #60c9cf 25%, #575ef4 100%);
+    /* background: linear-gradient( 40deg, #60c9cf 25%, #575ef4 100%);
+    color: #fff; */
     color: #fff;
+    background-color: #8f2aac;
+    box-shadow: 2px 2px 4px 1px rgb(0 0 0 / 30%);
+    border-color: transparent;
 }
 
 .oyster .social-listening-main .select-role {

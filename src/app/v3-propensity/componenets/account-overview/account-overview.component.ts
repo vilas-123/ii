@@ -329,5 +329,13 @@ export class AccountOverviewComponent implements OnInit {
       this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, "Account Overview", this.subSectionName, wid, arr, "", word);
     }
   }
+  getValidUrl(url){
+    var pattern = /^((http|https|ftp):\/\/)/;
+
+    if(!pattern.test(url)) {
+      url = "http://" + url;
+    }
+    return url;
+  }
 
 }

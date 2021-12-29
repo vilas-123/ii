@@ -28,7 +28,14 @@
               </li>
               <li class="subfirmoSection">
                 <p class="aoCompanyFirmographicsHeading">Industry</p>
-                <p class="aoCompanyFirmographicsContent" *ngIf="accFirmographicsData.industry">{{accFirmographicsData.industry}}</p>
+                <p class="aoCompanyFirmographicsContent" *ngIf="accFirmographicsData.industry">
+                  <ng-container *ngIf="common.isEmpty(accFirmographicsData.industry_wall)">
+                    {{accFirmographicsData.industry}}
+                  </ng-container>
+                  <ng-container *ngIf="!common.isEmpty(accFirmographicsData.industry_wall) && accFirmographicsData.industry_wall != ''">
+                    <a [href]="accFirmographicsData.industry_wall">{{accFirmographicsData.industry}}</a> 
+                  </ng-container>
+                </p>
                 <p class="aoCompanyFirmographicsContent" *ngIf="!accFirmographicsData.industry">-</p>
               </li>
               <li class="subfirmoSection">
@@ -48,7 +55,7 @@
               </li>
               <li class="subfirmoSection">
                 <p class="aoCompanyFirmographicsHeading">Domain</p>
-                <p class="aoCompanyFirmographicsContent" *ngIf="accFirmographicsData.domain"><a href="{{accFirmographicsData.domain}}" target="_blank">{{accFirmographicsData.domain}}</a></p>
+                <p class="aoCompanyFirmographicsContent" *ngIf="accFirmographicsData.domain"><a [href]="getValidUrl(accFirmographicsData.domain)" target="_blank">{{accFirmographicsData.domain}}</a></p>
                 <p class="aoCompanyFirmographicsContent" *ngIf="!accFirmographicsData.domain">-</p>
               </li>
             </ul>          

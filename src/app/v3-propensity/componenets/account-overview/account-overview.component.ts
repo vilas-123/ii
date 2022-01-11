@@ -53,6 +53,7 @@ export class AccountOverviewComponent implements OnInit {
   currentUrlStr:string='';
   financialData:any = [];
   mobileView: boolean = false;
+  account_name:any;
   constructor(public common: CommonServiceService, private route: ActivatedRoute,  private router: Router, private v3propensityService : V3PropensityService, private localStorageService:LocalStorageService, 
   public breakpointObserver: BreakpointObserver) { }
 
@@ -143,6 +144,7 @@ export class AccountOverviewComponent implements OnInit {
           if(acoData.hasOwnProperty('account_name') && acoData.hasOwnProperty('account_logo')){
             var v3companyLogo = acoData.account_logo+'#@@@#'+acoData.account_name;
             this.v3propensityService.v3SendData(v3companyLogo);
+            this.account_name = acoData.account_name;
           }
           this.showLoader = false;
           this.showAccountDescriptionLoader = false;
@@ -336,6 +338,17 @@ export class AccountOverviewComponent implements OnInit {
       url = "http://" + url;
     }
     return url;
+  }
+  openMailTo(insightdata){
+    var link ="mailto:"+((insightdata.user_email) ? insightdata.user_email : '')+"?subject=Sources requested : "+this.account_name +"&body="+ 'Account Overview' + ' -- '+ 'Global Presence Insights' +'%0D%0A%0D%0A'+ insightdata.insight;
+    this.sendTrackData("", "Global Presence Insights", link );
+    const windowRef = window.open(link, '_blank');
+    windowRef.focus();
+    setTimeout(function(){
+      if(!windowRef.document.hasFocus()) {
+          windowRef.close();
+      }
+    }, 500);
   }
 
 }

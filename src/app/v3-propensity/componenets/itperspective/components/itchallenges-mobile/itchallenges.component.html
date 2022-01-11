@@ -30,7 +30,19 @@
               <span class ="head"> {{ widget.sub_mod_name | titlecase }} </span>
               <ul>
                 <ng-container *ngFor="let insightdata of widget.insights ">
-                <li><div [innerHTML]="insightdata.display_insight"></div></li>
+                <li>
+                  <div [innerHTML]="insightdata.display_insight"></div>
+                  <ng-container *ngIf="insightdata.web_url;">
+                    <a [href]="insightdata.web_url" target="_blank" class="pointer" style="text-decoration: underline; " (click)="sendTrackData([] ,insightdata.web_url)">
+                      Source
+                    </a>
+                  </ng-container>
+                  <ng-container *ngIf="!insightdata.web_url">
+                    <a (click)="openMailTo(insightdata)" target="_blank" class="pointer"  style="text-decoration: underline; ">
+                      Ask an analyst for source
+                    </a>
+                  </ng-container>
+                </li>
                 </ng-container>
               </ul>
             </div>

@@ -43,25 +43,27 @@
     color: #fff;
 }
 .statergy_desc{
-    padding-left: 8.6%;
+    padding-left: 7.6%;
     font-family: regular-font !important;
 }
 .strategy_tabs{
-    padding: 30px 10px 30px 0px;
+    /* padding: 30px 10px 30px 0px; */
+    padding: 25px 0px 15px 0px;
 }
 .strategy_tabs span{
-    padding: 10px;
+    padding: 8px 15px;
     margin-right: 20px;
     border-radius: 31px;
-    border: 0.5px solid #23ecec;
-    color: #707070;
-    font-size: 1rem;
+    border: 0.5px solid #0966a8; /*border: 0.5px solid #23ecec;*/
+    color: #434242; /* color: #707070; */
+    font-size: 0.987rem;
     line-height: 16px;
     background-color: #8becdd1c;
     cursor: pointer;
 }
 .strategy_tabs span.active{
-    background-color: #44d07cb8;
+    /* background-color: #44d07cb8; */
+    background-color: #0966a8;
     color: #fff;
     border: none;
 }

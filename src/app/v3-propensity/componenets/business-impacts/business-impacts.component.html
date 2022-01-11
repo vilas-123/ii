@@ -35,17 +35,16 @@
                     </p> -->
                     <p [innerHTML]="insightdata.display_insight"></p> <!--Added on 4-2-2021-->
                     <span *ngFor="let subcategory of insightdata.sub_categories " > #{{ subcategory }} </span>     
-                    <p *ngIf="insightdata.web_url">
-                        <a [href]="insightdata.web_url" target="_blank" class="ui tag label pointer">
-                          Source
-                        </a>
-                    </p>
-                    <p *ngIf="!insightdata.web_url">
-                        <a href="mailto:{{insightdata.user_email}}?subject=Add insight source&body={{insightdata.insight}}" 
-                        target="_blank" class="ui link">
-                          Add Source
-                        </a>
-                    </p>
+                    <ng-container *ngIf="insightdata.web_url;">
+                      | <a [href]="insightdata.web_url" target="_blank" class="pointer" style="text-decoration: underline; " (click)="sendTrackData('', [] ,insightdata.web_url)">
+                        Source
+                      </a>
+                    </ng-container>
+                    <ng-container *ngIf="!insightdata.web_url">
+                      | <a (click)="openMailTo(insightdata)" target="_blank" class="pointer"  style="text-decoration: underline; ">
+                        Ask an analyst for source
+                      </a>
+                    </ng-container>
                   </li>
                 </ng-container>             
                 </ul>

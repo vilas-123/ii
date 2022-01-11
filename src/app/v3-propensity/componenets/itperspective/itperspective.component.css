@@ -13,6 +13,7 @@
     width: 100%;
     height: 300px;
 }
+::ng-deep .it_perspective_tab .mat-tab-label .mat-tab-label-content{ font-family: regular-font !important;font-size: 0.945rem; }
 @media only screen and (max-width: 767px) {
     .ui.stackable.grid>.column.grid>.column, .ui.stackable.grid>.wide.column {
 		padding: 0rem 5px!important;

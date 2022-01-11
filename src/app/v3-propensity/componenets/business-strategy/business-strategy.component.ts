@@ -17,7 +17,7 @@ export class BusinessStrategyComponent implements OnInit {
   sectionName: any; //prerana 30-10-2020
   subSectionName: any; //prerana 30-10-2020
   widgetName: any; //prerana 30-10-2020
-
+  account_name:any;
   strategyCategoryIcon: any = {
     "Customer Perspective": "assets/images/v3/strategy-customerperspective.svg",     
     "Organizational Perspective":"assets/images/v3/strategy-organisationperspective.svg",
@@ -33,11 +33,11 @@ export class BusinessStrategyComponent implements OnInit {
   constructor(private common: CommonServiceService, private v3propensityService : V3PropensityService ) {}
 
   //prerana 30-10-2020
-  sendTrackData(widget = "", filters=[]){
+  sendTrackData(widget = "", filters=[], onClick=''){
     if(widget)
       this.widgetName = widget;
     let localData = this.common.getLocalData(0);
-    this.v3propensityService.sendUserActivity(this.common.accountId, localData['email'], localData['username'], this.sectionName, this.subSectionName, this.widgetName, filters);
+    this.v3propensityService.sendUserActivity(this.common.accountId, localData['email'], localData['username'], this.sectionName, this.subSectionName, this.widgetName, filters, '', onClick);
   }
 
   toggleWidgetPanel(widgetdata){
@@ -110,9 +110,12 @@ export class BusinessStrategyComponent implements OnInit {
       if (!this.common.isEmpty(this.businessStrategyData)) {
 
         //prerana 30-10-2020
+        if(this.businessStrategyData.hasOwnProperty('account_name')){
+          this.account_name = this.businessStrategyData.account_name;
+        }
         this.sectionName = (this.businessStrategyData['section_name']) ? this.businessStrategyData['section_name'] : "";
         this.subSectionName = (this.businessStrategyData['section_data']['sub_section_name']) ? this.businessStrategyData['section_data']['sub_section_name'] : "";
-        this.widgetName = (this.businessStrategyData['section_data']['sub_section_data']['widgets_name'][0]) ? this.businessStrategyData['section_data']['sub_section_data']['widgets_name'][0] : "";
+        this.widgetName = (this.businessStrategyData['section_data']['sub_section_data']['widgets_name'][0]) ? this.businessStrategyData['section_data']['sub_section_data']['widgets_name'][0]['widget_name'] : "";
 
         if(!this.common.isEmpty(this.businessStrategyData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'])) {          
           this.intialsubSectionWidgetData = this.businessStrategyData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
@@ -151,5 +154,16 @@ export class BusinessStrategyComponent implements OnInit {
         
       }
     }
+  }
+  openMailTo(insightdata){
+    var link ="mailto:"+((insightdata.user_email) ? insightdata.user_email : '')+"?subject=Sources requested : "+this.account_name +"&body="+this.sectionName + ' -- '+ this.subSectionName +'%0D%0A%0D%0A'+ insightdata.insight;
+    this.sendTrackData('', [] , link );
+    const windowRef = window.open(link, '_blank');
+    windowRef.focus();
+    setTimeout(function(){
+      if(!windowRef.document.hasFocus()) {
+          windowRef.close();
+      }
+    }, 500);
   }
 }

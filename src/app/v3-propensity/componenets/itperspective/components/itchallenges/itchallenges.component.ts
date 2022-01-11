@@ -30,12 +30,16 @@ export class ITChallengesComponent implements OnInit {
     "System Works In Silos" : "assets/images/v3/itchallenges-systemworkssilios.svg",
     "Vendor Capability Issues" : "assets/images/v3/itchallenges-vendorcapabilityissue.svg"
     };
+  sectionName: any; //prerana 30-10-2020
+  subSectionName: any; //prerana 30-10-2020
+  widgetName: any; //prerana 30-10-2020
+  account_name:any;
   constructor(private common: CommonServiceService, private v3propensityService : V3PropensityService ) {}
 
-  sendTrackData(filters){
+  sendTrackData(filters,onClick=""){
     let localData = this.common.getLocalData(0);
     //added call for user activity Prerana 30-10-2020
-    this.v3propensityService.sendUserActivity(this.common.accountId, localData['email'], localData['username'], "IT Perspective", "IT Challenged", "", filters);
+    this.v3propensityService.sendUserActivity(this.common.accountId, localData['email'], localData['username'], "IT Perspective", "IT Challenged", "", filters,'',onClick);
   }
 
 
@@ -67,6 +71,15 @@ export class ITChallengesComponent implements OnInit {
     const previousValue = changes['itChallengesData']['previousValue'];
     if ( currentValue !== undefined && previousValue == undefined){
       if (!this.common.isEmpty(this.itChallengesData)){
+
+        //prerana 30-10-2020
+        if(this.itChallengesData.hasOwnProperty('account_name')){
+          this.account_name = this.itChallengesData.account_name;
+        }
+        this.sectionName = (this.itChallengesData['section_name']) ? this.itChallengesData['section_name'] : "";
+        this.subSectionName = (this.itChallengesData['section_data']['sub_section_name']) ? this.itChallengesData['section_data']['sub_section_name'] : "";
+        this.widgetName = (this.itChallengesData['section_data']['sub_section_data']['widgets_name'][0]) ? this.itChallengesData['section_data']['sub_section_data']['widgets_name'][0]['widget_name'] : "";
+
         this.initialsubSectionWidgetData = this.itChallengesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['data'];
         this.showITChallengeData = true;
         this.subSectionWidgetData = [];
@@ -109,5 +122,15 @@ export class ITChallengesComponent implements OnInit {
     }
 
   }
-
+  openMailTo(insightdata){
+    var link ="mailto:"+((insightdata.user_email) ? insightdata.user_email : '') +"?subject=Sources requested : "+this.account_name +"&body="+this.sectionName + ' -- '+ this.subSectionName +'%0D%0A%0D%0A'+ insightdata.insight;
+    this.sendTrackData([] , link );
+    const windowRef = window.open(link, '_blank');
+    windowRef.focus();
+    setTimeout(function(){
+      if(!windowRef.document.hasFocus()) {
+          windowRef.close();
+      }
+    }, 500);
+  }
 }

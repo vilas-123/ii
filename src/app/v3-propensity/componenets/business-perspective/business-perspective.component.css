@@ -2,6 +2,7 @@
     background-color: #fff;
     padding: 20px;
 }
+::ng-deep .business_pespective_tab_group .mat-tab-label .mat-tab-label-content{ font-family: regular-font !important;font-size: 0.945rem; }
 .ui.segment {	
 	transform: none;
 	opacity: 1;

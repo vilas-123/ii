@@ -7,7 +7,7 @@
   </div>
 </div>
 <div *ngIf = "!dataNotFound; else noDataFound">
-  <mat-tab-group [@.disabled]="true" [dynamicHeight]='true' (selectedTabChange)="selectedSubTab($event)" (animationDone)="onAnimationDone();" *ngIf="!showLoader">
+  <mat-tab-group [@.disabled]="true" [dynamicHeight]='true' (selectedTabChange)="selectedSubTab($event)" (animationDone)="onAnimationDone();" *ngIf="!showLoader" class="account_engagement_tab">
     <mat-tab label="{{ subsection }}" *ngFor = "let subsection of subSectionList" >
       <div *ngIf="subsection == 'Marketing Engagement'">
         <div class="ui segment">

@@ -33,6 +33,16 @@
               <li>
                 <p class="desc">
                   <span [innerHTML]="data.display_insight"></span>
+                  <ng-container *ngIf="data.web_url;">
+                    | <a [href]="data.web_url" target="_blank" class="pointer" style="text-decoration: underline; " (click)="sendTrackData_link(data.web_url)">
+                      Source
+                    </a>
+                  </ng-container>
+                  <ng-container *ngIf="!data.web_url">
+                    | <a (click)="openMailTo(data)" target="_blank" class="pointer"  style="text-decoration: underline; ">
+                      Ask an analyst for source
+                    </a>
+                  </ng-container>
                 </p><!--{{data.insight}}-->
               </li>
             </ng-container>

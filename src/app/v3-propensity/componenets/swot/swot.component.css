@@ -28,6 +28,7 @@
 .swot_desc{
 	height: 330px;
 	overflow-y: auto;
+	scrollbar-width: thin;
 }
 .swot_desc ul{
 	color: #000000;

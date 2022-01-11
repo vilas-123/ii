@@ -11,7 +11,7 @@
               <h3 *ngIf="!accAccountDescriptionData.company_name">Account Name</h3>
               <div class="acCompanyInfoTxt  w-100" *ngIf="accAccountDescriptionData.company_description">
                 <span *ngIf="accAccountDescriptionData.company_description.length <= 400">{{accAccountDescriptionData.company_description}}</span>
-                <app-v3-read-more *ngIf="accAccountDescriptionData.company_description.length > 400" [text]="accAccountDescriptionData.company_description" [maxLength]="400" (click)="sendTrackData('', 'Overview')"></app-v3-read-more>
+                <app-v3-read-more *ngIf="accAccountDescriptionData.company_description.length > 400" [text]="accAccountDescriptionData.company_description" [maxLength]="400" (click)="sendTrackData('', 'Overview', accAccountDescriptionData.company_description)"></app-v3-read-more>
                 <!-- {{accAccountDescriptionData.company_description}} -->
               </div>
             </div>
@@ -33,7 +33,7 @@
                     {{accFirmographicsData.industry}}
                   </ng-container>
                   <ng-container *ngIf="!common.isEmpty(accFirmographicsData.industry_wall) && accFirmographicsData.industry_wall != ''">
-                    <a [href]="accFirmographicsData.industry_wall">{{accFirmographicsData.industry}}</a> 
+                    <a [href]="accFirmographicsData.industry_wall" (click)="sendTrackData('', 'Financial Data', accFirmographicsData.industry)">{{accFirmographicsData.industry}}</a> 
                   </ng-container>
                 </p>
                 <p class="aoCompanyFirmographicsContent" *ngIf="!accFirmographicsData.industry">-</p>
@@ -55,7 +55,8 @@
               </li>
               <li class="subfirmoSection">
                 <p class="aoCompanyFirmographicsHeading">Domain</p>
-                <p class="aoCompanyFirmographicsContent" *ngIf="accFirmographicsData.domain"><a [href]="getValidUrl(accFirmographicsData.domain)" target="_blank">{{accFirmographicsData.domain}}</a></p>
+                <p class="aoCompanyFirmographicsContent" *ngIf="accFirmographicsData.domain">
+                  <a [href]="getValidUrl(accFirmographicsData.domain)" target="_blank"  (click)="sendTrackData('', 'Financial Data', accFirmographicsData.domain)">{{accFirmographicsData.domain}}</a></p>
                 <p class="aoCompanyFirmographicsContent" *ngIf="!accFirmographicsData.domain">-</p>
               </li>
             </ul>          
@@ -139,7 +140,17 @@
               <div class="acEmployeeInsightsContent">
                 <ul *ngIf="!common.isEmpty(accGeoInsightsData); else emptyEmpInsightData">
                   <li *ngFor="let empInsightVal of accGeoInsightsData" [ngClass]="{'hotInsight': empInsightVal.hot_insight}">
-                    {{ empInsightVal.insight }}
+                    <span [innerHTML]="empInsightVal.display_insight"></span><!-- {{empInsightVal.insight}}-->
+                    <ng-container *ngIf="empInsightVal.web_url;">
+                      | <a [href]="empInsightVal.web_url" target="_blank" class="pointer" style="text-decoration: underline; " (click)="sendTrackData('' ,'Global Presence Insights',empInsightVal.web_url)">
+                        Source
+                      </a>
+                    </ng-container>
+                    <ng-container *ngIf="!empInsightVal.web_url">
+                      | <a (click)="openMailTo(empInsightVal)" target="_blank" class="pointer"  style="text-decoration: underline; ">
+                        Ask an analyst for source
+                      </a>
+                    </ng-container>
                   </li>
                 </ul>
                 <ng-template #emptyEmpInsightData>

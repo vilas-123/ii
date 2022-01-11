@@ -43,6 +43,10 @@ export class ITInitiativesComponent implements OnInit, OnChanges {
   };
 
   @ViewChild('childComponent') childComponentIntiative: ElementRef;
+
+  sectionName: any; //prerana 30-10-2020
+  subSectionName: any; //prerana 30-10-2020
+  account_name:any;
   constructor(private common: CommonServiceService, private v3propensityService : V3PropensityService ) {}
 
  
@@ -65,6 +69,14 @@ export class ITInitiativesComponent implements OnInit, OnChanges {
     
       if (!this.common.isEmpty(this.itInitiativesData)) {
         this.showInitiativeData = true;
+        //prerana 30-10-2020
+        if(this.itInitiativesData.hasOwnProperty('account_name')){
+          this.account_name = this.itInitiativesData.account_name;
+        }
+        this.sectionName = (this.itInitiativesData['section_name']) ? this.itInitiativesData['section_name'] : "";
+        this.subSectionName = (this.itInitiativesData['section_data']['sub_section_name']) ? this.itInitiativesData['section_data']['sub_section_name'] : "";
+        
+
         if(!this.common.isEmpty(this.itInitiativesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['data'])) {
           this.subSectionWidgetData = this.itInitiativesData['section_data']['sub_section_data']['widgets_data'][0]['widget_data']['data'];
 
@@ -221,6 +233,23 @@ createWordCloud(words){
       }
   }
 
+  openMailTo(insightdata){
+    var link ="mailto:"+((insightdata.user_email) ? insightdata.user_email : '') +"?subject=Sources requested : "+this.account_name +"&body="+ this.sectionName + ' -- '+ this.subSectionName +'%0D%0A%0D%0A'+ insightdata.insight;
+    this.sendTrackData_link(link);
+    const windowRef = window.open(link, '_blank');
+    windowRef.focus();
+    setTimeout(function(){
+      if(!windowRef.document.hasFocus()) {
+          windowRef.close();
+      }
+    }, 500);
+  }
+  sendTrackData_link(newword){
+    var temp = this.word;
+    this.word = newword;
+    this.sendTrackData();
+    this.word = temp;
+  }
 }
 
 function handleMouseOver(d){

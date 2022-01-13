@@ -155,7 +155,7 @@
                                                     
                                                 </h4>
                                                 <div *ngIf="imgV.frequency__events_df || imgV.edition__events_df" style="margin-top: 5px;">                                                    
-                                                      <span class="industry-event-hash" *ngIf="imgV.frequency__events_df">#{{ imgV.frequency__events_df }}</span>
+                                                      <span class="industry-event-hash" *ngIf="imgV.frequency__events_df && imgV.frequency__events_df != '-' && imgV.frequency__events_df != '_'">#{{ imgV.frequency__events_df }}</span>
                                                       <span class="industry-event-hash" *ngIf="imgV.edition__events_df && imgV.edition__events_df != '-' && imgV.edition__events_df != '_'">#{{ imgV.edition__events_df }}</span>
                                                 </div>
                                                 <p *ngIf="imgV.event_description__events_df">

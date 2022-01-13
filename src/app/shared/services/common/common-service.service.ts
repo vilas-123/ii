@@ -52,6 +52,8 @@ export class CommonServiceService {
   marketingEmailIds:any = [];
   accountId: any;
   DownloadReportAndUploadDataEmailIds:any = [];
+  // public IndustryWallDefaultValueListener = new BehaviorSubject('');
+  public IndustryWallDefaultValue:any = null;
   constructor() {
     this.opportunityPageDataStatus = [];
     this.opportunityId = "";
@@ -279,4 +281,7 @@ getNextIntroValue(){ console.log("next2",this.setNextIntro)
     this.DownloadReportAndUploadDataEmailIds = JSON.parse(JSON.stringify(data));
     this.setLocalData(this.DownloadReportAndUploadDataEmailIds, 2);
   }
+  // changeIndustryWallDefaultValue(industryValue: string){
+  //   this.IndustryWallDefaultValueListener.next(industryValue);
+  // }
 }

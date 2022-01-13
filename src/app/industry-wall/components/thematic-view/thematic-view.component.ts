@@ -44,7 +44,7 @@ export class ThematicViewComponent implements OnInit {
   ngOnChanges(changes: SimpleChange){
     if (changes.hasOwnProperty('topFilterValueChange')){
       const currentValue_topFilterValueChange = changes['topFilterValueChange']['currentValue'];
-      if(currentValue_topFilterValueChange){
+      if(currentValue_topFilterValueChange && !changes['topFilterValueChange']['firstChange']){
         // this.showTableLoader = true;
         this.changeTopFilterVal = true;
         this.setInitialCall();  
@@ -64,9 +64,7 @@ export class ThematicViewComponent implements OnInit {
     };
     
     this.industryWallService.requestForAsmiIndustryWallFromUItoDev(sendData);
-    if(this.getTVSubscription){
-      this.getTVSubscription.unsubscribe();
-    }
+    if(this.getTVSubscription){ this.getTVSubscription.unsubscribe(); }
     this.getTVSubscription = this.industryWallService.responseForAsmiIndustryWallFromDevtoUI().subscribe(
       (msg: any)  => {
         console.log("thematic response==>", msg);

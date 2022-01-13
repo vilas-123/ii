@@ -173,7 +173,7 @@ export class HomeComponent implements OnInit {
     if(!this.common.isEmpty(userData)){
       this.userEmailId = userData.email;
     }
-    console.log("inside home component ::: "+this.localStorageService.get('account_id'),this.accountId);
+    // console.log("inside home component ::: "+this.localStorageService.get('account_id'),this.accountId);
 
     if(this.localStorageService.get('tab_home') && this.localStorageService.get('account_id') == this.accountId){
       var homeResData = this.localStorageService.get('tab_home');
@@ -190,10 +190,10 @@ export class HomeComponent implements OnInit {
 
               //console.log("sub - section_data................. ",homeResData.section_data.sub_section_data);
               if(!this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_data) && !this.common.isEmpty(homeResData.section_data.sub_section_data.widgets_name)){
-                console.log("widgets_data - ................. ",homeResData.section_data.sub_section_data.widgets_data);
+                // console.log("widgets_data - ................. ",homeResData.section_data.sub_section_data.widgets_data);
                 var widgetsNameArr = homeResData.section_data.sub_section_data.widgets_name;
                 widgetsNameArr.forEach((wele,indx) => {
-                  console.log('index==>'+indx, wele);
+                  // console.log('index==>'+indx, wele);
                   if(wele == 'Opportunities Areas'){
                     this.widgetName = 'Opportunities Areas'; //prerana 30-10-2020
 

@@ -93,7 +93,7 @@ export class AccountInsightsIndustryComponent implements OnInit {
   ngOnChanges(changes: SimpleChange){
     if (changes.hasOwnProperty('topFilterValueChange')){
       const currentValue_topFilterValueChange = changes['topFilterValueChange']['currentValue'];
-      if(currentValue_topFilterValueChange){
+      if(currentValue_topFilterValueChange && !changes['topFilterValueChange']['firstChange']){
         // this.showTableLoader = true;
         this.changeTopFilterVal = true;
         this.setInitialCall();  

@@ -133,7 +133,18 @@ export class IndustryWallLandingComponent implements OnInit {
   ngOnInit() {
     this.filtericon = 'assets/images/filter-icon.svg';
     this.setAccordianData();
-    this.setInitialCall();  
+    if(this.common.IndustryWallDefaultValue){
+      this.topSelectedFilters[0] = this.common.IndustryWallDefaultValue;
+      // this.topFilterValueChange = this.topSelectedFilters[0];
+      this.industryWallService.iw_top_selected_filter[0] = this.topSelectedFilters[0];
+      this.common.IndustryWallDefaultValue = null;
+      this.setIndustryTopFilterValue();
+      this.setInitialCall();
+    }else{
+      this.setInitialCall();
+    }
+    
+    // this.setInitialCall();  
     if(this.industryWallHomePageSubscription){ this.industryWallHomePageSubscription.unsubscribe(); }
     this.industryWallHomePageSubscription = this.industryWallService.responseForAsmiIndustryWallFromDevtoUI().subscribe(
       (msg: any)  => {
@@ -554,10 +565,8 @@ export class IndustryWallLandingComponent implements OnInit {
     // });
   }
   ngOnDestroy(): void {
-    if(this.industryWallHomePageSubscription){
-      this.industryWallHomePageSubscription.unsubscribe();
-    }
-    this.resetFilters();  
+    if(this.industryWallHomePageSubscription){ this.industryWallHomePageSubscription.unsubscribe(); }
+    this.resetFilters();      
   }
   resetFilters(){
     this.industryWallService.iw_top_filter = [];

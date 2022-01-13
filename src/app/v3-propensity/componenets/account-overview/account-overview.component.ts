@@ -168,7 +168,7 @@ export class AccountOverviewComponent implements OnInit {
       this.accOverviewSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
         (msg: any)  => {
           var acoData = msg;
-          console.log("Account Overview data................. ",msg);
+          // console.log("Account Overview data................. ",msg);
           if(!this.common.isEmpty(acoData)){
             if(acoData.section_name == "Account Overview"){
               this.localStorageService.set('tab_account_overview', acoData);
@@ -178,10 +178,10 @@ export class AccountOverviewComponent implements OnInit {
                 if(acoData.section_data.sub_section_name == "Account Overview" && this.isInArray("Account Overview",acoData.section_data.sub_sections_present) && !this.common.isEmpty(acoData.section_data.sub_section_data)){
                   //console.log("sub - section_data................. ",acoData.section_data.sub_section_data);
                   if(!this.common.isEmpty(acoData.section_data.sub_section_data.widgets_data) && !this.common.isEmpty(acoData.section_data.sub_section_data.widgets_name)){
-                    console.log("widgets_data - ................. ",acoData.section_data.sub_section_data.widgets_data);
+                    // console.log("widgets_data - ................. ",acoData.section_data.sub_section_data.widgets_data);
                     var widgetsNameArr = acoData.section_data.sub_section_data.widgets_name;
                     widgetsNameArr.forEach((wele,indx) => {
-                      console.log('index==>'+indx, wele);
+                      // console.log('index==>'+indx, wele);
                       if(wele == 'Account Description'){
                         if(acoData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(acoData.section_data.sub_section_data.widgets_data[indx].widget_data)){
                           this.accAccountDescriptionData = acoData.section_data.sub_section_data.widgets_data[indx].widget_data; 
@@ -350,5 +350,12 @@ export class AccountOverviewComponent implements OnInit {
       }
     }, 500);
   }
-
+  redirectToIndustryWall(res_v){
+    if(res_v.mapped_industry){
+      // this.common.changeIndustryWallDefaultValue(res_v.mapped_industry);
+      this.common.IndustryWallDefaultValue = res_v.mapped_industry;
+    }
+    this.sendTrackData('', 'Financial Data', res_v.industry);
+    this.router.navigate(['/industry-wall']); //res_v.industry_wall;
+  }
 }

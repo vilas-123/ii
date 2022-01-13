@@ -33,7 +33,7 @@
                     {{accFirmographicsData.industry}}
                   </ng-container>
                   <ng-container *ngIf="!common.isEmpty(accFirmographicsData.industry_wall) && accFirmographicsData.industry_wall != ''">
-                    <a [href]="accFirmographicsData.industry_wall" (click)="sendTrackData('', 'Financial Data', accFirmographicsData.industry)">{{accFirmographicsData.industry}}</a> 
+                    <a (click)="redirectToIndustryWall(accFirmographicsData)" class="pointer">{{accFirmographicsData.industry}}</a> 
                   </ng-container>
                 </p>
                 <p class="aoCompanyFirmographicsContent" *ngIf="!accFirmographicsData.industry">-</p>

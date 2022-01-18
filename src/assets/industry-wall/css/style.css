@@ -1917,22 +1917,28 @@
 }
 
 .oyster .account-insights .tabs-ul {
-    margin-bottom: 35px;
+    /* margin-bottom: 35px; */
+    margin-bottom: 1.2rem;
 }
 
 .oyster .account-insights .tabs-ul .item {
-    width: 340px;
-    padding: 10px;
-    font-size: 18px;
+    /* width: 340px; */
+    /* padding: 10px; */
+    /* font-size: 18px; */
     color: #000;
-    margin-right: 7px;
+    /* margin-right: 7px; */
     background-color: #c5c6c6;
     display: inline-block;
-    border-radius: 5px;
+    /* border-radius: 5px; */
     text-align: center;
-    letter-spacing: 1px;
+    /* letter-spacing: 1px; */
     font-weight: 400;
     transition: all 0.4s ease-in-out;
+
+    padding: .6rem 2rem;
+    font-size: 1.1rem;
+    margin-right: 1rem;
+    border-radius: 4px;
 }
 
 .oyster .account-insights .tabs-ul .item.active,

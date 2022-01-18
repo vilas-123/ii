@@ -1,7 +1,7 @@
 <div class="account-insights">
   <div class="ui container">
     
-        <div class="ui secondary menu tabs-ul" *ngIf="widgetNameArr">
+        <div class="tabs-ul" *ngIf="widgetNameArr"> <!--ui secondary menu -->
             <ng-container *ngFor="let w_name of widgetNameArr; let ind = index">
                 <a class="item" [class.active]="selectedWidgetTabIndex == ind" (click)="onChangeWidgetTab(ind, w_name)">
                     {{ w_name | removeUnderscore }}

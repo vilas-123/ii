@@ -1082,7 +1082,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 75px;/* height: 40px */
+    height: 90px;/* height: 75px //40px */
+    flex-wrap: wrap;
 }
 
 .oyster .key-industry .key-slider-inn img {

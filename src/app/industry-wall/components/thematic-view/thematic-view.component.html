@@ -71,7 +71,7 @@
                             </td>
                             <ng-container *ngFor="let bc_row_inn_V of bc_rowV.technology_list; let inx = index">
                                 <td (click)="setRowIndex(indx, bc_row_inn_V, bc_rowV)" suiPopup [popupText]="'Click to view more'">   
-                                    <sui-progress [value]="bc_row_inn_V.total_rating" [showProgress]="false" [maximum]="100" [precision]="0" class="" suiPopup [popupText]="bc_row_inn_V.total_rating" 
+                                    <sui-progress [value]="bc_row_inn_V.total_rating" [showProgress]="false" [maximum]="100" [precision]="0" class="" suiPopup [popupText]="bc_row_inn_V.total_rating + '%'" 
                                     >
                                     </sui-progress>
                                 </td>

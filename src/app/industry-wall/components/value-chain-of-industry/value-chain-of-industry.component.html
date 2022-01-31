@@ -147,16 +147,17 @@
                                                 <owl-carousel [options]="keyPlayerCarouselOptions" [carouselClasses]="['owl-theme', 'sliding']">
                                                     <ng-container *ngFor="let ext_val of overview_val.key_players; let ext_index = index; let key_ext_even = even; let key_ext_odd = odd;">
                                                         <div class="item key-slider-inn">
-                                                            <a [href]="ext_val.asmi_link" class="link">
-                                                                <div class="thumb-image w-100 center aligned" *ngIf="ext_val.company_logo" style="box-sizing: content-box;" suiPopup [popupText]="ext_val.key_players">
+                                                            <a [href]="ext_val.asmi_link" class="link" style="display: flex; flex-direction: column;">
+                                                                <div class="thumb-image w-100 center aligned" *ngIf="ext_val.company_logo" suiPopup [popupText]="ext_val.key_players"><!--style="box-sizing: content-box;"-->
                                                                     <div class="search-company-logo"  style="margin: 0 auto;"> 
                                                                         <img [src]="ext_val.company_logo" class="w-100 d-inline-block"
                                                                       alt="{{ext_val.key_players}}" title="{{ext_val.key_players}}"/>
                                                                     </div>
                                                                 </div>
-                                                                <ng-container *ngIf="!ext_val.company_logo">
+                                                                <!-- <ng-container *ng-If="!ext_val.company_logo">
                                                                     {{ext_val.key_players}}
-                                                                </ng-container>
+                                                                </ng-container> -->
+                                                                <p style="font-weight: bold; text-align: center;height: 20px;text-overflow: ellipsis;overflow: hidden; color: #333;">{{ ext_val.key_players }}</p>
                                                             </a>
                                                         </div>
                                                     </ng-container>

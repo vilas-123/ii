@@ -38,7 +38,7 @@ export class ThematicViewComponent implements OnInit {
       'sub_widget_filter' : false,
       'filter_values':this.industryWallService.iw_top_selected_filter
     }];
-    console.log('on init thematic view');
+    // console.log('on init thematic view');
     this.setInitialCall();
   }
   ngOnChanges(changes: SimpleChange){

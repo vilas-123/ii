@@ -1,4 +1,4 @@
-::ng-deep .key-industry-slider .owl-theme .owl-nav { position: relative; }
+::ng-deep .key-industry-slider .owl-theme .owl-nav { position: relative; margin-top: 0px; }
 ::ng-deep .key-industry-slider .owl-theme .owl-nav .owl-prev {
     position: absolute;
     left: -20px;

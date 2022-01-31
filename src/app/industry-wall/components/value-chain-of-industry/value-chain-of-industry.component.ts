@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, SimpleChange } from '@angular/core';
+import { Component, Input, OnInit, SimpleChange, HostListener } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
@@ -472,7 +472,7 @@ export class ValueChainOfIndustryComponent implements OnInit {
   ) { }
 
   ngOnInit() {
-    console.log('onnnnnnnnnnnnnnnnnn');
+    // console.log('onnnnnnnnnnnnnnnnnn');
     this.tech_img_display = this.tech_img;
     this.reqWidgetFilters = [{
       'filter_name' : 'Industry',
@@ -697,16 +697,43 @@ export class ValueChainOfIndustryComponent implements OnInit {
     if(this.valueChainPageSubscription){ this.valueChainPageSubscription.unsubscribe();    }    
     this.removeLeaderLine();
   }
+  linePosition:any = [];
   setSubstage(){
+    console.log('this.substage_linking', this.substage_linking);
     if(this.substage_linking.length){
-      this.substage_linking.forEach(elev => {
-        this.leader(elev.id1, elev.id2);
+      this.substage_linking.forEach((elev,i) => {
+        // this.leader(elev.id1, elev.id2);
+        this.linePosition[i] = this.leader(elev.id1, elev.id2);
       });
     }
   }
   removeLeaderLine(){
+    if(this.linePosition){
+      this.linePosition.forEach((line)=>{
+        // console.log('line==>',line);
+        if(line._id){
+          line.remove();
+        }
+      });
+    }
+    this.linePosition = [];
+    if(document.querySelectorAll('svg.leader-line')){
+      Array.from(document.querySelectorAll('svg.leader-line')).forEach(function(a){
+        if(a){ a.remove(); }
+      });
+    }
+    // Array.from(document.querySelectorAll('svg#leader-line-defs')).forEach(function(a){
+    //   if(a){ a.remove(); }
+    // });
+  }
+  removeLeaderLineFromDOM(){
     Array.from(document.querySelectorAll('svg.leader-line')).forEach(function(a){
-      a.remove()
+      if(a){
+        a.remove();
+      }
+    });
+    Array.from(document.querySelectorAll('svg#leader-line-defs')).forEach(function(a){
+      if(a){ a.remove(); }
     });
   }
   clearInnerFilters(w_name){
@@ -798,7 +825,7 @@ export class ValueChainOfIndustryComponent implements OnInit {
     if(this.priority_img[img_name]){
       return this.priority_img[img_name];
     }else{
-      console.log(img_name);
+      // console.log(img_name);
       return false;
     }    
   }
@@ -813,7 +840,7 @@ export class ValueChainOfIndustryComponent implements OnInit {
         if(this.tech_img[img_name]){
           return this.tech_img[img_name];
         }else{
-          console.log(img_name);
+          // console.log(img_name);
           return false;
         }
       }else if(type == 'Trend'){
@@ -943,16 +970,19 @@ export class ValueChainOfIndustryComponent implements OnInit {
   leaderDraw(start, end) { return new LeaderLine(start, end); }
   leader(id, id2) {
     // console.log(id, id2);
-    let startEl = document.getElementById(id);
-    let endEl = document.getElementById(id2);
-    return new LeaderLine(
-      startEl,
-      endEl, {
-        endPlugOutline: false,
-        color: '#383838', size: 3,
-        animOptions: { duration: 3000, timing: 'linear' }
-      }
-    );
+    let startEl = window.document.getElementById(id);
+    let endEl = window.document.getElementById(id2);
+    if (startEl !== null && endEl !== null) {
+      return new LeaderLine(
+        startEl,
+        endEl, 
+        {
+          endPlugOutline: false,
+          color: '#383838', size: 3,
+          animOptions: { duration: 3000, timing: 'linear' }
+        }
+      );
+    }
   }  
   setUserTracking(click_type?:any, tracking_data?:any, event_name:any = 'click'){
     this.industryWallService.setUserTracking(this.widget_name, this.sub_widget_name, this.reqWidgetFilters, click_type, tracking_data, event_name);
@@ -963,5 +993,24 @@ export class ValueChainOfIndustryComponent implements OnInit {
     }else{
       return false;
     }
+  }
+  tm;
+  @HostListener('window:resize',['$event'])
+  onResize(event){
+    if(event){
+      this.removeLeaderLine();
+      
+      clearTimeout(this.tm); 
+      this.tm = setTimeout(() => { this.resEnded() }, 500);
+    }
+  }
+  resEnded() { console.log('ended');
+    // this.removeLeaderLine();
+    this.setSubstage(); 
+    // if(this.linePosition){
+    //   this.linePosition.forEach((line)=>{
+    //     line.position();
+    //   });
+    // } 
   }
 }

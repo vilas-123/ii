@@ -301,7 +301,7 @@ export class IndustryWallLandingComponent implements OnInit {
         'industry_main_title': 'ICT Spends Of The Industry',
         'industry_main_title_key': 'industry_ict_spends',
         'industry_route_link': 'ict-spends',
-        'industry_sub_title': ['Tata Comms Addressable'],
+        'industry_sub_title': [],//'Tata Comms Addressable'
         'industry_view_status':false,
         'industry_inner_data': []
       },

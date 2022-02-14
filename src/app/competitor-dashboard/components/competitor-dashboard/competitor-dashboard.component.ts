@@ -4,7 +4,7 @@ import { CompetitorDashboardService } from '../../services/competitor-dashboard.
 import { Subscription } from 'rxjs';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
 import { reduce } from 'rxjs/operators';
-import { Options, LabelType } from '@angular-slider/ngx-slider'; // import { Options, LabelType } from 'ng5-slider';
+import { Options, LabelType } from 'ng5-slider';
 import { ChartsModule } from 'ng2-charts';
 import * as d3 from 'd3';
 import * as d3Cloud from "d3-cloud";

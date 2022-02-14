@@ -68,7 +68,7 @@ export class SocialListeningToolIndustryComponent implements OnInit {
   customer_multipleThemeCategory:boolean = false; //true;
   svgWidth = 650; // svgWidth = 500;
   svgHeight = 300; // svgHeight = 300;
-  changeTabFlag:boolean = false;
+  changeTabFlag:boolean = false;  
   constructor(
     public industryWallService: IndustryWallService,
     public common : CommonServiceService, 
@@ -84,14 +84,14 @@ export class SocialListeningToolIndustryComponent implements OnInit {
       'sub_widget_filter' : false,
       'filter_values':this.industryWallService.iw_top_selected_filter
     }];
-    console.log('on init socail listening tool');
+    // console.log('on init socail listening tool');
     this.setInitialCall();
     this.getSLTSubscription = this.industryWallService.responseForAsmiIndustryWallFromDevtoUI().subscribe(
       (msg: any)  => {
         this.showLoader = false;
         this.showTwitterLoader = false;
         this.showThemesLoader = false;
-        console.log("social listening tool response==>", msg);
+        // console.log("social listening tool response==>", msg);
         if(!this.common.isEmpty(msg)){
           if(!this.common.isEmpty(msg.widgets_data)){
             var socail_listening_data =  (msg.widgets_data[0]) ? msg.widgets_data[0] : [];
@@ -198,7 +198,7 @@ export class SocialListeningToolIndustryComponent implements OnInit {
         this['themeGraphCaption'+cnt+'_'+this.active_sub_widget_name] = this.themes_data[i].objectives;
       }
       var idName:string = 'theme-word-cloud'+ cnt+'_'+this.active_sub_widget_name;
-      console.log('idName==>',idName);
+      // console.log('idName==>',idName);
       this.createWordCloudTheme(this.themeChartContent[i].wordcloud_data,idName);
     }
   }
@@ -264,7 +264,7 @@ export class SocialListeningToolIndustryComponent implements OnInit {
   //on scroll twitter div
   onScroll(event, w_name){
     this.sub_widget_name = w_name;
-    console.log('scroll:', !this.stopScroll);
+    // console.log('scroll:', !this.stopScroll);
       if (!this.stopScroll){
         event.preventDefault();
         if (event.target.offsetHeight + event.target.scrollTop >= event.target.scrollHeight) {
@@ -323,7 +323,7 @@ export class SocialListeningToolIndustryComponent implements OnInit {
     }, 100);
   }
   selectionChangedThemeCategory(item, w_name) {
-    console.log('item cat ====================>',item);
+    // console.log('item cat ====================>',item);
     if(!item.source.checked){
       if(this.selectedValueThemeCategory.length){
         this.themesSubFilter['themes'] = this.selectedValueThemeCategory;
@@ -337,7 +337,7 @@ export class SocialListeningToolIndustryComponent implements OnInit {
       this.themesSubFilter['themes'] = this.selectedValueThemeCategory;
       this.themesSubFilter['objectives'] = this.selectedValueThemeObjective;
     }
-    console.log('themes theme====================>',this.themesSubFilter);
+    // console.log('themes theme====================>',this.themesSubFilter);
     this.sub_widget_name = w_name;
     this.setExpand = false;
     this.setFilterWithThemes(w_name);
@@ -358,7 +358,7 @@ export class SocialListeningToolIndustryComponent implements OnInit {
       this.themesSubFilter['themes'] = this.selectedValueThemeCategory;
       this.themesSubFilter['objectives'] = this.selectedValueThemeObjective;
     }
-    console.log('themes objective====================>',this.themesSubFilter);
+    // console.log('themes objective====================>',this.themesSubFilter);
     this.sub_widget_name = w_name;
     this.setExpand = false;
     this.setFilterWithThemes(w_name);
@@ -436,16 +436,19 @@ export class SocialListeningToolIndustryComponent implements OnInit {
   }
   createWordCloudTheme(themeWords, idName){    
     var themeWordCloud = document.getElementById(idName);
-    themeWordCloud.innerHTML = ""; //console.log('themeWordCloud==>',themeWordCloud.offsetWidth);
+    themeWordCloud.innerHTML = ""; 
+    // console.log('themeWords----------==>',themeWords);
     if(themeWords.length > 0){
       themeWordCloud.style.margin  = "0px";
       themeWordCloud.style.textAlign  = "center" // "left";      
       // var ww = Object.keys(themeWords);
       // console.log(ww);
+      var fontSizeScale = d3.scaleLinear().domain([0, 1]).range([10, 80]);
+      
       var words = themeWords.map(function(d) {
         var retVal = {
           text: '#'+d.name, 
-          size: 10 + Math.random() * 30, 
+          size: d.count, //10 + Math.random() * 30, 
           color: getRandomColor() ,
         }
         var tooltipStr = '<div style="text-align:left; padding:0px 10px;"><br/><b>Count : '+d.count+'</b>';
@@ -461,6 +464,9 @@ export class SocialListeningToolIndustryComponent implements OnInit {
         retVal['tooltip'] = tooltipStr ;
         return retVal;
       });
+      var maxSize = d3.max(words, function (d) {
+        return d.size;
+      });
       var newWidth = (themeWordCloud) ? themeWordCloud.offsetWidth : this.svgWidth;
       this.svgWidth = newWidth;
       var width = this.svgWidth, height = this.svgHeight; // var width=500, height=300;
@@ -469,7 +475,10 @@ export class SocialListeningToolIndustryComponent implements OnInit {
       .padding(2)
       .rotate(0)
       .font("Impact")
-      .fontSize(function(d) { return d.size; })
+      .fontSize(function(d) { 
+        return fontSizeScale(d.size / maxSize);
+        // return d.size; 
+      })
       .on("end", (d)=>{
         this.drawTheme(d,idName);
       })
@@ -531,14 +540,14 @@ export class SocialListeningToolIndustryComponent implements OnInit {
     }else{
       this.loadMoreTweets_flag = false;
       this.showTwitterLoader = false;
-      console.log('no more tweets..........');
+      // console.log('no more tweets..........');
     }
   }
   resetOffset(){
     this.tweets_offset = 0; this.offset = 0;
   }
   customer_selectionChangedThemeCategory(item, w_name) {
-    console.log('item cat ====================>',item);
+    // console.log('item cat ====================>',item);
     if(!item.source.checked){
       if(this.customer_selectedValueThemeCategory.length){
         this.themesSubFilter['themes'] = this.customer_selectedValueThemeCategory;
@@ -552,7 +561,7 @@ export class SocialListeningToolIndustryComponent implements OnInit {
       this.themesSubFilter['themes'] = this.customer_selectedValueThemeCategory;
       this.themesSubFilter['objectives'] = this.customer_selectedValueThemeObjective;
     }
-    console.log('themes theme====================>',this.themesSubFilter);
+    // console.log('themes theme====================>',this.themesSubFilter);
     this.sub_widget_name = w_name;
     this.setExpand = false;
     this.setFilterWithThemes(w_name);
@@ -573,7 +582,7 @@ export class SocialListeningToolIndustryComponent implements OnInit {
       this.themesSubFilter['themes'] = this.customer_selectedValueThemeCategory;
       this.themesSubFilter['objectives'] = this.customer_selectedValueThemeObjective;
     }
-    console.log('themes objective====================>',this.themesSubFilter);
+    // console.log('themes objective====================>',this.themesSubFilter);
     this.sub_widget_name = w_name;
     this.setExpand = false;
     this.setFilterWithThemes(w_name);
@@ -586,10 +595,24 @@ export class SocialListeningToolIndustryComponent implements OnInit {
   }
 }
 function getRandomColor() {
-  var letters = '0123456789ABCDEF';
-  var color = '#';
-  for (var i = 0; i < 6; i++) {
-    color += letters[Math.floor(Math.random() * 16)];
+  // var letters = '0123456789ABCDEF';
+  // var color = '#';
+  // for (var i = 0; i < 6; i++) {
+  //   color += letters[Math.floor(Math.random() * 16)];
+  // }
+  // return color;
+  // return 'hsla(' + Math.floor(Math.random()*360) + ', 100%, 70%, 1)';
+  var lum = -0.25;
+  var hex = String('#' + Math.random().toString(16).slice(2, 8).toUpperCase()).replace(/[^0-9a-f]/gi, '');
+  if (hex.length < 6) {
+      hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
   }
-  return color;
+  var rgb = "#",
+      c, i;
+  for (i = 0; i < 3; i++) {
+      c = parseInt(hex.substr(i * 2, 2), 16);
+      c = Math.round(Math.min(Math.max(0, c + (c * lum)), 255)).toString(16);
+      rgb += ("00" + c).substr(c.length);
+  }
+  return rgb;
 }

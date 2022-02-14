@@ -285,7 +285,7 @@
                                                 </div>
                                                 <div class="themeBtnGroup" *ngIf="!themeExpandCollapse">
                                                   <!-- <div><label>Select Objective</label></div> -->
-                                                  <mat-button-toggle-group [(value)]="customer_selectedValueThemeObjective"  #groupObjective="matButtonToggleGroup" multiple=true>
+                                                  <mat-button-toggle-group [(value)]="customer_selectedValueThemeObjective"  #groupObjective="matButtonToggleGroup" multiple=true [disabled]="customer_selectedValueThemeCategory == 'Technology' ? true : false">
                                                       <mat-button-toggle *ngFor="let item of customer_themeObjectiveToggleOptions;" [value]="item" (change)="customer_selectionChangedThemeObjective($event, w_name)">{{item}}</mat-button-toggle>
                                                   </mat-button-toggle-group>
                                                 </div>

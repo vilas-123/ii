@@ -67,7 +67,7 @@ export class ThematicViewComponent implements OnInit {
     if(this.getTVSubscription){ this.getTVSubscription.unsubscribe(); }
     this.getTVSubscription = this.industryWallService.responseForAsmiIndustryWallFromDevtoUI().subscribe(
       (msg: any)  => {
-        console.log("thematic response==>", msg);
+        // console.log("thematic response==>", msg);
         this.showLoader = false;
         if(!this.common.isEmpty(msg)){
           if(!this.common.isEmpty(msg.widgets_data)){

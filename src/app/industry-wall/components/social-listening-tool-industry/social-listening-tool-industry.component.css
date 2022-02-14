@@ -68,7 +68,7 @@
     height: 300px;
     /* border: 1px solid rgba(0, 0, 0, 0.12); */
     float: left;
-    margin: 10px 10px 10px 5px;
+    margin: 10px 5px 10px 10px;
     box-shadow: 0 1px 2px 0 rgba(60,64,67,0.302),0 1px 3px 1px rgba(60,64,67,0.149);
     border-radius: 5px;
 }
@@ -102,3 +102,6 @@
 .tweets-content .tweets-content-wrap{
     scrollbar-width: thin;
 }
+
+.mat-button-toggle-disabled.mat-button-toggle-checked,
+.mat-button-toggle-disabled{ background-color: #bdbdbd !important; }

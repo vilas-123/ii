@@ -150,7 +150,7 @@ export class IndustryWallLandingComponent implements OnInit {
       (msg: any)  => {
         var industryWallHomePageData = msg;
         this.industryWallService.common_industry_wall_loader = false;
-        console.log("Industry wall landing page data :=====> ",msg);
+        // console.log("Industry wall landing page data :=====> ",msg);
         if(!this.common.isEmpty(industryWallHomePageData)){
           this.showLoader = false;  
           this.showLoaderEvent = false; 
@@ -250,7 +250,7 @@ export class IndustryWallLandingComponent implements OnInit {
     if(filterV.filter_name == 'Industry'){
       this.topFilterValueChange = this.topSelectedFilters[indx];
       this.industryWallService.iw_top_selected_filter[indx] = this.topSelectedFilters[indx];
-      console.log('initial call with filters');
+      // console.log('initial call with filters');
       this.setIndustryTopFilterValue();
       this.setInitialCall();
       // if((this.show_value_chain_tab == false) && (this.show_thematic_view_tab == false) && (this.show_ict_spend_tab == false) && (this.show_acc_insight_tab == false) && (this.show_social_listing_tab == false) && (this.show_customer_reference_tab == false)){
@@ -396,7 +396,7 @@ export class IndustryWallLandingComponent implements OnInit {
     }
   }
   onChangeIndustryNewsFilter(event, filterValIndex,fv){
-    console.log(filterValIndex, fv);
+    // console.log(filterValIndex, fv);
     this.selectedIndustryNewsFilterIndex = filterValIndex;
     this.selectedIndustryNewsFilterValue = fv;
     if(!this.common.isEmpty(this.top_filters)){
@@ -436,7 +436,7 @@ export class IndustryWallLandingComponent implements OnInit {
         }
       ];
     }
-    console.log('this.top_filters',this.top_filters);
+    // console.log('this.top_filters',this.top_filters);
     this.job_type = 'widget_data_request';
     this.setInitialCall();
   }
@@ -775,7 +775,7 @@ export class IndustryWallLandingComponent implements OnInit {
   applyNewsSearchFilter(){ // filterValue
     var filterValue = this.newsSearchText;
     if(filterValue.length > 0){
-      console.log('filterValue', filterValue);
+      // console.log('filterValue', filterValue);
       this.showLoader = true;
       var reqWidgetFilters = [];
       reqWidgetFilters = [{
@@ -879,7 +879,7 @@ export class IndustryWallLandingComponent implements OnInit {
       this.industryWallService.requestForAsmiIndustryWallFromUItoDev(req_data);
   }
   public checkIctDataFlag(flag: any):void {
-    console.log('ICT flag : ', flag);
+    // console.log('ICT flag : ', flag);
     if(flag){
       this.ict_data_not_available_flag = true;
       this.showCardBody = false;

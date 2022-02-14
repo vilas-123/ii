@@ -1,10 +1,10 @@
-import { Component, OnInit, Renderer2, ViewChild, ElementRef, OnDestroy, AfterViewInit, AfterContentChecked } from '@angular/core';
+import { Component, OnInit, Renderer2, ViewChild, ElementRef, OnDestroy, AfterViewInit, AfterContentChecked, HostListener } from '@angular/core';
 import { Chart } from 'chart.js';
 import { CompetitorDashboardService } from '../../services/competitor-dashboard.service';
 import { Subscription } from 'rxjs';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
 import { reduce } from 'rxjs/operators';
-import { Options, LabelType } from 'ng5-slider';
+import { Options, LabelType } from '@angular-slider/ngx-slider'; // import { Options, LabelType } from 'ng5-slider';
 import { ChartsModule } from 'ng2-charts';
 import * as d3 from 'd3';
 import * as d3Cloud from "d3-cloud";
@@ -179,7 +179,11 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
   onlyTweetsCount:any = 0;
   onlyBlogsCount: any = 0;
   mobileView: boolean = false;
-
+  svgWidth = 650; // svgWidth = 500;
+  svgHeight = 300; // svgHeight = 300;
+  themes_data:any = [];
+  wc_svgWidth = 700;
+  wc_svgHeight = 300;
   constructor(private competitorDashboardService: CompetitorDashboardService, public common : CommonServiceService, public renderer: Renderer2, public breakpointObserver: BreakpointObserver) { }
 
   ngOnInit() {
@@ -267,7 +271,7 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
     this.emptyData();
     this.getDataSubscription = this.competitorDashboardService.getDashboardData().subscribe(
       (msg: any)  => {
-        console.log("jkdsssssssssssss", msg);
+        // console.log("jkdsssssssssssss", msg);
         this.showLoader = false;
         this.showTwitterLoader = false;
         this.showBlogsLoader = false;
@@ -296,6 +300,7 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
           /* GET theme Data */
           if(!this.common.isEmpty(msg.competition_view_data.themes)){
             /* START */
+            this.themes_data = msg.competition_view_data.themes;
             var themes = msg.competition_view_data.themes;
             this.themeChartContent = JSON.parse(JSON.stringify(themes.data));
             this.showThemesLoader = false;
@@ -319,20 +324,8 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
                     this.selectedValueThemeObjective = themes.themes_sub_filter.objectives;
                   }, 200);
                 }
-                Array.from(document.querySelectorAll('div.themeTooltip')).forEach(function(a){
-                  a.remove()
-                });
-                for (let i = 0; i < themes.data.length; i++) { 
-                  let cnt = i+1;
-                  if(!this.common.isEmpty(themes.data[i].lob)){
-                    this['lobItemTheme' + cnt] = themes.data[i].lob;
-                  }else{
-                    this['lobItemTheme' + cnt] = {};
-                  }
-                  this['themeGraphCaption'+cnt] = themes.data[i].objectives;
-                  var idName:string = 'theme-word-cloud'+ cnt;
-                  this.createWordCloudTheme(this.themeChartContent[i].wordcloud_data,idName);
-                }
+                this.createTheme();
+                
               }, 100);
             }
 
@@ -491,7 +484,22 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
       }
     );
   }
-
+  createTheme(){
+    Array.from(document.querySelectorAll('div.themeTooltip')).forEach(function(a){
+      a.remove()
+    });
+    for (let i = 0; i < this.themes_data.data.length; i++) { 
+      let cnt = i+1;
+      if(!this.common.isEmpty(this.themes_data.data[i].lob)){
+        this['lobItemTheme' + cnt] = this.themes_data.data[i].lob;
+      }else{
+        this['lobItemTheme' + cnt] = {};
+      }
+      this['themeGraphCaption'+cnt] = this.themes_data.data[i].objectives;
+      var idName:string = 'theme-word-cloud'+ cnt;
+      this.createWordCloudTheme(this.themeChartContent[i].wordcloud_data,idName);
+    }
+  }
   //create filters
   createFilters(data){
     let filters = [];
@@ -585,10 +593,13 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
     //var wordcloudTooltip = document.getElementsByClassName('wordcloud-tooltip');
     competitorWordCloud.innerHTML = "";
     if(words.length > 0){
+      competitorWordCloud.style.margin  = "0px";
+      competitorWordCloud.style.textAlign  = "left";
+      var fontSizeScale = d3.scaleLinear().domain([0, 1]).range([10, 60]);
       var words = words.map(function(d) {
         var retVal = {
           text: d.text, 
-          size: 10 + Math.random() * 30, 
+          size: d.count, //10 + Math.random() * 30, 
           color: getRandomColor() ,
         }
         var tooltipStr = '<div style="text-align:left; padding:0px 10px;"><br/><b>Count : '+d.count+'</b>';
@@ -604,31 +615,50 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
         retVal['tooltip'] = tooltipStr ;
         return retVal;
       });
-      d3Cloud().size([700, 300])
+      var maxSize = d3.max(words, function (d) {
+        return d.size;
+      });
+      var newWidth = (competitorWordCloud) ? competitorWordCloud.offsetWidth : this.wc_svgWidth;
+      this.wc_svgWidth = newWidth;
+      var width = this.wc_svgWidth, height = this.wc_svgHeight;
+      // console.log('dddddddddddd ===>'+width, height);
+      d3Cloud().size([width, height])
         .words(words)
         .rotate(function() { return ~~(Math.random() * 2) * 90; })
         .font("Impact")
-        .fontSize(function(d) { return d.size; })
-        .on("end", this.draw)
+        .fontSize(function(d) { 
+          return fontSizeScale(d.size / maxSize);
+          //return d.size; 
+        })
+        .on("end", (d)=>{
+          var idName = 'competitor-word-cloud';
+          this.draw(d,idName);
+        })
         .start();
+    }else{
+      // competitorWordCloud.style.margin = '120px 10px 10px 10px';
+      // competitorWordCloud.style.textAlign = "center";
+      // competitorWordCloud.innerHTML = "Data not found";
     }
   }
 
-  draw(words) {
+  draw(words, idName) {
 
     if (words.length > 0){
       var index = words[0].custIndex;
       Array.from(document.querySelectorAll('div.wordCloudDiv')).forEach(function(a){
         a.remove()
       });
-      var tooltipDiv = d3.select("body").append("div")
-                .attr("class", "wordcloud-tooltip wordCloudDiv");
-
-      d3.select("#competitor-word-cloud").append("svg")
-          .attr("width", 700)
-          .attr("height", 300)
+      var tooltipDiv = d3.select("body").append("div").attr("class", "wordcloud-tooltip wordCloudDiv");
+      var width = this.wc_svgWidth;
+      var height = this.wc_svgHeight;
+      console.log(width, height);
+      d3.select('#'+idName).append("svg")
+          .attr("width", width)
+          .attr("height", height)
+          .attr("text-align", "center")
         .append("g")
-          .attr("transform", "translate(350,150)")
+          .attr("transform", "translate(" + [width >> 1, height >> 1] + ")")
         .selectAll("text")
           .data(words)
         .enter().append("text")
@@ -653,11 +683,11 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
                 .style("left", (d3.event.pageX) + "px")
                 .style("top", (d3.event.pageY - 28) + "px");
           // return d.text;
-        })
-        .on("mouseout",function(d){
-          tooltipDiv.transition()
-            .style("opacity",0);
-        });
+          })
+          .on("mouseout",function(d){
+            tooltipDiv.transition()
+              .style("opacity",0);
+          });
     }
   }
 
@@ -669,10 +699,11 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
         themeWordCloud.style.textAlign  = "left";
         // var ww = Object.keys(themeWords);
         // console.log(ww);
+        var fontSizeScale = d3.scaleLinear().domain([0, 1]).range([10, 60]);
         var words = themeWords.map(function(d) {
           var retVal = {
             text: '#'+d.name, 
-            size: 10 + Math.random() * 30, 
+            size: d.count, //10 + Math.random() * 30, 
             color: getRandomColor() ,
           }
           var tooltipStr = '<div style="text-align:left; padding:0px 10px;"><br/><b>Count : '+d.count+'</b>';
@@ -688,13 +719,21 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
           retVal['tooltip'] = tooltipStr ;
           return retVal;
         });
-        var width=500, height=300;
+        var maxSize = d3.max(words, function (d) {
+          return d.size;
+        });
+        var newWidth = (themeWordCloud) ? themeWordCloud.offsetWidth : this.svgWidth;
+        this.svgWidth = newWidth;
+        var width = this.svgWidth, height = this.svgHeight; // var width=500, height=300;
         d3Cloud().size([width, height])
         .words(words)
         .padding(2)
         .rotate(0)
         .font("Impact")
-        .fontSize(function(d) { return d.size; })
+        .fontSize(function(d) { 
+          return fontSizeScale(d.size / maxSize);
+          // return d.size; 
+        })
         .on("end", (d)=>{
           this.drawTheme(d,idName);
         })
@@ -711,7 +750,7 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
     if (words.length > 0){
       var index = words[0].custIndex;
       var tooltipDiv = d3.select("body").append("div").attr("class", "wordcloud-tooltip themeTooltip");
-      var width=500, height=300;
+      var width = this.svgWidth, height = this.svgHeight; // var width=500, height=300;
 
       d3.select('#'+idName).append("svg")
           .attr("width", width)
@@ -1596,6 +1635,12 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
   chartHovered(e:any):void {
     console.log(e);
   }  
+  @HostListener('window:resize', ['$event'])
+  onResize(event) {
+    // console.log(event.target.innerWidth);
+    this.createTheme();
+    this.createWordCloud(this.wordCloudImg)
+  }
 }
 function getRandomColor() {
   var letters = '0123456789ABCDEF';

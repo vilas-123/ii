@@ -13,7 +13,7 @@ import * as moment from 'moment';
 import 'chartjs-plugin-piechart-outlabels';
 import 'chartjs-plugin-doughnutlabel';
 import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
-
+moment['suppressDeprecationWarnings'] = true;
 @Component({
   selector: 'app-competitor-dashboard',
   templateUrl: './competitor-dashboard.component.html',
@@ -422,6 +422,11 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
         }
         if (!this.common.isEmpty(msg.competition_view_data.date_range)){
           this.showDateRange = true;
+          var startDate = moment(new Date()).format("DD-MM-YYYY");//msg.competition_view_data.date_range[0]
+          var endDate = moment(new Date()).subtract(1,'years').format("DD-MM-YYYY");//msg.competition_view_data.date_range[1]
+          // console.log(endDate, startDate);
+          var newDateRage = this.generateDateRange(endDate,startDate);
+          msg.competition_view_data.date_range = newDateRage;
           // selected_date
           if (msg.competition_view_data.selected_date.length > 0){
             var minDate = msg.competition_view_data.selected_date[0];
@@ -652,7 +657,7 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
       var tooltipDiv = d3.select("body").append("div").attr("class", "wordcloud-tooltip wordCloudDiv");
       var width = this.wc_svgWidth;
       var height = this.wc_svgHeight;
-      console.log(width, height);
+      // console.log(width, height);
       d3.select('#'+idName).append("svg")
           .attr("width", width)
           .attr("height", height)
@@ -1640,6 +1645,17 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
     // console.log(event.target.innerWidth);
     this.createTheme();
     this.createWordCloud(this.wordCloudImg)
+  }
+  generateDateRange(startDate, endDate) {
+    var dateArray = [];
+    var currentDate = moment(startDate,'DD-MM-YYYY');
+    var stopDate = moment(endDate, 'DD-MM-YYYY');
+    while (currentDate <= stopDate) {
+      dateArray.push( moment(currentDate).format('DD-MM-YYYY') );
+      currentDate = moment(currentDate).add(1, 'days');
+    }
+    // console.log('newDataRangeArr===>',dateArray);
+    return dateArray;
   }
 }
 function getRandomColor() {

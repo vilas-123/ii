@@ -218,7 +218,9 @@ export class IctSpendsOfIndustryComponent implements OnInit {
           mode: 'label',
           callbacks: {
             label: function(tooltipItem, data) { 
-              return data.datasets[tooltipItem.datasetIndex].label + ": " + tooltipItem.yLabel;
+              if(tooltipItem.yLabel){
+                return data.datasets[tooltipItem.datasetIndex].label + ": " + tooltipItem.yLabel;
+              }
             }
           }
         },

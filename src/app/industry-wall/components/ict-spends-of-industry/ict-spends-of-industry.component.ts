@@ -206,7 +206,7 @@ export class IctSpendsOfIndustryComponent implements OnInit {
           }]
         },
         legend: {
-          display: true,
+          display: false,
           // position: 'right',
           labels:{
             fontColor: '#737373', //#747272

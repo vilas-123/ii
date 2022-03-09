@@ -28,6 +28,7 @@ export class IctSpendsOfIndustryComponent implements OnInit {
   barChart:any;
   barChartData: any = [];
   dataNotFound:boolean = false;
+  legendsVal:boolean = true;
   constructor(
     public industryWallService: IndustryWallService,
     public common : CommonServiceService,) { }
@@ -127,6 +128,11 @@ export class IctSpendsOfIndustryComponent implements OnInit {
     this.showLoader = true;
   }
   createBarChart(){
+    if(this.industryWallService.iw_top_selected_filter && this.industryWallService.iw_top_selected_filter[0] == 'Automotive'){
+      this.legendsVal = false;
+    }else{
+      this.legendsVal = true;
+    }
     console.log('ict_data====>',this.barChartData);
     if (this.barChart) {
       this.barChart.destroy();
@@ -206,7 +212,7 @@ export class IctSpendsOfIndustryComponent implements OnInit {
           }]
         },
         legend: {
-          display: false,
+          display: this.legendsVal,
           // position: 'right',
           labels:{
             fontColor: '#737373', //#747272

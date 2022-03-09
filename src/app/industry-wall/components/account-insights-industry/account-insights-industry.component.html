@@ -4,7 +4,15 @@
         <div class="tabs-ul" *ngIf="widgetNameArr"> <!--ui secondary menu -->
             <ng-container *ngFor="let w_name of widgetNameArr; let ind = index">
                 <a class="item" [class.active]="selectedWidgetTabIndex == ind" (click)="onChangeWidgetTab(ind, w_name)">
-                    {{ w_name | removeUnderscore }}
+                    <ng-container *ngIf="w_name == 'Chase_Assets'">
+                        Chase Insights Assets
+                    </ng-container>
+                    <ng-container *ngIf="w_name == 'Analyst_Insight_Reports'">
+                        ASMI Insights Assets
+                    </ng-container>
+                    <ng-container *ngIf="w_name != 'Analyst_Insight_Reports' && w_name != 'Chase_Assets'">
+                        {{ w_name | removeUnderscore }}
+                    </ng-container>
                 </a>
             </ng-container>
         </div>

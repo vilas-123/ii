@@ -86,6 +86,7 @@ export class IctComponent implements OnChanges {
   recommendationData = {};
   functionTotal: any;
   ictMsg = "";
+  byIoTArr = [];
   constructor(private common: CommonServiceService) {
   }
 
@@ -132,7 +133,10 @@ export class IctComponent implements OnChanges {
       this.functionTotal = this.ictDatas.widget_data.total_ict_expenditure;
     }
 
-
+    //get ict table data byIoT
+    if(this.ictDatas && this.ictDatas.hasOwnProperty('company_data') && this.ictDatas.company_data.hasOwnProperty('byIoT')){
+      this.byIoTArr = this.ictDatas.company_data.byIoT;
+    }
   }
 
   createTable(data,type){

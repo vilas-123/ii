@@ -348,22 +348,43 @@
         <div class="acComapnyNewsWrapper commonBoxBorder">
           <div class="acSubHeading" style="padding: 0px 10px 10px 10px; ">News</div>
           <div class="acNewsContent">
+            <ng-container *ngIf="!common.isEmpty(newsFilter)">
+              <div class="chart-select relative relative time-graph-selectBox"  style="margin-right:15px;margin-left:15px;margin-bottom: 10px;margin-top: 0 !important" >
+              <ng-select class="auto-grow" 
+                [items]="newsFilter.filter_value"                 
+                [multiple]="false"
+                [hideSelected]="true"
+                placeholder="Select News Category"                  
+                [(ngModel)]="newsFilter.filter_selected"
+                (change)="onNewsFilterApply($event,newsFilter.filter_name)"
+                >
+                <ng-template ng-option-tmp let-item="item">
+                  <div title="{{item}}">{{item | removeUnderscore }}</div>
+                </ng-template>
+              </ng-select>        
+              </div>
+            </ng-container>
             <ul class="recNewkeySection" *ngIf="!common.isEmpty(categoryNewsKeys)" style="list-style-type: none; margin: 0; padding: 0 15px; font-size: 0.899rem;">
               <li *ngFor="let recNewsKeys of categoryNewsKeys" style="display:inline-block; margin: 0 10px 0 0px !important;">
                 <span (click)="applyRecentNewsFilter(recNewsKeys)" class="recNewsKeyBtn" [ngClass]="{'active': recNewsKeys == defaultSelectedCategory }">{{recNewsKeys}}</span>
               </li>
             </ul>
             <ul class="newsFeedItems">
-              <li *ngFor="let recNews of categoryWiseNews[defaultSelectedCategory]">
-                <h5 class="acNewsContentTitle">
-                  <a [href]="recNews.link" target="_blank" title="{{recNews.headline}}" class="link" (click)="sendTrackData('', '', recNews.headline)">{{recNews.headline}}</a>
-                </h5>
-                <p class="newsdateTxt" *ngIf="recNews.date" style="color: #8e8989;font-size: 12px;font-weight: 500; margin-bottom: 4px;">{{recNews.date }}</p> <!--| date-->
-                <p class="acNewsContentDesc" *ngIf="recNews.snippet">
-                  <span *ngIf="recNews.snippet.length <= 140">{{recNews.snippet}}</span>
-                  <app-v3-read-more *ngIf="recNews.snippet.length > 140" [text]="recNews.snippet" [maxLength]="140" (click)="sendTrackData('', '', recNews.headline)"></app-v3-read-more>
-                </p>
-              </li>
+              <ng-container *ngIf="categoryWiseNews[defaultSelectedCategory]; else noNewsDataFound">
+                <li *ngFor="let recNews of categoryWiseNews[defaultSelectedCategory]">
+                  <h5 class="acNewsContentTitle">
+                    <a [href]="recNews.link" target="_blank" title="{{recNews.headline}}" class="link" (click)="sendTrackData('', '', recNews.headline)">{{recNews.headline}}</a>
+                  </h5>
+                  <p class="newsdateTxt" *ngIf="recNews.date" style="color: #8e8989;font-size: 12px;font-weight: 500; margin-bottom: 4px;">{{recNews.date }}</p> <!--| date-->
+                  <p class="acNewsContentDesc" *ngIf="recNews.snippet">
+                    <span *ngIf="recNews.snippet.length <= 140">{{recNews.snippet}}</span>
+                    <app-v3-read-more *ngIf="recNews.snippet.length > 140" [text]="recNews.snippet" [maxLength]="140" (click)="sendTrackData('', '', recNews.headline)"></app-v3-read-more>
+                  </p>
+                </li>
+              </ng-container>
+              <ng-template #noNewsDataFound>
+                <li> Data Not Available </li>
+              </ng-template>
             </ul>
             
           </div>

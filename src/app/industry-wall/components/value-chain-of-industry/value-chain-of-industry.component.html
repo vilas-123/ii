@@ -699,14 +699,18 @@
                                                                 </ng-container>
                                                             </div>
                                                         </ng-container>
-                                                        <div class="img-main h-100 pointer" *ngIf="init_trend_val.company_logo" (click)="openCompanyLogoLink(init_trend_val.asmi_link_website_link,init_trend_val.trend_header,init_trend_val.example_company)">
-                                                            <div class="search-top-section w-100 pull-left search-common-padd" style="display: flex;align-items: center;">
-                                                                <div class="pull-left search-company-logo">
-                                                                    <img [src]="init_trend_val.company_logo" alt="{{init_trend_val.example_company}}" (error) ="onImgError($event)" suiPopup [popupText]="init_trend_val.example_company" class="w-100 d-inline-block">
+                                                        <ng-container *ngIf="init_trend_val.company_logo">
+                                                            <ng-container *ngFor="let cm_name of init_trend_val.example_company; let c_indx = index">
+                                                                <div class="img-main h-100 pointer" *ngIf="init_trend_val.company_logo[c_indx]" (click)="openCompanyLogoLink(init_trend_val.asmi_link_website_link[c_indx],init_trend_val.trend_header,cm_name)">
+                                                                    <div class="search-top-section w-100 pull-left search-common-padd" style="display: flex;align-items: center;">
+                                                                        <div class="pull-left search-company-logo">
+                                                                            <img [src]="init_trend_val.company_logo[c_indx]" alt="{{cm_name}}" (error) ="onImgError($event)" suiPopup [popupText]="cm_name" class="w-100 d-inline-block">
+                                                                        </div>
+                                                                        <h4 style="margin-top: 0rem;margin-left: 1rem;" *ngIf="cm_name">{{cm_name}}</h4>
+                                                                    </div>
                                                                 </div>
-                                                                <h4 style="margin-top: 0rem;margin-left: 1rem;" *ngIf="init_trend_val.example_company">{{init_trend_val.example_company}}</h4>
-                                                            </div>
-                                                        </div>
+                                                            </ng-container>
+                                                        </ng-container>
                                                         
                                                         <!-- <div class="listing" style="display: inline-flex; ">
                                                             <ng-container *ngFor="let t_val of init_trend_val.technology">

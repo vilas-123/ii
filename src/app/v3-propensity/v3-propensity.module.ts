@@ -44,6 +44,7 @@ import { StarRatingModule } from 'angular-star-rating';
 import { V3NoDataFoundMsgComponent } from './componenets/v3-no-data-found-msg/v3-no-data-found-msg.component';
 import { MatAutocompleteModule, MatButtonModule, MatDatepickerModule, MatFormFieldModule, MatInputModule } from '@angular/material';
 import { LayoutModule } from '@angular/cdk/layout';
+import { SharedModule } from '../shared/shared.module';
 @NgModule({
   imports: [
     CommonModule,
@@ -68,9 +69,10 @@ import { LayoutModule } from '@angular/cdk/layout';
     MatInputModule,
     //MatButtonModule,
     MatDatepickerModule,
-    LayoutModule
+    LayoutModule,
+    SharedModule
   ],
-  declarations: [TabsComponent, HomeComponent, CustomerIntentComponent, AccountEngagementComponent, BusinessPerspectiveComponent, BusinessOverviewComponent, BusinessStrategyComponent, BusinessImpactsComponent, SwotComponent, V3MarketingCampaignComponent, IndustryTrendsComponent, ITPerspectiveComponent, ICTVendorLandscapeComponent, ITInitiativesComponent, ITChallengesMobileComponent, ITChallengesComponent, PotentialOpportunitiesComponent, StrReplacePipe, FunnelAnalysisComponent, ContactsComponent, AccountOverviewComponent,V3ReadMoreComponent, V3NoDataFoundMsgComponent],
+  declarations: [TabsComponent, HomeComponent, CustomerIntentComponent, AccountEngagementComponent, BusinessPerspectiveComponent, BusinessOverviewComponent, BusinessStrategyComponent, BusinessImpactsComponent, SwotComponent, V3MarketingCampaignComponent, IndustryTrendsComponent, ITPerspectiveComponent, ICTVendorLandscapeComponent, ITInitiativesComponent, ITChallengesMobileComponent, ITChallengesComponent, PotentialOpportunitiesComponent, StrReplacePipe, FunnelAnalysisComponent, ContactsComponent, AccountOverviewComponent,V3ReadMoreComponent, V3NoDataFoundMsgComponent ],
   entryComponents: [],
   exports: [
     V3ReadMoreComponent

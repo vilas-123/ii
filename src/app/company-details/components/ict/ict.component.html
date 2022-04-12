@@ -153,31 +153,4 @@
     </div>
   </div>
 
-  <div class="ui one column grid" *ngIf="byIoTArr">
-    <div class="column">
-      <div class="card-header color-black head-common-padd">
-        <span class="color-light-red">Expenditure By Digital Tech Spend</span>
-      </div>
-      <div class="mobile-table-scroll-100">
-        <table class="w-100 text-left" cellspacing="0" style="border-spacing: 0px;">
-          <tbody>
-
-            <tr id="tableCustonStyle" *ngFor="let iot_item of byIoTArr">
-              <td style="border-spacing: 0;">
-                <div class="ui segment in segemtstyle" style="margin-top: -1px !important;">
-                  <p class="m-0" style="width:60%;display: inline-block;padding-left: 12px">
-                    <b>{{iot_item.name}}</b>
-                  </p>
-                  <p class="m-0" style="width:40%;display: inline-block;padding-left: 12px">
-                    <b>{{iot_item['y']}}</b>
-                  </p>
-                </div>
-              </td>
-            </tr>
-
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
 </div>

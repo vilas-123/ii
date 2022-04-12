@@ -54,6 +54,10 @@ export class AccountOverviewComponent implements OnInit {
   financialData:any = [];
   mobileView: boolean = false;
   account_name:any;
+  newsFilter:any = {};
+  main_categoryWiseNews:any = [];
+  main_categoryNewsKeys:any = [];
+  main_defaultSelectedCategory:any = '';
   constructor(public common: CommonServiceService, private route: ActivatedRoute,  private router: Router, private v3propensityService : V3PropensityService, private localStorageService:LocalStorageService, 
   public breakpointObserver: BreakpointObserver) { }
 
@@ -121,16 +125,24 @@ export class AccountOverviewComponent implements OnInit {
                     }
                   }else if(wele == 'Recent News'){
                     if(acoData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(acoData.section_data.sub_section_data.widgets_data[indx].widget_data)){
+                      this.newsFilter = acoData.section_data.sub_section_data.widgets_data[indx].widget_filter;
                       this.accRecentNewsData = acoData.section_data.sub_section_data.widgets_data[indx].widget_data; 
-                      this.categoryWiseNews = this.accRecentNewsData.reduce(function(result, current) {
-                        result[current.category] = result[current.category] || [];
-                        result[current.category].push(current);
+                      this.main_categoryWiseNews = this.accRecentNewsData.reduce(function(result, current) {
+                        result[current.main_filter] = result[current.main_filter] || [];
+                        result[current.main_filter].push(current);
                         return result;
                       }, {});
-                      this.categoryNewsKeys = Object.keys(this.categoryWiseNews);
-                      this.defaultSelectedCategory = this.categoryNewsKeys[Object.keys(this.categoryNewsKeys)[0]]; 
-                      
-                      this.widgetName = acoData.section_data.sub_section_data.widgets_data[indx].widget_name;
+                      this.main_categoryNewsKeys = Object.keys(this.main_categoryWiseNews);
+                      // console.log('main_categoryWiseNews==>',this.main_categoryNewsKeys[Object.keys(this.main_categoryNewsKeys)[0]]);
+                      this.filterNewsByCategory(this.main_categoryWiseNews[this.main_categoryNewsKeys[Object.keys(this.main_categoryNewsKeys)[0]]]);
+                      // this.categoryWiseNews = this.accRecentNewsData.reduce(function(result, current) {
+                      //   result[current.category] = result[current.category] || [];
+                      //   result[current.category].push(current);
+                      //   return result;
+                      // }, {});
+                      // this.categoryNewsKeys = Object.keys(this.categoryWiseNews);
+                      // this.defaultSelectedCategory = this.categoryNewsKeys[Object.keys(this.categoryNewsKeys)[0]]; 
+                      this.widgetName = acoData.section_data.sub_section_data.widgets_data[indx].widget_name;                      
                     }
                   }else if(wele == 'Financial Data'){
                     if(acoData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(acoData.section_data.sub_section_data.widgets_data[indx].widget_data)){
@@ -219,14 +231,16 @@ export class AccountOverviewComponent implements OnInit {
                         }
                       }else if(wele == 'Recent News'){
                         if(acoData.section_data.sub_section_data.widgets_data[indx].widget_data_status && !this.common.isEmpty(acoData.section_data.sub_section_data.widgets_data[indx].widget_data)){
+                          this.newsFilter = acoData.section_data.sub_section_data.widgets_data[indx].widget_filter;
                           this.accRecentNewsData = acoData.section_data.sub_section_data.widgets_data[indx].widget_data; 
-                          this.categoryWiseNews = this.accRecentNewsData.reduce(function(result, current) {
-                            result[current.category] = result[current.category] || [];
-                            result[current.category].push(current);
+                          this.main_categoryWiseNews = this.accRecentNewsData.reduce(function(result, current) {
+                            result[current.main_filter] = result[current.main_filter] || [];
+                            result[current.main_filter].push(current);
                             return result;
                           }, {});
-                          this.categoryNewsKeys = Object.keys(this.categoryWiseNews);
-                          this.defaultSelectedCategory = this.categoryNewsKeys[Object.keys(this.categoryNewsKeys)[0]]; 
+                          this.main_categoryNewsKeys = Object.keys(this.main_categoryWiseNews);
+                          // console.log('main_categoryWiseNews==>',this.main_categoryNewsKeys[Object.keys(this.main_categoryNewsKeys)[0]]);
+                          this.filterNewsByCategory(this.main_categoryWiseNews[this.main_categoryNewsKeys[Object.keys(this.main_categoryNewsKeys)[0]]]);
                           
                           this.widgetName = acoData.section_data.sub_section_data.widgets_data[indx].widget_name;
                         }
@@ -357,5 +371,27 @@ export class AccountOverviewComponent implements OnInit {
     }
     this.sendTrackData('', 'Financial Data', res_v.industry);
     this.router.navigate(['/industry-wall']); //res_v.industry_wall;
+  }
+  filterNewsByCategory(news_list:any){
+    console.log('news_list',news_list);
+    if(news_list){
+      var res_news_list = news_list;
+      console.log(res_news_list);
+      this.categoryWiseNews = res_news_list.reduce(function(result, current) {
+        result[current.category] = result[current.category] || [];
+        result[current.category].push(current);
+        return result;
+      }, {});
+      this.categoryNewsKeys = Object.keys(this.categoryWiseNews);
+      this.defaultSelectedCategory = this.categoryNewsKeys[Object.keys(this.categoryNewsKeys)[0]]; 
+    }else{
+      this.categoryWiseNews = [];
+      this.categoryNewsKeys = [];
+      this.defaultSelectedCategory = '';
+    }
+  }
+  onNewsFilterApply(event, filterName){
+    // console.log(event, filterName);
+    this.filterNewsByCategory(this.main_categoryWiseNews[event]);
   }
 }

@@ -487,6 +487,8 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
                   this.allNewsData = msg.recent_development_data.company_data.filter_data;
                   this.allNewsData['filters'] = (!this.common.isEmpty(msg.recent_development_data.filters)) ? msg.recent_development_data.filters : [];
                   this.allNewsData['opportunity_id'] = this.opportunityId;//set opportunity id for recommendations
+
+                  console.log("allnews", this.allNewsData)
                   
                   this.newslist =  msg.recent_development_data.company_data.widget_data;
                   this.checkReqData('News');

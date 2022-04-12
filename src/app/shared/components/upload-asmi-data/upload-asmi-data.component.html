@@ -25,7 +25,7 @@
             </mat-error> 
           </div>
           <ng-container *ngIf="industry_Update_Analyst_Insights_Data_flag">
-            <div class="row form-group">
+            <!-- <div class="row form-group">
               <mat-form-field class="example-full-width">
                 <mat-label>Scope</mat-label>
                 <input matInput name="scope" placeholder="Company Overview, Opportunity Areas, Industry Trends, Vendor Landscape, Decision Makers, IT Challenges, Business Impacts, Business Strategy" formControlName="scope"/> 
@@ -33,7 +33,7 @@
                     <mat-error *ngIf="f.scope.errors.required">Scope is required !</mat-error>
                 </mat-error>              
               </mat-form-field>
-            </div>
+            </div> -->
             <div class="ui two column grid form-group" style="margin-bottom: 2px;">
               <div class="column">
                 <ng-select [items]="lobData.data" bindLabel="value" bindValue="value" placeholder="Select LOBs" name="lobs" formControlName="lobs" autocomplete="off" [ngClass]="{ 'is-invalid': submitted && f.lobs.invalid }"   style="padding-bottom: 0;">
@@ -61,7 +61,7 @@
                 </mat-error>              
               </mat-form-field>
             </div>
-            <div class="ui two column grid form-group">
+            <div class="ui one column grid form-group">
               <div class="column">
                 <mat-form-field class="example-full-width">
                   <mat-label>Publish Date</mat-label>
@@ -73,7 +73,7 @@
                   </mat-error>              
                 </mat-form-field>
               </div>
-              <div class="column">
+              <!-- <div class="column">
                 <mat-form-field class="example-full-width">
                   <mat-label>Rating</mat-label>
                   <input matInput name="rating" placeholder="Rating (between 1 to 5)" formControlName="rating"/> 
@@ -81,7 +81,7 @@
                       <mat-error *ngIf="f.rating.errors.required">Rating is required !</mat-error>
                   </mat-error>              
                 </mat-form-field>
-              </div>
+              </div> -->
             </div>
           </ng-container>
           <div class="row form-group">

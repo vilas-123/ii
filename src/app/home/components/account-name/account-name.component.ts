@@ -357,7 +357,7 @@ export class AccountNameComponent implements OnInit {
     });
   }
   updateAsmiData($event){
-    console.log('updateAsmiData===>',$event);
+    // console.log('updateAsmiData===>',$event);
     var userEmailId:any = '';
     let userData: any = this.common.getLocalData(0);
     if(!this.common.isEmpty(userData)){

@@ -17,7 +17,7 @@
     *ngIf="tableLoader">
     <div class="ui text loader" style="top: 110px !important; color: #333 !important;">Loading</div>
   </div>
-<table class="ui celled table" style="margin-top: 0 !important;">
+<table class="ui celled table" style="margin-top: 0 !important;" *ngIf="KeyArr.length && ValueArr.length">
     <thead>
         <tr>
           <th width="25%">
@@ -52,4 +52,5 @@
       </tr>
     </tbody>
 </table>
+<div *ngIf="!ValueArr.length || !KeyArr.length" style="margin-top: 75px; text-align: center; font-size: 17px;">No Data Found</div>
 </div>

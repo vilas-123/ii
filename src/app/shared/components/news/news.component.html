@@ -1,9 +1,22 @@
-<div class="card-header color-black head-common-padd "><span class="color-light-red">News</span></div>
+<div class="card-header color-black head-common-padd ">
+  <span class="color-light-red" style="float: left;">News</span>
+  <div class="chart-select relative pull-left relative" style="min-width:
+  14em;margin-right:14px;float: left; margin-left: 70px; margin-top: 0px !important; margin-bottom: 10px !important; font-size: 12px !important; top: -15px;" *ngIf="categoryArr.length">
+    <ng-select class="W-100" [virtualScroll]="true" [items]="categoryArr" multiple="true" [searchable]="false"
+      bindLabel="Category" [(ngModel)]="categorySelected" (change)="createNewsArr()" [closeOnSelect]="true"
+      placeholder="Category" [hideSelected]="true">
+    </ng-select>
+  </div>
+</div>
 <!--for recommendation-->
 <!-- <div class="w-100">
 <app-recommendation [recommendations]='recommendationData' (valueChange)="displayChange($event)"></app-recommendation>
 </div> -->
 <div class="mobile-table-scroll-300">
+  <div class="ui active inverted dimmer" style="background-color: rgba(255, 255, 255, 0.67) !important;"
+    *ngIf="tableLoader">
+    <div class="ui text loader" style="top: 110px !important; color: #333 !important;">Loading</div>
+  </div>
 <table class="ui celled table" style="margin-top: 0 !important;">
     <thead>
         <tr>

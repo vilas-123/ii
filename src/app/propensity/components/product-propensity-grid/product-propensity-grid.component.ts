@@ -483,8 +483,11 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
                 if(this.currentId == dataId){
                   this.newsLoader = false;
                   this.NewsSec = "<h4>News</h4><ul><li>Check out the latest buzz about your account</li><li>Follow news category wise to stay up to date about your account</li></ul>"
-                  this.allNewsData = msg.recent_development_data.company_data.data;
+                  // this.allNewsData = msg.recent_development_data.company_data.data;
+                  this.allNewsData = msg.recent_development_data.company_data.filter_data;
+                  this.allNewsData['filters'] = (!this.common.isEmpty(msg.recent_development_data.filters)) ? msg.recent_development_data.filters : [];
                   this.allNewsData['opportunity_id'] = this.opportunityId;//set opportunity id for recommendations
+                  
                   this.newslist =  msg.recent_development_data.company_data.widget_data;
                   this.checkReqData('News');
 

@@ -85,7 +85,7 @@ export class NewsComponent implements OnInit, OnChanges{
   }
 
   ngOnChanges(changes: SimpleChanges){
-    this.createNewsArr();
+    this.createNewsArr(this.newsData);
 
     this.recommendationData ={};
     this.recommendationData['opportunity_id'] = this.newsData.opportunity_id;

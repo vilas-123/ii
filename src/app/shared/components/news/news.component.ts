@@ -30,7 +30,7 @@ export class NewsComponent implements OnInit, OnChanges{
     this.hottipChange.emit(item);
   }
 
-  createNewsArr(data){
+  createNewsArrOld(data){
     for (const key in data) {
       if (data.hasOwnProperty(key) && key != "analyst_recommendations" && key != "opportunity_id") {
         this.KeyArr.push(key);
@@ -39,7 +39,7 @@ export class NewsComponent implements OnInit, OnChanges{
     }
   }
 
-  createNewsArrOld(){
+  createNewsArr(){
     this.tableLoader = true;
     this.KeyArr = [];
     this.ValueArr = [];
@@ -85,7 +85,7 @@ export class NewsComponent implements OnInit, OnChanges{
   }
 
   ngOnChanges(changes: SimpleChanges){
-    this.createNewsArr(this.newsData);
+    this.createNewsArr();
 
     this.recommendationData ={};
     this.recommendationData['opportunity_id'] = this.newsData.opportunity_id;

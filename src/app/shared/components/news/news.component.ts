@@ -18,7 +18,7 @@ export class NewsComponent implements OnInit, OnChanges{
   recommendationData = {};
   tableLoader: boolean = false;
 
-  constructor() { }
+  constructor(private common: CommonServiceService) { }
   ngOnInit() {
 
     this.recommendationData ={};

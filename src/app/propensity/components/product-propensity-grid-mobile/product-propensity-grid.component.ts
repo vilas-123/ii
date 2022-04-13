@@ -521,7 +521,7 @@ export class ProductPropensityGridMobileComponent implements OnInit, OnDestroy {
             if(!this.common.isEmpty(msg)
               && !this.common.isEmpty(msg.recent_development_data)
               && !this.common.isEmpty(msg.recent_development_data.company_data)
-              && !this.common.isEmpty(msg.recent_development_data.company_data.widget_data)) {
+              && !this.common.isEmpty(msg.recent_development_data.company_data.filter_data)) {
                 let dataId = msg.account_id;
                 if(this.currentId == dataId){
                   this.newsLoader = false;
@@ -530,6 +530,7 @@ export class ProductPropensityGridMobileComponent implements OnInit, OnDestroy {
                   this.allNewsData = JSON.parse(JSON.stringify(msg.recent_development_data.company_data.filter_data));
                   this.allNewsData['filters'] = (!this.common.isEmpty(msg.recent_development_data.filters)) ? msg.recent_development_data.filters : [];
                   this.allNewsData['opportunity_id'] = this.opportunityId;//set opportunity id for recommendations
+                  this.allNewsData['selected_filter'] = (msg.recent_development_data.selected_filter) ? msg.recent_development_data.selected_filter : '';
                   this.newslist =  msg.recent_development_data.company_data.widget_data;
                   this.checkReqData('News');
 

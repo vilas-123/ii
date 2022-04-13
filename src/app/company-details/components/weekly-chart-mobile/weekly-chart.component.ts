@@ -314,7 +314,7 @@ export class WeeklyChartMobileComponent implements OnChanges, OnInit, OnDestroy 
         if (!this.common.isEmpty(productData[key][0]) && !this.common.isEmpty(productData[key][0]['Response'])) {
           this.productResponse.push(productData[key][0]['Response']);
         }
-        this.topicClasses[index] = { 'text-decoration': 'none', 'opacity': '1' };
+        this.topicClasses[index] = 'active-weekend-button';
         this.legendClasses[index] = { 'display': 'block' };
         index++;
       }
@@ -505,9 +505,7 @@ export class WeeklyChartMobileComponent implements OnChanges, OnInit, OnDestroy 
         let thrd_score = intentList.map(x => { return x.t_score; });
         let fst_score = intentList.map(x => { return x.f_score; });
         let flag = false;
-        this.topicClasses[i] = {
-          'text-decoration': 'none', 'opacity': '1'
-        }
+        this.topicClasses[i] = 'active-weekend-button';
         this.legendClasses[i] = { 'display': 'block' };
         let tDataFirst = this.createDataset(data, fst_score, this.topicList[i], this.dynamicColosrArr[i], flag);
         let tDataThird = this.createDataset(data, thrd_score, this.topicList[i], this.dynamicColosrArr[i], flag);
@@ -560,10 +558,8 @@ export class WeeklyChartMobileComponent implements OnChanges, OnInit, OnDestroy 
     //     return;
     // }
     if (this.selectedOption != 'All') {
-      if (this.topicClasses[index]['text-decoration'] != 'line-through') {
-        this.topicClasses[index] = {
-          'text-decoration': 'line-through', 'opacity': '0.6'
-        };
+      if (this.topicClasses[index] != 'inactive-weekend-button') {
+        this.topicClasses[index] = 'inactive-weekend-button';
         this.legendClasses[index] = { 'display': 'none' };
 
         //hide product from chart
@@ -572,9 +568,7 @@ export class WeeklyChartMobileComponent implements OnChanges, OnInit, OnDestroy 
         }
 
       } else {
-        this.topicClasses[index] = {
-          'text-decoration': 'none', 'opacity': '1'
-        };
+        this.topicClasses[index] = 'active-weekend-button';
         this.legendClasses[index] = { 'display': 'block' };
 
         //for display product on chart
@@ -591,17 +585,13 @@ export class WeeklyChartMobileComponent implements OnChanges, OnInit, OnDestroy 
       let checkFlag = "";
 
       //show hide product
-      if (this.topicClasses[index]['text-decoration'] != 'line-through') {
-        this.topicClasses[index] = {
-          'text-decoration': 'line-through', 'opacity': '0.6'
-        };
+      if (this.topicClasses[index] != 'inactive-weekend-button') {
+        this.topicClasses[index] = 'inactive-weekend-button';
         this.legendClasses[index] = { 'display': 'none' };
         checkFlag = "hide";
 
       } else {
-        this.topicClasses[index] = {
-          'text-decoration': 'none', 'opacity': '1'
-        };
+        this.topicClasses[index] = 'active-weekend-button';
         this.legendClasses[index] = { 'display': 'block' };
         checkFlag = "show";
       }

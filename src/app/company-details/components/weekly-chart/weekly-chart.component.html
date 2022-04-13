@@ -52,7 +52,7 @@
         <button class="button-list"
           *ngFor="let legend of legends; let i=index;"
           (click)="legendAction(i)"
-          [ngStyle]="topicClasses[i]">
+          [ngClass]="topicClasses[i]">
           <span *ngIf="mobileView">{{legend}} - {{shortLegends[i]}}</span>
             <span *ngIf="!mobileView">{{legend}}</span>
         </button>

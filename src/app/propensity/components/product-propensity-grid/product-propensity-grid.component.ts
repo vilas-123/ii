@@ -473,27 +473,20 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
         this.newsReq = this.opSubscription = this.propensityService.getRecentDevelopmentData().subscribe(
           (data: any) => {
             let msg;
-              msg = Object.assign({},data);
-console.log('aaaaaaaaaaaaaaaaaaaaaaaaa',!this.common.isEmpty(msg)
-&& !this.common.isEmpty(msg.recent_development_data)
-&& !this.common.isEmpty(msg.recent_development_data.company_data)
-&& !this.common.isEmpty(msg.recent_development_data.company_data.filter_data));
+            msg = Object.assign({},data);
             if(!this.common.isEmpty(msg)
               && !this.common.isEmpty(msg.recent_development_data)
               && !this.common.isEmpty(msg.recent_development_data.company_data)
               && !this.common.isEmpty(msg.recent_development_data.company_data.filter_data)) {
-                console.log("allNews1", msg);
                 let dataId = msg.account_id;
                 if(this.currentId == dataId){
-                  console.log("allNews12", msg)
                   this.newsLoader = false;
                   this.NewsSec = "<h4>News</h4><ul><li>Check out the latest buzz about your account</li><li>Follow news category wise to stay up to date about your account</li></ul>"
                   // this.allNewsData = msg.recent_development_data.company_data.data;
                   this.allNewsData = JSON.parse(JSON.stringify(msg.recent_development_data.company_data.filter_data));
                   this.allNewsData['filters'] = (!this.common.isEmpty(msg.recent_development_data.filters)) ? msg.recent_development_data.filters : [];
                   this.allNewsData['opportunity_id'] = this.opportunityId;//set opportunity id for recommendations
-
-                  console.log("allnews13", this.allNewsData)
+                  this.allNewsData['selected_filter'] = (msg.recent_development_data.selected_filter) ? msg.recent_development_data.selected_filter : '';
                   
                   this.newslist =  msg.recent_development_data.company_data.widget_data;
                   this.checkReqData('News');

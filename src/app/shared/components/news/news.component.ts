@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, Output, SimpleChanges, OnChanges } from '@angular/core';
 import { map } from 'rxjs/operators';
 import { EventEmitter } from '@angular/core';
-
+import { CommonServiceService } from '../../services/common/common-service.service';
 @Component({
   selector: 'app-news',
   templateUrl: './news.component.html',

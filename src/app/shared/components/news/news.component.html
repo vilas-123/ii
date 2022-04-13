@@ -1,7 +1,7 @@
 <div class="card-header color-black head-common-padd ">
   <span class="color-light-red" style="float: left;">News</span>
   <div class="chart-select relative pull-left relative" style="min-width:
-  14em;margin-right:14px;float: left; margin-left: 70px; margin-top: 0px !important; margin-bottom: 10px !important; font-size: 12px !important; top: -15px;" *ngIf="categoryArr.length">
+  14em;margin-right:14px;float: left; margin-left: 70px; margin-top: 0px !important; margin-bottom: 10px !important; font-size: 12px !important; top: -15px;" *ngIf="!common.isEmpty(categoryArr)">
     <ng-select class="W-100" [virtualScroll]="true" [items]="categoryArr" multiple="true" [searchable]="false"
       bindLabel="Category" [(ngModel)]="categorySelected" (change)="createNewsArr()" [closeOnSelect]="true"
       placeholder="Category" [hideSelected]="true">

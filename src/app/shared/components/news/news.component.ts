@@ -45,13 +45,18 @@ export class NewsComponent implements OnInit, OnChanges{
     this.ValueArr = [];
 
     if(!this.categorySelected.length){
+      console.log("pp1", this.newsData)
       for (let key in this.newsData) {
         if(this.newsData.hasOwnProperty(key) && key != "analyst_recommendations" && key != "opportunity_id" && key != 'filters'){
+          console.log("pp12", this.newsData)
           for (let subKey in this.newsData[key]) {
               this.KeyArr.push(subKey);
               this.ValueArr.push(this.newsData[key][subKey]);
+              console.log("pp13", this.KeyArr, this.ValueArr)
+              console.log("pp14", subKey, this.newsData[key][subKey])
           }
         } else if(key == 'filters'){
+          console.log("pp15", this.newsData[key])
           this.createFilters(this.newsData[key]);
         }
       }

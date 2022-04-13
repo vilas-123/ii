@@ -474,12 +474,15 @@ export class ProductPropensityGridComponent implements OnInit, OnDestroy {
           (data: any) => {
             let msg;
               msg = Object.assign({},data);
-
+console.log('aaaaaaaaaaaaaaaaaaaaaaaaa',!this.common.isEmpty(msg)
+&& !this.common.isEmpty(msg.recent_development_data)
+&& !this.common.isEmpty(msg.recent_development_data.company_data)
+&& !this.common.isEmpty(msg.recent_development_data.company_data.filter_data));
             if(!this.common.isEmpty(msg)
               && !this.common.isEmpty(msg.recent_development_data)
               && !this.common.isEmpty(msg.recent_development_data.company_data)
               && !this.common.isEmpty(msg.recent_development_data.company_data.filter_data)) {
-                console.log("allNews1", msg)
+                console.log("allNews1", msg);
                 let dataId = msg.account_id;
                 if(this.currentId == dataId){
                   console.log("allNews12", msg)

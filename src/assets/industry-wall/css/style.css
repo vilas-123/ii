@@ -1396,7 +1396,7 @@
     background-color: #fff;
     box-shadow: 0 0 10px 0px rgb(0 0 0 / 20%);
     margin-bottom: 45px;
-    padding-bottom: 80px;
+    padding-bottom: 45px;/* padding-bottom: 80px; */
     position: relative;
     border-top-left-radius: unset;
 }

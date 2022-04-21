@@ -96,6 +96,7 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
   themesSubFilter = {};
   multipleThemeCategory:boolean = true;
   moduleRequest:any = 'all';
+  disableSlider: boolean = false; // added to disable slider
   showThemesLoader:boolean =  true;
   showTwitterAnalysisLoader:boolean =  true;
   setExpand:boolean =  true;
@@ -255,6 +256,7 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
   }
   //get all dashboard data
   getData(){
+    this.disableSlider = true;
     this.moduleRequest = 'all';
     var filterData = {
       'filters': this.selectedFilters, 
@@ -486,6 +488,7 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
           this.createFilters(msg.competition_view_data.filters);
           }
         }
+        this.disableSlider = false;
       }
     );
   }

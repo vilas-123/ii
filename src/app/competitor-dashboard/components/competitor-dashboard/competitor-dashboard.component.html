@@ -32,7 +32,7 @@
         </div>
       </div>
     </div>
-    <div class="custom-slider competitor-slider" style="width: 100%;float: left;padding-top: 20px;padding-bottom: 10px;" *ngIf = "showDateRange && !mobileView">
+    <div class="custom-slider competitor-slider" style="width: 100%;float: left;padding-top: 20px;padding-bottom: 10px;" *ngIf = "showDateRange && !mobileView" [ngClass]="{'disable-range-slider': disableSlider}">
       <div style="width: 48%;float: left;padding-top: 20px;padding-bottom: 10px;">
         <ng5-slider [(value)]="minValue" [(highValue)]="maxValue" [options]="rangeOptions" (userChange)="onUserChange();" [ngClass]="{'disable-slider': disablePlay}"></ng5-slider>
       </div>

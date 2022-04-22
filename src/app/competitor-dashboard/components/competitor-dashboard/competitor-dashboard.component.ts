@@ -433,8 +433,10 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
           if (msg.competition_view_data.selected_date.length > 0){
             var minDate = msg.competition_view_data.selected_date[0];
             var maxDate = msg.competition_view_data.selected_date[1];
+            
             this.minValue = msg.competition_view_data.date_range.indexOf(minDate);
             this.maxValue = msg.competition_view_data.date_range.indexOf(maxDate);
+            
           }
           else{
             this.maxValue = msg.competition_view_data.date_range.length - 1;
@@ -1213,7 +1215,7 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
   }
 
   //when filter value changed
-  changedMainValue(value, filterValue) {
+  changedMainValueOld(value, filterValue) {
 
     this.showLoader = true;
     this.offset = 0;
@@ -1226,6 +1228,18 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
     this.filterValueList = [];
     this.getData();
   }
+
+  changedMainValue(value, filterValue) {
+
+    this.offset = 0;
+    this.offset_blog = 0;
+    this.isScroll = false;
+    this.isBlogScroll = false;
+    this.selectedFilters = {};
+    this.setFilterValues();
+    this.showDateRangeSubmitBtn = true;
+  }
+
   setFilterValues(){
     if(!this.common.isEmpty(this.dashboardData['filters'])) {
       let allFilters = {};
@@ -1234,12 +1248,20 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
           allFilters[key] = this.dashboardData['filters'][key];
         }
       }
+
+      if(this.common.isEmpty(this.selectedFilters) || this.common.isEmpty(this.selectedFilters['date_range'])){
+        var minDate = this.quarterRange[this.minValue];
+        var maxDate = this.quarterRange[this.maxValue];
+        this.selectedFilters['date_range'] = [minDate,maxDate];
+      }
+
       for(let key in allFilters){
         let keyIndex = this.filterList.indexOf(key)
-        if(this.filterValueList[keyIndex]){
+        if(this.filterValueList[keyIndex] && this.filterValueList[keyIndex].length){
           this.selectedFilters[key] = this.filterValueList[keyIndex];
         } else {
-            this.selectedFilters[key] = "";
+          
+            // this.selectedFilters[key] = "";
         }
       }
     }
@@ -1260,6 +1282,11 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
     for(let i=0; i< this.filterList.length; i++){
       this.filterValueList[i] = "";
     }
+
+    var minDate = this.quarterRange[this.minValue];
+    var maxDate = this.quarterRange[this.maxValue];
+    this.selectedFilters['date_range'] = [minDate,maxDate];
+
     this.offset = 0;
     this.offset_blog = 0;
     this.isScroll = false;
@@ -1296,7 +1323,6 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
       var lobArr = lobData.split(':');
       var item = lobArr[0].trim();
       this.selectedFilters['lob'] = item;
-      console.log("Selected Filters ",this.selectedFilters);
       this.showClearFilter = true;
       this.getData();
     }

@@ -5434,3 +5434,9 @@ modal .modal-background {
 .active-weekend-button:hover{
   cursor: pointer;
 }
+
+.disable-range-slider{
+  opacity:0.5; 
+  pointer-events: none; 
+  cursor: default; 
+}

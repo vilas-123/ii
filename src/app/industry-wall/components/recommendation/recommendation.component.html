@@ -1,0 +1,31 @@
+
+    <div class="item rec-slider-item challenges-content" style="padding: 17px;">
+        <div class="rec_card thumbnailShow" style="display: flex; flex-direction: column;">
+            <div>
+                    <div class="rec_lob" style="margin-bottom: 1rem;/* border-bottom: 1px white solid;padding-bottom: 1rem;*/">
+                        <h3>{{recommendationData.tata_comms_lob}}</h3>
+                    </div>
+                    <div class="rec_desc" *ngIf="!common.isEmpty(recommendationData.recom_data)">
+                        <div class="ui bulleted list" *ngFor="let item of recommendationData.recom_data | keyvalue; let itemIndex = index;">
+                            <div class="item" *ngIf="item.key != 'customer_logos'" style="margin-top: 0px;">
+                                <h5>{{item.key}}</h5>
+                                <div class="list" *ngFor="let subItem of recommendationData.recom_data[item.key]; let subItemIndex = index; " style="padding: 0 0 6px .5em">
+                                    <div class="item" *ngIf="subItem.length">{{subItem}}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="ui tiny images" style="display: flex;" *ngIf="recommendationData.recom_data['customer_logos'].length">
+                            <ng-container *ngFor="let item of recommendationData.recom_data['customer_logos']; let itemIndex = index; ">
+                                <div class="recom-company-logo">
+                                    <img class="ui centered image" [src]="item.path" suiPopup popupText="{{item.company_name}}" popupPlacement="top">
+                                    <!-- <p class="recom-company-name">{{item.company_name}}</p> -->
+                                </div>
+                            </ng-container>
+                            
+                        </div>
+                    </div>
+            </div>
+        </div>
+        
+    </div>
+

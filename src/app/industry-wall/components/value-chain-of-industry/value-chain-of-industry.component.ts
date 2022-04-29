@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, SimpleChange, HostListener } from '@angular/core';
+import { Component, Input, OnInit, SimpleChange, HostListener, ElementRef, ViewChildren, QueryList } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
@@ -465,6 +465,8 @@ export class ValueChainOfIndustryComponent implements OnInit {
   collapsed_priority:boolean = false;
   collapsed_tech_trend:boolean = false;
   substage_linking:any = [];
+
+  @ViewChildren('div') divs:QueryList<ElementRef>;
   constructor(
     public industryWallService:IndustryWallService,
     public common: CommonServiceService,
@@ -509,7 +511,7 @@ export class ValueChainOfIndustryComponent implements OnInit {
                   this.widgetNameArr = elv.sub_widget_names_datapresent;
                   if(elv.sub_widget_name == 'Overview'){
                     this.overview_data = elv.widget_data;
-                    this.widgetFilter = elv.filters;
+                    this.widgetFilter = elv.top_filters;
                     this.removeLeaderLine();
                     this.substage_linking = [];
                     for (let index = 0; index < this.overview_data.length; index++) {
@@ -534,7 +536,7 @@ export class ValueChainOfIndustryComponent implements OnInit {
                     }, 1000);
                   }else if(elv.sub_widget_name == 'Key_Challenges_&_Objectives'){
                     this.key_objective_data = elv.widget_data;
-                    this.widgetFilter = elv.filters;
+                    this.widgetFilter = elv.top_filters;
                     this.removeLeaderLine();
                     this.substage_linking = [];
                     for (let index = 0; index < this.key_objective_data.length; index++) {
@@ -559,7 +561,7 @@ export class ValueChainOfIndustryComponent implements OnInit {
                     }, 1000);
                   }else if(elv.sub_widget_name == 'Key_Technology_Trends'){
                     this.key_technology_data = elv.widget_data;
-                    this.widgetFilter = elv.filters;
+                    this.widgetFilter = elv.top_filters;
                     this.removeLeaderLine();
                     this.substage_linking = [];
                     for (let index = 0; index < this.key_technology_data.length; index++) {
@@ -584,7 +586,7 @@ export class ValueChainOfIndustryComponent implements OnInit {
                     }, 1000);
                   }else if(elv.sub_widget_name == 'Industry_Initiatives'){
                     this.industry_initiative_data = elv.widget_data;
-                    this.widgetFilter = elv.filters;
+                    this.widgetFilter = elv.top_filters;
                     this.removeLeaderLine();
                     this.substage_linking = [];
                     for (let index = 0; index < this.industry_initiative_data.length; index++) {
@@ -608,7 +610,34 @@ export class ValueChainOfIndustryComponent implements OnInit {
                       }               
                     }, 1000);
                   }else if(elv.sub_widget_name == 'Recommendations'){
-                    this.recommendations_data =  elv.widget_data;
+                    let data = elv.widget_data;
+                    if(!this.common.isEmpty(data)){
+                      this.recommendations_data = [];
+                      for(let key in data){
+                        let obj = {};
+                        obj['recom_data'] = {};
+                        obj['tata_comms_lob'] = key;
+                        let recom = '';
+                        if(!this.common.isEmpty(data[key]['challenges'])){
+                          obj['recom_data']['Challenges'] = data[key]['challenges']
+                          recom += data[key]['challenges'].join(' ');
+                        }
+                        if(!this.common.isEmpty(data[key]['outcomes'])){
+                          obj['recom_data']['Outcomes'] = data[key]['outcomes']
+                          recom += data[key]['outcomes'].join(' ');
+                        }
+                        if(!this.common.isEmpty(data[key]['solutions'])){
+                          obj['recom_data']['Solutions'] = data[key]['solutions']
+                          recom += data[key]['solutions'].join(' ');
+                        }
+                        if(!this.common.isEmpty(data[key]['customer_logos'])){
+                          obj['recom_data']['customer_logos'] = data[key]['customer_logos']
+                        }
+                        obj['recommendations'] = recom;
+                        this.recommendations_data.push(obj);
+                      }
+                    }
+                    // this.recommendations_data =  elv.widget_data;
                   }
                   // this.widgetNameArrData[elv.sub_widget_name] = elv.widget_data;
                   // console.log('ppppppppppppppppppppppppppppppp'+elv.sub_widget_name,this.widgetNameArrData);
@@ -987,6 +1016,7 @@ export class ValueChainOfIndustryComponent implements OnInit {
   setUserTracking(click_type?:any, tracking_data?:any, event_name:any = 'click'){
     this.industryWallService.setUserTracking(this.widget_name, this.sub_widget_name, this.reqWidgetFilters, click_type, tracking_data, event_name);
   }
+  
   getTechInfoIcon(iconImg){
     if(iconImg.indexOf('_1') > -1){
       return true;
@@ -1012,5 +1042,47 @@ export class ValueChainOfIndustryComponent implements OnInit {
     //     line.position();
     //   });
     // } 
+  }
+
+  //to expand recommendations
+  expandanim(type, rec_val, index){
+    
+    let expandtag = this.divs.filter((element, i) =>i === index)
+    
+    if(type === 'open'){
+      
+      expandtag[0].nativeElement['id'] = 'makefull';
+      setTimeout(() => {
+        expandtag[0].nativeElement['children'][0].firstChild.classList.remove('thumbnailShow');
+        expandtag[0].nativeElement['children'][0].firstChild.classList.add('thumbnailHide');
+        expandtag[0].nativeElement['children'][0].lastChild.style.display = 'block';
+
+        setTimeout(() => {
+          expandtag[0].nativeElement['children'][0].firstChild.style.display = 'none';
+        }, 100);
+        setTimeout(() => {
+          expandtag[0].nativeElement['children'][0].lastChild.classList.remove('slidehide');
+          expandtag[0].nativeElement['children'][0].lastChild.classList.add('slideshow');
+        }, 300);
+        // this.scrollToTop(expandtag);
+        
+      }, 300);
+    } else if(type === 'close'){
+      expandtag[0].nativeElement['children'][0].lastChild.classList.remove('slideshow');
+      expandtag[0].nativeElement['children'][0].lastChild.classList.add('slidehide');
+      setTimeout(() => {
+        expandtag[0].nativeElement['id'] = 'custom-padd';
+        setTimeout(() => {
+          expandtag[0].nativeElement['children'][0].lastChild.style.display = 'none';
+          expandtag[0].nativeElement['children'][0].firstChild.classList.remove('thumbnailHide');
+          expandtag[0].nativeElement['children'][0].firstChild.classList.add('thumbnailShow');
+        }, 300);
+        setTimeout(() => {
+          expandtag[0].nativeElement['children'][0].firstChild.style.display = 'block';
+        }, 100);
+      }, 400);
+    }
+
+    this.setUserTracking('ReadMore',{sheet_name: 'Recommendation', heading: rec_val.tata_comms_lob, text:rec_val.recommendations});
   }
 }

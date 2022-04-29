@@ -24,6 +24,7 @@ import {MatFormFieldModule} from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import {MatInputModule} from '@angular/material/input';
 import { StarRatingModule } from 'angular-star-rating';
+import { RecommendationComponent } from './components/recommendation/recommendation.component';
 @NgModule({
   imports: [
     CommonModule,
@@ -46,6 +47,6 @@ import { StarRatingModule } from 'angular-star-rating';
     StarRatingModule.forRoot(),
     MatInputModule
   ],
-  declarations: [IndustryWallLandingComponent, ValueChainOfIndustryComponent, ThematicViewComponent, IctSpendsOfIndustryComponent, AccountInsightsIndustryComponent, CustomerRefernceIndustryComponent, SocialListeningToolIndustryComponent, IndustryTabDirective]
+  declarations: [IndustryWallLandingComponent, ValueChainOfIndustryComponent, ThematicViewComponent, IctSpendsOfIndustryComponent, AccountInsightsIndustryComponent, CustomerRefernceIndustryComponent, SocialListeningToolIndustryComponent, IndustryTabDirective, RecommendationComponent]
 })
 export class IndustryWallModule { }

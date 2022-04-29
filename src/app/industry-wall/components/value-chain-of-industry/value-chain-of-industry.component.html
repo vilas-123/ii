@@ -748,29 +748,52 @@
                 <div class="ui grid">
                     <div class="sixteen wide column">
                         <div class="rec-slider-inn pcenter w-100" style="padding: 0 1.5rem 0 1rem;">
-                            <div class="rec-card-container">
+                            <div class="rec-card-container" style="flex-wrap: wrap !important;">
                                 <ng-container *ngFor="let rec_val of recommendations_data; let r_index = index; ">
-                                    <div class="item rec-slider-item challenges-content">
-                                        <div class="rec_card" style="display: flex; flex-direction: column;">
-                                            <div class="rec_lob" style="margin-bottom: 1rem;/* border-bottom: 1px white solid;padding-bottom: 1rem;*/">
-                                                <h5>{{rec_val.tata_comms_lob}}</h5>
-                                            </div>
-                                            <div class="rec_desc">
-                                                <span *ngIf="rec_val.recommendations.length <= 200">{{rec_val.recommendations}} </span>
-                                                <app-v3-read-more *ngIf="rec_val.recommendations.length > 200" [text]="rec_val.recommendations" [maxLength]="200" (click)="setUserTracking('ReadMore',{sheet_name: 'Recommendation', heading: rec_val.tata_comms_lob, text:rec_val.recommendations})"></app-v3-read-more>
-                                                <!-- <span style="display: -webkit-box;max-width: 400px;height: 100px;-webkit-line-clamp: 4;-webkit-box-orient: vertical;overflow: hidden;text-overflow: ellipsis;line-height: 1.725; margin-bottom: 2px;">{{rec_val.recommendations | slice:0:200 }}{{ rec_val.recommendations.length > 200 ? '...' : ''}}</span>
-                                                <ng-container *ngIf="rec_val.recommendations.length > 200">
-                                                    <a class="ui button w-100" suiPopup [popupTemplate]="popupTemplateRecomendation" popupTrigger="outsideClick" style="color:black !important;">
-                                                        View More
-                                                    </a>
-                                                </ng-container>
-                                                <ng-template let-popup #popupTemplateRecomendation>
-                                                    <div class="r_desc" style="max-width: 40rem; overflow: auto;">
-                                                        {{rec_val.recommendations}}
+                                    <div class="item rec-slider-item challenges-content {{rec_val.tata_comms_lob}}" #div id="custom-pad">
+                                        <div class="rec_card thumbnailShow" style="display: flex; flex-direction: column;">
+                                            <div>
+                                                <div style="-webkit-box-orient: vertical; -webkit-line-clamp: 2; display: block; display: -webkit-box; -webkit-line-clamp: 3; text-overflow: ellipsis; overflow: hidden !important; width: 100%; margin-bottom: 10px;">
+                                                    <div class="rec_lob" style="margin-bottom: 1rem;/* border-bottom: 1px white solid;padding-bottom: 1rem;*/">
+                                                        <h3>{{rec_val.tata_comms_lob}}</h3>
                                                     </div>
-                                                </ng-template> -->
+                                                    <div class="rec_desc" *ngIf="!common.isEmpty(rec_val.recom_data)" style="word-break: break-word;">
+                                                        <div class="ui bulleted list" *ngFor="let item of rec_val.recom_data | keyvalue; let itemIndex = index; ">
+                                                            <div class="item">
+                                                            <h5 style="margin-bottom: 0px !important;">{{item.key}}</h5>
+                                                            <div class="list" *ngFor="let subItem of rec_val.recom_data[item.key]; let subItemIndex = index; ">
+                                                                <div class="item" *ngIf="subItem.length">{{subItem}}</div>
+                                                            </div>
+                                                            </div>
+                                                        </div>
+                                                        <!-- <span *ngIf="rec_val.recommendations.length <= 200">{{rec_val.recommendations}} </span> -->
+                                                        <!-- <app-v3-read-more *ngIf="rec_val.recommendations.length > 200" [text]="rec_val.recommendations" [maxLength]="200" (click)="setUserTracking('ReadMore',{sheet_name: 'Recommendation', heading: rec_val.tata_comms_lob, text:rec_val.recommendations})"></app-v3-read-more> -->
+
+                                                        <!-- <span>{{rec_val.recommendations | slice:0:200 }}{{ rec_val.recommendations.length > 200 ? '...' : ''}}</span> -->
+                         
+                                                        <!-- <span style="display: -webkit-box;max-width: 400px;height: 100px;-webkit-line-clamp: 4;-webkit-box-orient: vertical;overflow: hidden;text-overflow: ellipsis;line-height: 1.725; margin-bottom: 2px;">{{rec_val.recommendations | slice:0:200 }}{{ rec_val.recommendations.length > 200 ? '...' : ''}}</span>
+                                                        <ng-container *ngIf="rec_val.recommendations.length > 200">
+                                                            <a class="ui button w-100" suiPopup [popupTemplate]="popupTemplateRecomendation" popupTrigger="outsideClick" style="color:black !important;">
+                                                                View More
+                                                            </a>
+                                                        </ng-container>
+                                                        <ng-template let-popup #popupTemplateRecomendation>
+                                                            <div class="r_desc" style="max-width: 40rem; overflow: auto;">
+                                                                {{rec_val.recommendations}}
+                                                            </div>
+                                                        </ng-template> -->
+                                                    </div>
+                                                </div>
+                                                <ng-container *ngIf="rec_val.recommendations.length > 200">
+                                                    <a class="pointer" style="color:#30afff;" (click)="expandanim('open', rec_val, r_index)"> Read More</a>
+                                                </ng-container>
                                             </div>
+                                            <div id="slideSection" class="slidehide Propensity_intent">
+                                                <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right-0" style="top: -4px;right: 3px;" (click)="expandanim('close', rec_val, r_index)">&times;</div>
+                                                <app-industry-recommendation [recommendationData]="rec_val"></app-industry-recommendation>
+                                              </div>
                                         </div>
+                                        
                                     </div>
                                 </ng-container>
                             </div>

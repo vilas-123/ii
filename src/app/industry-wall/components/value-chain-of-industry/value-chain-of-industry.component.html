@@ -758,10 +758,10 @@
                                                         <h3>{{rec_val.tata_comms_lob}}</h3>
                                                     </div>
                                                     <div class="rec_desc" *ngIf="!common.isEmpty(rec_val.recom_data)" style="word-break: break-word;">
-                                                        <div class="ui bulleted list" *ngFor="let item of rec_val.recom_data | keyvalue; let itemIndex = index; ">
+                                                        <div class="" *ngFor="let item of rec_val.recom_data | keyvalue; let itemIndex = index; ">
                                                             <div class="item">
                                                             <h5 style="margin-bottom: 0px !important;">{{item.key}}</h5>
-                                                            <div class="list" *ngFor="let subItem of rec_val.recom_data[item.key]; let subItemIndex = index; ">
+                                                            <div class="ui bulleted list industry-wall-recom" *ngFor="let subItem of rec_val.recom_data[item.key]; let subItemIndex = index; ">
                                                                 <div class="item" *ngIf="subItem.length">{{subItem}}</div>
                                                             </div>
                                                             </div>

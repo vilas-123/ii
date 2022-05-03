@@ -5440,3 +5440,13 @@ modal .modal-background {
   pointer-events: none; 
   cursor: default; 
 }
+
+.ui.bulleted.list.industry-wall-recom{
+  /* margin: 0 !important; */
+}
+
+.ui.bulleted.list.industry-wall-recom > .item::before{
+  width: 5px !important;
+  height: 5px !important;
+  background-color: #000 !important;
+}

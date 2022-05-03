@@ -6,10 +6,10 @@
                         <h3>{{recommendationData.tata_comms_lob}}</h3>
                     </div>
                     <div class="rec_desc" *ngIf="!common.isEmpty(recommendationData.recom_data)">
-                        <div class="ui bulleted list" *ngFor="let item of recommendationData.recom_data | keyvalue; let itemIndex = index;">
-                            <div class="item" *ngIf="item.key != 'customer_logos'" style="margin-top: 0px;">
+                        <div class="" *ngFor="let item of recommendationData.recom_data | keyvalue; let itemIndex = index;">
+                            <div *ngIf="item.key != 'customer_logos'" style="margin-top: 0px;">
                                 <h5>{{item.key}}</h5>
-                                <div class="list" *ngFor="let subItem of recommendationData.recom_data[item.key]; let subItemIndex = index; " style="padding: 0 0 6px .5em">
+                                <div class="ui bulleted list industry-wall-recom" *ngFor="let subItem of recommendationData.recom_data[item.key]; let subItemIndex = index; ">
                                     <div class="item" *ngIf="subItem.length">{{subItem}}</div>
                                 </div>
                             </div>

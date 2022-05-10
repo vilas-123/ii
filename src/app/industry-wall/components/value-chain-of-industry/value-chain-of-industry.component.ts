@@ -1071,7 +1071,7 @@ export class ValueChainOfIndustryComponent implements OnInit {
       expandtag[0].nativeElement['children'][0].lastChild.classList.remove('slideshow');
       expandtag[0].nativeElement['children'][0].lastChild.classList.add('slidehide');
       setTimeout(() => {
-        expandtag[0].nativeElement['id'] = 'custom-padd';
+        expandtag[0].nativeElement['id'] = 'custom-pad';
         setTimeout(() => {
           expandtag[0].nativeElement['children'][0].lastChild.style.display = 'none';
           expandtag[0].nativeElement['children'][0].firstChild.classList.remove('thumbnailHide');

@@ -1052,6 +1052,7 @@ export class ValueChainOfIndustryComponent implements OnInit {
     if(type === 'open'){
       
       expandtag[0].nativeElement['id'] = 'makefull';
+      expandtag[0].nativeElement.classList.add('indusrty-recom-container');
       setTimeout(() => {
         expandtag[0].nativeElement['children'][0].firstChild.classList.remove('thumbnailShow');
         expandtag[0].nativeElement['children'][0].firstChild.classList.add('thumbnailHide');
@@ -1072,6 +1073,7 @@ export class ValueChainOfIndustryComponent implements OnInit {
       expandtag[0].nativeElement['children'][0].lastChild.classList.add('slidehide');
       setTimeout(() => {
         expandtag[0].nativeElement['id'] = 'custom-pad';
+        expandtag[0].nativeElement.classList.remove('indusrty-recom-container');
         setTimeout(() => {
           expandtag[0].nativeElement['children'][0].lastChild.style.display = 'none';
           expandtag[0].nativeElement['children'][0].firstChild.classList.remove('thumbnailHide');

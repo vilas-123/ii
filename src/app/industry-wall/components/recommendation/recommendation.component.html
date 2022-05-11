@@ -7,11 +7,13 @@
                     </div>
                     <div class="rec_desc" *ngIf="!common.isEmpty(recommendationData.recom_data)">
                         <div class="" *ngFor="let item of recommendationData.recom_data | keyvalue; let itemIndex = index;">
-                            <div *ngIf="item.key != 'customer_logos'" style="margin-top: 0px;">
+                            <div *ngIf="item.key != 'customer_logos'" [ngStyle]="{'margin-top': (!itemIndex) ? '0px' : '15px'}">
                                 <h5>{{item.key}}</h5>
-                                <div class="ui bulleted list industry-wall-recom" *ngFor="let subItem of recommendationData.recom_data[item.key]; let subItemIndex = index; ">
-                                    <div class="item" *ngIf="subItem.length">{{subItem}}</div>
-                                </div>
+                                <ng-container *ngFor="let subItem of recommendationData.recom_data[item.key]; let subItemIndex = index; ">
+                                    <div class="ui bulleted list industry-wall-recom" *ngIf="subItem.length">
+                                        <div class="item">{{subItem}}</div>
+                                    </div>
+                                </ng-container>
                             </div>
                         </div>
                         <div class="ui tiny images" style="display: flex;" *ngIf="recommendationData.recom_data['customer_logos'].length">

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { EventEmitter, Injectable, Output } from '@angular/core';
 import { map,} from 'rxjs/operators';
 import { Observable ,BehaviorSubject, Subject} from 'rxjs';
 import { Subscription } from 'rxjs';
@@ -12,7 +12,9 @@ import { MAT_BOTTOM_SHEET_DATA } from '@angular/material';
 export class CommonServiceService {
 
   widgetsLoaded = true;
-
+  horrizontalQueriesLoading = false;
+  isHorrizontalQuery = false;
+  @Output() showHorrizontalQuery: EventEmitter<any> = new EventEmitter<any>();
   opportunityPageDataStatus : any = []; // added for get data status for emailer
   opportunityId : string = "";
   showloader:boolean = false;

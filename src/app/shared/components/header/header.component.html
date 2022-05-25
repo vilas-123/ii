@@ -12,7 +12,7 @@
             <!-- /////////// -->
               <div class="ui left icon input  search-block d-inline-block w-100 relative search-results" [ngClass]="{loading: type}" data-step="1"
               data-tooltipClass="step1" data-intro="<h4>Search</h4><ul ><li>Get started with your account research by
-                choosing your account</li><li>Press follow to save them to your dashboard and get updates</li></ul>">
+                choosing your account</li><li>Press follow to save them to your dashboard and get updates</li></ul>" *ngIf="!common.isHorrizontalQuery">
                 <input type="text" id="search-box" #query placeholder="Search by company"
                 [value]="search" autocomplete="off"
                 [(ngModel)]="search"
@@ -29,8 +29,27 @@
 
 
               </div>
+
+              <!--start search for horrizontal query-->
+              <div class="ui left icon input  search-block d-inline-block w-100 relative search-results" [ngClass]="{loading: type}" data-step="1"
+              data-tooltipClass="step1" data-intro="<h4>Search</h4><ul ><li>Get started with your account research by
+                choosing your account</li><li>Press follow to save them to your dashboard and get updates</li></ul>" *ngIf="common.isHorrizontalQuery">
+                <input type="text" id="search-box" #query placeholder="Search by horrizontal query"
+                [value]="search" autocomplete="off"
+                [(ngModel)]="search">
+                <i class="search icon menu-search-icon"></i>
+                <div class="searchmsg" *ngIf="showmsg"> Horrizontal query Not Found For "{{ search }}"</div>
+              </div>
+              <!--end div for horrizontal query-->
+
             </div>
-            <div class="pull-right user-detail">
+
+            <div class="pull-right user-detail" *ngIf="common.isHorrizontalQuery" style="flex-direction: row-reverse;">
+              <a class="relative" class="ui button headCustomBtn" (click)="goBack()">Back</a>
+              <a class="relative" class="ui button headCustomBtn" (click)="showHorrizontalQuery()" [ngClass]="{'disable-horrizontal-search': common.horrizontalQueriesLoading}">Search</a>
+            </div>
+
+            <div class="pull-right user-detail" *ngIf="!common.isHorrizontalQuery">
 
                 <button class="ui button headCustomBtn relative"
                   style="margin-right: 12px !important;"

@@ -33,6 +33,7 @@ import * as svg from 'save-svg-as-png';
 import htmlToImage from 'html-to-image';
 import pptxgen from "pptxgenjs";
 import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
+import { HttpClient } from '@angular/common/http';
 
 declare function require(path: string);
 @Component({
@@ -176,7 +177,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
     public customModalService:ModalService,
     public dialog: MatDialog,
     private eventEmitterService: EventEmitterService,
-    public breakpointObserver: BreakpointObserver
+    public breakpointObserver: BreakpointObserver,
+    private http: HttpClient
     )
     {
       this.common.currentType.subscribe(type => this.type = type)
@@ -2091,4 +2093,13 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.collapseSidebar();
       this.router.navigate(['/industry-wall']);
     }
+
+    showHorrizontalQuery(){
+      this.common.showHorrizontalQuery.emit(this.search); 
+    }
+
+    goBack(){
+      this.router.navigate(['/']);
+    }
+    
 }

@@ -522,3 +522,9 @@ modal .modal .modal-body {
     display: none;
   }
 }
+
+.disable-horrizontal-search{
+  cursor: default;
+  opacity: 0.5;
+  pointer-events: none;
+}

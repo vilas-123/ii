@@ -1,0 +1,19 @@
+<div class="ui row horrizontal-queries" style="padding-top: 5px;">
+  <div class="ui segment in no-segmentstyle" [ngClass]="{loading: common.horrizontalQueriesLoading}" style="padding-top: 0px !important; flex: 1;">
+    <div class="ui one column grid mx-0" style="width: 100%;display:inline-block;margin-bottom: 4px;margin-top: 22px;" class="mobile-display">
+      <div class="row" *ngIf="!common.isEmpty(horrizontalQueries)">
+        <ng-container *ngFor="let item of horrizontalQueries; let i = index;">
+          <div class="ui bulleted list" *ngIf="!common.isEmpty(item)">
+            <ng-container *ngFor="let subItem of item; let j = index;">
+              <div class="item">{{subItem}}</div>
+            </ng-container>
+          </div>
+        </ng-container>
+      </div>
+
+      <div class="row horrizontal-queries" *ngIf="showError">
+        <h1>No Horrizontal Queries found !</h1>
+      </div>
+    </div>
+  </div>
+</div>

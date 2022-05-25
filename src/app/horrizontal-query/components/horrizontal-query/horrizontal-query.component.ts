@@ -1,0 +1,67 @@
+import { HttpClient } from '@angular/common/http';
+import { Component, OnInit } from '@angular/core';
+import { throwError } from 'rxjs';
+import { catchError, tap, timeout } from 'rxjs/operators';
+import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
+
+@Component({
+  selector: 'app-horrizontal-query',
+  templateUrl: './horrizontal-query.component.html',
+  styleUrls: ['./horrizontal-query.component.css']
+})
+export class HorrizontalQueryComponent implements OnInit {
+
+  constructor(public common: CommonServiceService, private http: HttpClient) { }
+
+  
+  horrizontalQueries = [];
+  showError = false;
+
+  ngOnInit() {
+    // this.getData();
+    // console.log("ddddddddddddddddddd", this.common.horrizontalQueries)
+
+    
+
+
+    this.common.showHorrizontalQuery.subscribe((resp)=>{
+      this.common.horrizontalQueriesLoading = true;
+      this.horrizontalQueries = [];
+
+      this.http.get('/ask/sample_db/'+resp)
+        .pipe(
+          timeout(60000),
+          catchError(err => {
+            return throwError(err);
+          })
+        ).
+        subscribe((resp) => {
+          
+            this.common.horrizontalQueriesLoading = false;
+            if(!this.common.isEmpty(resp) && !this.common.isEmpty(resp[0]['execution_results'])){
+              this.horrizontalQueries = resp[0]['execution_results'];
+              this.showError = false;
+            } else {
+              this.showError = true;
+            }
+        },(error)=>{
+          this.common.horrizontalQueriesLoading = false;
+          this.showError = true;
+          this.horrizontalQueries = [];
+        });
+
+      // this.getHorrizontalQueryData('/ask/sample_db/'+resp).subscribe((resp)=>{
+      //   this.companieDataLoading = false;
+      //   if(!this.common.isEmpty(resp) && !this.common.isEmpty(resp[0]['execution_results'])){
+      //     this.horrizontalQueries = resp[0]['execution_results'];
+      //     console.log("ooooooooooooooooo",this.horrizontalQueries)
+      //   }
+      // });
+    })
+  }
+
+  getHorrizontalQueryData(url){
+    return this.http.get(url);
+  }
+
+}

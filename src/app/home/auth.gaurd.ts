@@ -27,7 +27,7 @@ export class AuthGuard implements CanActivate {
                     // this.router.navigate(['/']);
                     console.log("state", state.url)
                     
-                    this.common.isHorrizontalQuery = (state.url.indexOf("horrizontal-query") != -1) ? true : false;
+                    this.common.isHorrizontalQuery = (state.url.indexOf("horizontal-query") != -1) ? true : false;
                     this.common.setLocalData(data, 0);
                     return true;
                 }

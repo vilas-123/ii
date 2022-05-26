@@ -5,7 +5,7 @@ import { AuthGuard } from '../home/auth.gaurd';
 import { RouterModule, Routes } from '@angular/router';
 
 const routes: Routes = [
-  { path:"horrizontal-query", 
+  { path:"horizontal-query", 
     component: HorrizontalQueryComponent,
     canActivate: [AuthGuard]
   },

@@ -3,6 +3,7 @@ import { Component, OnInit } from '@angular/core';
 import { throwError } from 'rxjs';
 import { catchError, tap, timeout } from 'rxjs/operators';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-horrizontal-query',
@@ -28,7 +29,7 @@ export class HorrizontalQueryComponent implements OnInit {
       this.common.horrizontalQueriesLoading = true;
       this.horrizontalQueries = [];
 
-      this.http.get('/ask/sample_db/'+resp)
+      this.http.get(environment.horizontal_url+ '/ask/sample_db/'+resp)
         .pipe(
           timeout(60000),
           catchError(err => {

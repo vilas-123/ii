@@ -29,7 +29,7 @@ export class HorrizontalQueryComponent implements OnInit {
       this.common.horrizontalQueriesLoading = true;
       this.horrizontalQueries = [];
 
-      this.http.get(environment.horizontal_url+ '/ask/sample_db/'+resp)
+      this.http.get(environment.horizontal_url+ '/sample_db/'+resp)
         .pipe(
           timeout(60000),
           catchError(err => {

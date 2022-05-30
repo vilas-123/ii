@@ -28,22 +28,7 @@ export class HorrizontalQueryComponent implements OnInit {
     this.common.showHorrizontalQuery.subscribe((resp)=>{
       this.common.horrizontalQueriesLoading = true;
       this.horrizontalQueries = [];
-
-      const headers = new HttpHeaders()
-      .append('Content-Type', 'application/json')
-      .append('Access-Control-Allow-Headers', 'Content-Type')
-      .append('Access-Control-Allow-Methods', 'GET')
-      .append('Access-Control-Allow-Origin', '*');
-
-      // this.http.get(environment.horizontal_url+ '/sample_db/'+resp, {headers}, {mode: 'no-cors'})
-      //   .pipe(
-      //     timeout(60000),
-      //     catchError(err => {
-      //       return throwError(err);
-      //     })
-      //   ).
-        this.getHorrizontalQueryData(resp).subscribe((resp) => {
-          
+        this.getHorrizontalQueryData(environment.horizontal_url+ '/sample_db/'+resp).subscribe((resp) => {
             this.common.horrizontalQueriesLoading = false;
             if(!this.common.isEmpty(resp) && !this.common.isEmpty(resp[0]['execution_results'])){
               this.horrizontalQueries = resp[0]['execution_results'];
@@ -56,31 +41,12 @@ export class HorrizontalQueryComponent implements OnInit {
           this.showError = true;
           this.horrizontalQueries = [];
         });
-
-      // this.getHorrizontalQueryData('/ask/sample_db/'+resp).subscribe((resp)=>{
-      //   this.companieDataLoading = false;
-      //   if(!this.common.isEmpty(resp) && !this.common.isEmpty(resp[0]['execution_results'])){
-      //     this.horrizontalQueries = resp[0]['execution_results'];
-      //     console.log("ooooooooooooooooo",this.horrizontalQueries)
-      //   }
-      // });
     })
   }
 
-  getHorrizontalQueryData(url): Observable<any> {
-      return from(
-        fetch(
-          environment.horizontal_url+ '/sample_db/'+url, // the url you are trying to access
-          {
-            headers: {
-              'Content-Type': 'application/json',
-              'Access-Control-Allow-Origin': '*'
-            },
-            method: 'GET', // GET, POST, PUT, DELETE
-            mode: 'no-cors' // the most important option
-          }
-        ));
-    
+  getHorrizontalQueryData(url){
+      
+    return this.http.get(url);
   }
 
 }

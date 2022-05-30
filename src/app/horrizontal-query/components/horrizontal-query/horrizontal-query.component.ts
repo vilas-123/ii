@@ -1,6 +1,6 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
-import { throwError } from 'rxjs';
+import { from, Observable, throwError } from 'rxjs';
 import { catchError, tap, timeout } from 'rxjs/operators';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
 import { environment } from 'src/environments/environment';
@@ -35,14 +35,14 @@ export class HorrizontalQueryComponent implements OnInit {
       .append('Access-Control-Allow-Methods', 'GET')
       .append('Access-Control-Allow-Origin', '*');
 
-      this.http.get(environment.horizontal_url+ '/sample_db/'+resp, {headers})
-        .pipe(
-          timeout(60000),
-          catchError(err => {
-            return throwError(err);
-          })
-        ).
-        subscribe((resp) => {
+      // this.http.get(environment.horizontal_url+ '/sample_db/'+resp, {headers}, {mode: 'no-cors'})
+      //   .pipe(
+      //     timeout(60000),
+      //     catchError(err => {
+      //       return throwError(err);
+      //     })
+      //   ).
+        this.getHorrizontalQueryData(resp).subscribe((resp) => {
           
             this.common.horrizontalQueriesLoading = false;
             if(!this.common.isEmpty(resp) && !this.common.isEmpty(resp[0]['execution_results'])){
@@ -67,8 +67,19 @@ export class HorrizontalQueryComponent implements OnInit {
     })
   }
 
-  getHorrizontalQueryData(url){
-    return this.http.get(url);
+  getHorrizontalQueryData(url): Observable<any> {
+      return from(
+        fetch(
+          environment.horizontal_url+ '/sample_db/'+url, // the url you are trying to access
+          {
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            method: 'GET', // GET, POST, PUT, DELETE
+            mode: 'no-cors' // the most important option
+          }
+        ));
+    
   }
 
 }

@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { throwError } from 'rxjs';
 import { catchError, tap, timeout } from 'rxjs/operators';
@@ -29,7 +29,13 @@ export class HorrizontalQueryComponent implements OnInit {
       this.common.horrizontalQueriesLoading = true;
       this.horrizontalQueries = [];
 
-      this.http.get(environment.horizontal_url+ '/sample_db/'+resp)
+      const headers = new HttpHeaders()
+      .append('Content-Type', 'application/json')
+      .append('Access-Control-Allow-Headers', 'Content-Type')
+      .append('Access-Control-Allow-Methods', 'GET')
+      .append('Access-Control-Allow-Origin', '*');
+
+      this.http.get(environment.horizontal_url+ '/sample_db/'+resp, {headers})
         .pipe(
           timeout(60000),
           catchError(err => {

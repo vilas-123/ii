@@ -74,6 +74,7 @@ export class HorrizontalQueryComponent implements OnInit {
           {
             headers: {
               'Content-Type': 'application/json',
+              'Access-Control-Allow-Origin': '*'
             },
             method: 'GET', // GET, POST, PUT, DELETE
             mode: 'no-cors' // the most important option

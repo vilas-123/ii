@@ -267,18 +267,27 @@ export class WeeklyChartComponent implements OnChanges, OnInit, OnDestroy {
   createBackground(key,data,weekValue){
     let dataset = data;
 
-    if(weekValue == "-"){
-      dataset[key]['backgroundColor'].push("#dfe0e0");
+    if(weekValue == "-"){ 
+      dataset[key]['backgroundColor'].push("#8c8c8c");
       dataset[key]['label'].push("Unestablished");
-    } else if(weekValue == "E"){
-      dataset[key]['backgroundColor'].push("#489954");
-      dataset[key]['label'].push("Engaging");
-    } else if(weekValue == "R"){
-      dataset[key]['backgroundColor'].push("#dd8447");
-      dataset[key]['label'].push("Researching");
-    } else if(weekValue == "Q"){
-      dataset[key]['backgroundColor'].push("#3b88ed");
-      dataset[key]['label'].push("Qualifying");
+    } else if(weekValue == "EL"){
+      dataset[key]['backgroundColor'].push("#5cd65c");
+      dataset[key]['label'].push("Engaging (Low)");
+     } else if(weekValue == "EH"){
+        dataset[key]['backgroundColor'].push("#00802b");
+        dataset[key]['label'].push("Engaging (High)");
+    } else if(weekValue == "RL"){
+      dataset[key]['backgroundColor'].push("#ff9933");
+      dataset[key]['label'].push("Researching (Low)");
+    } else if(weekValue == "RH"){
+      dataset[key]['backgroundColor'].push("#ff751a");
+      dataset[key]['label'].push("Researching (High)");
+    } else if(weekValue == "QL"){
+      dataset[key]['backgroundColor'].push("#80d4ff");
+      dataset[key]['label'].push("Qualifying (Low)");
+    } else if(weekValue == "QH"){
+      dataset[key]['backgroundColor'].push("#0039e6");
+      dataset[key]['label'].push("Qualifying (High)");
     }
     //  else if(weekValue == "F"){
     //   dataset[key]['backgroundColor'].push("#cb2d21");
@@ -545,9 +554,9 @@ export class WeeklyChartComponent implements OnChanges, OnInit, OnDestroy {
       {
         // if(this.topicClasses[index]['text-decoration'] != 'line-through'){
         if(this.topicClasses[index] != 'inactive-weekend-button'){
-          // this.topicClasses[index] = {
-          //   'text-decoration': 'line-through','opacity':'0.6'
-          // };
+          this.topicClasses[index] = {
+            'text-decoration': 'line-through','opacity':'0.6'
+          };
           this.topicClasses[index] = 'inactive-weekend-button';
           this.legendClasses[index] = {'display':'none'};
 
@@ -656,8 +665,8 @@ export class WeeklyChartComponent implements OnChanges, OnInit, OnDestroy {
  public chartinIt (dataSet, labels, type) {
    let newXLabels = this.datesArr;
 
-  // console.log('dataSet',dataSet);
-  // console.log('labels',labels);
+  //console.log('dataSet',dataSet);
+   //console.log('labels',labels);
    let barPercentage = (dataSet[0].data.length >= 3) ? 0.2 : 0.1;
    let divId = "";
    let chartObject: Chart;
@@ -681,15 +690,17 @@ export class WeeklyChartComponent implements OnChanges, OnInit, OnDestroy {
     Chart.defaults.global.defaultFontSize = 10;
 
     const el = <HTMLCanvasElement> document.getElementById(divId);
-
     var barOptions_stacked = {
         tooltips: {
             enabled: true,
             callbacks: {
                 label: function(tooltipItem) {
                     return dataSet[tooltipItem.datasetIndex]['label'][tooltipItem.index];
+                    
                 }
+              
             }
+            
         },
         hover :{
             animationDuration:0

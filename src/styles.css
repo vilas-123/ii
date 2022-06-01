@@ -2342,7 +2342,15 @@ ul.m-0.p-0.legend-list li.Focusing .legend-bg {
 ul.m-0.p-0.legend-list li.Engaging .legend-bg {
   background: #47995a;
 }
-
+ul.m-0.p-0.legend-list li.Engaging_low .legend-bg {
+	background: #5cd65c;
+}
+ul.m-0.p-0.legend-list li.Qualifying_low .legend-bg {
+    background: #80d4ff;
+}
+ul.m-0.p-0.legend-list li.Researching_low .legend-bg {
+      background: #ff9933;
+}
 ul.m-0.p-0.legend-list li.mask-mrc-bg .legend-bg {
   background: #9d9797;
 }

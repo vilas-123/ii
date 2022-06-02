@@ -1,0 +1,20 @@
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterModule, Routes } from '@angular/router';
+import { CompetitionMarketPositioningComponent } from './components/competition-market-positioning/competition-market-positioning.component';
+import { AuthGuard } from '../home/auth.gaurd';
+
+const routes: Routes = [
+  { path:"competition-market-positioning", 
+    component: CompetitionMarketPositioningComponent,
+    canActivate: [AuthGuard]
+  },
+];
+
+@NgModule({
+  imports: [
+    RouterModule.forRoot(routes,{ useHash: true })
+  ],
+  declarations: []
+})
+export class CompetitionMarketPositioningRoutingModule { }

@@ -26,6 +26,7 @@ import {MatSelectModule} from '@angular/material/select';
 import { ToastrModule } from 'ngx-toastr';
 import { IndustryWallModule } from './industry-wall/industry-wall.module';
 import { HorrizontalQueryModule } from './horrizontal-query/horrizontal-query.module';
+import { CompetitionMarketPositioningModule } from './competition-market-positioning/competition-market-positioning.module';
 
 const config: SocketIoConfig = { url: environment.ws_url, options: { transports: ['websocket'] } };
 
@@ -62,7 +63,8 @@ const config: SocketIoConfig = { url: environment.ws_url, options: { transports:
       positionClass: 'toast-bottom-right',
       preventDuplicates: true,
     }),
-    HorrizontalQueryModule
+    HorrizontalQueryModule,
+    CompetitionMarketPositioningModule
   ],
   providers: [],
   bootstrap: [AppComponent]

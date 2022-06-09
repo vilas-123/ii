@@ -79,8 +79,8 @@
               </li>
               <li class="subfirmoSection">
                 <p class="aoCompanyFirmographicsHeading">Growth In Business Over Last FY (in %)</p>
-                <p class="aoCompanyFirmographicsContent" *ngIf="financialData.net_profit_margin">{{financialData.net_profit_margin}}%</p>
-                <p class="aoCompanyFirmographicsContent" *ngIf="!financialData.net_profit_margin">-</p>
+                <p class="aoCompanyFirmographicsContent" *ngIf="financialData.sales_growth">{{financialData.sales_growth}}%</p>
+                <p class="aoCompanyFirmographicsContent" *ngIf="!financialData.sales_growth">-</p>
               </li>
               <li class="subfirmoSection">
                 <p class="aoCompanyFirmographicsHeading">EBITDA Growth %</p>

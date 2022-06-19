@@ -84,8 +84,8 @@
               </li>
               <li class="subfirmoSection">
                 <p class="aoCompanyFirmographicsHeading">EBITDA Growth %</p>
-                <p class="aoCompanyFirmographicsContent" *ngIf="financialData.ebitda">{{financialData.ebitda}}%</p>
-                <p class="aoCompanyFirmographicsContent" *ngIf="!financialData.ebitda">-</p>
+                <p class="aoCompanyFirmographicsContent" *ngIf="financialData.ebitda_growth">{{financialData.ebitda_growth}}%</p>
+                <p class="aoCompanyFirmographicsContent" *ngIf="!financialData.ebitda_growth">-</p>
               </li>
               <li class="subfirmoSection">
                 <p class="aoCompanyFirmographicsHeading">Net Income <span *ngIf="financialData.format"><small>( In {{financialData.currency}} {{financialData.format}} )</small></span></p>

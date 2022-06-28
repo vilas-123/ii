@@ -422,3 +422,37 @@ td {
 		line-height: 1.2;
   }
 }
+ul.m-0.p-0.legend-list li.Cloud .legend-bg {
+  background: #6666ff;
+}
+ul.m-0.p-0.legend-list li.Healthcare .legend-bg {
+  background: #33cc33;
+}
+ul.m-0.p-0.legend-list li.Mss .legend-bg {
+  background: #cccc00 ;
+}
+ul.m-0.p-0.legend-list li.Undefined .legend-bg {
+  background: #ff9999;
+}
+ul.m-0.p-0.legend-list li.Nws .legend-bg {
+  background: #4d3388;
+}
+ul.m-0.p-0.legend-list li.Ucc .legend-bg {
+  background:#ff6666;
+}
+ul.m-0.p-0.legend-list li.Security .legend-bg {
+  background: #6600cc;
+}
+ul.m-0.p-0.legend-list li.Mobility .legend-bg {
+  background:#ff8000;
+}
+ul.m-0.p-0.legend-list li.Voice .legend-bg {
+  background:#ff6699;
+}
+ul.m-0.p-0.legend-list li.Others .legend-bg {
+  background: #cc66ff;
+}
+
+
+
+

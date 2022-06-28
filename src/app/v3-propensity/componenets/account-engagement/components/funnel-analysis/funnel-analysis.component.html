@@ -3,13 +3,38 @@
     <!-- showQualifiedLeads...{{showQualifiedLeads}} -->
     <!-- <div [ngClass]="{'twelve wide column': showQualifiedLeads, 'sixteen wide column fullWidth': showQualifiedLeads == false }" *ngIf="showRegionalSummary"> -->
     <!--TIME GRAPH START -->
-    <div class="sixteen wide column pad-top0" style="font-size: 12px;font-weight: 600;color: #373636;">Source: Salesforce </div>
-    <div class="sixteen wide column pad-top0" *ngIf="!common.isEmpty(timegraphData)">
+    <div class="sixteen wide column pad-top0" style="font-size: 12px;font-weight: 600;color: #373636;">Source: Salesforce 
+ 
+   
+
+  <div  *ngFor="let colorcode of arrayProductColor;" >
+    <ul class="m-0 p-0 legend-list">
+      <li *ngIf="colorcode.color=='1'" class="Undefined"><span class="legend-bg"></span>Empty </li>
+      <li *ngIf="colorcode.color=='2'" class="Cloud"><span class="legend-bg"></span>Cloud & MHS </li>
+      <li *ngIf="colorcode.color=='3'" class="Healthcare"><span class="legend-bg"></span>Healthcare </li>
+      <li *ngIf="colorcode.color=='4'" class="Mss"><span class="legend-bg"></span>Mss </li>
+      <li *ngIf="colorcode.color=='5'" class="Mobility"><span class="legend-bg"></span>Mobility </li>
+      <li *ngIf="colorcode.color=='6'" class="Nws"><span class="legend-bg"></span>NWS </li>
+      <li *ngIf="colorcode.color=='7'" class="Others"><span class="legend-bg"></span>Others </li>
+    <li *ngIf="colorcode.color=='8'" class="Security"><span class="legend-bg"></span>Security </li>
+    <li *ngIf="colorcode.color=='9'" class="Ucc"><span class="legend-bg"></span>Ucc </li>
+    <li *ngIf="colorcode.color=='10'" class="Voice"><span class="legend-bg"></span>Voice </li>
+  
+  </ul>
+    
+   
+
+  </div>
+
+  
+    </div>
+          <div class="sixteen wide column pad-top0" *ngIf="!common.isEmpty(timegraphData)">
       <div class="chart-section__graph cust-border">
         <div class="sixteen wide column pad-top0 filter_sec timegraph_filter">
           <p class="head" *ngIf="timegraphProductSelected ==''">Product Penetration Journey of the Account</p>
           <p class="head" *ngIf="timegraphProductSelected !=''">{{timegraphProductSelected}}</p>
-          <div class="chart-select relative pull-left relative time-graph-selectBox"  style="margin-right:2px;margin-bottom: 10px;margin-top: 0 !important" 
+          <div class="chart-select relative pull-left relative time-graph-selectBox"  
+          style="margin-right:2px;margin-bottom: 10px;margin-top: 0 !important" 
           *ngFor="let filters2 of timegraphFilter; let i = index;" >
               <ng-select [items]="filters2.filter_value"                 
                          [multiple]=true
@@ -30,6 +55,8 @@
         <div class="ui active inverted dimmer" style="background-color: rgba(255, 255, 255, 0.67) !important;" *ngIf="timegraphLoader">
           <div class="ui text loader" style="color: #333 !important;">Loading</div>
         </div>
+  
+
         <div id="sf_timechart" style="text-align: center; display: flex; justify-content: center; margin-bottom: 1rem; font-family: regular-font !important;" #timegraph></div>
         <div class="slider">
           <button class="slide_btn prev" (click)="onSlideTimegraph('prev', currentSlide)" [disabled]="!isPrev || totalTimeGraphSlide == 1"><mat-icon>navigate_before</mat-icon></button>

@@ -47,7 +47,7 @@ export class CompetitionMarketPositioningComponent implements OnInit {
         "account_id": 3
       }
       this.showLoader = true;
-      this.http.post<any>(environment.api_url +'/api/excel-data?token=ptCwQ-8tVlvNVSdoF7QTJuGn_JFI7eFcj5V2tODjLDkQVNNSS04MS1leGNlbHVybA&bid=4', payload).subscribe((data:any) => {
+      this.http.post<any>(environment.cmp_url +'/api/excel-data?token=ptCwQ-8tVlvNVSdoF7QTJuGn_JFI7eFcj5V2tODjLDkQVNNSS04MS1leGNlbHVybA&bid=4', payload).subscribe((data:any) => {
         this.showLoader = false;
         if(data.data) {
           this.companyList = data.data.data;

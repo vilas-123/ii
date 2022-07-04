@@ -18,6 +18,6 @@ import { FormsModule } from '@angular/forms';
     SharedModule,
     FormsModule
   ],
-  declarations: []
+  declarations: [CompetitionMarketPositioningComponent]
 })
 export class CompetitionMarketPositioningModule { }

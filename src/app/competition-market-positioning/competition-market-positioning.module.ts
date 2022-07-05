@@ -7,7 +7,17 @@ import { CompetitionMarketPositioningRoutingModule } from './competition-market-
 import { SuiModule } from 'ng2-semantic-ui';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SharedModule } from '../shared/shared.module';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { CompanyDetailsComponent } from './components/company-details/company-details.component';
+import { LayoutModule } from '@angular/cdk/layout';
+import { MatChipsModule, MatButtonToggleModule, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule } from '@angular/material';
+import { ChartsModule } from 'ng2-charts';
+import { Ng5SliderModule } from 'ng5-slider';
+import { OwlModule } from 'ngx-owl-carousel';
+import { IndustryWallRoutingModule } from '../industry-wall/industry-wall-routing.module';
+import { V3PropensityModule } from '../v3-propensity/v3-propensity.module';
+import { LobMessagingComponent } from './components/lob-messaging/lob-messaging.component';
+//import { LobMessagingComponent } from './components/lob-messaging/lob-messaging.component';
 
 @NgModule({
   imports: [
@@ -16,8 +26,24 @@ import { FormsModule } from '@angular/forms';
     SuiModule,
     NgSelectModule,
     SharedModule,
-    FormsModule
+    FormsModule,
+    ReactiveFormsModule,
+    SharedModule,
+    NgSelectModule,
+    SuiModule,
+    IndustryWallRoutingModule,
+    OwlModule,
+    Ng5SliderModule,
+    MatChipsModule,
+    MatButtonToggleModule,
+    MatButtonModule,
+    ChartsModule,
+    LayoutModule,
+    V3PropensityModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule
   ],
-  declarations: [CompetitionMarketPositioningComponent]
+  declarations: [CompetitionMarketPositioningComponent, CompanyDetailsComponent, LobMessagingComponent]
 })
 export class CompetitionMarketPositioningModule { }

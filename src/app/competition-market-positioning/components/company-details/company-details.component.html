@@ -1,0 +1,65 @@
+<!-- <div class="ui active dimmer absolute h-100 w-100 top-right" style="position: fixed !important;z-index: 999999 !important;" *ngIf="industryWallService.common_industry_wall_loader">
+  <div class="ui active dimmer">
+    <div class="ui text loader">Loading Competition Market Positioning data. This may take a minute...</div>
+  </div>
+</div> -->
+<div class="container-fluid">
+  <div class="oyster">        
+      <div class="industrywall-main">
+          <div class="title-section">
+              <!-- <h2 class="indutryWallTitle">Campaign <span> Intelligence</span>   </h2> -->
+          </div>
+          <div class="" *ngIf="!common.isEmpty(companyDetailsList)">
+              <table class="ui table" style="background: transparent;border: 0;color: #fff;">
+                  <tbody>
+                      <tr style="display: flex;">
+                          <td>
+                              <img class="ui top aligned image industry-wall-banner-img1"  src ="{{companyDetailsList.Logo}}"/>
+                          </td>
+                          <td style="padding-right: 2rem;">
+                              <div class="header">{{companyDetailsList['Competitor Name']}}</div>
+                              <div class="description" style="color: #fff; text-align: justify;">
+                                  {{companyDetailsList['Business Description']}}
+                                  <div class="" style="color: white; display: flex;justify-content: space-between; font-size: 1rem;margin-top: 1.5rem;">
+                                      <b>Email: <a href="mailto:{{companyDetailsList['Analyst Email Id']}}" target="_blank" style="color: #fff;">{{companyDetailsList['Analyst Email Id']}}</a> </b>
+                                      <span>Date: {{companyDetailsList['Date of Modification']}}</span>
+                                  </div>
+                              </div>
+                          </td>   
+                      </tr>
+                  </tbody>
+              </table>
+          </div>
+          <div class="ui grid accordion" #accordianIndustryWallEl>
+              <div class="ui three column row doubling stackable">
+                  <div class="ui column card" *ngFor="let companyItem of companyaccordianData; let i = index">
+                      <div class="header theme-color-{{numMapArr[i]}} title" 
+                      [class.active]="selectedTabIndex === companyItem.company_main_title_key" 
+                      (click)="setTabIndex(companyItem.company_main_title_key, i, companyItem)"
+                      [class.dataNotAvailable]="ict_data_not_available_flag && companyItem.company_main_title_key == 'industry_ict_spends'"> 
+                          <div class="main-title-name">
+                              <h6>{{companyItem.company_main_title}}</h6>
+                              <ng-container *ngIf="companyItem.company_sub_link">
+                                  <p *ngFor="let industrySubItem of companyItem.company_sub_link">
+                                     - {{industrySubItem}}
+                                  </p>
+                              </ng-container>
+                              <!-- <ng-container *ngIf="ict_data_not_available_flag && companyItem.company_main_title_key == 'industry_ict_spends'">
+                                  <p style="color: red; text-align: center;">Data Not Available !</p>
+                              </ng-container> -->
+                          </div>
+                      </div>
+                      <div class="sixteen wide column content" [class.active]="selectedTabIndex === companyItem.company_main_title_key" [@openClose]="showCardBody ? 'open' : 'closed'">
+                        <ng-container *ngIf="companyItem.company_main_title_key == 'industry_value_chain'">
+                            <app-lob-messaging  
+                            [industrySectionName]="industrySectionName" 
+                            [topFilterValueChange]="topFilterValueChange" 
+                            ></app-lob-messaging>
+                        </ng-container>
+                      </div>
+                  </div>                
+              </div>
+          </div>
+      </div>
+  </div>
+</div>

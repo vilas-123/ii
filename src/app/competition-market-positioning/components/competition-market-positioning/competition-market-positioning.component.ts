@@ -120,7 +120,10 @@ export class CompetitionMarketPositioningComponent implements OnInit {
   }
 
   resetFilter() {
-    this.filterValueList = ["", ""];
+    this.filterValueList = [];
+    setTimeout(() => {
+      this.filterValueList = ['', ''];
+    }, 100);
     this.baseFilters = this.companyList;
   }
 }

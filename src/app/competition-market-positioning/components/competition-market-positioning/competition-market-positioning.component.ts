@@ -1,7 +1,9 @@
 import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
+import { HttpClient } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
+import { environment } from 'src/environments/environment';
 
 interface LinksType{
   name: string,
@@ -19,7 +21,9 @@ export class CompetitionMarketPositioningComponent implements OnInit {
 
   showLoader = false;
   filterList = [];
-  filters = {'competitor category':['Communication Service Provider', 'Pure Play', 'Big Tech', 'Professional Service Provider/SI']};
+  filters = {};
+  baseFilters = [];
+  companyList = [];
 
   mobileView: boolean = false;
   selectedFilters = {};
@@ -30,11 +34,47 @@ export class CompetitionMarketPositioningComponent implements OnInit {
   getDataSubscription: Subscription;
   showCompanies = true;
 
-  constructor(public breakpointObserver: BreakpointObserver, public common : CommonServiceService) { }
+  constructor(
+    public breakpointObserver: BreakpointObserver,
+    public common : CommonServiceService,
+    private http: HttpClient
+    ) {
+      let payload = {
+        "parameter": [],
+        "sheet_name": "List of Companies",
+        "api_id":81,
+        "bid": 4,
+        "account_id": 3
+      }
+      this.showLoader = true;
+      this.http.post<any>(environment.cmp_url +'/api/excel-data?token=ptCwQ-8tVlvNVSdoF7QTJuGn_JFI7eFcj5V2tODjLDkQVNNSS04MS1leGNlbHVybA&bid=4', payload).subscribe((data:any) => {
+        this.showLoader = false;
+        if(data.data) {
+          this.companyList = data.data.data;
+          this.baseFilters = this.companyList;
+          this.filters['competitor category'] = this.filterSelectedValue('Competitor Category');
+          this.filters['Companies'] = this.filterSelectedValue('Competitor Name');
+          this.adjustMobileView();
+        } else {
+          console.error('Unable to fetch data!');
+        }
+      });
+    }
 
   ngOnInit() {
-    this.emptyData();
-    this.getData();
+    this.adjustMobileView();
+  }
+
+  filterSelectedValue (name: string, fName = '') {
+    if(fName) {
+      this.filters['Companies'] = this.companyList.filter((v) => this.filterValueList[0] == v[name]).map(e => e[fName]).filter((v, i, a) => a.indexOf(v) === i);
+      this.createFilters(this.filters)
+    } else {
+      return this.companyList.map(e => e[name]).filter((v, i, a) => a.indexOf(v) === i);
+    }
+  }
+
+  adjustMobileView() {
     this.breakpointObserver
     .observe(['(min-width: 769px)'])
     .subscribe((state: BreakpointState) => {
@@ -45,25 +85,6 @@ export class CompetitionMarketPositioningComponent implements OnInit {
       }
     });
     this.createFilters(this.filters);
-  }
-
-  emptyData(){
-    // this.showLoader = true;
-  }
-
-  getData(){
-    var filterData = {
-      'filters': this.selectedFilters
-    };
-
-    // this.competitorDashboardService.sendRequest(filterData);
-    if(this.getDataSubscription){
-      this.getDataSubscription.unsubscribe();
-    }
-
-    this.emptyData();
-
-    this.filters['Companies'] = ['Volvo', 'Oracle', 'Tata Communications', 'Accenture', 'Light'];
   }
 
   //create filters
@@ -85,4 +106,24 @@ export class CompetitionMarketPositioningComponent implements OnInit {
     }
   }
 
+  changedMainValue() {
+    let filterVal = [];
+    if(this.filterValueList[0]) {
+      filterVal = this.companyList.filter((company) => this.filterValueList[0] == company['Competitor Category']); 
+      this.filterSelectedValue('Competitor Category', 'Competitor Name');     
+    }
+    if(this.filterValueList[1]) {
+      let companyList = (filterVal.length>0)? filterVal : this.companyList;
+      filterVal = companyList.filter((company) => this.filterValueList[1] == company['Competitor Name']);
+    }
+    this.baseFilters = filterVal;
+  }
+
+  resetFilter() {
+    this.filterValueList = [];
+    setTimeout(() => {
+      this.filterValueList = ['', ''];
+    }, 100);
+    this.baseFilters = this.companyList;
+  }
 }

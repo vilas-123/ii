@@ -15,6 +15,7 @@
                   (change)="changedMainValue($event, filters)">
                 </ng-select>
           </div>
+          <div class="ui button headCustomBtn pull-right reset-button" (click)="resetFilter()">Reset Filter</div>
         </div>
       </div>
     </div>
@@ -28,92 +29,18 @@
           <span>List Of Companies</span>
         </div>
       </div>
-      <p class="empty_data_msg" style="margin: 0px 20px; padding: 10px 0px; clear: both;" *ngIf="!showCompanies">Data not Found.</p>
+      <p class="empty_data_msg" style="margin: 0px 20px; padding: 10px 0px; clear: both;" *ngIf="baseFilters.length == 0">Data not Found.</p>
       <div class="themeChartContentContianer clear" *ngIf="showCompanies">
         <div class="themeGraphChartWrapper clear" style="padding: 20px;">
-          <div style="max-height: 80vh; overflow: auto; scrollbar-width: thin;">
+          <div style="max-height: 62vh; overflow: auto; scrollbar-width: thin;">
             <div class="img-main h-100 pointer">
 
-              <div class="search-top-section pull-left search-common-padd" style="display: flex; align-items: center; width: 20%; justify-content: center; flex-direction: column; padding-bottom: 20px;">
+              <div class="search-top-section pull-left search-common-padd" *ngFor="let company of baseFilters;" style="display: flex; align-items: center; width: 20%; justify-content: center; flex-direction: column; padding-bottom: 20px;">
                 <div class="pull-left search-company-logo">
-                  <img src="https://asmiuat.com/logo_images/averydennison.com.png" alt="averydennison" suiPopup popupText="averydennison" class="w-100 d-inline-block">
+                  <img src="{{company.Logo}}" alt="{{company['Competitor Name']}}" suiPopup popupText="{{company['Competitor Name']}}" class="w-100 d-inline-block">
                 </div>
-                <h4 style="margin-top: 7px;">Averydennison</h4>
+                <h4 style="margin-top: 7px;">{{company['Competitor Name']}}</h4>
               </div>
-
-              <div class="search-top-section pull-left search-common-padd" style="display: flex; align-items: center; width: 20%; justify-content: center; flex-direction: column; padding-bottom: 20px;">
-                <div class="pull-left search-company-logo">
-                  <img src="https://asmiuat.com/logo_images/averydennison.com.png" alt="averydennison" suiPopup popupText="averydennison" class="w-100 d-inline-block">
-                </div>
-                <h4 style="margin-top: 7px;">Averydennison</h4>
-              </div>
-
-              <div class="search-top-section pull-left search-common-padd" style="display: flex; align-items: center; width: 20%; justify-content: center; flex-direction: column; padding-bottom: 20px;">
-                <div class="pull-left search-company-logo">
-                  <img src="https://asmiuat.com/logo_images/averydennison.com.png" alt="averydennison" suiPopup popupText="averydennison" class="w-100 d-inline-block">
-                </div>
-                <h4 style="margin-top: 7px;">Averydennison</h4>
-              </div>
-
-
-              <div class="search-top-section pull-left search-common-padd" style="display: flex; align-items: center; width: 20%; justify-content: center; flex-direction: column; padding-bottom: 20px;">
-                <div class="pull-left search-company-logo">
-                  <img src="https://asmiuat.com/logo_images/averydennison.com.png" alt="averydennison" suiPopup popupText="averydennison" class="w-100 d-inline-block">
-                </div>
-                <h4 style="margin-top: 7px;">Averydennison</h4>
-              </div>
-
-              <div class="search-top-section pull-left search-common-padd" style="display: flex; align-items: center; width: 20%; justify-content: center; flex-direction: column; padding-bottom: 20px;">
-                <div class="pull-left search-company-logo">
-                  <img src="https://asmiuat.com/logo_images/averydennison.com.png" alt="averydennison" suiPopup popupText="averydennison" class="w-100 d-inline-block">
-                </div>
-                <h4 style="margin-top: 7px;">Averydennison</h4>
-              </div>
-
-              <div class="search-top-section pull-left search-common-padd" style="display: flex; align-items: center; width: 20%; justify-content: center; flex-direction: column; padding-bottom: 20px;">
-                <div class="pull-left search-company-logo">
-                  <img src="https://asmiuat.com/logo_images/averydennison.com.png" alt="averydennison" suiPopup popupText="averydennison" class="w-100 d-inline-block">
-                </div>
-                <h4 style="margin-top: 7px;">Averydennison</h4>
-              </div>
-
-              <div class="search-top-section pull-left search-common-padd" style="display: flex; align-items: center; width: 20%; justify-content: center; flex-direction: column; padding-bottom: 20px;">
-                <div class="pull-left search-company-logo">
-                  <img src="https://asmiuat.com/logo_images/averydennison.com.png" alt="averydennison" suiPopup popupText="averydennison" class="w-100 d-inline-block">
-                </div>
-                <h4 style="margin-top: 7px;">Averydennison</h4>
-              </div>
-
-
-              <div class="search-top-section pull-left search-common-padd" style="display: flex; align-items: center; width: 20%; justify-content: center; flex-direction: column; padding-bottom: 20px;">
-                <div class="pull-left search-company-logo">
-                  <img src="https://asmiuat.com/logo_images/averydennison.com.png" alt="averydennison" suiPopup popupText="averydennison" class="w-100 d-inline-block">
-                </div>
-                <h4 style="margin-top: 7px;">Averydennison</h4>
-              </div>
-
-              <div class="search-top-section pull-left search-common-padd" style="display: flex; align-items: center; width: 20%; justify-content: center; flex-direction: column; padding-bottom: 20px;">
-                <div class="pull-left search-company-logo">
-                  <img src="https://asmiuat.com/logo_images/averydennison.com.png" alt="averydennison" suiPopup popupText="averydennison" class="w-100 d-inline-block">
-                </div>
-                <h4 style="margin-top: 7px;">Averydennison</h4>
-              </div>
-
-              <div class="search-top-section pull-left search-common-padd" style="display: flex; align-items: center; width: 20%; justify-content: center; flex-direction: column; padding-bottom: 20px;">
-                <div class="pull-left search-company-logo">
-                  <img src="https://asmiuat.com/logo_images/averydennison.com.png" alt="averydennison" suiPopup popupText="averydennison" class="w-100 d-inline-block">
-                </div>
-                <h4 style="margin-top: 7px;">Averydennison</h4>
-              </div>
-
-              <div class="search-top-section pull-left search-common-padd" style="display: flex; align-items: center; width: 20%; justify-content: center; flex-direction: column; padding-bottom: 20px;">
-                <div class="pull-left search-company-logo">
-                  <img src="https://asmiuat.com/logo_images/averydennison.com.png" alt="averydennison" suiPopup popupText="averydennison" class="w-100 d-inline-block">
-                </div>
-                <h4 style="margin-top: 7px;">Averydennison</h4>
-              </div>
-            </div>
-            
           </div>
         </div>
       </div>

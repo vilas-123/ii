@@ -1,0 +1,290 @@
+<div class="value-chain-main cmn-tabs transition">    
+  <div class="ui container">
+      <div class="ui tabs-ul" *ngIf="widgetNameArr">
+          <ng-container *ngFor="let w_name of widgetNameArr; let ind = index">
+              <a class="item" [class.active]="selectedWidgetTabIndex == ind" (click)="onChangeWidgetTab(ind, w_name)">{{ w_name | removeUnderscore }}</a>
+          </ng-container>
+      </div>
+      
+      <div class="select-padding"  *ngIf="showLoader">
+          <div class="ui grid">
+              <div class="sixteen wide column">
+                  <div class="ui segment in cmn-segment" [ngClass]="{loading: showLoader}" style="margin-bottom: 5rem;"></div>
+              </div>
+          </div>
+      </div>        
+  </div>
+  <div class="tabs-des">
+      <ng-container *ngFor="let w_name of widgetNameArr; let ind = index">
+          <div class="ui tab" [class.active]="selectedWidgetTabIndex == ind"> 
+              <ng-container >
+                  <div class="ui container">
+                      <div class="select-role">
+                          <div class="ui grid four column doubling stackable row">
+                              <ng-container  *ngFor="let wideget_filter_v of widgetFilter; let f_i = index">
+                                  <div class="column chart-select relative select-box-section field">                                                
+                                      <ng-select class="color-fff-imp marketing-view-select"
+                                          [items]="wideget_filter_v.filter_values"
+                                          [virtualScroll]="true"
+                                          [bindLabel]="wideget_filter_v.filter_name"
+                                          [(ngModel)]="selectedWidgetFilters[f_i]"
+                                          [multiple]="wideget_filter_v.filter_multiselect"
+                                          placeholder="{{wideget_filter_v.filter_name | removeUnderscore }}"
+                                          (change)="onChangedWidgetFilterValue($event, wideget_filter_v, f_i, w_name)" style="cursor: pointer;">
+                                          <ng-template ng-option-tmp let-item="item">
+                                              <div title="{{item}}">{{item}}</div>
+                                          </ng-template>
+                                      </ng-select>
+                                  </div>
+                              </ng-container>
+                              <button class="table-buttton pull-left clearFilters events-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearInnerFilters(w_name)" *ngIf="showInnerClearFilter">
+                                  <img class="filtericon" [src]="filtericon" alt="">
+                              </button>
+                          </div>
+                      </div>
+                      <!-- <div class="relative"> 
+                          <div style="position: absolute;right: 8px;top: 0;">
+                              <button *ngIf="collapsed_sub_stages" (click)="expand('sub_stages_1')" class="ui compact icon button" suiPopup popupText="Expand" popupPlacement="right">
+                                  <i class="angle down icon"></i>
+                              </button>
+                              <button *ngIf="!collapsed_sub_stages" (click)="collapse('sub_stages_1')"  class="ui compact icon button" suiPopup popupText="Collapse" popupPlacement="right" >
+                                  <i class="angle up icon"></i>
+                              </button>
+                          </div>
+                      </div> -->
+                      <div class="region-steps">
+                          <ng-container>
+                              <div class="ui grid {{englishIntegers[overview_data.length]}}column row doubling stackable md-col-responsible">
+                                  <ng-container  *ngFor="let overview_val of overview_data; let o_index = index;let o_last = last;">
+                                      <div class="column">
+                                          <div class="media steps-content" (click)="toggle('sub_stages_1', w_name, overview_val.stage_name)" >
+                                              <div class="steps-stage">
+                                                  <img [src]="get_stage_img(overview_val.stage_name)" class="steps-stage-img">
+                                                  <!-- <span>stage <h5>{{ overview_val.stage_number | number:'2.0'}}</h5></span> -->                                                    
+                                              </div>
+                                              <div class="media-body w-100">
+                                                  <h6 class="pointer center aligned" suiPopup [popupTemplate]="popupTemplate" popupTrigger="hover" (mouseenter)="setUserTracking('ReadMore',{ stage_name:overview_val.stage_name, text:overview_val.description},'hover')">{{ overview_val.stage_name }}</h6>
+                                                  <ng-template let-popup #popupTemplate>
+                                                      <div class="content">
+                                                          <p class="stage_desc" style="max-width: 30rem; height: auto;">{{ overview_val.description }}</p>
+                                                      </div>
+                                                  </ng-template>
+                                              </div>
+                                              <div class="stage-arrow" *ngIf="!o_last">
+                                                  <div class="arrow"></div>
+                                              </div>
+                                          </div>
+                                          <div class="region-substage collapsible" *ngIf="overview_val.sub_stage && overview_val.sub_stage.length" [@collapse]="collapsed_sub_stages_1">
+                                              <div class="region-substage-content" *ngFor="let sub_overview_val of overview_val.sub_stage; let sub_o_index = index;let sub_o_last = last;" id="{{w_name}}_sub_stage_{{sub_overview_val.substage_number}}"> <!-- ng-step-->
+                                                  <p class="sub_stage_name_with_img pointer" suiPopup #popup="suiPopup" [popupTemplate]="popupTemplateSubstage" popupTrigger="hover" (mouseenter)="setUserTracking('ReadMore',{ stage_name:overview_val.stage_name, sub_stage_name: sub_overview_val.substage_name, heading: sub_overview_val.substage_name, text:sub_overview_val.description},'hover')">
+                                                      <ng-container *ngIf="get_stage_img(sub_overview_val.substage_name)">
+                                                          <img [src]="get_stage_img(sub_overview_val.substage_name)" class="steps-stage-img" style="width: 3rem; float: left;margin-right: 1rem;">
+                                                      </ng-container>
+                                                      <!-- Substage {{sub_overview_val.substage_number}}: -->
+                                                      <span>{{sub_overview_val.substage_name || 'NA'}}</span>
+                                                  </p>
+                                                  <ng-template let-popup #popupTemplateSubstage>
+                                                      <div class="sub_content">
+                                                          <p class="sub_stage_desc" style="max-width: 30rem; height: auto;">{{ sub_overview_val.description }}</p>
+                                                      </div>
+                                                  </ng-template>
+                                              </div>
+                                          </div>
+                                      </div>
+                                  </ng-container>                                    
+                              </div>
+                          </ng-container>
+                      </div>
+                      <div class="key-external" >
+                          <div class="ui grid">
+                              <div class="sixteen wide column relative">
+                                  <h2 class="sec-title">Key External Stakeholders</h2>
+                                  <div style="position: absolute;top: 0;right: 10px;"> 
+                                      <button *ngIf="collapsed_key_external" (click)="expand('key_external')" class="ui compact icon button" suiPopup popupText="Expand" popupPlacement="right">
+                                          <i class="angle down icon"></i>
+                                      </button>
+                                      <button *ngIf="!collapsed_key_external" (click)="collapse('key_external')"  class="ui compact icon button" suiPopup popupText="Collapse" popupPlacement="right" >
+                                          <i class="angle up icon"></i>
+                                      </button>
+                                  </div>
+                              </div>
+                          </div>
+                          <ng-container>                                
+                              <div class="ui grid {{englishIntegers[overview_data.length]}}column row doubling stackable collapsible" [@collapse]="collapsed_key_external">
+                                  <ng-container  *ngFor="let overview_val of overview_data; let o_index = index; let o_last = last; let ext_odd = odd; let ext_even = even;">
+                                      <div class="column">
+                                          <ng-container *ngFor="let ext_val of overview_val.external_stakeholders; let ext_index = index; let key_ext_even = even; let key_ext_odd = odd;">                                            
+                                              <div class="key-external-content pointer" [class.theme]="ext_odd">
+                                                  <h4 suiPopup #popup="suiPopup" [popupTemplate]="popupTemplateExaternalStakeholder" popupTrigger="hover" (mouseenter) ="setUserTracking('ReadMore',{sheet_name: 'Key External Stakeholders', heading:ext_val.external_stakeholders, text:ext_val.nature_of_collaboration},'hover')">{{ext_val.external_stakeholders}}</h4>
+                                                  <ng-template let-popup #popupTemplateExaternalStakeholder>
+                                                      <div class="sub_content">
+                                                          <p class="sub_stage_desc" style="max-width: 30rem; height: auto;">{{ ext_val.nature_of_collaboration }}</p>
+                                                      </div>
+                                                  </ng-template>
+                                                  <!-- <div class="external-content-icon" [class.icon-right]="key_ext_odd">
+                                                      <img [src]="get_key_stackholder_imgUrl(ext_val.external_stakeholders)" alt="">
+                                                  </div> -->
+                                              </div>
+                                          </ng-container>
+                                      </div>
+                                  </ng-container>                                    
+                              </div>
+                          </ng-container>
+                      </div>
+                  </div>
+                  <div class="ui">
+                      <div class="key-industry">
+                          <div class="ui grid">
+                              <div class="sixteen wide column">
+                                  <h2 class="sec-title">Key Industry Players</h2>
+                              </div>
+                          </div>
+                          <ng-container>
+                              <div class="ui grid one column row doubling stackable md-align-center">
+                                  <ng-container  *ngFor="let overview_val of overview_data; let o_index = index; let o_last = last; let ext_odd = odd; let ext_even = even;">
+                                      <div class="column" [ngClass]="ext_odd ? 'bg-1' : 'bg-2'" *ngIf="o_index == 0">
+                                          <div class="key-industry-slider">
+                                              <owl-carousel [options]="keyPlayerCarouselOptions" [carouselClasses]="['owl-theme', 'sliding']">
+                                                  <ng-container *ngFor="let ext_val of overview_val.key_players; let ext_index = index; let key_ext_even = even; let key_ext_odd = odd;">
+                                                      <div class="item key-slider-inn">
+                                                          <a [href]="ext_val.asmi_link" class="link" style="display: flex; flex-direction: column;">
+                                                              <div class="thumb-image w-100 center aligned" *ngIf="ext_val.company_logo" suiPopup [popupText]="ext_val.key_players"><!--style="box-sizing: content-box;"-->
+                                                                  <div class="search-company-logo"  style="margin: 0 auto;"> 
+                                                                      <img [src]="ext_val.company_logo" class="w-100 d-inline-block"
+                                                                    alt="{{ext_val.key_players}}" title="{{ext_val.key_players}}"/>
+                                                                  </div>
+                                                              </div>
+                                                              <!-- <ng-container *ng-If="!ext_val.company_logo">
+                                                                  {{ext_val.key_players}}
+                                                              </ng-container> -->
+                                                              <p style="font-weight: bold; text-align: center;height: 20px;text-overflow: ellipsis;overflow: hidden; color: #333;">{{ ext_val.key_players }}</p>
+                                                          </a>
+                                                      </div>
+                                                  </ng-container>
+                                              </owl-carousel>
+                                          </div>
+                                      </div>
+                                  </ng-container>                                    
+                              </div>
+                              <!-- <div class="ui grid {{englishIntegers[overview_data.length]}}column row doubling stackable md-align-center">
+                                  <ng-container  *ngFor="let overview_val of overview_data; let o_index = index; let o_last = last; let ext_odd = odd; let ext_even = even;">
+                                      <div class="column" [ngClass]="ext_odd ? 'bg-1' : 'bg-2'">
+                                          <div class="key-industry-slider">
+                                              <owl-carousel [options]="keyPlayerCarouselOptions" [carouselClasses]="['owl-theme', 'sliding']">
+                                                  <ng-container *ngFor="let ext_val of overview_val.key_players; let ext_index = index; let key_ext_even = even; let key_ext_odd = odd;">
+                                                      <div class="item key-slider-inn">
+                                                          <a [href]="ext_val.asmi_link" class="link">
+                                                              <div class="thumb-image w-100 center aligned" *ngIf="ext_val.company_logo" style="box-sizing: content-box;" suiPopup [popupText]="ext_val.key_players">
+                                                                  <div class="search-company-logo"  style="margin: 0 auto;"> 
+                                                                      <img [src]="ext_val.company_logo" class="w-100 d-inline-block"
+                                                                    alt="{{ext_val.key_players}}" title="{{ext_val.key_players}}"/>
+                                                                  </div>
+                                                              </div>
+                                                              <ng-container *ngIf="!ext_val.company_logo">
+                                                                  {{ext_val.key_players}}
+                                                              </ng-container>
+                                                          </a>
+                                                      </div>
+                                                  </ng-container>
+                                              </owl-carousel>
+                                          </div>
+                                      </div>
+                                  </ng-container>                                    
+                              </div> -->
+                          </ng-container>
+                      </div>
+                  </div>                    
+              </ng-container>
+          
+          </div>
+      </ng-container>
+      <div class="ui" [hidden]="recommendations_data.length == 0">
+          <div class="rec-industry" style="margin-top: 1rem;margin-bottom: 1rem;">
+              <div class="ui grid">
+                  <div class="sixteen wide column">
+                      <h2 class="sec-title">Recommendations</h2>
+                  </div>
+              </div>
+              <div class="ui grid">
+                  <div class="sixteen wide column">
+                      <div class="rec-slider-inn pcenter w-100" style="padding: 0 1.5rem 0 1rem;">
+                          <div class="rec-card-container indusrty-recom-container" style="flex-wrap: wrap !important;">
+                              <ng-container *ngFor="let rec_val of recommendations_data; let r_index = index; ">
+                                  <div class="item rec-slider-item challenges-content {{rec_val.tata_comms_lob}}" #div id="custom-pad" style="width: 28rem;">
+                                      <div class="rec_card thumbnailShow" style="display: flex; flex-direction: column;">
+                                          <div>
+                                              <div style="-webkit-box-orient: vertical; display: block; display: -webkit-box; -webkit-line-clamp: 4; text-overflow: ellipsis; overflow: hidden !important; width: 100%; margin-bottom: 10px;">
+                                                  <div class="rec_lob" style="margin-bottom: 1rem;/* border-bottom: 1px white solid;padding-bottom: 1rem;*/">
+                                                      <h3>{{rec_val.tata_comms_lob}}</h3>
+                                                  </div>
+                                                  <div class="rec_desc" *ngIf="!common.isEmpty(rec_val.recom_data)" style="word-break: break-word;">
+                                                      <div class="" *ngFor="let item of rec_val.recom_data | keyvalue; let itemIndex = index; ">
+                                                          <div>
+                                                          
+                                                          <div class="industry-wall-recom" *ngFor="let subItem of rec_val.recom_data[item.key]; let subItemIndex = index; ">
+                                                              <div class="item" *ngIf="subItem.length">{{subItem}}</div>
+                                                          </div>
+                                                          </div>
+                                                      </div>
+                                                      <!-- <span *ngIf="rec_val.recommendations.length <= 200">{{rec_val.recommendations}} </span> -->
+                                                      <!-- <app-v3-read-more *ngIf="rec_val.recommendations.length > 200" [text]="rec_val.recommendations" [maxLength]="200" (click)="setUserTracking('ReadMore',{sheet_name: 'Recommendation', heading: rec_val.tata_comms_lob, text:rec_val.recommendations})"></app-v3-read-more> -->
+
+                                                      <!-- <span>{{rec_val.recommendations | slice:0:200 }}{{ rec_val.recommendations.length > 200 ? '...' : ''}}</span> -->
+                       
+                                                      <!-- <span style="display: -webkit-box;max-width: 400px;height: 100px;-webkit-line-clamp: 4;-webkit-box-orient: vertical;overflow: hidden;text-overflow: ellipsis;line-height: 1.725; margin-bottom: 2px;">{{rec_val.recommendations | slice:0:200 }}{{ rec_val.recommendations.length > 200 ? '...' : ''}}</span>
+                                                      <ng-container *ngIf="rec_val.recommendations.length > 200">
+                                                          <a class="ui button w-100" suiPopup [popupTemplate]="popupTemplateRecomendation" popupTrigger="outsideClick" style="color:black !important;">
+                                                              View More
+                                                          </a>
+                                                      </ng-container>
+                                                      <ng-template let-popup #popupTemplateRecomendation>
+                                                          <div class="r_desc" style="max-width: 40rem; overflow: auto;">
+                                                              {{rec_val.recommendations}}
+                                                          </div>
+                                                      </ng-template> -->
+                                                  </div>
+                                              </div>
+                                              <ng-container *ngIf="rec_val.recommendations.length > 200">
+                                                  <a class="pointer" style="color:#30afff;" (click)="expandanim('open', rec_val, r_index)"> Read More</a>
+                                              </ng-container>
+                                          </div>
+                                          <div id="slideSection" class="slidehide Propensity_intent">
+                                              <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right-0" style="top: -4px;right: 3px;" (click)="expandanim('close', rec_val, r_index)">&times;</div>
+                                              <!-- <app-industry-recommendation [recommendationData]="rec_val"></app-industry-recommendation> -->
+                                            </div>
+                                      </div>
+                                      
+                                  </div>
+                              </ng-container>
+                          </div>
+                          <!-- <owl-carousel [options]="keyChallengesCarouselOptions" [carouselClasses]="['owl-theme', 'sliding']" [items]="recommendations_data" >
+                              <ng-container *ngFor="let rec_val of recommendations_data; let r_index = index; ">
+                                  <div carouselSlide class="item rec-slider challenges-content" style="/*! background: linear-gradient(165deg, #8f2aac 25%, #463e87 100%); */padding: 1rem;border-radius: 1rem; width: 100%; color: black;background-color: #fff;box-shadow: 2px 0px 3px 0px rgb(0 0 0 / 20%);">
+                                      <div class="rec_card" style="display: flex; flex-direction: column;">
+                                          <div class="rec_lob" style="margin-bottom: 1rem;/* border-bottom: 1px white solid;padding-bottom: 1rem;*/">
+                                              <h5>{{rec_val.tata_comms_lob}}</h5>
+                                          </div>
+                                          <div class="rec_desc">
+                                              <span style="display: -webkit-box;max-width: 400px;height: 100px;-webkit-line-clamp: 4;-webkit-box-orient: vertical;overflow: hidden;text-overflow: ellipsis;line-height: 1.725; margin-bottom: 2px;">{{rec_val.recommendations | slice:0:200 }}{{ rec_val.recommendations.length > 200 ? '...' : ''}}</span>
+                                              <ng-container *ngIf="rec_val.recommendations.length > 200">
+                                                  <a class="ui button w-100" suiPopup [popupTemplate]="popupTemplateRecomendation" popupTrigger="outsideClick" style="color:black !important;">
+                                                      View More
+                                                  </a>
+                                              </ng-container>
+                                              <ng-template let-popup #popupTemplateRecomendation>
+                                                  <div class="r_desc" style="max-width: 40rem; overflow: auto;">
+                                                      {{rec_val.recommendations}}
+                                                  </div>
+                                              </ng-template>
+                                          </div>
+                                      </div>
+                                  </div>
+                              </ng-container>
+                          </owl-carousel> -->
+                      </div>
+                  </div>
+              </div>
+          </div>
+      </div>
+  </div>
+</div>

@@ -12,9 +12,15 @@ export class CompetitorNameService {
 
   constructor(private http:HttpClient) { }
 
-  postcompitatorName():Observable<any>{
+  postcompitatorName(name: string):Observable<any>{
     let payload = {
-      "parameter": [],
+      "parameter": [
+        {
+          "key": "Competitor Name",
+          "value": name,
+          "operator": "equal_to"
+        }
+      ],
       "sheet_name": "Master Sheet",
       "api_id":81,
       "bid": 4,

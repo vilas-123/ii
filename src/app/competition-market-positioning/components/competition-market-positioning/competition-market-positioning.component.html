@@ -35,7 +35,7 @@
           <div style="max-height: 62vh; overflow: auto; scrollbar-width: thin;">
             <div class="img-main h-100 pointer">
 
-              <div class="search-top-section pull-left search-common-padd" *ngFor="let company of baseFilters;" style="display: flex; align-items: center; width: 20%; justify-content: center; flex-direction: column; padding-bottom: 20px;">
+              <div class="search-top-section pull-left search-common-padd" [routerLink]= "['/company-details/' + company['Competitor Name']]" *ngFor="let company of baseFilters;" style="display: flex; align-items: center; width: 20%; justify-content: center; flex-direction: column; padding-bottom: 20px;">
                 <div class="pull-left search-company-logo">
                   <img src="{{company.Logo}}" alt="{{company['Competitor Name']}}" suiPopup popupText="{{company['Competitor Name']}}" class="w-100 d-inline-block">
                 </div>

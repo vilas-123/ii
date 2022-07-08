@@ -69,10 +69,11 @@ selectedIndustryNewsFilterValue = null;
 categoryWiseNews:any = [];
 categoryNewsKeys:any = [];
 ict_data_not_available_flag:boolean = false;
-  show_customer_strategy: boolean = false;
-  show_industry_customer_tab: boolean = false;
-  companybaseFilters = [];
-  companyDetailsList:any;
+show_customer_strategy: boolean = false;
+show_industry_customer_tab: boolean = false;
+companybaseFilters = [];
+companyDetails:any = {};
+name: string = '';
 
 constructor(
   private competitorNameService:CompetitorNameService,
@@ -80,9 +81,8 @@ constructor(
   public common: CommonServiceService, 
   private route: ActivatedRoute,  
   private router: Router,
-) { 
- 
-  
+) {
+  this.name = this.route.snapshot.params['name'];
 }
 
 ngOnInit() {
@@ -92,12 +92,10 @@ ngOnInit() {
 }
 
 getcompanyDetails(){
-  this.competitorNameService.postcompitatorName().subscribe((data:any) => {
-    if(data.data) {
-      var widgetsNameArr = data.data.data;   
-      widgetsNameArr.forEach((wele,indx ) => {  
-          this.companyDetailsList= data.data.data[0]        
-          })   
+  this.competitorNameService.postcompitatorName(this.name).subscribe((data:any) => {
+    if(data.data.data) {
+      console.log(this.name)
+      this.companyDetails= data.data.data[0];
     } else {
       console.error('Unable to fetch data!');
     }

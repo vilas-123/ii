@@ -9,9 +9,9 @@ import { LobMessagingComponent } from './components/lob-messaging/lob-messaging.
 const routes: Routes = [
   { path:"competition-market-positioning", 
     component: CompetitionMarketPositioningComponent,
-    canActivate: [AuthGuard]
+    // canActivate: [AuthGuard]
   },
-  { path:"company-details", 
+  { path:"company-details/:name", 
     component: CompanyDetailsComponent,
     //canActivate: [AuthGuard]
   },

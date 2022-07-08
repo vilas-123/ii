@@ -9,20 +9,20 @@
           <div class="title-section">
               <!-- <h2 class="indutryWallTitle">Campaign <span> Intelligence</span>   </h2> -->
           </div>
-          <div class="" *ngIf="!common.isEmpty(companyDetailsList)">
+          <div class="" *ngIf="!common.isEmpty(companyDetails)">
               <table class="ui table" style="background: transparent;border: 0;color: #fff;">
                   <tbody>
                       <tr style="display: flex;">
                           <td>
-                              <img class="ui top aligned image industry-wall-banner-img1"  src ="{{companyDetailsList.Logo}}"/>
+                              <img class="ui top aligned image industry-wall-banner-img1"  src ="{{companyDetails.Logo}}"/>
                           </td>
                           <td style="padding-right: 2rem;">
-                              <div class="header">{{companyDetailsList['Competitor Name']}}</div>
+                              <div class="header">{{companyDetails['Competitor Name']}}</div>
                               <div class="description" style="color: #fff; text-align: justify;">
-                                  {{companyDetailsList['Business Description']}}
+                                  {{companyDetails['Business Description']}}
                                   <div class="" style="color: white; display: flex;justify-content: space-between; font-size: 1rem;margin-top: 1.5rem;">
-                                      <b>Email: <a href="mailto:{{companyDetailsList['Analyst Email Id']}}" target="_blank" style="color: #fff;">{{companyDetailsList['Analyst Email Id']}}</a> </b>
-                                      <span>Date: {{companyDetailsList['Date of Modification']}}</span>
+                                      <b>Email: <a href="mailto:{{companyDetails['Analyst Email Id']}}" target="_blank" style="color: #fff;">{{companyDetails['Analyst Email Id']}}</a> </b>
+                                      <span>Date: {{companyDetails['Date of Modification']}}</span>
                                   </div>
                               </div>
                           </td>   

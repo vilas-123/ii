@@ -17,7 +17,6 @@ import { OwlModule } from 'ngx-owl-carousel';
 import { IndustryWallRoutingModule } from '../industry-wall/industry-wall-routing.module';
 import { V3PropensityModule } from '../v3-propensity/v3-propensity.module';
 import { LobMessagingComponent } from './components/lob-messaging/lob-messaging.component';
-//import { LobMessagingComponent } from './components/lob-messaging/lob-messaging.component';
 
 @NgModule({
   imports: [

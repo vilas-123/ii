@@ -334,7 +334,8 @@ finalArray:any=[];
     let linkData = [];
     let circleData = [];
 
-    const colorArr = ['#ff9999', '#ff0000', '#6666ff', '#33cc33', '#cccc00', '#ff8000', '#4d3388', '#cc66ff', '#6600cc', '#ff6666', '#ff6699', '#c6538c']
+    //const colorArr = ['#ff9999', '#ff0000', '#6666ff', '#33cc33', '#cccc00', '#ff8000', '#4d3388', '#cc66ff', '#6600cc', '#ff6666', '#ff6699', '#c6538c']
+    const colorArr = ['#f94144','#f8961e','#f9844a','#f9c74f','#90be6d','#43aa8b','#4d908e','#577590','#277da1','#6c757d']
     
 const totalData = data.length - 1;
     var widthCalcDefault = 235; 

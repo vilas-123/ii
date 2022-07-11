@@ -1,88 +1,44 @@
-::ng-deep .key-industry-slider .owl-theme .owl-nav { position: relative; margin-top: 0px; }
-::ng-deep .key-industry-slider .owl-theme .owl-nav .owl-prev {
-    position: absolute;
-    left: -20px;
-    top: -65px;/* top: -50px; */
-    font-size: 3rem;
+table {
+    border-spacing: 5px !important;
+    background: transparent !important;
+    border: 0 !important;
+    margin-bottom: 35px
 }
-::ng-deep .key-industry-slider .owl-theme .owl-nav .owl-next {
-    position: absolute;
-    right: -20px;
-    top: -65px;/* top: -50px; */
-    font-size: 3rem;
+table td:first-child {
+    background: linear-gradient(165deg, #9d5ab0 25%, #463e87 100%);
+    text-align: center;
+    border-radius: 4px;
+    color: #fff;
+    font-size: 20px;
 }
-::ng-deep .key-industry-slider .owl-theme .owl-nav [class*="owl-"]:hover {
-    background: transparent;
-    color: inherit;
-    text-decoration: none;
+table td:last-child {
+    /* background: #ebedec; */
+    background: #ebedec;
+    border-radius: 5px;
 }
-
-
-/* KEY challenges */
-
-::ng-deep .key-challenges .owl-carousel .owl-stage,
-::ng-deep .rec-slider-inn .owl-carousel .owl-stage {
-    margin: 0 auto; 
+.tabs-ul {
+    margin-left: 5px;
 }
-::ng-deep .key-challenges .owl-theme .owl-nav,
-::ng-deep .rec-slider-inn .owl-theme .owl-nav { position: relative; }
-::ng-deep .key-challenges .owl-theme .owl-nav .owl-prev,
-::ng-deep .rec-slider-inn .owl-theme .owl-nav .owl-prev {
-    position: absolute;
-    left: -20px;
-    top: -85px;/* top: -100px; */
-    font-size: 3rem;
+button.usecase {
+    background-color: #353c82;
+    border-color: #fff;
+    padding: 7px 15px;
+    font-size: 15px;
+    margin-left: 10px;
+    border-radius: 4px;
+    color: #fff;
+    border: 0;
+    cursor: pointer;
 }
-::ng-deep .key-challenges .owl-theme .owl-nav .owl-next,
-::ng-deep .rec-slider-inn .owl-theme .owl-nav .owl-next{
-    position: absolute;
-    right: -20px;
-    top: -88px;/* top: -103px; */
-    font-size: 3rem;
+button.usecase.active {
+    background: linear-gradient(165deg, #9d5ab0 25%, #463e87 100%);
+    box-shadow: 2px 2px 4px 1px rgb(0 0 0 / 30%);
+    border-color: transparent;
 }
-::ng-deep .key-challenges .owl-theme .owl-nav [class*="owl-"]:hover,
-::ng-deep .rec-slider-inn .owl-theme .owl-nav [class*="owl-"]:hover {
-    background: transparent;
-    color: inherit;
-    text-decoration: none;
+.usecaseDesc {
+    margin: 10px 0 0 10px;
 }
-.key-challenges .key-challenges-inn .center-comb{ width: 100%;}
-@media screen and (max-width: 575px) {
-    ::ng-deep .key-challenges .owl-theme .owl-nav .owl-prev {
-        left: -10px;
-    }
-    ::ng-deep .key-challenges .owl-theme .owl-nav .owl-next{
-        right: -10px;
-    }
+.usecaseDesc a {
+    text-decoration: underline;
+    font-size: 15px;
 }
-.support-function .support-function-inn{
-    max-height: 25rem;
-}
-
-.support-function .support-function-inn .content .listing{
-    overflow: auto;
-    width: 80%;
-    scrollbar-width: thin;
-}
-.sub_stage_name_with_img{
-    display: flex; align-items: center;
-}
-.sub_stage_name_with_img .steps-stage-img{ margin-right: 1rem; }
-.clearFilters{ padding: 8px; }
-
-.rec-slider-inn .rec-card-container { display: flex; flex-direction: row; flex-wrap: nowrap;justify-content: center; }
-.rec-slider-inn .rec-slider-item{
-    /*! background: linear-gradient(165deg, #8f2aac 25%, #463e87 100%); */
-    padding: 1rem;
-    border-radius: 1rem; 
-    /* width: 100%;  */
-    color: black;
-    background-color: #fff;
-    box-shadow: 2px 0px 3px 0px rgb(0 0 0 / 20%); 
-    width: 25rem; 
-    margin-right: 1rem; 
-    margin-bottom: 1rem;
-    height: 100%;
-    border-top-left-radius: unset;
-}
-.collapsible {    overflow: hidden;  }

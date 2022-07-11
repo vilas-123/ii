@@ -1,9 +1,9 @@
-<!-- <div class="ui active dimmer absolute h-100 w-100 top-right" style="position: fixed !important;z-index: 999999 !important;" *ngIf="industryWallService.common_industry_wall_loader">
+<div class="ui active dimmer absolute h-100 w-100 top-right" style="position: fixed !important;z-index: 999999 !important;" *ngIf="showLoader">
   <div class="ui active dimmer">
     <div class="ui text loader">Loading Competition Market Positioning data. This may take a minute...</div>
   </div>
-</div> -->
-<div class="container-fluid">
+</div>
+<div class="container-fluid" *ngIf="!showLoader">
   <div class="oyster">        
       <div class="industrywall-main">
           <div class="title-section">
@@ -35,8 +35,7 @@
                   <div class="ui column card" *ngFor="let companyItem of companyaccordianData; let i = index">
                       <div class="header theme-color-{{numMapArr[i]}} title" 
                       [class.active]="selectedTabIndex === companyItem.company_main_title_key" 
-                      (click)="setTabIndex(companyItem.company_main_title_key, i, companyItem)"
-                      [class.dataNotAvailable]="ict_data_not_available_flag && companyItem.company_main_title_key == 'industry_ict_spends'"> 
+                      (click)="setTabIndex(companyItem.company_main_title_key, i, companyItem)"> 
                           <div class="main-title-name">
                               <h6>{{companyItem.company_main_title}}</h6>
                               <ng-container *ngIf="companyItem.company_sub_link">
@@ -44,17 +43,11 @@
                                      - {{industrySubItem}}
                                   </p>
                               </ng-container>
-                              <!-- <ng-container *ngIf="ict_data_not_available_flag && companyItem.company_main_title_key == 'industry_ict_spends'">
-                                  <p style="color: red; text-align: center;">Data Not Available !</p>
-                              </ng-container> -->
                           </div>
                       </div>
-                      <div class="sixteen wide column content" [class.active]="selectedTabIndex === companyItem.company_main_title_key" [@openClose]="showCardBody ? 'open' : 'closed'">
-                        <ng-container *ngIf="companyItem.company_main_title_key == 'industry_value_chain'">
-                            <app-lob-messaging  
-                            [industrySectionName]="industrySectionName" 
-                            [topFilterValueChange]="topFilterValueChange" 
-                            ></app-lob-messaging>
+                      <div class="sixteen wide column content {{selectedTabIndex == companyItem.company_main_title_key? 'active' : ''}}" [@openClose]="showCardBody ? 'open' : 'closed'">
+                        <ng-container *ngIf="companyItem.company_main_title_key == 'lob_messaging'">
+                            <app-lob-messaging *ngIf="show_lob_messaging_tab" [CompetitorName]="companyDetails['Competitor Name']"></app-lob-messaging>
                         </ng-container>
                       </div>
                   </div>                

@@ -1,0 +1,46 @@
+<div class="value-chain-main cmn-tabs transition">    
+    <div class="ui container">
+        <!-- <div class="ui tabs-ul" *ngIf="widgetNameArr">
+            <ng-container *ngFor="let w_name of widgetNameArr; let ind = index">
+                <a class="item" [class.active]="selectedWidgetTabIndex == ind" (click)="onChangeWidgetTab(ind, w_name)">{{ w_name | removeUnderscore }}</a>
+            </ng-container>
+        </div> -->
+        
+        <div class="select-padding" *ngIf="showLoader">
+            <div class="ui grid">
+                <div class="sixteen wide column">
+                    <div class="ui segment in cmn-segment" [ngClass]="{loading: showLoader }" style="margin-bottom: 5rem;"></div>
+                </div>
+            </div>
+        </div>        
+    </div>
+    <div class="tabs-des">
+        <div class="ui container">
+            <div class="ui tabs-ul">
+                <ng-container *ngFor="let w_name of Headers; let ind = index">
+                    <a class="item" [class.active]="selectedWidgetTabIndex == ind" (click)="selectedWidgetTabIndex = ind; selectedUseCaseTabIndex = 0;" [title]="w_name">{{ w_name | removeUnderscore | char : 20 }}</a>
+                </ng-container>
+            </div>
+            <table class="ui celled table" style="margin-top: 0; margin-bottom: 20px;">
+                <tbody *ngIf="TabularData.length>0">
+                  <tr *ngFor="let industry of TabularData[selectedWidgetTabIndex].data; let i=index;">
+                    <td>
+                        {{industry.name}}
+                    </td>
+                    <td style="white-space: pre-line" *ngIf="industry.name != 'Use Cases'">
+                        {{industry.value | semicolonLineBreak }}
+                    </td>
+                    <td style="white-space: pre-line" *ngIf="industry.name == 'Use Cases'">
+                        <button class="usecase" [name]="case" [class.active]="selectedUseCaseTabIndex == ind2" (click)="selectedUseCaseTabIndex = ind2" *ngFor="let case of industry.value; let ind2 = index">{{case}}</button>
+                        <div class="usecaseDesc">
+                            <p>{{Details[selectedWidgetTabIndex][industry.value[selectedUseCaseTabIndex]]}}</p>
+                            <a target="_blank" *ngIf="Details[selectedWidgetTabIndex][usecaseLink[selectedUseCaseTabIndex]]" [href]="Details[selectedWidgetTabIndex][usecaseLink[selectedUseCaseTabIndex]]">Link {{selectedUseCaseTabIndex + 1}}</a>
+                        </div>
+                    </td>
+                  </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+  </div>
+  

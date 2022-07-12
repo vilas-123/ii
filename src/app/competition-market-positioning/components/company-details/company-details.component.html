@@ -39,8 +39,8 @@
                           <div class="main-title-name">
                               <h6>{{companyItem.company_main_title}}</h6>
                               <ng-container *ngIf="companyItem.company_sub_link">
-                                  <p *ngFor="let industrySubItem of companyItem.company_sub_link">
-                                     - {{industrySubItem}}
+                                  <p *ngFor="let companySubItem of companyItem.company_sub_link">
+                                     - {{companySubItem}}
                                   </p>
                               </ng-container>
                           </div>
@@ -48,6 +48,12 @@
                       <div class="sixteen wide column content {{selectedTabIndex == companyItem.company_main_title_key? 'active' : ''}}" [@openClose]="showCardBody ? 'open' : 'closed'">
                         <ng-container *ngIf="companyItem.company_main_title_key == 'lob_messaging'">
                             <app-lob-messaging *ngIf="show_lob_messaging_tab" [CompetitorName]="companyDetails['Competitor Name']"></app-lob-messaging>
+                        </ng-container>
+                        <ng-container *ngIf="companyItem.company_main_title_key == 'industry_messaging'">
+                            <app-industry-messaging *ngIf="show_industry_messaging_tab" [CompetitorName]="companyDetails['Competitor Name']"></app-industry-messaging>
+                        </ng-container>
+                        <ng-container *ngIf="companyItem.company_main_title_key == 'customer_messaging'">
+                            <app-customer-messaging *ngIf="show_customer_messaging_tab" [CompetitorName]="companyDetails['Competitor Name']"></app-customer-messaging>
                         </ng-container>
                       </div>
                   </div>                

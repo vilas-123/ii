@@ -18,7 +18,7 @@
         <div class="ui container">
             <div class="ui tabs-ul">
                 <ng-container *ngFor="let w_name of LobHeaders; let ind = index">
-                    <a class="item" [class.active]="selectedWidgetTabIndex == ind" (click)="selectedWidgetTabIndex = ind; selectedUseCaseTabIndex = 0;">{{ w_name | removeUnderscore }}</a>
+                    <a class="item" [class.active]="selectedWidgetTabIndex == ind" (click)="selectedWidgetTabIndex = ind; selectedUseCaseTabIndex = 0;" [title]="w_name">{{ w_name | removeUnderscore | char : 20 }}</a>
                 </ng-container>
             </div>
             <table class="ui celled table" style="margin-top: 0; margin-bottom: 20px;">

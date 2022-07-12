@@ -1,12 +1,7 @@
-import { Component, Input, OnInit, SimpleChange, HostListener, ElementRef, ViewChildren, QueryList } from '@angular/core';
-import { Router } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { Component, Input, OnInit } from '@angular/core';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
-import { AUTO_STYLE, animate, state, style, transition, trigger, group } from '@angular/animations';
-import { HttpClient } from '@angular/common/http';
-import { environment } from 'src/environments/environment';
-declare var $: any;
-const DEFAULT_DURATION = 300;
+import { animate, state, style, transition, trigger, group } from '@angular/animations';
+import { CompanyDetailsService } from '../../services/company-details.service';
 @Component({
   selector: 'app-lob-messaging',
   templateUrl: './lob-messaging.component.html',
@@ -57,41 +52,35 @@ export class LobMessagingComponent implements OnInit{
 
   constructor(
     public common: CommonServiceService,
-    private router: Router,
-    private http: HttpClient
+    private companyDetailsService: CompanyDetailsService,
   ) {
   }
   
   ngOnInit(): void {
-    console.log(this.CompetitorName, this.topFilterValueChange)
     this.getTabDetails();
   }
 
   getTabDetails() {
-    let payload = {
-      "parameter": [
-          {
-              "key": "Competitor Name",
-              "value": this.CompetitorName,
-              "operator": "equal_to"
-          }
-      ],
-      "sheet_name": "LOB Messaging",
-      "api_id": 81,
-      "bid": 4,
-      "account_id": 3
-    }
-    this.http.post<any>(environment.cmp_url +'/api/excel-data?token=ptCwQ-8tVlvNVSdoF7QTJuGn_JFI7eFcj5V2tODjLDkQVNNSS04MS1leGNlbHVybA&bid=4', payload).subscribe((data:any) => {
+    this.companyDetailsService.getTabDetails("LOB Messaging", this.CompetitorName).subscribe((data:any) => {
       this.showLoader = false;
       if(data.data) {
         console.log(data.data.data);
         this.LobDetails = data.data.data;
         this.LobHeaders = this.LobDetails.map(lob => lob.LOB);
-        let columnA = ['Tagline', 'Messaging Theme', 'Messaging Tone 1', 'Messaging Tone 2', 'Regional & Other Highlights', 'Products/Solutions', 'Value Proposition', 'Content Strategy'];
+        let columnA = [
+          'Competitor Category',
+          'Tagline',
+          'Messaging Theme',
+          'Messaging Tone 1',
+          'Messaging Tone 2',
+          'Regional & Other Highlights',
+          'Products/Solutions',
+          'Value Proposition',
+          'Content Strategy'];
         for (let i = 0; i < this.LobDetails.length; i++) {
           let dataH = [];
           for(let key of Object.keys(this.LobDetails[i])) {
-            if(columnA.indexOf(key) != -1) {
+            if(columnA.indexOf(key) != -1 && this.LobDetails[i][key] != 'nan') {
               dataH.push({ name: key, value: this.LobDetails[i][key] });
             } else if (key.indexOf('Use Case 1') != -1 && this.LobDetails[i][key] != 'nan') {
               this.usecaseLink = Object.keys(this.LobDetails[i]).filter((val) => val.indexOf('Link ') != -1 && this.LobDetails[i][val] != 'nan');

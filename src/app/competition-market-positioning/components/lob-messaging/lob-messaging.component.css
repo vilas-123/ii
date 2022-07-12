@@ -12,7 +12,6 @@ table td:first-child {
     font-size: 20px;
 }
 table td:last-child {
-    /* background: #ebedec; */
     background: #ebedec;
     border-radius: 5px;
 }
@@ -22,9 +21,9 @@ table td:last-child {
 button.usecase {
     background-color: #353c82;
     border-color: #fff;
-    padding: 7px 15px;
-    font-size: 15px;
+    padding: 10px 15px;
     margin-left: 10px;
+    font-size: 12px;
     border-radius: 4px;
     color: #fff;
     border: 0;
@@ -40,5 +39,4 @@ button.usecase.active {
 }
 .usecaseDesc a {
     text-decoration: underline;
-    font-size: 15px;
 }

@@ -17,6 +17,8 @@ import { OwlModule } from 'ngx-owl-carousel';
 import { IndustryWallRoutingModule } from '../industry-wall/industry-wall-routing.module';
 import { V3PropensityModule } from '../v3-propensity/v3-propensity.module';
 import { LobMessagingComponent } from './components/lob-messaging/lob-messaging.component';
+import { IndustryMessagingComponent } from './components/industry-messaging/industry-messaging.component';
+import { CustomerMessagingComponent } from './components/customer-messaging/customer-messaging.component';
 
 @NgModule({
   imports: [
@@ -43,6 +45,12 @@ import { LobMessagingComponent } from './components/lob-messaging/lob-messaging.
     MatIconModule,
     MatInputModule
   ],
-  declarations: [CompetitionMarketPositioningComponent, CompanyDetailsComponent, LobMessagingComponent]
+  declarations: [
+    CompetitionMarketPositioningComponent,
+    CompanyDetailsComponent,
+    LobMessagingComponent,
+    IndustryMessagingComponent,
+    CustomerMessagingComponent
+  ]
 })
 export class CompetitionMarketPositioningModule { }

@@ -114,7 +114,7 @@ setAccordianData(){
       'company_inner_data': []
     },
     {
-      'company_main_title': 'Lob Messaging',
+      'company_main_title': 'LOB Messaging',
       'company_main_title_key': 'lob_messaging',
       'company_route_link': 'thematic-view',
       'company_sub_link': [],

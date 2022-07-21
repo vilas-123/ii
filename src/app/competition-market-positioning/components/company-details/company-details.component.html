@@ -82,6 +82,7 @@
                         </ng-container>
                         <ng-container *ngIf="companyItem.company_main_title_key == 'customer_references'">
                             <app-customer-references *ngIf="show_customer_references_tab" [CompetitorName]="companyDetails['Competitor Name']"></app-customer-references>
+                        </ng-container>
                         <ng-container *ngIf="companyItem.company_main_title_key == 'analyst_recognition'">
                             <app-analyst-recognition *ngIf="show_analyst_recognition_tab" [CompetitorName]="companyDetails['Competitor Name']"></app-analyst-recognition>
                         </ng-container>

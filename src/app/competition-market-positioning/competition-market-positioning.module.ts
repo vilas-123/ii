@@ -19,6 +19,7 @@ import { V3PropensityModule } from '../v3-propensity/v3-propensity.module';
 import { LobMessagingComponent } from './components/lob-messaging/lob-messaging.component';
 import { IndustryMessagingComponent } from './components/industry-messaging/industry-messaging.component';
 import { CustomerMessagingComponent } from './components/customer-messaging/customer-messaging.component';
+import { AnalystRecognitionComponent } from './components/analyst-recognition/analyst-recognition.component';
 
 @NgModule({
   imports: [
@@ -50,7 +51,8 @@ import { CustomerMessagingComponent } from './components/customer-messaging/cust
     CompanyDetailsComponent,
     LobMessagingComponent,
     IndustryMessagingComponent,
-    CustomerMessagingComponent
+    CustomerMessagingComponent,
+    AnalystRecognitionComponent
   ]
 })
 export class CompetitionMarketPositioningModule { }

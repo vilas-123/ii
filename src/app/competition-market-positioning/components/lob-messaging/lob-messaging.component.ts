@@ -43,9 +43,9 @@ export class LobMessagingComponent implements OnInit{
   @Input() CompetitorName:string;
   topFilterValueChange:string;
   showLoader: boolean = true;
-  LobDetails: any[] = [];
-  LobHeaders: any[] = [];
-  LobTabularData: any[] = [];
+  Details: any[] = [];
+  Headers: any[] = [];
+  TabularData: any[] = [];
   usecaseLink: any[] = [];
   selectedWidgetTabIndex: number = 0;
   selectedUseCaseTabIndex: number = 0;
@@ -65,33 +65,30 @@ export class LobMessagingComponent implements OnInit{
       this.showLoader = false;
       if(data.data) {
         console.log(data.data.data);
-        this.LobDetails = data.data.data;
-        this.LobHeaders = this.LobDetails.map(lob => lob.LOB);
-        let columnA = [
-          'Competitor Category',
-          'Tagline',
-          'Messaging Theme',
-          'Messaging Tone 1',
-          'Messaging Tone 2',
-          'Regional & Other Highlights',
-          'Products/Solutions',
-          'Value Proposition',
-          'Content Strategy'];
-        for (let i = 0; i < this.LobDetails.length; i++) {
+        this.Details = data.data.data;
+        this.Headers = this.Details.map(lob => lob.LOB);
+        for (let i = 0; i < this.Details.length; i++) {
           let dataH = [];
-          for(let key of Object.keys(this.LobDetails[i])) {
-            if(columnA.indexOf(key) != -1 && this.LobDetails[i][key] != 'nan') {
-              dataH.push({ name: key, value: this.LobDetails[i][key] });
-            } else if (key.indexOf('Use Case 1') != -1 && this.LobDetails[i][key] != 'nan') {
-              this.usecaseLink = Object.keys(this.LobDetails[i]).filter((val) => val.indexOf('Link ') != -1 && this.LobDetails[i][val] != 'nan');
-              dataH.push({ name: 'Use Cases', value: Object.keys(this.LobDetails[i]).filter((val) => val.indexOf('Use Case') != -1 && this.LobDetails[i][val] != 'nan')});
+          for(let key of Object.keys(this.Details[i])) {
+            if (key.indexOf('Use Case 1') != -1 && this.Details[i][key] != 'nan') {
+              this.usecaseLink = Object.keys(this.Details[i]).filter((val) => val.indexOf('Link ') != -1 && this.Details[i][val] != 'nan');
+              console.log(this.usecaseLink)
+              dataH.push({ 
+                cases: Object.keys(this.Details[i]).filter((val) => val.indexOf('Use Case') != -1 && this.Details[i][val] != 'nan'),
+                links: Object.keys(this.Details[i]).filter((val) => val.indexOf('Link ') != -1 && this.Details[i][val] != 'nan')
+              });
             }
           }
-          this.LobTabularData.push({ data: dataH });
+          this.TabularData.push({ data: dataH });
         }
+        console.log(this.TabularData)
       } else {
         console.error('Unable to fetch data!');
       }
     });
-  }    
+  }
+
+  getParagraphArrayBySemicolon() {
+
+  }
 }

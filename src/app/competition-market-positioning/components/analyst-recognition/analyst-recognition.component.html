@@ -1,0 +1,49 @@
+<div class="value-chain-main cmn-tabs transition">    
+    <div class="ui container">
+        <div class="select-padding" *ngIf="showLoader">
+            <div class="ui grid">
+                <div class="sixteen wide column">
+                    <div class="ui segment in cmn-segment" [ngClass]="{loading: showLoader }" style="margin-bottom: 5rem;"></div>
+                </div>
+            </div>
+        </div>        
+    </div>
+    <div class="tabs-des">
+        <div class="ui container">
+            <div class="ui tabs-ul">
+                <ng-container *ngFor="let w_name of Headers; let ind = index">
+                    <a class="item" [class.active]="selectedWidgetTabIndex == ind" (click)="selectedWidgetTabIndex = ind; analyst = '';" [title]="w_name">{{ w_name | removeUnderscore | char : 20 }}</a>
+                </ng-container>
+            </div>
+            <ng-select [(ngModel)]="analyst" class="color-fff-imp marketing-view-select">
+                <ng-option value="">Select</ng-option>
+                <ng-option *ngFor="let analyst of analysts[Headers[selectedWidgetTabIndex]];" [value]="analyst">{{analyst}}</ng-option>
+             </ng-select>
+            <table class="ui celled table" style="margin-top: 0; margin-bottom: 20px;">
+                <tbody *ngIf="TabularData.length>0">
+                    <tr>
+                        <td>Analyst</td>
+                        <td>Analyst Category Name</td>
+                        <td>2022</td>
+                        <td>2021</td>
+                        <td>2020</td>
+                        <td>2019</td>
+                        <td>2018</td>
+                    </tr>
+                    <ng-container *ngFor="let data of TabularData">
+                        <tr *ngIf="data.LOB == Headers[selectedWidgetTabIndex] && analyst == ''? true : analyst == data.Analyst? true : false;">
+                            <td [title]="data.Analyst">{{data.Analyst | char : 30}}</td>
+                            <td>{{data['Analyst Category Name']}}</td>
+                            <td>{{data['2022'] != 'nan'? data['2022'] : ''}}</td>
+                            <td>{{data['2021'] != 'nan'? data['2021'] : ''}}</td>
+                            <td>{{data['2020'] != 'nan'? data['2020'] : ''}}</td>
+                            <td>{{data['2019'] != 'nan'? data['2019'] : ''}}</td>
+                            <td>{{data['2018'] != 'nan'? data['2018'] : ''}}</td>
+                        </tr>
+                    </ng-container>
+                </tbody>
+            </table>
+        </div>
+    </div>
+  </div>
+  

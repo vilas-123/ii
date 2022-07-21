@@ -67,7 +67,6 @@ export class CustomerMessagingComponent implements OnInit {
         this.Details = data.data.data;
         this.Headers = this.Details.map(val => val['Customer Type']);
         let columnA = [
-          'Competitor Category',
           'Tagline',
           'Messaging Theme',
           'Messaging Tone 1',

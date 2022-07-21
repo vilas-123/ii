@@ -13,15 +13,34 @@
               <table class="ui table" style="background: transparent;border: 0;color: #fff;">
                   <tbody>
                       <tr style="display: flex;">
-                          <td>
-                              <img class="ui top aligned image industry-wall-banner-img1"  src ="{{companyDetails.Logo}}"/>
+                          <td class="img-cnt">
+                            <div class="company-logo">
+                                <img class="w-100"  src ="{{companyDetails.Logo}}"/>
+                            </div>
                           </td>
                           <td style="padding-right: 2rem;">
                               <div class="header">{{companyDetails['Competitor Name']}}</div>
                               <div class="description" style="color: #fff; text-align: justify;">
                                   {{companyDetails['Business Description']}}
                                   <div class="" style="color: white; display: flex;justify-content: space-between; font-size: 1rem;margin-top: 1.5rem;">
-                                      <b>Email: <a href="mailto:{{companyDetails['Analyst Email Id']}}" target="_blank" style="color: #fff;">{{companyDetails['Analyst Email Id']}}</a> </b>
+                                    <table>
+                                        <tr>
+                                            <td>
+                                                <b>Email: </b><a href="mailto:{{companyDetails['Analyst Email Id']}}" target="_blank" style="color: #fff;">{{companyDetails['Analyst Email Id']}}</a>
+                                            </td>
+                                            <td>
+                                                <b>Revenue: </b>{{companyDetails['Revenue']}}
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <b>Employees: </b>{{companyDetails['Employees']}}
+                                            </td>
+                                            <td>
+                                                <b>Revenue Change (YoY): </b>{{companyDetails['Revenue Change (YoY)']}}
+                                            </td>
+                                        </tr>
+                                    </table>  
                                       <span>Date: {{companyDetails['Date of Modification']}}</span>
                                   </div>
                               </div>
@@ -63,6 +82,8 @@
                         </ng-container>
                         <ng-container *ngIf="companyItem.company_main_title_key == 'customer_references'">
                             <app-customer-references *ngIf="show_customer_references_tab" [CompetitorName]="companyDetails['Competitor Name']"></app-customer-references>
+                        <ng-container *ngIf="companyItem.company_main_title_key == 'analyst_recognition'">
+                            <app-analyst-recognition *ngIf="show_analyst_recognition_tab" [CompetitorName]="companyDetails['Competitor Name']"></app-analyst-recognition>
                         </ng-container>
                       </div>
                   </div>                

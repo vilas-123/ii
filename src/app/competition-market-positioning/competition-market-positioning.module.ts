@@ -22,6 +22,7 @@ import { CustomerMessagingComponent } from './components/customer-messaging/cust
 import { CXOMappingComponent } from './components/cxo-mapping/cxo-mapping.component';
 import { MarketPositioningHighlightsComponent } from './components/market-positioning-highlights/market-positioning-highlights.component';
 import { CustomerReferencesComponent } from './components/customer-references/customer-references.component';
+import { AnalystRecognitionComponent } from './components/analyst-recognition/analyst-recognition.component';
 
 @NgModule({
   imports: [
@@ -56,7 +57,8 @@ import { CustomerReferencesComponent } from './components/customer-references/cu
     CustomerMessagingComponent,
     CXOMappingComponent,
     MarketPositioningHighlightsComponent,
-    CustomerReferencesComponent
+    CustomerReferencesComponent,
+    AnalystRecognitionComponent
   ]
 })
 export class CompetitionMarketPositioningModule { }

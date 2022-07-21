@@ -1,46 +1,125 @@
-<div class="value-chain-main cmn-tabs transition">    
+<div class="value-chain-main cmn-tabs transition">
     <div class="ui container">
-        <!-- <div class="ui tabs-ul" *ngIf="widgetNameArr">
-            <ng-container *ngFor="let w_name of widgetNameArr; let ind = index">
-                <a class="item" [class.active]="selectedWidgetTabIndex == ind" (click)="onChangeWidgetTab(ind, w_name)">{{ w_name | removeUnderscore }}</a>
-            </ng-container>
-        </div> -->
-        
         <div class="select-padding" *ngIf="showLoader">
             <div class="ui grid">
                 <div class="sixteen wide column">
-                    <div class="ui segment in cmn-segment" [ngClass]="{loading: showLoader }" style="margin-bottom: 5rem;"></div>
+                    <div class="ui segment in cmn-segment" [ngClass]="{loading: showLoader }"
+                        style="margin-bottom: 5rem;"></div>
                 </div>
             </div>
-        </div>        
+        </div>
     </div>
     <div class="tabs-des">
         <div class="ui container">
             <div class="ui tabs-ul">
-                <ng-container *ngFor="let w_name of LobHeaders; let ind = index">
-                    <a class="item" [class.active]="selectedWidgetTabIndex == ind" (click)="selectedWidgetTabIndex = ind; selectedUseCaseTabIndex = 0;" [title]="w_name">{{ w_name | removeUnderscore | char : 20 }}</a>
+                <ng-container *ngFor="let w_name of Headers; let ind = index">
+                    <a class="item" [class.active]="selectedWidgetTabIndex == ind"
+                        (click)="selectedWidgetTabIndex = ind; selectedUseCaseTabIndex = 0;" [title]="w_name">{{ w_name
+                        | removeUnderscore | char : 20 }}</a>
                 </ng-container>
             </div>
             <table class="ui celled table" style="margin-top: 0; margin-bottom: 20px;">
-                <tbody *ngIf="LobTabularData.length>0">
-                  <tr *ngFor="let lob of LobTabularData[selectedWidgetTabIndex].data; let i=index;">
-                    <td>
-                        {{lob.name}}
-                    </td>
-                    <td style="white-space: pre-line" *ngIf="lob.name != 'Use Cases'">
-                        {{lob.value | semicolonLineBreak }}
-                    </td>
-                    <td style="white-space: pre-line" *ngIf="lob.name == 'Use Cases'">
-                        <button class="usecase" [name]="case" [class.active]="selectedUseCaseTabIndex == ind2" (click)="selectedUseCaseTabIndex = ind2" *ngFor="let case of lob.value; let ind2 = index">{{case}}</button>
-                        <div class="usecaseDesc">
-                            <p>{{LobDetails[selectedWidgetTabIndex][lob.value[selectedUseCaseTabIndex]]}}</p>
-                            <a target="_blank" *ngIf="LobDetails[selectedWidgetTabIndex][usecaseLink[selectedUseCaseTabIndex]]" [href]="LobDetails[selectedWidgetTabIndex][usecaseLink[selectedUseCaseTabIndex]]">Link {{selectedUseCaseTabIndex + 1}}</a>
-                        </div>
-                    </td>
-                  </tr>
+                <div class="fdiv" style="text-align: center; color: #fff;">
+                    <span>Tagline</span>
+                    <span>{{Details[selectedWidgetTabIndex]['Tagline']}}</span>
+                </div>
+                <div class="fdiv" style="text-align: center; color: #fff;">
+                    <div class="col-4">
+                        <span>Messaging Theme</span>
+                        <span>{{Details[selectedWidgetTabIndex]['Messaging Theme']}}</span>
+                    </div>
+                    <div class="col-4 middle">
+                        <span>Messaging Tone 1</span>
+                        <span>{{Details[selectedWidgetTabIndex]['Messaging Tone 1']}}</span>
+                    </div>
+                    <div class="col-4">
+                        <span>Messaging Tone 2</span>
+                        <span>{{Details[selectedWidgetTabIndex]['Messaging Tone 2']}}</span>
+                    </div>
+                </div>
+                <tbody *ngIf="TabularData.length>0">
+                    <!-- <tr>
+                        <td>Tagline</td>
+                        <td>{{Details[selectedWidgetTabIndex]['Tagline']}}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" class="message">
+                            <div class="col-4">
+                                <div>
+                                    <span>Messaging Theme</span>
+                                    <span>{{Details[selectedWidgetTabIndex]['Messaging Theme']}}</span>
+                                </div>
+                            </div>
+                            <div class="col-4 middle">
+                                <div>
+                                    <span>Messaging Tone 1</span>
+                                    <span>{{Details[selectedWidgetTabIndex]['Messaging Tone 1']}}</span>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div>
+                                    <span>Messaging Tone 2</span>
+                                    <span>{{Details[selectedWidgetTabIndex]['Messaging Tone 2']}}</span>
+                                </div>
+                            </div>
+                        </td>
+                    </tr> -->
+                    <tr *ngIf="Details[selectedWidgetTabIndex]['Regional & Other Highlights'] != 'nan'">
+                        <td>Regional & Other Highlights</td>
+                        <td>
+                            <ul>
+                                <li
+                                    *ngFor="let list of Details[selectedWidgetTabIndex]['Regional & Other Highlights'].split(';')">
+                                    {{list}}</li>
+                            </ul>
+                        </td>
+                    </tr>
+                    <tr *ngIf="Details[selectedWidgetTabIndex]['Products/Solutions'] != 'nan'">
+                        <td>Products/Solutions</td>
+                        <td>
+                            <ul>
+                                <li
+                                    *ngFor="let list of Details[selectedWidgetTabIndex]['Products/Solutions'].split(';')">
+                                    {{list}}</li>
+                            </ul>
+                        </td>
+                    </tr>
+                    <tr *ngIf="Details[selectedWidgetTabIndex]['Value Proposition'] != 'nan'">
+                        <td>Value Proposition</td>
+                        <td>
+                            <ul>
+                                <li
+                                    *ngFor="let list of Details[selectedWidgetTabIndex]['Value Proposition'].split(';')">
+                                    {{list}}</li>
+                            </ul>
+                        </td>
+                    </tr>
+                    <tr *ngIf="TabularData[selectedWidgetTabIndex].data[0]">
+                        <td>Use Cases</td>
+                        <td>
+                            <button class="usecase" [name]="case" [class.active]="selectedUseCaseTabIndex == ind2"
+                                (click)="selectedUseCaseTabIndex = ind2"
+                                *ngFor="let case of TabularData[selectedWidgetTabIndex].data[0].cases; let ind2 = index">{{case}}</button>
+                            <div class="usecaseDesc">
+                                <p>{{Details[selectedWidgetTabIndex][TabularData[selectedWidgetTabIndex].data[0].cases[selectedUseCaseTabIndex]]}}
+                                </p>
+                                <a target="_blank"
+                                    *ngIf="Details[selectedWidgetTabIndex][TabularData[selectedWidgetTabIndex].data[0].links[selectedUseCaseTabIndex]]"
+                                    [href]="Details[selectedWidgetTabIndex][TabularData[selectedWidgetTabIndex].data[0].links[selectedUseCaseTabIndex]]">{{TabularData[selectedWidgetTabIndex].data[0].links[selectedUseCaseTabIndex]}}</a>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr *ngIf="Details[selectedWidgetTabIndex]['Content Strategy'] != 'nan'">
+                        <td>Content Strategy</td>
+                        <td>
+                            <ul>
+                                <li *ngFor="let list of Details[selectedWidgetTabIndex]['Content Strategy'].split(';')">
+                                    {{list}}</li>
+                            </ul>
+                        </td>
+                    </tr>
                 </tbody>
             </table>
         </div>
     </div>
-  </div>
-  
+</div>

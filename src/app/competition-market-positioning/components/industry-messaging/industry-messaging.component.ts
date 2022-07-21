@@ -68,7 +68,6 @@ export class IndustryMessagingComponent implements OnInit {
         this.Details = data.data.data;
         this.Headers = this.Details.map(val => val.Industry);
         let columnA = [
-          'Competitor Category',
           'Tagline',
           'Messaging Theme',
           'Messaging Tone 1',

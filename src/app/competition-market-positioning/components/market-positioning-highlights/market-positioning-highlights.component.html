@@ -1,0 +1,79 @@
+<div class="value-chain-main cmn-tabs transition">    
+  <div class="ui container">
+      <!-- <div class="ui tabs-ul" *ngIf="widgetNameArr">
+          <ng-container *ngFor="let w_name of widgetNameArr; let ind = index">
+              <a class="item" [class.active]="selectedWidgetTabIndex == ind" (click)="onChangeWidgetTab(ind, w_name)">{{ w_name | removeUnderscore }}</a>
+          </ng-container>
+      </div> -->
+      
+      <div class="select-padding" *ngIf="showLoader">
+          <div class="ui grid">
+              <div class="sixteen wide column">
+                  <div class="ui segment in cmn-segment" [ngClass]="{loading: showLoader }" style="margin-bottom: 5rem;"></div>
+              </div>
+          </div>
+      </div>        
+  </div>
+  <div class="tabs-des">
+      <div class="ui container">
+          <table class="ui celled table" style="margin-top: 0; margin-bottom: 20px;">
+              <tbody>
+                <tr >
+                  <th  class="first-child cxo-font-size" >             
+                    Highlights   
+                  </th>
+                  </tr>
+                <tr *ngFor="let market of MarketTabularData; let i=index;">
+                  <td class="last-child">
+                    <ul>
+                      <li
+                          *ngFor="let list of MarketDetails[selectedWidgetTabIndex]['Highlights'].split(';')">
+                          {{list}}</li>
+                  </ul>
+                    <!-- {{market.Highlights | semicolonLineBreak}} -->
+                </td>
+                </tr>
+              </tbody>
+              <tbody>
+                <tr >
+                  <th  class="first-child cxo-font-size" *ngFor = "let secondrow of columnB">             
+                {{secondrow}}</th></tr>  
+                <tr *ngFor="let market of MarketTabularData; let i=index;">
+                  <td class="last-child pull ">
+                    {{market.Tagline | semicolonLineBreak}}
+                </td>
+                </tr>
+              </tbody>
+              <tbody>
+                <tr >
+                  <th  class="first-child cxo-font-size" *ngFor = "let thirdrow of columnC">             
+                <div>{{thirdrow}}</div></th></tr>
+             
+                <tr *ngFor="let market of MarketTabularData; let i=index;">
+                  <td class="last-child">
+                    {{market['Messaging Theme'] | semicolonLineBreak }}
+                </td>
+                <td class="last-child">
+                  <ul>
+                    <li
+                        *ngFor="let list of MarketDetails[selectedWidgetTabIndex]['Ethos'].split(';')">
+                        {{list | semicolonLineBreak}}</li>
+                </ul>
+                  <!-- {{market['Ethos'] | semicolonLineBreak }} -->
+              </td>
+              <td class="last-child" style="width:500px">
+                <!-- <ul>
+                  <li
+                      *ngFor="let list of MarketDetails[selectedWidgetTabIndex]['Home Page Highlights'].split(';')">
+                      {{list | semicolonLineBreak}}</li>
+              </ul> -->
+                {{market['Home Page Highlights'] | semicolonLineBreak }}
+            </td>
+
+                </tr>
+              
+              </tbody>
+          </table>
+      </div>
+  </div>
+</div>

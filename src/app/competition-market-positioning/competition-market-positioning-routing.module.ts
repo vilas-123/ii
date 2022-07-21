@@ -4,9 +4,8 @@ import { RouterModule, Routes } from '@angular/router';
 import { CompetitionMarketPositioningComponent } from './components/competition-market-positioning/competition-market-positioning.component';
 import { AuthGuard } from '../home/auth.gaurd';
 import { CompanyDetailsComponent } from './components/company-details/company-details.component';
-import { LobMessagingComponent } from './components/lob-messaging/lob-messaging.component';
 
-const routes: Routes = [
+const routes: Routes = [ 
   { path:"competition-market-positioning", 
     component: CompetitionMarketPositioningComponent,
     // canActivate: [AuthGuard]

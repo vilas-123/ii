@@ -48,7 +48,7 @@ showCardBody = false;
 numMapArr:any = ['one','two','three','four','five','six','one','two','three','four','five','six'];
 companyaccordianData:any = [];
 
-show_market_posisting_tab: boolean = true;
+show_market_positioning_highlights_tab: boolean = true;
 show_lob_messaging_tab: boolean = false;
 show_industry_messaging_tab: boolean = false;
 show_customer_messaging_tab: boolean = false;
@@ -107,7 +107,7 @@ setAccordianData(){
   this.companyaccordianData = [
     {
       'company_main_title': 'Market Positioning Highlights',
-      'company_main_title_key': 'market_posisting_highlights',
+      'company_main_title_key': 'market_positioning_highlights',
       'company_route_link': 'value-chain',
       'company_sub_link': [],
       'company_view_status':false,
@@ -154,14 +154,6 @@ setAccordianData(){
       'company_inner_data': []
     },
     {
-      'company_main_title': 'Strategy',
-      'company_main_title_key':'strategy',
-      'company_route_link':'social_listening_tool',
-      'company_sub_link': [],
-      'company_view_status':false,
-      'company_inner_data': []
-    },
-    {
       'company_main_title': 'Customer References',
       'company_main_title_key':'customer_references',
       'company_route_link':'account-insights-reports',
@@ -169,6 +161,15 @@ setAccordianData(){
       'company_view_status':false,
       'company_inner_data': []
     },
+    {
+      'company_main_title': 'Strategy',
+      'company_main_title_key':'strategy',
+      'company_route_link':'social_listening_tool',
+      'company_sub_link': [],
+      'company_view_status':false,
+      'company_inner_data': []
+    },
+   
     {
       'company_main_title': 'Emotional Marketing Value',
       'company_main_title_key':'emotional_marketing_value',
@@ -217,8 +218,8 @@ setTabIndex(val, index, iitem) {
   this.setActiveTabData();
 }
 setActiveTabData(){
-  if (this.selectedTabIndex == 'market_posisting_highlights') {
-    this.show_market_posisting_tab = true;
+  if (this.selectedTabIndex == 'market_positioning_highlights') {
+    this.show_market_positioning_highlights_tab = true;
     this.show_lob_messaging_tab = false;
     this.show_industry_messaging_tab = false;
     this.show_customer_messaging_tab = false;
@@ -231,7 +232,7 @@ setActiveTabData(){
     this.show_news_tab = false;
     this.show_job_analytics_tab = false;
   } else if (this.selectedTabIndex == 'lob_messaging') {
-    this.show_market_posisting_tab = false;
+    this.show_market_positioning_highlights_tab = false;
     this.show_lob_messaging_tab = true;
     this.show_industry_messaging_tab = false;
     this.show_customer_messaging_tab = false;
@@ -244,7 +245,7 @@ setActiveTabData(){
     this.show_news_tab = false;
     this.show_job_analytics_tab = false;
   } else if (this.selectedTabIndex == 'industry_messaging') {
-    this.show_market_posisting_tab = false;
+    this.show_market_positioning_highlights_tab = false;
     this.show_lob_messaging_tab = false;
     this.show_industry_messaging_tab = true;
     this.show_customer_messaging_tab = false;
@@ -257,7 +258,7 @@ setActiveTabData(){
     this.show_news_tab = false;
     this.show_job_analytics_tab = false;
   } else if (this.selectedTabIndex == 'customer_messaging') {
-    this.show_market_posisting_tab = false;
+    this.show_market_positioning_highlights_tab = false;
     this.show_lob_messaging_tab = false;
     this.show_industry_messaging_tab = false;
     this.show_customer_messaging_tab = true;
@@ -270,7 +271,7 @@ setActiveTabData(){
     this.show_news_tab = false;
     this.show_job_analytics_tab = false;
   } else if (this.selectedTabIndex == 'analyst_recognition') {
-    this.show_market_posisting_tab = false;
+    this.show_market_positioning_highlights_tab = false;
     this.show_lob_messaging_tab = false;
     this.show_industry_messaging_tab = false;
     this.show_customer_messaging_tab = false;
@@ -283,7 +284,7 @@ setActiveTabData(){
     this.show_news_tab = false;
     this.show_job_analytics_tab = false;
   } else if (this.selectedTabIndex == 'cxo_mapping') {
-      this.show_market_posisting_tab = false;
+      this.show_market_positioning_highlights_tab = false;
       this.show_lob_messaging_tab = false;
       this.show_industry_messaging_tab = false;
       this.show_customer_messaging_tab = false;
@@ -295,21 +296,8 @@ setActiveTabData(){
       this.show_social_listening_tab = false;
       this.show_news_tab = false;
       this.show_job_analytics_tab = false;
-    } else if (this.selectedTabIndex == 'strategy') {
-      this.show_market_posisting_tab = false;
-      this.show_lob_messaging_tab = false;
-      this.show_industry_messaging_tab = false;
-      this.show_customer_messaging_tab = false;
-      this.show_analyst_recognition_tab = false;
-      this.show_cxo_mapping_tab = false;
-      this.show_strategy_tab = true;
-      this.show_customer_references_tab = false;
-      this.show_emotional_marketing_value_tab = false;
-      this.show_social_listening_tab = false;
-      this.show_news_tab = false;
-      this.show_job_analytics_tab = false;
     } else if (this.selectedTabIndex == 'customer_references') {
-      this.show_market_posisting_tab = false;
+      this.show_market_positioning_highlights_tab = false;
       this.show_lob_messaging_tab = false;
       this.show_industry_messaging_tab = false;
       this.show_customer_messaging_tab = false;
@@ -321,8 +309,22 @@ setActiveTabData(){
       this.show_social_listening_tab = false;
       this.show_news_tab = false;
       this.show_job_analytics_tab = false;
+    } else if (this.selectedTabIndex == 'strategy') {
+      this.show_market_positioning_highlights_tab = false;
+      this.show_lob_messaging_tab = false;
+      this.show_industry_messaging_tab = false;
+      this.show_customer_messaging_tab = false;
+      this.show_analyst_recognition_tab = false;
+      this.show_cxo_mapping_tab = false;
+      this.show_strategy_tab = true;
+      this.show_customer_references_tab = false;
+      this.show_emotional_marketing_value_tab = false;
+      this.show_social_listening_tab = false;
+      this.show_news_tab = false;
+      this.show_job_analytics_tab = false;
+    
     } else if (this.selectedTabIndex == 'emotional_marketing_value') {
-      this.show_market_posisting_tab = false;
+      this.show_market_positioning_highlights_tab = false;
       this.show_lob_messaging_tab = false;
       this.show_industry_messaging_tab = false;
       this.show_customer_messaging_tab = false;
@@ -335,7 +337,7 @@ setActiveTabData(){
       this.show_news_tab = false;
       this.show_job_analytics_tab = false;
     } else if (this.selectedTabIndex == 'social_listening') {
-      this.show_market_posisting_tab = false;
+      this.show_market_positioning_highlights_tab = false;
       this.show_lob_messaging_tab = false;
       this.show_industry_messaging_tab = false;
       this.show_customer_messaging_tab = false;
@@ -348,7 +350,7 @@ setActiveTabData(){
       this.show_news_tab = false;
       this.show_job_analytics_tab = false;
     } else if (this.selectedTabIndex == 'news') {
-      this.show_market_posisting_tab = false;
+      this.show_market_positioning_highlights_tab = false;
       this.show_lob_messaging_tab = false;
       this.show_industry_messaging_tab = false;
       this.show_customer_messaging_tab = false;
@@ -361,7 +363,7 @@ setActiveTabData(){
       this.show_news_tab = true;
       this.show_job_analytics_tab = false;
     } else if (this.selectedTabIndex == 'job_analytics') {
-      this.show_market_posisting_tab = false;
+      this.show_market_positioning_highlights_tab = false;
       this.show_lob_messaging_tab = false;
       this.show_industry_messaging_tab = false;
       this.show_customer_messaging_tab = false;
@@ -374,7 +376,7 @@ setActiveTabData(){
       this.show_news_tab = false;
       this.show_job_analytics_tab = true;
     } else {
-      this.show_market_posisting_tab = false;
+      this.show_market_positioning_highlights_tab = false;
       this.show_lob_messaging_tab = false;
       this.show_industry_messaging_tab = false;
       this.show_customer_messaging_tab = false;

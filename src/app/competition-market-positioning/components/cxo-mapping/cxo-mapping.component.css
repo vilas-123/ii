@@ -1,0 +1,67 @@
+.table {
+    border-spacing: 5px !important;
+    background: transparent !important;
+    border: 0 !important;
+    margin-bottom: 35px
+}
+.first-child {
+    background: linear-gradient(165deg, #9d5ab0 25%, #463e87 100%);
+    border-radius: 4px;
+    color: #fff;
+    font-size: 14px;
+}
+.cxo-font-size{
+    text-align: center;
+    font-size: 14px;
+    font-family:  sans-serif;
+    font-weight: normal;
+}
+.last-child {
+    background: #ebedec;
+    border-radius: 5px;
+}
+.tabs-ul {
+    margin-left: 5px;
+}
+button.usecase {
+    background-color: #353c82;
+    border-color: #fff;
+    padding: 10px 15px;
+    margin-left: 10px;
+    font-size: 12px;
+    border-radius: 4px;
+    color: #fff;
+    border: 0;
+    cursor: pointer;
+}
+button.usecase.active {
+    background: linear-gradient(165deg, #9d5ab0 25%, #463e87 100%);
+    box-shadow: 2px 2px 4px 1px rgb(0 0 0 / 30%);
+    border-color: transparent;
+}
+.usecaseDesc {
+    margin: 10px 0 0 10px;
+}
+.usecaseDesc a {
+    text-decoration: underline;
+}
+
+.linkedin-logo {
+    position: absolute !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    padding: 5px !important;
+  }
+  .search-company-logo1{
+    width: 64px !important;
+    min-height: 64px !important;
+    position: relative !important;
+  }
+  .search-section {
+     padding :30px ;
+  }
+  .line-height{
+      max-height: 24px !important;
+      float: left;
+  }

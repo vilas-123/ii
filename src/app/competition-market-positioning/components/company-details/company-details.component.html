@@ -46,6 +46,9 @@
                           </div>
                       </div>
                       <div class="sixteen wide column content {{selectedTabIndex == companyItem.company_main_title_key? 'active' : ''}}" [@openClose]="showCardBody ? 'open' : 'closed'">
+                        <ng-container *ngIf="companyItem.company_main_title_key == 'market_positioning_highlights'">
+                            <app-market-positioning-highlights *ngIf="show_market_positioning_highlights_tab" [CompetitorName]="companyDetails['Competitor Name']"></app-market-positioning-highlights>
+                        </ng-container>
                         <ng-container *ngIf="companyItem.company_main_title_key == 'lob_messaging'">
                             <app-lob-messaging *ngIf="show_lob_messaging_tab" [CompetitorName]="companyDetails['Competitor Name']"></app-lob-messaging>
                         </ng-container>
@@ -54,6 +57,12 @@
                         </ng-container>
                         <ng-container *ngIf="companyItem.company_main_title_key == 'customer_messaging'">
                             <app-customer-messaging *ngIf="show_customer_messaging_tab" [CompetitorName]="companyDetails['Competitor Name']"></app-customer-messaging>
+                        </ng-container>
+                        <ng-container *ngIf="companyItem.company_main_title_key == 'cxo_mapping'">
+                            <app-cxo-mapping *ngIf="show_cxo_mapping_tab" [CompetitorName]="companyDetails['Competitor Name']"></app-cxo-mapping>
+                        </ng-container>
+                        <ng-container *ngIf="companyItem.company_main_title_key == 'customer_references'">
+                            <app-customer-references *ngIf="show_customer_references_tab" [CompetitorName]="companyDetails['Competitor Name']"></app-customer-references>
                         </ng-container>
                       </div>
                   </div>                

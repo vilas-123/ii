@@ -8,8 +8,11 @@
                 </div>
             </div>
         </div>
+        <div *ngIf="noData" class="not-found">
+            Not Found!
+        </div> 
     </div>
-    <div class="tabs-des">
+    <div class="tabs-des" *ngIf="!noData">
         <div class="ui container">
             <div class="ui tabs-ul">
                 <ng-container *ngFor="let w_name of Headers; let ind = index">

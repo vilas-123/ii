@@ -85,3 +85,8 @@ button.usecase.active {
 .fdiv {
     margin: 10px 0;
 }
+.not-found {
+    text-align: center;
+    color: #fff;
+    margin: 20px;
+}

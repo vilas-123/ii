@@ -40,3 +40,8 @@ button.usecase.active {
 .usecaseDesc a {
     text-decoration: underline;
 }
+.not-found {
+    text-align: center;
+    color: #fff;
+    margin: 20px;
+}

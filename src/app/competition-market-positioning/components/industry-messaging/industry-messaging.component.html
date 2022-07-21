@@ -1,20 +1,17 @@
 <div class="value-chain-main cmn-tabs transition">    
     <div class="ui container">
-        <!-- <div class="ui tabs-ul" *ngIf="widgetNameArr">
-            <ng-container *ngFor="let w_name of widgetNameArr; let ind = index">
-                <a class="item" [class.active]="selectedWidgetTabIndex == ind" (click)="onChangeWidgetTab(ind, w_name)">{{ w_name | removeUnderscore }}</a>
-            </ng-container>
-        </div> -->
-        
         <div class="select-padding" *ngIf="showLoader">
             <div class="ui grid">
                 <div class="sixteen wide column">
                     <div class="ui segment in cmn-segment" [ngClass]="{loading: showLoader }" style="margin-bottom: 5rem;"></div>
                 </div>
             </div>
-        </div>        
+        </div>   
+        <div *ngIf="noData" class="not-found">
+            Not Found!
+        </div>      
     </div>
-    <div class="tabs-des">
+    <div class="tabs-des" *ngIf="!noData">
         <div class="ui container">
             <div class="ui tabs-ul">
                 <ng-container *ngFor="let w_name of Headers; let ind = index">

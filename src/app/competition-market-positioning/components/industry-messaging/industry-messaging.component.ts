@@ -49,6 +49,7 @@ export class IndustryMessagingComponent implements OnInit {
   usecaseLink: any[] = [];
   selectedWidgetTabIndex: number = 0;
   selectedUseCaseTabIndex: number = 0;
+  noData: boolean = false;
 
   constructor(
     public common: CommonServiceService,
@@ -63,8 +64,8 @@ export class IndustryMessagingComponent implements OnInit {
   getTabDetails() {
     this.companyDetailsService.getTabDetails("Industry Messaging", this.CompetitorName).subscribe((data:any) => {
       this.showLoader = false;
-      if(data.data) {
-        console.log(data.data.data);
+      if(data.message == 'success') {
+        this.noData = false;
         this.Details = data.data.data;
         this.Headers = this.Details.map(val => val.Industry);
         let columnA = [
@@ -89,6 +90,7 @@ export class IndustryMessagingComponent implements OnInit {
           this.TabularData.push({ data: dataH });
         }
       } else {
+        this.noData = true;
         console.error('Unable to fetch data!');
       }
     });

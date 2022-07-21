@@ -50,6 +50,7 @@ export class AnalystRecognitionComponent implements OnInit{
   usecaseLink: any[] = [];
   selectedWidgetTabIndex: number = 0;
   analyst: string = '';
+  noData: boolean = false;
 
   constructor(
     public common: CommonServiceService,
@@ -64,16 +65,15 @@ export class AnalystRecognitionComponent implements OnInit{
   getTabDetails() {
     this.companyDetailsService.getTabDetails("Analyst Recognition", this.CompetitorName).subscribe((data:any) => {
       this.showLoader = false;
-      if(data.data) {
-        console.log(data.data.data);
+      if(data.message == 'success') {
+        this.noData = false;
         this.TabularData = data.data.data;
         this.Headers = Array.from(new Set(this.TabularData.map(lob => lob.LOB)));
         this.Headers.forEach((header) => {
           this.analysts[header] = Array.from(new Set(this.TabularData.filter(lob => lob.LOB == header).map(row => row.Analyst)));
         }) 
-        console.log(this.analysts)
-        console.log(this.Headers)
       } else {
+        this.noData = true;
         console.error('Unable to fetch data!');
       }
     });

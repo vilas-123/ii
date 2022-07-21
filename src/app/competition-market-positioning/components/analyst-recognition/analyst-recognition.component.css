@@ -46,3 +46,8 @@ ng-select {
 ng-select>div>div.single>div.toggle {
     color: white !important;
 }
+.not-found {
+    text-align: center;
+    color: #fff;
+    margin: 20px;
+}

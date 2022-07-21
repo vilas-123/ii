@@ -19,6 +19,9 @@ import { V3PropensityModule } from '../v3-propensity/v3-propensity.module';
 import { LobMessagingComponent } from './components/lob-messaging/lob-messaging.component';
 import { IndustryMessagingComponent } from './components/industry-messaging/industry-messaging.component';
 import { CustomerMessagingComponent } from './components/customer-messaging/customer-messaging.component';
+import { CXOMappingComponent } from './components/cxo-mapping/cxo-mapping.component';
+import { MarketPositioningHighlightsComponent } from './components/market-positioning-highlights/market-positioning-highlights.component';
+import { CustomerReferencesComponent } from './components/customer-references/customer-references.component';
 import { AnalystRecognitionComponent } from './components/analyst-recognition/analyst-recognition.component';
 
 @NgModule({
@@ -52,6 +55,9 @@ import { AnalystRecognitionComponent } from './components/analyst-recognition/an
     LobMessagingComponent,
     IndustryMessagingComponent,
     CustomerMessagingComponent,
+    CXOMappingComponent,
+    MarketPositioningHighlightsComponent,
+    CustomerReferencesComponent,
     AnalystRecognitionComponent
   ]
 })

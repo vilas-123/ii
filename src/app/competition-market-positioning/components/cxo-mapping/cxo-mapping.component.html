@@ -1,0 +1,69 @@
+<div class="value-chain-main cmn-tabs transition">    
+    <div class="ui container">
+
+        
+        <div class="select-padding" *ngIf="showLoader">
+            <div class="ui grid">
+                <div class="sixteen wide column">
+                    <div class="ui segment in cmn-segment" [ngClass]="{loading: showLoader }" style="margin-bottom: 5rem;"></div>
+                </div>
+            </div>
+        </div>        
+    </div>
+    <div class="tabs-des">
+        <div class="ui container">
+            <div class="ui five column row doubling stackable">
+               
+            </div>
+            <table class="ui celled table" style="margin-top: 0; margin-bottom: 20px;">
+               <tbody >
+                  <tr >
+                    <th  class="first-child cxo-font-size" *ngFor = "let row of columnA">             
+                  <div>{{row}}</div>                   
+                    </th>
+                       
+                    <th  class="first-child cxo-font-size" *ngFor = "let secondrow of columnB">                     
+                      <div><img [src] = "Contentimage" class="line-height"></div>             
+                      <div>{{secondrow}}</div> 
+                  
+                  </th>
+             
+                  <th  class="first-child cxo-font-size" *ngFor = "let thirdrow of columnC"> 
+                    <div><img [src] = "Highlightsimage" class="line-height"></div>  
+                    <div>{{thirdrow}}</div>                            
+                </th>
+                  </tr>
+                  <tr *ngFor="let cxo of cxoTabularData; let i=index;">
+                    <td class="last-child" style="width:130px;">
+                        {{cxo['Executive Name']}}
+                    </td>
+                    <td class="last-child" style="width:130px;">
+                      {{cxo.Title}}
+                  </td>
+                  <td class="last-child" >
+                    <div class="search-section pull-left search-common-padd"  >
+        
+
+                      <div class="pull-left search-company-logo1">
+                        <a href = "{{cxo['LinkedIn Profile']}}"  target="_blank"> 
+                          <img [src]="Linkedinimage" alt="{{cxo['LinkedIn Profile']}}"  class="w-100 d-inline-block linkedin-logo img" >
+                        </a>
+
+                      </div>
+                    </div>
+                  </td>
+              
+                <td class="last-child" >                  
+                  {{cxo['Content Type' | semicolonLineBreak ]}}
+              </td>
+         
+              <td class="last-child">
+                {{cxo.Highlights | semicolonLineBreak }}
+            </td>
+                  </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+  </div>
+  

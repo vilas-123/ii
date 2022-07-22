@@ -449,6 +449,21 @@
     left: -200%;
 }
 
+.oyster .ui.accordion .column .card:nth-child(7) .column.content {
+    position: relative;
+    left: -200%;
+}
+
+.oyster .ui.accordion .column .card:nth-child(8) .column.content {
+    position: relative;
+    left: -100%;
+}
+
+.oyster .ui.accordion .column .card:nth-child(9) .column.content {
+    position: relative;
+    left: -200%;
+}
+
 .oyster .industrywall-main .select-role .ui.grid {
     margin-left: -7px;
     margin-right: -7px;

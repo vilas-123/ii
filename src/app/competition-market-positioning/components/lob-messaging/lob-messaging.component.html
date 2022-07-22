@@ -21,7 +21,7 @@
                         | removeUnderscore | char : 20 }}</a>
                 </ng-container>
             </div>
-            <table class="ui celled table" style="margin-top: 0; margin-bottom: 20px;">
+            <table class="ui celled table" style="margin-top: 0; margin-bottom: 20px;" *ngIf="Details[selectedWidgetTabIndex]">
                 <div class="fdiv" style="text-align: center; color: #fff;">
                     <span>Tagline</span>
                     <span>{{Details[selectedWidgetTabIndex]['Tagline']}}</span>

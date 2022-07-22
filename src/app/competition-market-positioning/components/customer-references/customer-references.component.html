@@ -1,57 +1,48 @@
 <div class="value-chain-main cmn-tabs transition">    
   <div class="ui container">
-      <!-- <div class="ui tabs-ul" *ngIf="widgetNameArr">
-          <ng-container *ngFor="let w_name of widgetNameArr; let ind = index">
-              <a class="item" [class.active]="selectedWidgetTabIndex == ind" (click)="onChangeWidgetTab(ind, w_name)">{{ w_name | removeUnderscore }}</a>
-          </ng-container>
-      </div> -->
-      
       <div class="select-padding" *ngIf="showLoader">
           <div class="ui grid">
               <div class="sixteen wide column">
                   <div class="ui segment in cmn-segment" [ngClass]="{loading: showLoader }" style="margin-bottom: 5rem;"></div>
               </div>
           </div>
-      </div>        
+      </div>
+      <div *ngIf="noData" class="not-found">
+          Not Found!
+      </div> 
   </div>
-  <div class="tabs-des">
+  <div class="tabs-des" *ngIf="!noData">
       <div class="ui container">
           <div class="ui tabs-ul">
-              <ng-container *ngFor="let w_name of ReferenceHeaders; let ind = index">
-                  <a class="item" [class.active]="selectedWidgetTabIndex == ind" (click)="selectedWidgetTabIndex = ind;" [title]="w_name">{{ w_name | removeUnderscore | char : 20 }}</a>
+              <ng-container *ngFor="let w_name of Headers; let ind = index">
+                  <a class="item" [class.active]="selectedWidgetTabIndex == ind" (click)="selectedWidgetTabIndex = ind; selectedWidgetTabIndusty  = 0;" [title]="w_name">{{ w_name | removeUnderscore | char : 20 }}</a>
               </ng-container>
-              
           </div>
           <div class="ui tabs-ul">
-            <ng-container *ngFor="let w_name of IndustryHeaders; let ind = index">
-              <a class="item" [class.active]="selectedWidgetTabIndex == ind" (click)="selectedWidgetTabIndex = ind; " [title]="w_name">{{ w_name | removeUnderscore | char : 20 }}</a>
-          </ng-container>
+            <ng-container *ngFor="let w_name of industries[Headers[selectedWidgetTabIndex]]; let ind = index">
+                <a class="item" [class.active]="selectedWidgetTabIndusty == ind" (click)="selectedWidgetTabIndusty = ind;" [title]="w_name">{{ w_name | removeUnderscore | char : 20 }}</a>
+            </ng-container>
         </div>
           <table class="ui celled table" style="margin-top: 0; margin-bottom: 20px;">
-              <tbody *ngIf="ReferenceTabularData.length>0">
-                <tr >
-                  <th  class="first-child cxo-font-size" *ngFor = "let row of columnA">             
-                    <div>{{row}}</div>                   
-                      </th>
+              <tbody *ngIf="TabularData.length>0">
+                  <tr>
+                      <td>Geography</td>
+                      <td>Business Challenge</td>
+                      <td>Solution</td>
+                      <td>Products</td>
+                      <td>Benefits</td>
+                  
+                  </tr>
+                  <ng-container *ngFor="let data of TabularData">
+                      <tr *ngIf="data.LOB == Headers[selectedWidgetTabIndex] && data.Industry == industries[Headers[selectedWidgetTabIndex]][selectedWidgetTabIndusty]">
+                          <td [title]="data.Geography">{{data.Geography | char : 30}}</td>
+                          <td>{{data['Business Challenge']}}</td>
+                          <td>{{data['Solution'] != 'nan'? data['Solution'] : ''}}</td>
+                          <td>{{data['Products'] != 'nan'? data['Products'] : ''}}</td>
+                          <td>{{data['Benefits'] != 'nan'? data['Benefits'] : ''}}</td>
+                       
                       </tr>
-                 <tr *ngFor="let reference of ReferenceTabularData; let i=index;">
-                    <td class="last-child" style="width:130px;">
-                        {{reference['Geography']}}
-                    </td>
-                    <td class="last-child" >
-                      {{reference['Business Challenge'] | semicolonLineBreak}}
-                    </td>
-                    <td class="last-child" >
-                      {{reference['Solution'] | semicolonLineBreak}}
-                    </td>
-                    <td class="last-child" >
-                      {{reference['Products'] | semicolonLineBreak}}
-                    </td>
-                    <td class="last-child" >
-                     {{reference['Benefits'] | semicolonLineBreak}}
-                    </td>
-              
-                </tr>
+                  </ng-container>
               </tbody>
           </table>
       </div>

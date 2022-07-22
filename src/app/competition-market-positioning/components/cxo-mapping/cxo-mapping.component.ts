@@ -43,14 +43,6 @@ import { CompanyDetailsService } from '../../services/company-details.service';
 export class CXOMappingComponent implements OnInit {
   @Input() CompetitorName:string;
   topFilterValueChange:string;
-  columnA = [
-    'Executive Name',
-    'Title',
-    'LinkedIn Profile']
-  columnB =[
-    'Content Type']
-  columnC =[
-    'Highlights'];
   showLoader: boolean = true;
   CxoDetails: any[] = [];
   cxoTabularData: any;

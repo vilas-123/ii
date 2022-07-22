@@ -44,6 +44,7 @@ export class StrategyComponent implements OnInit {
   topFilterValueChange:string;
   showLoader: boolean = true;
   Details: any[] = [];
+  analysts: any = {};
   Headers: any[] = [];
   TabularData: any[] = [];
   usecaseLink: any[] = [];
@@ -67,23 +68,23 @@ export class StrategyComponent implements OnInit {
       if(data.message == 'success') {
         this.noData = false;
         this.Details = data.data.data;
-        this.Headers = this.Details.map(val => val.Industry);
+        this.Headers = Array.from(new Set(this.Details.map(lob => lob.LOB)));
+        this.Headers.forEach((header) => {
+          this.analysts[header] = Array.from(new Set(this.Details.filter(lob => lob.LOB == header).map(row => row.LOB)));
+        }) 
         let columnA = [
+          'Date',
+          'Event Type',
           'Technology',
           'News Headline',
           'Description',
-          'Source'
-        ];
+          'Source'];
         for (let i = 0; i < this.Details.length; i++) {
           let dataH = [];
           for(let key of Object.keys(this.Details[i])) {
             if(columnA.indexOf(key) != -1 && this.Details[i][key] != 'nan') {
               dataH.push({ name: key, value: this.Details[i][key] });
-              } 
-            // else if (key.indexOf('Use Case 1') != -1 && this.Details[i][key] != 'nan') {
-            //   this.usecaseLink = Object.keys(this.Details[i]).filter((val) => val.indexOf('Link ') != -1 && this.Details[i][val] != 'nan');
-            //   dataH.push({ name: 'Use Cases', value: Object.keys(this.Details[i]).filter((val) => val.indexOf('Use Case') != -1 && this.Details[i][val] != 'nan')});
-            // }
+            } 
           }
           this.TabularData.push({ data: dataH });
         }
@@ -94,4 +95,3 @@ export class StrategyComponent implements OnInit {
     });
   }    
 }
-

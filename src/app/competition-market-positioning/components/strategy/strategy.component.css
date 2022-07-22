@@ -1,0 +1,47 @@
+table {
+    border-spacing: 5px !important;
+    background: transparent !important;
+    border: 0 !important;
+    margin-bottom: 35px
+}
+table td:first-child {
+    background: linear-gradient(165deg, #9d5ab0 25%, #463e87 100%);
+    text-align: center;
+    border-radius: 4px;
+    color: #fff;
+    font-size: 20px;
+}
+table td:last-child {
+    background: #ebedec;
+    border-radius: 5px;
+}
+.tabs-ul {
+    margin-left: 5px;
+}
+button.usecase {
+    background-color: #353c82;
+    border-color: #fff;
+    padding: 10px 15px;
+    font-size: 12px;
+    margin-left: 10px;
+    border-radius: 4px;
+    color: #fff;
+    border: 0;
+    cursor: pointer;
+}
+button.usecase.active {
+    background: linear-gradient(165deg, #9d5ab0 25%, #463e87 100%);
+    box-shadow: 2px 2px 4px 1px rgb(0 0 0 / 30%);
+    border-color: transparent;
+}
+.usecaseDesc {
+    margin: 10px 0 0 10px;
+}
+.usecaseDesc a {
+    text-decoration: underline;
+}
+.not-found {
+    text-align: center;
+    color: #fff;
+    margin: 20px;
+}

@@ -45,7 +45,7 @@ export class CXOMappingComponent implements OnInit {
   topFilterValueChange:string;
   showLoader: boolean = true;
   CxoDetails: any[] = [];
-  cxoTabularData: any;
+  cxoTabularData: any[] = [];
   Linkedinimage: any;
   Highlightsimage: any;
   Contentimage: any;

@@ -451,7 +451,7 @@
 
 .oyster .ui.accordion .column .card:nth-child(7) .column.content {
     position: relative;
-    left: -200%;
+    left: 0%;
 }
 
 .oyster .ui.accordion .column .card:nth-child(8) .column.content {

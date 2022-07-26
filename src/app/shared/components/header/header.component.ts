@@ -1458,14 +1458,18 @@ export class HeaderComponent implements OnInit, OnDestroy{
     }
 
     //redirect to competitor analysis
+    // showAnalysisData(){ 
+    //   this.showCompetitionAnalysisDataPopup.close(); 
+    //   this.router.navigate(['/learning-dashboard']);
+    // }
     showAnalysisData(){ 
       this.showCompetitionAnalysisDataPopup.close(); 
-      this.router.navigate(['/learning-dashboard']);
+      this.router.navigate(['/competition-market-positioning']);
     }
-    showMobileAnalysisData(){ 
-      this.collapseSidebar();
-      this.router.navigate(['/learning-dashboard']);
-    }
+    // showMobileAnalysisData(){ 
+    //   this.collapseSidebar();
+    //   this.router.navigate(['/learning-dashboard']);
+    // }
     
     showCompetitionAnalysisData(popup:IPopup){
        this.showcompetitionAnalysisTemplate = true;
@@ -1476,9 +1480,13 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.showCompetitionAnalysisDataPopup.close(); 
       this.router.navigate(['/social-listening-tool']);
     }
+    // showMobileCompetitorDashboard(){
+    //   this.collapseSidebar();
+    //   this.router.navigate(['/social-listening-tool']);
+   // }
     showMobileCompetitorDashboard(){
       this.collapseSidebar();
-      this.router.navigate(['/social-listening-tool']);
+      this.router.navigate(['/competition-market-positioning']);
     }
 
     showCustomerReference(){

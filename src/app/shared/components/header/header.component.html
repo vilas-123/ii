@@ -152,9 +152,12 @@
                     <div class="item menu-item" >
                       <span (click)="showCompetitorDashboard()">Social listening tool</span>
                     </div>                      
-                    <div class="item menu-item" *ngIf="showLearningDashboard && userType == 'analyst'" >
+                    <!-- <div class="item menu-item" *ngIf="showLearningDashboard && userType == 'analyst'" >
                           <span (click)="showAnalysisData()" *ngIf="showLearningDashboard && userType == 'analyst'">Learning Dashboard</span>
-                      </div>  
+                      </div>   -->
+                      <div class="item menu-item" >
+                        <span (click)="showAnalysisData()">Competition Market Positioning </span>
+                      </div>
                   </div>
               </ng-template>
               <a class="ui button headCustomBtn" (click)="showMarketingData(popup)" 
@@ -573,9 +576,12 @@
             <a (click)="showMobileCompetitorDashboard()">
              <li>Social listening tool</li>
             </a>
-            <a (click)="showMobileAnalysisData()" *ngIf="showLearningDashboard && userType == 'analyst'">
+            <!-- <a (click)="showMobileAnalysisData()" *ngIf="showLearningDashboard && userType == 'analyst'">
               <li>Learning Dashboard</li>
-            </a>
+            </a> -->
+            <a (click)="showMobileCompetitorDashboard()">
+              <li>Competition Market</li>
+             </a>
           </div>
         </div>
         <div class="Customer reference" >

@@ -84,7 +84,11 @@ export class StrategyComponent implements OnInit {
           for(let key of Object.keys(this.Details[i])) {
             if(columnA.indexOf(key) != -1 && this.Details[i][key] != 'nan') {
               dataH.push({ name: key, value: this.Details[i][key] });
-            } 
+            } //else if (key.indexOf('Source') != -1 && this.Details[i][key] != 'nan') {
+            //   // this.usecaseLink = Object.keys(this.Details[i]).filter((val) => val.indexOf('Source') != -1 && this.Details[i][val] != 'nan');
+            //    console.log(this.usecaseLink , 'vffyyytytfyt')
+            //   dataH.push({ name: 'Source', value: Object.keys(this.Details)});
+            // }
           }
           this.TabularData.push({ data: dataH });
         }

@@ -75,7 +75,7 @@ categoryWiseNews:any = [];
 categoryNewsKeys:any = [];
 ict_data_not_available_flag:boolean = false;
 companybaseFilters = [];
-companyDetails:any = {};
+companyDetails:any[] = [];
 name: string = '';
 
 constructor(

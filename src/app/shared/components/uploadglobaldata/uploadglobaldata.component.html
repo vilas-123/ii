@@ -1,0 +1,130 @@
+<div style="position:relative;" class="downloadUsageReportMainWrapper">
+  <h3 mat-dialog-title>Upload Global Data
+    <div class="pointer absolute top-right" style="font-size: 26px;top: 0px;right: 10px;text-align: right; float: right;" (click)="closeDialog()">&times;</div>
+  </h3> 
+  <div class="clear"></div>
+  <div *ngIf="formLoader" #formLoaderDiv>Loading Upload Global Data Form...!</div>
+  <div mat-dialog-content class="updateAsmiDataFormWrapper" *ngIf="!formLoader">
+    <div class="ui segment h-100" [ngClass]="{'loading': showLoader }">
+      <form style="width: 100%; height: 100%;margin-bottom: 3rem;" [formGroup]="updateAsmiDataForm" (ngSubmit)="sendupdateAsmiDataForm()" method="post" autocomplete="off" enctype="multipart/form-data" class="example-form">
+        <div class="ui horizontal segments" style="opacity: 1;display: block; border:none;width: 100%;padding-top: 0px; position: relative;box-shadow: none; min-height: 32vh;">
+          <div class="row form-group">
+            <ng-select [items]="usageData" (change)="onChangeUsage($event)" bindLabel="name" bindValue="name" placeholder="Select Company Name" name="usage" formControlName="usage" autocomplete="off" [ngClass]="{ 'is-invalid': submitted && f.usage.invalid }" required style="padding-bottom: 0;">
+            </ng-select>
+            
+            <mat-error *ngIf="submitted && f.usage.invalid" class="alert alert-danger" style="padding-top: 15px;">
+                <mat-error *ngIf="f.usage.errors.required" style="line-height: 1.125;font-size: 11px;margin-top: -10px; font-weight: 400;">Please select report type !</mat-error>
+            </mat-error>            
+          </div>
+          <div class="row form-group" *ngIf="industry_wall_flag">
+            <ng-select [items]="industry_arr" (change)="onChangeIndutry($event)" placeholder="Select Industry" name="industry" formControlName="industry" autocomplete="off" [ngClass]="{ 'is-invalid': submitted && f.industry.invalid }" required style="padding-bottom: 0;" [(ngModel)]="selectedIndustry">
+            </ng-select>
+            
+            <mat-error *ngIf="submitted && f.industry.invalid" class="alert alert-danger" style="padding-top: 15px;">
+                <mat-error *ngIf="f.industry.errors.required" style="line-height: 1.125;font-size: 11px;margin-top: -10px; font-weight: 400;">Please select industry type !</mat-error>
+            </mat-error> 
+          </div>
+          <ng-container *ngIf="industry_Update_Analyst_Insights_Data_flag">
+            <!-- <div class="row form-group">
+              <mat-form-field class="example-full-width">
+                <mat-label>Scope</mat-label>
+                <input matInput name="scope" placeholder="Company Overview, Opportunity Areas, Industry Trends, Vendor Landscape, Decision Makers, IT Challenges, Business Impacts, Business Strategy" formControlName="scope"/> 
+                <mat-error *ngIf="submitted && f.scope.invalid" class="alert alert-danger" style="padding-top: 15px;">
+                    <mat-error *ngIf="f.scope.errors.required">Scope is required !</mat-error>
+                </mat-error>              
+              </mat-form-field>
+            </div> -->
+            <div class="ui two column grid form-group" style="margin-bottom: 2px;">
+              <div class="column">
+                <ng-select [items]="lobData.data" bindLabel="value" bindValue="value" placeholder="Select LOBs" name="lobs" formControlName="lobs" autocomplete="off" [ngClass]="{ 'is-invalid': submitted && f.lobs.invalid }"   style="padding-bottom: 0;">
+                </ng-select>
+                
+                <mat-error *ngIf="submitted && f.lobs.invalid" class="alert alert-danger" style="padding-top: 15px;">
+                    <mat-error *ngIf="f.lobs.errors.required" style="line-height: 1.125;font-size: 11px;margin-top: -10px; font-weight: 400;">Please select LOBs !</mat-error>
+                </mat-error>            
+              </div>
+              <div class="column">
+                <ng-select [items]="regionData.data" bindLabel="value" bindValue="value" placeholder="Select Region" name="regions" formControlName="regions"  autocomplete="off" [ngClass]="{ 'is-invalid': submitted && f.regions.invalid }"   style="padding-bottom: 0;">
+                </ng-select>
+                
+                <mat-error *ngIf="submitted && f.regions.invalid" class="alert alert-danger" style="padding-top: 15px;">
+                    <mat-error *ngIf="f.regions.errors.required" style="line-height: 1.125;font-size: 11px;margin-top: -10px; font-weight: 400;">Please select region !</mat-error>
+                </mat-error>            
+              </div>
+            </div>
+            <div class="row form-group">
+              <mat-form-field class="example-full-width">
+                <mat-label>Analyst</mat-label>
+                <input type="email" matInput name="analyst_email_id" placeholder="Analyst email id" formControlName="analyst_email_id"/> 
+                <mat-error *ngIf="submitted && f.analyst_email_id.invalid" class="alert alert-danger" style="padding-top: 15px;">
+                    <mat-error *ngIf="f.analyst_email_id.errors.required">Analyst email id is required !</mat-error>
+                </mat-error>              
+              </mat-form-field>
+            </div>
+            <div class="ui one column grid form-group">
+              <div class="column">
+                <mat-form-field class="example-full-width">
+                  <mat-label>Publish Date</mat-label>
+                  <input matInput [matDatepicker]="picker" name="publish_date" formControlName="publish_date" autocomplete="off" (focus)="picker.open()" readonly>
+                  <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                  <mat-datepicker #picker></mat-datepicker>
+                  <mat-error *ngIf="submitted && f.publish_date.invalid" class="alert alert-danger" style="padding-top: 15px;">
+                      <mat-error *ngIf="f.publish_date.errors.required">Publish Date is required !</mat-error>
+                  </mat-error>              
+                </mat-form-field>
+              </div>
+              <!-- <div class="column">
+                <mat-form-field class="example-full-width">
+                  <mat-label>Rating</mat-label>
+                  <input matInput name="rating" placeholder="Rating (between 1 to 5)" formControlName="rating"/> 
+                  <mat-error *ngIf="submitted && f.rating.invalid" class="alert alert-danger" style="padding-top: 15px;">
+                      <mat-error *ngIf="f.rating.errors.required">Rating is required !</mat-error>
+                  </mat-error>              
+                </mat-form-field>
+              </div> -->
+            </div>
+          </ng-container>
+          <span class="upload-title ">Prospect (ICT Spend Pred)</span>
+          <div class="row form-group">
+            <div class="file-upload">
+              <div class="file-select" [ngClass]="{disable: !showUpload}">
+                <div class="file-select-button" id="fileName" [ngClass]="{disable: !showUpload}">Upload</div>
+                <div class="file-select-name" id="noFile">{{fileName}}</div>
+                <input type="file" name="chooseFile" id="chooseFile" formControlName="upload_file_name" (change)="onFileChange($event)" #chooseFile accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel, application/pdf, application/vnd.ms-powerpoint, application/vnd.openxmlformats-officedocument.presentationml.slideshow, application/vnd.openxmlformats-officedocument.presentationml.presentation" />
+              </div>
+            </div>
+            <span style="color:#e41111;" *ngIf="showErrorMsg">Invalid File</span>
+          </div>
+          <span class="upload-title ">Vendor Landscape (product List)</span>
+          <div class="row form-group">
+            <div class="file-upload">
+              <div class="file-select" [ngClass]="{disable: !showUpload}">
+                <div class="file-select-button" id="fileName" [ngClass]="{disable: !showUpload}">Upload</div>
+                <div class="file-select-name" id="noFile">{{fileName}}</div>
+                <input type="file" name="chooseFile" id="chooseFile" formControlName="upload_file_name" (change)="onFileChange($event)" #chooseFile accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel, application/pdf, application/vnd.ms-powerpoint, application/vnd.openxmlformats-officedocument.presentationml.slideshow, application/vnd.openxmlformats-officedocument.presentationml.presentation" />
+              </div>
+            </div>
+            <span style="color:#e41111;" *ngIf="showErrorMsg">Invalid File</span>
+          </div>
+          <span class="upload-title ">Document File</span>
+          <div class="row form-group">
+            <div class="file-upload">
+              <div class="file-select" [ngClass]="{disable: !showUpload}">
+                <div class="file-select-button" id="fileName" [ngClass]="{disable: !showUpload}">Upload</div>
+                <div class="file-select-name" id="noFile">{{fileName}}</div>
+                <input type="file" name="chooseFile" id="chooseFile" formControlName="upload_file_name" (change)="onFileChange($event)" #chooseFile accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel, application/pdf, application/vnd.ms-powerpoint, application/vnd.openxmlformats-officedocument.presentationml.slideshow, application/vnd.openxmlformats-officedocument.presentationml.presentation" />
+              </div>
+            </div>
+            <span style="color:#e41111;" *ngIf="showErrorMsg">Invalid File</span>
+          </div>
+          <div mat-dialog-actions class="" style="text-align: end;">
+              <button class="ui secondary basic button" style="margin-right: 10px !important; background: #80808033;" (click)="closeDialog()" type="button" cdkFocusInitial><b> CANCEL</b></button>
+              <button type="submit" [disabled]="disableSubmit" class="ui positive basic button">SUBMIT</button>
+          </div>
+        </div>
+      </form>
+    </div>
+    
+  </div>
+</div>
+  

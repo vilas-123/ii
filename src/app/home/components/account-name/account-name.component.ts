@@ -12,6 +12,7 @@ import { NewRequestFormComponent } from 'src/app/shared/components/new-request-f
 import { LocalStorageService } from 'src/app/v3-propensity/services/local-storage.service';
 import { DownloadUsageReportFormComponent } from 'src/app/shared/components/download-usage-report-form/download-usage-report-form.component';
 import { UploadAsmiDataComponent } from 'src/app/shared/components/upload-asmi-data/upload-asmi-data.component';
+import { UploadglobaldataComponent } from 'src/app/shared/components/uploadglobaldata/uploadglobaldata.component';
 @Component({
   selector: 'app-account-name',
   templateUrl: './account-name.component.html',
@@ -364,6 +365,29 @@ export class AccountNameComponent implements OnInit {
       userEmailId = userData.email;
     }
     const dialogRef = this.dialog.open(UploadAsmiDataComponent, {
+      width: '65%',
+      height: 'auto',
+      disableClose: true,
+      data: {
+        accountId: '',
+        accountName: '',
+        reuesterEmailId: userEmailId,
+        section: "Home",
+        subsection: "Home",
+        widget: "Home",
+        zone: "landing page",
+        DownloadReportAndUpdateAsmiEmailIds: this.DownloadReportAndUpdateAsmiEmailIds,
+        showUpdateAsmiBtn: this.showUpdateAsmiBtn
+      }
+    });
+  }
+  updateNewAsmiData($event){
+    var userEmailId:any = '';
+    let userData: any = this.common.getLocalData(0);
+    if(!this.common.isEmpty(userData)){
+      userEmailId = userData.email;
+    }
+    const dialogRef = this.dialog.open(UploadglobaldataComponent, {
       width: '65%',
       height: 'auto',
       disableClose: true,

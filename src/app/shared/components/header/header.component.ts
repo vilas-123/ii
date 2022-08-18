@@ -34,6 +34,7 @@ import htmlToImage from 'html-to-image';
 import pptxgen from "pptxgenjs";
 import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 import { HttpClient } from '@angular/common/http';
+import { UploadglobaldataComponent } from 'src/app/shared/components/uploadglobaldata/uploadglobaldata.component';
 
 declare function require(path: string);
 @Component({
@@ -104,7 +105,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   'Saptarshi.Mitra@contractor.tatacommunications.com',
   'Shitij.Kakkar@contractor.tatacommunications.com',
   'Swati.Kumar@contractor.tatacommunications.com'];
-  topAccountsViewArr = ['Sashi.Mohanty@tatacommunications.com', 'Drishti.Bhattarai@tatacommunications.com', 'shilpi.thakur@tatacommunications.com','Sanjeev.Menon@contractor.tatacommunications.com'];
+  topAccountsViewArr = ['Sashi.Mohanty@tatacommunications.com', 'Drishti.Bhattarai@tatacommunications.com', 'shilpi.thakur@tatacommunications.com'];
 
   showTopAccounts = false;
   hidden: boolean;

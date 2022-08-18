@@ -140,7 +140,7 @@
                 </ng-template>
 
 
-
+            
               <!-- <a class="ui button headCustomBtn" href="https://forms.office.com/Pages/ResponsePage.aspx?id=YgQhIF4syE6z4gvpUPKSymyVlUBYWd1NuDHhVeVN7spUNkJLODhCSVROOEtDSzI3QTVZWDJNU005QS4u" target="blank">UAT Feedback Link</a> -->
               <a class="relative" class="ui button headCustomBtn" (click)="showCompetitionAnalysisData(popup)" *ngIf="showcompetitionAnalysisTemplate" #popup="suiPopup" suiPopup [popupTemplate]="competitionAnalysisTemplate" popupTrigger="manual" popupPlacement="bottom right">ASMI.Compete</a>
               <ng-template let-popup #competitionAnalysisTemplate>
@@ -161,7 +161,7 @@
                   </div>
               </ng-template>
               <a class="ui button headCustomBtn" (click)="showMarketingData(popup)" 
-              *ngIf="showMarketingViewButton && userType == 'analyst'" suiPopup [popupTemplate]="menuTemplate" 
+             *ngIf="showMarketingViewButton && userType == 'analyst'" suiPopup [popupTemplate]="menuTemplate"  
               popupTrigger="manual" #popup="suiPopup" >Campaign Intelligence Center</a>
 
               <ng-template let-popup #menuTemplate>

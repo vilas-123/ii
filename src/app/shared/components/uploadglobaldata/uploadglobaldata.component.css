@@ -1,0 +1,56 @@
+.updateAsmiDataFormWrapper{
+    position: relative;
+    height: 100%;
+}
+.updateAsmiDataFormWrapper .ui.segment {	
+	transform: none;
+	opacity: 1;
+    border: none;
+    margin: 0;
+    padding: 0!important;
+    /* background: transparent;*/
+    box-shadow: none; 
+}
+.updateAsmiDataFormWrapper .ui.segment.loading{
+    width: 100%;
+    height: auto;
+}
+.updateAsmiDataFormWrapper .mat-form-field{
+    width: 100%;
+}
+
+.updateAsmiDataFormWrapper .form-group {
+    margin-bottom: 30px;
+}
+.updateAsmiDataFormWrapper .invalid-error{
+    color: red;
+    font-size: 12px;
+}
+.downloadUsageReportMainWrapper .mat-dialog-title {
+    margin: 0 0 10px;
+}
+::ng-deep .ng-select .ng-select-container .ng-value-container .ng-placeholder{
+    color: #8caaf8 !important;
+    text-transform: uppercase !important;
+}
+.btn-newReq{
+    color: #fff;
+    background-color: #35a847;
+}
+::ng-deep .downloadUsageReportMainWrapper .mat-form-field-appearance-legacy .mat-form-field-prefix .mat-datepicker-toggle-default-icon,
+::ng-deep .downloadUsageReportMainWrapper .mat-form-field-appearance-legacy .mat-form-field-suffix .mat-datepicker-toggle-default-icon{
+    width: 1.5em !important;
+}
+
+::ng-deep .mat-dialog-content, .mat-dialog-container{ overflow: visible !important;}
+::ng-deep .mat-dialog-actions{ clear: both; }
+.upload-title {
+    color:rgba(0,0,0,.87);
+    font-size: 13px;
+    letter-spacing: 1px;
+    padding-bottom: 10px !important;
+    margin: 28px 0 19px !important;
+    font-weight: 500;
+    margin-left: 0rem !important;
+    font-family: Roboto, "Helvetica Neue", sans-serif;
+}

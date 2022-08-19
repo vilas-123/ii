@@ -10,7 +10,7 @@ import { Subscription } from 'rxjs';
 import { DatePipe } from '@angular/common';
 
 //import * as ss from './socket.io-stream';
-var ss = require('./socket.io');
+var gd = require('./socket.io');
 @Component({
   selector: 'app-uploadglobaldata',
   templateUrl: './uploadglobaldata.component.html',
@@ -110,13 +110,13 @@ export class UploadglobaldataComponent implements OnInit {
 
     console.log('sendData : ', sendData);
     let fileData = this.uploadedFile;
-   //var stream222 = ss.createStream();
+   var stream222 = gd.createStream();
    // console.log('stream222==>',stream222);
-    //ss.forceBase64 = true;
+    gd.forceBase64 = true;
     // upload a file to the server.
     sendData['file_name'] = this.uploadedFile.name;
-    //this.v3PropensityService.send_upload_stream_file(ss, stream222, sendData);
-   //ss.createBlobReadStream(fileData).pipe(stream222);
+    this.v3PropensityService.send_upload_stream_file(gd, stream222, sendData);
+   gd.createBlobReadStream(fileData).pipe(stream222);
     this.v3PropensityService.req_download_usage_report_ui_to_dev(sendData); 
   }
   

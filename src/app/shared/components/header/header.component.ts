@@ -106,11 +106,15 @@ export class HeaderComponent implements OnInit, OnDestroy{
   'Shitij.Kakkar@contractor.tatacommunications.com',
   'Swati.Kumar@contractor.tatacommunications.com'];
   topAccountsViewArr = ['Sashi.Mohanty@tatacommunications.com', 'Drishti.Bhattarai@tatacommunications.com', 'shilpi.thakur@tatacommunications.com'];
+  campaincenteraccess = ["pritesh.saparia@contractor.tatacommunications.com", "Yukti.Kalra@tatacommunications.com", "girish.shukla@contractor.tatacommunications.com", "pallavi.chauhan@contractor.tatacommunications.com", "swati.kumar@contractor.tatacommunications.com", "Kapil.Baghel@tatacommunications.com", "neeraj.jain@contractor.tatacommunications.com", "Pushkal.Gupta@evalueserve.com", "Sourav.Mitra@tatacommunications.com", "Sakshi.Bakshi@tatacommunications.com", "isha.singh@contractor.tatacommunications.com", "Tanvi.anand@contractor.tatacommunications.com", "Prakhar.Shukla2@tatacommunications.com", "sakshi.gupta@contractor.tatacommunications.com", "Tushar.Deore2@tatacommunications.com", "Anandita.Kumari@tatacommunications.com", "Ankit.Kahol@tatacommunications.com", "Praveen.Tripathi@tatacommunications.com", "Shitij.Kakkar@contractor.tatacommunications.com", "jaideep.bajwa@tatacommunications.com", "Shubham.Pandey2@tatacommunications.com", "Isha.Gulati@tatacommunications.com", "Neha.Mahajan@tatacommunications.com", "Harshit.Agarwal@tatacommunications.com", "shiva.Gandhi@tatacommunications.com", "Arjun.Jadhav@tatacommunications.com", "Anamika.Bandyal@tatacommunications.com", "Udiksha.Chandra@tatacommunications.com", "Rohit.Joshi3@tatacommunications.com", "Rishab.Sinha@tatacommunications.com", "Aparna.Kashyap@tatacommunications.com", "Richa.Ganeriwala@tatacommunications.com", "Devrat.Parmar@tatacommunications.com", "Sashi.Mohanty@tatacommunications.com", "abhinav.saxena@tatacommunications.com", "Drishti.Bhattarai@tatacommunications.com", "Abhinav.Shukla@tatacommunications.com", "abhishek.nagar@tatacommunications.com", "Abhishek.Raj2@tatacommunications.com", "Ajeet.Dhale@tatacommunications.com", "akshay.dhamdhere@tatacommunications.com", "Alan.Tan@tatacommunications.com", "Alexander.Dsouza@tatacommunications.com", "Allen.Gojar@tatacommunications.com", "ameya.gondhalekar@tatacommunications.com", "Amit.Janmejai@tatacommunications.com", "sharma.amit@tatacommunications.com", "amit.sinharoy@tatacommunications.com", "Amrita.Dixit@tatacommunications.com", "anamika.shishodia@tatacommunications.com", "anindya.poddar@tatacommunications.com", "ankita.bhatia@tatacommunications.com", "Anuj.Verma@tatacommunications.com", "Aparna.Ghosh@tatacommunications.com", "Aparna.Kulkarni@tatacommunications.com", "Apoorva.Ahluwalia@tatacommunications.com", "Ashish.Kumar3@tatacommunications.com", "Ashutosh.Pathak@tatacommunications.com", "Asutosh.Kumar@tatacommunications.com", "Avijit.Saxena@tatacommunications.com", "Avinash.Ayyagari@tatacommunications.com", "Barbara.Ferlazzo@tatacommunications.com", "Ben.Bannister@tatacommunications.com", "bijaya.basu@tatacommunications.com", "Bing.Tan@tatacommunications.com", "Bishwaroop.C@tatacommunications.com", "David.Messenger@tatacommunications.com", "deepak.meher1@tatacommunications.com", "divya.anand@tatacommunications.com", "Ekta.Shetty@tatacommunications.com", "Evelyn.Ang@tatacommunications.com", "Faisal.Mahmud@tatacommunications.com", "Gaurav.Mahajan2@tatacommunications.com", "gautam.jha@tatacommunications.com", "Giovanni.Milo@tatacommunications.com", "Janminder.Singh@tatacommunications.com", "Jimit.Goradia@tatacommunications.com", "Joey.Tan@tatacommunications.com", "Justine.Manche@tatacommunications.com", "Kaveri.Krishnan@tatacommunications.com", "keyur.shah@tatacommunications.com", "Kirsten.Megahan@tatacommunications.com", "Kostas.Kalkandis@tatacommunications.com", "Manesha.Banwait@tatacommunications.com", "manila.rauniyar@tatacommunications.com", "Mariana.Kaftan@tatacommunications.com", "Massimo.Farina@tatacommunications.com", "megha.dhawan@tatacommunications.com", "MEHUL.KAPADIA@tatacommunications.com", "michele.cotton@tatacommunications.com", "Mohit.Srivastava@tatacommunications.com", "namita.bahire@tatacommunications.com", "Narendra.Singh3@tatacommunications.com", "Neeraj.Bihany@tatacommunications.com", "Perun.Dev@tatacommunications.com", "Pooja.Sharma1@tatacommunications.com", "Pracheta.Mada@tatacommunications.com", "Prachi.Devkar@tatacommunications.com", "Praful.Gopal@tatacommunications.com", "pritam.onsker@tatacommunications.com", "rajarshi.p@tatacommunications.com", "rahul.agarwal1@tatacommunications.com", "Raminder.Mamick@tatacommunications.com", "rashmi.idnani@tatacommunications.com", "Raunaq.Bathija@tatacommunications.com", "Richa.Gauba@tatacommunications.com", "Rinkle.Raval@tatacommunications.com", "ritesh.khobragade@tatacommunications.com", "roy.fernandes@tatacommunications.com", "Ruchi.Jain2@tatacommunications.com", "Sagar.Khandekar@tatacommunications.com", "saikat.das1@tatacommunications.com", "Sameer.Devnani@tatacommunications.com", "sangeetha.beedu@tatacommunications.com", "shaiwalini.tripathi@tatacommunications.com", "Shakti.Shivam@tatacommunications.com", "Shernia.Sawhney@tatacommunications.com", "Shilpi.Chaudhry@tatacommunications.com", "Shishir.Garg@tatacommunications.com", "shrutika.katkar@tatacommunications.com", "Siddharth.Gautam@tatacommunications.com", "Smita.Dave@tatacommunications.com", "Sonali.Pathak@tatacommunications.com", "Spriha.SarinMendiratta@tatacommunications.com", "stafford.trinidade@tatacommunications.com", "Steve.Brown@tatacommunications.com", "Suchi.Parth@tatacommunications.com", "Sudhir.Garg@tatacommunications.com", "Sukant.Sharma@tatacommunications.com", "Teddy.Choi@tatacommunications.com", "Tushar.Raut@tatacommunications.com", "Vaibhav.Godbole@tatacommunications.com", "vidya.aranha@tatacommunications.com", "Vijay.Thomas@tatacommunications.com", "Vinoth.Tamilselvan@tatacommunications.com", "Vipin.Kumar2@tatacommunications.com", "Yateesh.Shetty@tatacommunications.com", "Yogesh.Pawar2@tatacommunications.com", "Zuhamy.Villasenor@tatacommunications.com", "mohit parvanda@contractor.tatacommunications.com", "aritro.chatterjee@contractor.tatacommunications.com", "pawan.kumar12@contractor.tatacommunications.com", "rishabh.dikshit@contractor.tatacommunications.com", "praveen.tripathi@contractor.tatacommunications.com", "Anjali.Chola@contractor.tatacommunications.com", "tarun.sharma5@contractor.tatacommunications.com", "Shivam.bhardwaj@contractor.tatacommunications.com", "avron.fernandes@tatacommunications.com", "michael.ambrose@tatacommunications.com", "ingrid.eigenraam@tatacommunications.com", "karan.batra@tatacommunications.com", "manas.thube@tatacommunications.com", "pranesh.kumar@tatacommunications.com", "Garima.Gaind@contractor.tatacommunications.com", "hemant.nikam@tatacommunications.com", "janminder.singh@contractor.tatacommunications.com", "namita.bahire@contractor.tatacommunications.com", "prachi.devkar@contractor.tatacommunications.com", "rashmi.idnani@contractor.tatacommunications.com", "vidulasantosh.yadav@contractor.tatacommunications.com", "Aakanksha.Gupta@tatacommunications.com", "Ajit.Nair@tatacommunications.com", "aman.agrawal@tatacommunications.com", "Amrita.Dixit@contractor.tatacommunications.com", "Annu.Alexander@tatacommunications.com", "Anshul.Kaushesh@tatacommunications.com", "ashley.peterson@tatacommunications.com", "ashraf.shaikh1@contractor.tatacommunications.com", "devashish.sharma@tatacommunications.com", "Louise.Crawford@tatacommunications.com", "Megh.Amin@tatacommunications.com", "Mohsin.Khan2@tatacommunications.com", "Namita.Tiwari@tatacommunications.com", "nidhi.chauhan@tatacommunications.com", "Niket.Mohan@tatacommunications.com", "nishi.nangia@tatacommunications.com", "padmanabhan.nammalwar@tatacommunications.com", "pallavi.saxena@tatacommunications.com", "piyush.advani@tatacommunications.com", "Pooja.Gupta@tatacommunications.com", "Pracheta.Mada@contractor.tatacommunications.com", "Prajakta.Ghone@tatacommunications.com", "ravi.pragasam@tatacommunications.com", "Sagar.Khandekar@contractor.tatacommunications.com", "sanjay.grover@tatacommunications.com", "Satish.Mishra@tatacommunications.com", "saugata.bagchi@tatacommunications.com", "shilpi.thakur@tatacommunications.com", "Shishir.Saxena@tatacommunications.com", "Sonali.Pathak@contractor.tatacommunications.com", "suvajit.de@tatacommunications.com", "tanuj.gidwani@tatacommunications.com", "vasudev.kamath@tatacommunications.com", "Vijayendra.Singh@tatacommunications.com", "vishal.tripathi@tatacommunications.com", "yuvesh.naik@tatacommunications.com","Sanjeev.Menon@contractor.tatacommunications.com","arpit.sharma@contractor.tatacommunications.com", 
+  "joseph.davis@tatacommunications.com","yogesh.shivale@contractor.tatacommunications.com","sumeet.khanna@contractor.tatacommunications.com"];
+
 
   showTopAccounts = false;
   hidden: boolean;
   hide = '';
   showLearningDashboard = false;
+  showcampainDashboard = false;
   campaignsMenu = [];
   historyData = [{'name' : 'aaaa aaaa', 'tactic': 'Insights', 'created_date': '02/04/2019', 'download': 'sssssss', 'tracking_status': 'Track'}]
 
@@ -250,7 +254,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
       }
     })
     this.accessEmailArray = this.common.getMarketingEmailIds();  
-    this.topAccountsViewArr = this.accessEmailArray;
+    this.topAccountsViewArr = this.accessEmailArray;  
+    
     
     console.log('hederflag',this.hideVal)
     if (this.hideVal == true ){
@@ -303,6 +308,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
                   this.accessEmailArray = this.common.getMarketingEmailIds();
                   this.topAccountsViewArr = this.accessEmailArray;
                   this.showLearningDashboard = (this.accessEmailArray.indexOf(userData.email.toLowerCase()) != -1) ? true : false;
+                  this.campaincenteraccess = this.common.getMarketingEmailIds();
+                  this.showcampainDashboard = (this.campaincenteraccess.indexOf(userData.email.toLowerCase()) != -1) ? true : false;
                   
                   //Download report and upload/update data
                   if(msg.hasOwnProperty('download_report_and_upload_data') && !this.common.isEmpty(msg.download_report_and_upload_data)){
@@ -324,6 +331,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
               // call for email data
               this.emailerData = [];
+              console.log(this.emailerData,"fhhchgcghhggh")
               if (this.userType == "analyst") {
                   this.showSearchBar = true;
 
@@ -454,9 +462,11 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
   openHelpTour(event){
     //helptourbutton click
+
     this.common.setHiddenValue(true);
     this.common.setNextIntroValue(true);
     localStorage.setItem('enableTour','true');
+    console.log(localStorage.setItem('enableTour','true'),"stdfhhggnnn")
     localStorage.setItem('showHelpTour', 'true');
     if(window.location.href.indexOf("company-info") == -1){
       let headerClass = document.getElementsByClassName('header-section')[0];
@@ -1439,6 +1449,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
     showMarketingData(popup:IPopup){
       // this.router.navigate(['/campaign-builder']);
       this.menuListPopup = popup;
+      
 
       this.opService.requestForCampaignMenu({'get_flow_questions': true});
 
@@ -1452,6 +1463,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.campaignListSubscription = this.opService.getCampaignMenuList().subscribe((msg: any)  => {
           if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.marketing_view_data) && !this.common.isEmpty(msg.marketing_view_data.flow_questions)){
             this.campaignsMenu = msg.marketing_view_data.flow_questions;
+            console.log(this.campaignsMenu, "yyytrdfdfgfg")
           }
           // let menuobj1 = {'flow_key': 'campaign_builder', 'question': 'History'};
           // this.campaignsMenu.push(menuobj1);

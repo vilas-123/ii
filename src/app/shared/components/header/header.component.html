@@ -11,7 +11,7 @@
 
             <!-- /////////// -->
               <div class="ui left icon input  search-block d-inline-block w-100 relative search-results" [ngClass]="{loading: type}" data-step="1"
-              data-tooltipClass="step1" data-intro="<h4>Search</h4><ul ><li>Get started with your account research by
+              data-tooltipClass="step1" data-intro="<h4>Search</h4><ul ><li>Get   with your account research by
                 choosing your account</li><li>Press follow to save them to your dashboard and get updates</li></ul>" *ngIf="!common.isHorrizontalQuery">
                 <input type="text" id="search-box" #query placeholder="Search by company"
                 [value]="search" autocomplete="off"
@@ -429,7 +429,7 @@
       <span></span>
       <span></span>
       <ul id="menu">
-        <div class="Campaign Intelligence Center">
+        <div *ngIf="showMarketingViewButton && showcampainDashboard" class="Campaign Intelligence Center">
           <div class="dropdown" (click) = "toggleSubMenu(1)">
             <a>
               <li>

@@ -83,7 +83,7 @@
 }
 
 ::-webkit-scrollbar {
-    width: 5px;
+    width: 10px;
     border-radius: 0;
 }
 

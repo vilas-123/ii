@@ -161,7 +161,7 @@
                   </div>
               </ng-template>
               <a class="ui button headCustomBtn" (click)="showMarketingData(popup)" 
-             suiPopup [popupTemplate]="menuTemplate"  
+             *ngIf="showMarketingViewButton" suiPopup [popupTemplate]="menuTemplate"  
               popupTrigger="manual" #popup="suiPopup" >Campaign Intelligence Center</a>
 
               <ng-template let-popup #menuTemplate>

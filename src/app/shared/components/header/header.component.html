@@ -161,7 +161,7 @@
                   </div>
               </ng-template>
               <a class="ui button headCustomBtn" (click)="showMarketingData(popup)" 
-             *ngIf="showMarketingViewButton && showcampainDashboard" suiPopup [popupTemplate]="menuTemplate"  
+             suiPopup [popupTemplate]="menuTemplate"  
               popupTrigger="manual" #popup="suiPopup" >Campaign Intelligence Center</a>
 
               <ng-template let-popup #menuTemplate>
@@ -429,7 +429,7 @@
       <span></span>
       <span></span>
       <ul id="menu">
-        <div *ngIf="showMarketingViewButton && showcampainDashboard" class="Campaign Intelligence Center">
+        <div class="Campaign Intelligence Center">
           <div class="dropdown" (click) = "toggleSubMenu(1)">
             <a>
               <li>

@@ -89,6 +89,9 @@
                         <ng-container *ngIf="companyItem.company_main_title_key == 'strategy'">
                             <app-strategy *ngIf="show_strategy_tab" [CompetitorName]="companyDetails['Competitor Name']"></app-strategy>
                         </ng-container>
+                        <ng-container *ngIf="companyItem.company_main_title_key == 'social_listening'">
+                            <app-social-listening *ngIf="show_social_listening_tab" ></app-social-listening>
+                        </ng-container>
                       </div>
                   </div>                
               </div>

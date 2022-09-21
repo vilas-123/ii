@@ -54,6 +54,7 @@ export class CommonServiceService {
   marketingEmailIds:any = [];
   accountId: any;
   DownloadReportAndUploadDataEmailIds:any = [];
+  companyName: BehaviorSubject<any> = new BehaviorSubject<any>('');
   // public IndustryWallDefaultValueListener = new BehaviorSubject('');
   public IndustryWallDefaultValue:any = null;
   constructor() {

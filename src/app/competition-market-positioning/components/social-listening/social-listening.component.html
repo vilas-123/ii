@@ -1,0 +1,585 @@
+<div class="comanyinfo-section w-100 main-dashboard-div" id="marketing-d">
+  <div class="ui doubling stackable grid container"  id="container" *ngIf="toggleSocialTab">
+
+    <!----------------------------------------start div for menu----------------------------------------->
+    <!-- <div class="ui secondary pointing menu w-100" [ngClass]="{'disable-filters': showLoader}">
+      <a class="item" *ngFor="let menu of menuArr;let menuIndex=index" [ngClass]="{'active': activeMenuArr[menuIndex]}" (click)="setActiveMenu(menuIndex)">
+        {{menu}}
+      </a>
+    </div> -->
+    <!----------------------------------------end div for menu----------------------------------------->
+
+    <!----------------------------------------start div for filters----------------------------------------->
+    <!-- <div  *ngIf="!mobileView" class="sixteen wide computer four wide tablet sixteen wide mobile column" id="custom-padd" [ngClass]="{'disable-filters': showLoader}">
+      <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in">
+        <div class="desktop-left">
+          <div class="chart-select desktop-left relative select-box-section"  style="margin-bottom: 0px !important;width: 300px" *ngFor="let filters of filterList; let i = index;">
+            <div class="W-100 CustomlabelField color-fff-imp" style="top: -2px!important;">{{filters| removeUnderscore | titlecase  }}</div>
+
+                <ng-select class="W-100 color-fff-imp marketing-view-select" [items]="fitersObj[filters]" [ngClass]="{'disable-dropdown': !fitersObj[filters].length}"
+                  [virtualScroll]="true"
+                  [multiple]=multiSelectFilter[i]
+                  [(ngModel)]="filterValueList[i]"
+                  (change)="changedMainValue($event, filters)">
+                </ng-select>
+          </div>
+          <div class="ui button headCustomBtn pull-right reset-button" (click)="resetFilter()">Reset Filter</div>
+        </div>
+      </div>
+    </div> -->
+   
+    <div  *ngIf="!mobileView" class="sixteen wide computer four wide tablet sixteen wide mobile column" id="custom-padd" [ngClass]="{'disable-filters': showLoader}">
+      <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in">
+        <div class="desktop-left" >
+            <div class="chart-select desktop-left relative select-box-section"  style="margin-bottom: 0px !important;width: 210px">
+                <div class="W-100 CustomlabelField color-fff-imp" style="top: -2px!important;">LOB</div>
+
+                <ng-select class="W-100 color-fff-imp marketing-view-select" [items]="filterList" [ngClass]="{'disable-dropdown': filterList.length == 0}"
+                  [virtualScroll]="true"
+                  [(ngModel)]="filterList"
+                  (change)="changedMainValue($event)">
+                </ng-select>
+
+              </div>
+
+            <button class="table-buttton desktop-left clearFilters filter-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearFilters()" *ngIf="showClearFilter">
+              <img class="filtericon" [src]="filtericon" alt="">
+            </button>
+
+        </div>
+      </div>
+    </div>
+    <div class="custom-slider competitor-slider" style="width: 100%;float: left;padding-top: 20px;padding-bottom: 10px;" *ngIf = "showDateRange && !mobileView" [ngClass]="{'disable-range-slider': disableSlider}">
+      <div style="width: 48%;float: left;padding-top: 20px;padding-bottom: 10px;">
+        <ng5-slider [(value)]="minValue" [(highValue)]="maxValue" [options]="rangeOptions" (userChange)="onUserChange();" [ngClass]="{'disable-slider': disablePlay}"></ng5-slider>
+      </div>
+      <div style="width: 52%;float: left;" *ngIf = "showDateRangeSubmitBtn">
+        <button class="ui button headCustomBtn date-submit" (click)="applyDateRangeFilter()">Submit</button>
+      </div>
+    </div>
+    <!-- Mobile-filters-Section -->
+    <div  *ngIf="mobileView" class="sixteen wide computer four wide tablet sixteen wide mobile column" id="custom-padd" [ngClass]="{'disable-filters': showLoader}">
+      <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 block-index in " style="padding: 0rem 0rem 0rem 1rem !important;">
+        <div class="desktop-left" >
+            <div class="mobile-display chart-select relative select-box-section"  *ngFor="let filters of filterList; let i = index;">
+                <div class="W-100 CustomlabelField color-fff-imp">{{filters| removeUnderscore | titlecase  }}</div>
+
+                <ng-select class="W-100 color-fff-imp marketing-view-select" [items]="fitersObj[filters]" [ngClass]="{'disable-dropdown': !fitersObj[filters].length}"
+                  [virtualScroll]="true"
+                  [multiple]=multiSelectFilter[i]
+                  [(ngModel)]="filterValueList[i]"
+                  (change)="changedMainValue($event)">
+                </ng-select>
+
+              </div>
+
+            <button class="table-buttton desktop-left clearFilters filter-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearFilters()" *ngIf="showClearFilter">
+              <img class="filtericon" [src]="filtericon" alt="">
+            </button>
+
+        </div>
+      </div>
+    </div>
+    <div class="custom-slider competitor-slider" style="width: 100%;float: left;padding-top: 20px;padding-bottom: 10px;display: flex; align-items: center; justify-content: center; flex: auto;" *ngIf = "showDateRange && mobileView">
+      <div style="width: 100%;float: left; padding: 0px 1rem 1rem 0px;">
+        <ng5-slider [(value)]="minValue" [(highValue)]="maxValue" [options]="rangeOptions" (userChange)="onUserChange();" [ngClass]="{'disable-slider': disablePlay}"></ng5-slider>
+      </div>
+      <div style="width: 52%;float: left;" *ngIf="showDateRangeSubmitBtn">
+        <button class="ui button headCustomBtn date-submit" (click)="applyDateRangeFilter()" style="margin-top:0px !important;">Submit</button>
+      </div>
+    </div>
+
+    <!----------------------------------------end div for filters----------------------------------------->
+
+    <div  *ngIf="!mobileView" class="themeContainer eight wide column ui segment full-bg in" style="width: calc(65% - 40px) !important;  margin: 10px !important;  padding: 0px !important;  float: left;" [ngClass]="{loading: (showLoader || showThemesLoader)}">
+      <div class="chart-header themeHeader">
+        <div class="card-header color-black head-common-padd" style="padding: 0px; font-size: 16px !important;">
+          <span>Themes</span>
+          <span style="float:right;">
+            <button mat-stroked-button  (click)="toggleExpanCollpase()" *ngIf="!themeExpandCollapse"> <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" enable-background="new 0 0 34 34" height="15px" id="Layer_1" version="1.1" viewBox="0 0 34 34" width="15px" xml:space="preserve"><g><polygon class="expcol" fill="#3f51b5" points="22.658,14.619 24.868,12.409 27.078,10.199 29.288,7.989 29.385,7.893 32.905,11.413 33.212,1.303    23.101,1.61 26.622,5.13 26.525,5.227 24.315,7.437 22.105,9.646 19.896,11.856 19.563,12.19 22.324,14.952  "/><polygon class="expcol" fill="#3f51b5" points="12.596,9.646 10.386,7.437 8.176,5.227 8.08,5.13 11.6,1.61 1.489,1.303 1.796,11.413 5.317,7.893    5.414,7.989 7.623,10.199 9.833,12.409 12.042,14.619 12.377,14.952 15.139,12.19 14.806,11.856  "/><polygon class="expcol" fill="#3f51b5" points="29.385,26.436 29.288,26.34 27.078,24.13 24.868,21.92 22.658,19.709 22.324,19.376 19.563,22.139    19.896,22.472 22.105,24.682 24.315,26.892 26.525,29.102 26.622,29.198 23.101,32.719 33.212,33.025 32.905,22.916  "/><polygon class="expcol" fill="#3f51b5" points="12.042,19.709 9.833,21.92 7.623,24.13 5.414,26.34 5.317,26.437 1.796,22.916 1.489,33.025    11.6,32.719 8.079,29.198 8.176,29.102 10.386,26.892 12.596,24.682 14.806,22.472 15.139,22.139 12.377,19.376  "/></g></svg> Expand </button> 
+            <button mat-stroked-button  (click)="toggleExpanCollpase()" *ngIf="themeExpandCollapse"> <svg xmlns="http://www.w3.org/2000/svg" version="1.0" width="20" height="20" viewBox="0 0 960.000000 960.000000" preserveAspectRatio="xMidYMid meet">
+              <g transform="translate(0.000000,960.000000) scale(0.100000,-0.100000)" class="expcol" fill="#3f51b5" stroke="none">
+              <path d="M1177 8413 l-228 -228 328 -324 c749 -740 1783 -1775 1783 -1784 0 -7 -249 -9 -732 -6 l-733 4 0 -320 0 -320 1279 1 1278 2 2 1278 1 1279 -320 0 -320 0 4 -732 c3 -490 1 -733 -6 -733 -9 0 -1104 1094 -1794 1793 l-314 318 -228 -228z"/>
+              <path d="M7894 8347 c-938 -947 -1808 -1817 -1817 -1817 -7 0 -9 240 -6 733 l4 732 -320 0 -320 0 1 -1279 1 -1279 1279 -1 1279 -1 0 320 0 320 -732 -4 c-492 -3 -733 -1 -733 6 0 9 930 939 1838 1838 l272 270 -225 225 c-124 124 -227 226 -228 227 -2 1 -133 -129 -293 -290z"/>
+              <path d="M1594 4146 c-2 -6 -3 -151 -2 -321 l3 -310 733 4 c486 3 732 1 732 -6 0 -9 -933 -942 -1833 -1833 l-277 -275 227 -228 228 -227 265 267 c872 880 1834 1843 1843 1843 7 0 9 -242 6 -732 l-4 -733 320 0 320 0 -1 1279 -1 1279 -1278 2 c-919 1 -1278 -1 -1281 -9z"/>
+              <path d="M5437 4153 c-1 -1 -2 -577 -2 -1280 l0 -1278 320 0 320 0 -4 733 c-3 494 -1 732 6 732 9 0 1011 -1002 1783 -1783 l324 -328 228 228 229 228 -328 324 c-812 803 -1783 1775 -1783 1784 0 7 237 9 733 6 l732 -4 0 320 0 320 -1278 0 c-703 0 -1279 -1 -1280 -2z"/>
+              </g>
+              </svg> Collapse </button> 
+          </span>
+        </div>
+      </div>
+      <p class="empty_data_msg" style="margin: 0px 20px; padding: 10px 0px; clear: both;" *ngIf="!showThemes">Data not Found.</p>
+      <div class="themeChartContentContianer clear" *ngIf="showThemes">
+        <div class="themeOption">
+          <div class="themeBtnGroup">
+            <div><label>Select Theme</label></div>
+            <mat-button-toggle-group [(value)]="selectedValueThemeCategory"  #groupCategory="matButtonToggleGroup" [multiple]="multipleThemeCategory">
+                <mat-button-toggle *ngFor="let item of themeCategoryToggleOptions;" [value]="item" (change)="selectionChangedThemeCategory($event)"  style="text-transform: capitalize !important;">{{item}}</mat-button-toggle>
+            </mat-button-toggle-group>
+          </div>
+          <div class="themeBtnGroup" *ngIf="!themeExpandCollapse">
+            <div><label>Select Objective</label></div>
+            <mat-button-toggle-group [(value)]="selectedValueThemeObjective"  #groupObjective="matButtonToggleGroup" multiple=true>
+                <mat-button-toggle *ngFor="let item of themeObjectiveToggleOptions;" [value]="item" (change)="selectionChangedThemeObjective($event)">{{item}}</mat-button-toggle>
+            </mat-button-toggle-group>
+          </div>
+        </div>
+        <div class="themeGraphChartWrapper clear">
+          <!-- Theme content 1 -->
+          <div class="clear"></div>
+          <div class="themeChartContent">
+              <h4 *ngIf="themeGraphCaption1" style="margin:10px 20px 0px 20px">{{themeGraphCaption1}}</h4>
+            <div class="themeGraphChart">
+              <div id="theme-word-cloud1" style="width:100%; height:100%;"></div>
+            </div>
+            <div class="legendsDiv" *ngIf="(lobItemTheme1 | json) != '{}'">
+              <label for="lob">LOB</label>
+              <ul>
+                <li *ngFor="let itemLob of lobItemTheme1 | keyvalue: returnZero;">{{ itemLob.key }} - {{ itemLob.value }}</li>
+              </ul>
+            </div>
+          </div>
+          <div class="clear"></div>
+          <!-- Theme content 2 -->   
+          <div class="themeChartContent" [ngStyle]="{'display': themeExpandCollapse ? 'block' : 'none'}">
+              <h4 *ngIf="themeGraphCaption2" style="margin:10px 20px 0px 20px">{{themeGraphCaption2}}</h4>       
+            <div class="themeGraphChart common-chart-div">
+              <div id="theme-word-cloud2"></div>
+            </div>
+            <div class="legendsDiv" *ngIf="(lobItemTheme2 | json) != '{}'">
+              <label for="lob">LOB</label>
+              <ul>
+                <li *ngFor="let itemLob of lobItemTheme2 | keyvalue: returnZero;">{{ itemLob.key }} - {{ itemLob.value }}</li>
+              </ul>
+            </div>
+          </div>
+          <div class="clear"></div>
+          <!-- Theme content 3 -->
+          <div class="themeChartContent" [ngStyle]="{'display': themeExpandCollapse ? 'block' : 'none'}">
+            <h4 *ngIf="themeGraphCaption3" style="margin:10px 20px 0px 20px">{{themeGraphCaption3}}</h4>       
+            <div class="themeGraphChart common-chart-div">
+              <div id="theme-word-cloud3"></div>
+            </div>
+            <div class="legendsDiv" *ngIf="(lobItemTheme3 | json) != '{}'">
+              <label for="lob">LOB</label>
+              <ul>
+                <li *ngFor="let itemLob of lobItemTheme3 | keyvalue: returnZero;">{{ itemLob.key }} - {{ itemLob.value }}</li>
+              </ul>
+            </div>
+          </div>
+          <div class="clear"></div>
+        </div>
+        <div class="clear"></div>
+        <!-- <div class="propensity-chart-section" *ngIf="showWordcloudChart">
+            <app-themes-wordcloud [chartData]='chartData' [matrixOf]="matrixOf" [matrixXLabels]="matrixXLabels" [matrixYLabels]="matrixYLabels"></app-themes-wordcloud>
+        </div> -->
+      </div>      
+
+    </div>
+    <!-- Mobile-chart-section -->
+    <div  *ngIf="mobileView" class="themeContainer eight wide column ui segment full-bg in" style="width: calc(100% - 22px) !important;      margin-left: 11px !important; padding: 0px !important;  float: left;" [ngClass]="{loading: (showLoader || showThemesLoader)}">
+      <div class="chart-header themeHeader">
+        <div class="card-header color-black head-common-padd" style="padding: 0px; font-size: 16px !important;">
+          <span>Themes</span>
+          <span style="float:right;">
+            <button mat-stroked-button  (click)="toggleExpanCollpase()" *ngIf="!themeExpandCollapse"> <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" enable-background="new 0 0 34 34" height="15px" id="Layer_1" version="1.1" viewBox="0 0 34 34" width="15px" xml:space="preserve"><g><polygon class="expcol" fill="#3f51b5" points="22.658,14.619 24.868,12.409 27.078,10.199 29.288,7.989 29.385,7.893 32.905,11.413 33.212,1.303    23.101,1.61 26.622,5.13 26.525,5.227 24.315,7.437 22.105,9.646 19.896,11.856 19.563,12.19 22.324,14.952  "/><polygon class="expcol" fill="#3f51b5" points="12.596,9.646 10.386,7.437 8.176,5.227 8.08,5.13 11.6,1.61 1.489,1.303 1.796,11.413 5.317,7.893    5.414,7.989 7.623,10.199 9.833,12.409 12.042,14.619 12.377,14.952 15.139,12.19 14.806,11.856  "/><polygon class="expcol" fill="#3f51b5" points="29.385,26.436 29.288,26.34 27.078,24.13 24.868,21.92 22.658,19.709 22.324,19.376 19.563,22.139    19.896,22.472 22.105,24.682 24.315,26.892 26.525,29.102 26.622,29.198 23.101,32.719 33.212,33.025 32.905,22.916  "/><polygon class="expcol" fill="#3f51b5" points="12.042,19.709 9.833,21.92 7.623,24.13 5.414,26.34 5.317,26.437 1.796,22.916 1.489,33.025    11.6,32.719 8.079,29.198 8.176,29.102 10.386,26.892 12.596,24.682 14.806,22.472 15.139,22.139 12.377,19.376  "/></g></svg> Expand </button> 
+            <button mat-stroked-button  (click)="toggleExpanCollpase()" *ngIf="themeExpandCollapse"> <svg xmlns="http://www.w3.org/2000/svg" version="1.0" width="20" height="20" viewBox="0 0 960.000000 960.000000" preserveAspectRatio="xMidYMid meet">
+              <g transform="translate(0.000000,960.000000) scale(0.100000,-0.100000)" class="expcol" fill="#3f51b5" stroke="none">
+              <path d="M1177 8413 l-228 -228 328 -324 c749 -740 1783 -1775 1783 -1784 0 -7 -249 -9 -732 -6 l-733 4 0 -320 0 -320 1279 1 1278 2 2 1278 1 1279 -320 0 -320 0 4 -732 c3 -490 1 -733 -6 -733 -9 0 -1104 1094 -1794 1793 l-314 318 -228 -228z"/>
+              <path d="M7894 8347 c-938 -947 -1808 -1817 -1817 -1817 -7 0 -9 240 -6 733 l4 732 -320 0 -320 0 1 -1279 1 -1279 1279 -1 1279 -1 0 320 0 320 -732 -4 c-492 -3 -733 -1 -733 6 0 9 930 939 1838 1838 l272 270 -225 225 c-124 124 -227 226 -228 227 -2 1 -133 -129 -293 -290z"/>
+              <path d="M1594 4146 c-2 -6 -3 -151 -2 -321 l3 -310 733 4 c486 3 732 1 732 -6 0 -9 -933 -942 -1833 -1833 l-277 -275 227 -228 228 -227 265 267 c872 880 1834 1843 1843 1843 7 0 9 -242 6 -732 l-4 -733 320 0 320 0 -1 1279 -1 1279 -1278 2 c-919 1 -1278 -1 -1281 -9z"/>
+              <path d="M5437 4153 c-1 -1 -2 -577 -2 -1280 l0 -1278 320 0 320 0 -4 733 c-3 494 -1 732 6 732 9 0 1011 -1002 1783 -1783 l324 -328 228 228 229 228 -328 324 c-812 803 -1783 1775 -1783 1784 0 7 237 9 733 6 l732 -4 0 320 0 320 -1278 0 c-703 0 -1279 -1 -1280 -2z"/>
+              </g>
+              </svg> Collapse </button> 
+          </span>
+        </div>
+      </div>
+      <p class="empty_data_msg" style="margin: 0px 20px; padding: 10px 0px; clear: both;" *ngIf="!showThemes">Data not Found.</p>
+      <div class="themeChartContentContianer clear" *ngIf="showThemes">
+        <div class="themeOption">
+          <div class="themeBtnGroup">
+            <div><label>Select Theme</label></div>
+            <mat-button-toggle-group [(value)]="selectedValueThemeCategory"  #groupCategory="matButtonToggleGroup" [multiple]="multipleThemeCategory">
+                <mat-button-toggle *ngFor="let item of themeCategoryToggleOptions;" [value]="item" (change)="selectionChangedThemeCategory($event)"  style="text-transform: capitalize !important;">{{item}}</mat-button-toggle>
+            </mat-button-toggle-group>
+          </div>
+          <div class="themeBtnGroup" *ngIf="!themeExpandCollapse">
+            <div><label>Select Objective</label></div>
+            <mat-button-toggle-group [(value)]="selectedValueThemeObjective"  #groupObjective="matButtonToggleGroup" multiple=true>
+                <mat-button-toggle *ngFor="let item of themeObjectiveToggleOptions;" [value]="item" (change)="selectionChangedThemeObjective($event)">{{item}}</mat-button-toggle>
+            </mat-button-toggle-group>
+          </div>
+        </div>
+        <div class="themeGraphChartWrapper clear">
+          <!-- Theme content 1 -->
+          <div class="clear"></div>
+          <div class="themeChartContent">
+              <h4 *ngIf="themeGraphCaption1" style="margin:10px 20px 0px 20px">{{themeGraphCaption1}}</h4>
+            <div class="themeGraphChart">
+              <div id="theme-word-cloud1" style="width:100%; height:100%;"></div>
+            </div>
+            <div class="legendsDiv" *ngIf="(lobItemTheme1 | json) != '{}'">
+              <label for="lob">LOB</label>
+              <ul>
+                <li *ngFor="let itemLob of lobItemTheme1 | keyvalue: returnZero;">{{ itemLob.key }} - {{ itemLob.value }}</li>
+              </ul>
+            </div>
+          </div>
+          <div class="clear"></div>
+          <!-- Theme content 2 -->   
+          <div class="themeChartContent" [ngStyle]="{'display': themeExpandCollapse ? 'block' : 'none'}">
+              <h4 *ngIf="themeGraphCaption2" style="margin:10px 20px 0px 20px">{{themeGraphCaption2}}</h4>       
+            <div class="themeGraphChart common-chart-div">
+              <div id="theme-word-cloud2"></div>
+            </div>
+            <div class="legendsDiv" *ngIf="(lobItemTheme2 | json) != '{}'">
+              <label for="lob">LOB</label>
+              <ul>
+                <li *ngFor="let itemLob of lobItemTheme2 | keyvalue: returnZero;">{{ itemLob.key }} - {{ itemLob.value }}</li>
+              </ul>
+            </div>
+          </div>
+          <div class="clear"></div>
+          <!-- Theme content 3 -->
+          <div class="themeChartContent" [ngStyle]="{'display': themeExpandCollapse ? 'block' : 'none'}">
+            <h4 *ngIf="themeGraphCaption3" style="margin:10px 20px 0px 20px">{{themeGraphCaption3}}</h4>       
+            <div class="themeGraphChart common-chart-div">
+              <div id="theme-word-cloud3"></div>
+            </div>
+            <div class="legendsDiv" *ngIf="(lobItemTheme3 | json) != '{}'">
+              <label for="lob">LOB</label>
+              <ul>
+                <li *ngFor="let itemLob of lobItemTheme3 | keyvalue: returnZero;">{{ itemLob.key }} - {{ itemLob.value }}</li>
+              </ul>
+            </div>
+          </div>
+          <div class="clear"></div>
+        </div>
+        <div class="clear"></div>
+        <!-- <div class="propensity-chart-section" *ngIf="showWordcloudChart">
+            <app-themes-wordcloud [chartData]='chartData' [matrixOf]="matrixOf" [matrixXLabels]="matrixXLabels" [matrixYLabels]="matrixYLabels"></app-themes-wordcloud>
+        </div> -->
+      </div>      
+
+    </div>
+    <!-----------------------------tweets chart---------------------------------------->
+    <div  *ngIf="!mobileView" class="eight wide column ui segment full-bg in" style="width: 35% !important;margin:10px !important;height: 600px;padding: 0px !important;float: left;"  [ngClass]="{loading: (showLoader || showTwitterLoader)}">
+      <div class="comanyinfo-section w-100" style="height: 100%;margin-top: auto;">
+        <div class="ui doubling stackable grid container" id="container" style="width: 100% !important; margin-top: auto !important;">
+
+          <div class="chart-header themeHeader">
+            <div class="card-header color-black head-common-padd" style="padding: 0px;font-size: 16px !important;">
+              <span style="float:left;">Tweets</span>
+              <span style="float:right;" class="badge badge--info badge--small">{{onlyTweetsCount}}</span>
+            </div>
+          </div>
+          <p class="tweets_empty_data" *ngIf="!showTweets">Data not Found.</p>
+          <div class="ui segment h-100 full-bg in" style="width:100%; overflow: auto;border: none;padding: 0px !important;box-shadow: none;height: 535px; margin: 0px;" (scroll)="onScroll($event)">
+
+            <div class="tweet-list-div">
+                <div *ngFor="let tweet of recent_tweets; let i = index;" style="overflow: hidden;padding: 10px 0px;border-bottom: 1px solid rgba(0,0,0,.125);">
+                  <div style="float: left;width: 10%;margin: 0px 10px;text-align: center;" *ngIf="tweet.profile_image_url">
+                    <a href="https://twitter.com/{{tweet.screen_name}}" target="_blank"><img class="auto-option-img" src="{{tweet.profile_image_url}}" style="height:35px; width:35px;"></a></div>
+
+                  <div style="float: left;width: calc(90% - 30px);margin: 0px;">
+                    <ul style="list-style: none;padding: 0px;margin: 0px;">
+                      <li class="tweet-name" *ngIf="tweet.name"><a href="https://twitter.com/{{tweet.screen_name}}" target="_blank">{{tweet.name}}</a></li>
+                      <li class="tweet-screen-name" *ngIf="tweet.screen_name"><a href="https://twitter.com/{{tweet.screen_name}}" target="_blank">@{{tweet.screen_name}}</a> <span>{{tweet.tweet_date}}</span></li>
+                      <li class="tweet-text" *ngIf="tweet.tweet_text"><a href="https://twitter.com/statuses/{{tweet.id_str}}" target="_blank">{{tweet.tweet_text}}</a></li>
+                      <li class="tweet-text" *ngIf="tweet.text">{{tweet.text}}</li>
+                    </ul>
+                    <div>
+                      <mat-chip-list aria-label="Fish selection">
+                        <mat-chip color="primary" selected *ngFor="let tag of tweet.tags">{{tag}}</mat-chip>
+                      </mat-chip-list>
+                    </div>
+                  </div>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Mobile-section -->
+    <div  *ngIf="mobileView" class="eight wide column ui segment full-bg in" style="width: 100% !important;margin: 10px !important;height: 600px;padding: 0px !important;float: left;"  [ngClass]="{loading: (showLoader || showTwitterLoader)}">
+      <div class="comanyinfo-section w-100" style="height: 100%;margin-top: auto;">
+        <div class="ui doubling stackable grid container" id="container" style="width: 100% !important; margin-top: auto !important;">
+
+          <div class="chart-header themeHeader">
+            <div class="card-header color-black head-common-padd" style="padding: 0px;font-size: 16px !important;">
+              <span style="float:left;">Tweets</span>
+              <span style="float:right;" class="badge badge--info badge--small">{{onlyTweetsCount}}</span>
+            </div>
+          </div>
+          <p class="tweets_empty_data" *ngIf="!showTweets">Data not Found.</p>
+          <div class="ui segment h-100 full-bg in" style="width:100%; overflow: auto;border: none;padding: 0px !important;box-shadow: none;height: 535px; margin: 0px;" (scroll)="onScroll($event)">
+
+            <div class="tweet-list-div">
+                <div *ngFor="let tweet of recent_tweets; let i = index;" style="overflow: hidden;padding: 10px 0px;border-bottom: 1px solid rgba(0,0,0,.125);">
+                  <div style="float: left;width: 10%;margin: 0px 10px;text-align: center;" *ngIf="tweet.profile_image_url"><a href="https://twitter.com/{{tweet.screen_name}}" target="_blank"><img class="auto-option-img" src="{{tweet.profile_image_url}}" style="height:35px; width:35px;"></a></div>
+
+                  <div style="float: left;width: calc(90% - 30px);margin: 0px;">
+                    <ul style="list-style: none;padding: 0px;margin: 0px;">
+                      <li class="tweet-name" *ngIf="tweet.name"><a href="https://twitter.com/{{tweet.screen_name}}" target="_blank">{{tweet.name}}</a></li>
+                      <li class="tweet-screen-name" *ngIf="tweet.screen_name"><a href="https://twitter.com/{{tweet.screen_name}}" target="_blank">@{{tweet.screen_name}}</a> <span>{{tweet.tweet_date}}</span></li>
+                      <li class="tweet-text" *ngIf="tweet.tweet_text"><a href="https://twitter.com/statuses/{{tweet.id_str}}" target="_blank">{{tweet.tweet_text}}</a></li>
+                      <li class="tweet-text" *ngIf="tweet.text">{{tweet.text}}</li>
+                    </ul>
+                    <div>
+                      <mat-chip-list aria-label="Fish selection">
+                        <mat-chip color="primary" selected *ngFor="let tag of tweet.tags">{{tag}}</mat-chip>
+                      </mat-chip-list>
+                    </div>
+                  </div>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-----------------------------Twitter Analysis---------------------------------------->
+    <div  *ngIf="!mobileView" class="twitterAnalysisContainer eight wide column ui segment full-bg in " style="width: calc(65% - 40px) !important;  margin: 10px !important;  padding: 0px !important;  float: left;" [ngClass]="{loading: (showLoader || showTwitterAnalysisLoader)}">
+
+      <div class="chart-header themeHeader" id="twitter-analysis">
+        <div class="card-header color-black head-common-padd" style="padding: 0px;font-size: 16px !important;">
+          <span>Twitter Analysis</span>
+          <span style="float:right;">
+            <button mat-stroked-button  (click)="toggleExpanCollpaseTA()" *ngIf="!TAExpandCollapse"> <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" enable-background="new 0 0 34 34" height="15px" id="Layer_1" version="1.1" viewBox="0 0 34 34" width="15px" xml:space="preserve"><g><polygon class="expcol" fill="#3f51b5" points="22.658,14.619 24.868,12.409 27.078,10.199 29.288,7.989 29.385,7.893 32.905,11.413 33.212,1.303    23.101,1.61 26.622,5.13 26.525,5.227 24.315,7.437 22.105,9.646 19.896,11.856 19.563,12.19 22.324,14.952  "/><polygon class="expcol" fill="#3f51b5" points="12.596,9.646 10.386,7.437 8.176,5.227 8.08,5.13 11.6,1.61 1.489,1.303 1.796,11.413 5.317,7.893    5.414,7.989 7.623,10.199 9.833,12.409 12.042,14.619 12.377,14.952 15.139,12.19 14.806,11.856  "/><polygon class="expcol" fill="#3f51b5" points="29.385,26.436 29.288,26.34 27.078,24.13 24.868,21.92 22.658,19.709 22.324,19.376 19.563,22.139    19.896,22.472 22.105,24.682 24.315,26.892 26.525,29.102 26.622,29.198 23.101,32.719 33.212,33.025 32.905,22.916  "/><polygon class="expcol" fill="#3f51b5" points="12.042,19.709 9.833,21.92 7.623,24.13 5.414,26.34 5.317,26.437 1.796,22.916 1.489,33.025    11.6,32.719 8.079,29.198 8.176,29.102 10.386,26.892 12.596,24.682 14.806,22.472 15.139,22.139 12.377,19.376  "/></g></svg> Expand </button> 
+            <button mat-stroked-button  (click)="toggleExpanCollpaseTA()" *ngIf="TAExpandCollapse"> <svg xmlns="http://www.w3.org/2000/svg" version="1.0" width="20" height="20" viewBox="0 0 960.000000 960.000000" preserveAspectRatio="xMidYMid meet">
+              <g transform="translate(0.000000,960.000000) scale(0.100000,-0.100000)" class="expcol" fill="#3f51b5" stroke="none">
+            <path d="M1177 8413 l-228 -228 328 -324 c749 -740 1783 -1775 1783 -1784 0 -7 -249 -9 -732 -6 l-733 4 0 -320 0 -320 1279 1 1278 2 2 1278 1 1279 -320 0 -320 0 4 -732 c3 -490 1 -733 -6 -733 -9 0 -1104 1094 -1794 1793 l-314 318 -228 -228z"/>
+              <path d="M7894 8347 c-938 -947 -1808 -1817 -1817 -1817 -7 0 -9 240 -6 733 l4 732 -320 0 -320 0 1 -1279 1 -1279 1279 -1 1279 -1 0 320 0 320 -732 -4 c-492 -3 -733 -1 -733 6 0 9 930 939 1838 1838 l272 270 -225 225 c-124 124 -227 226 -228 227 -2 1 -133 -129 -293 -290z"/>
+              <path d="M1594 4146 c-2 -6 -3 -151 -2 -321 l3 -310 733 4 c486 3 732 1 732 -6 0 -9 -933 -942 -1833 -1833 l-277 -275 227 -228 228 -227 265 267 c872 880 1834 1843 1843 1843 7 0 9 -242 6 -732 l-4 -733 320 0 320 0 -1 1279 -1 1279 -1278 2 c-919 1 -1278 -1 -1281 -9z"/>
+              <path d="M5437 4153 c-1 -1 -2 -577 -2 -1280 l0 -1278 320 0 320 0 -4 733 c-3 494 -1 732 6 732 9 0 1011 -1002 1783 -1783 l324 -328 228 228 229 228 -328 324 c-812 803 -1783 1775 -1783 1784 0 7 237 9 733 6 l732 -4 0 320 0 320 -1278 0 c-703 0 -1279 -1 -1280 -2z"/>
+              </g>
+              </svg> Collapse </button> 
+          </span>
+        </div>
+      </div>
+      <div class="clear"></div>
+      <div style="width: 100%;padding: 10px 20px;position: relative;clear: both;">
+          <p class="empty_data_msg" *ngIf="!showTwitterAnalysis">Data not Found.</p>
+          <div class="common-chart-div twitterAnalysisParentDiv" [ngStyle]="{'display': showTwitterAnalysis ? 'block' : 'none'}" >
+            <canvas id="twitter_analysis_chart"></canvas>
+          </div> 
+          <div class="taPieGraph" *ngIf="TAExpandCollapse">
+            <div style="display: block;" *ngIf="showdoChart1">
+              <h4>Users most retweeted</h4>
+              <div style="width: 600px; height: 330px; margin: 0px auto;">
+                <canvas baseChart
+                  [data]="doughnutChartData1"
+                  [labels]="doughnutChartLabels1"
+                  [chartType]="doughnutChartType"
+                  [options]="doughnutChartOptions"
+                  [legend]="doughnutChartLegend"
+                  (chartHover)="chartHovered($event)"
+                  (chartClick)="chartClicked($event)"></canvas>
+                </div>
+            </div>
+            <div style="display: block;" *ngIf="showdoChart2">
+              <h4>Most hashtags used</h4>
+              <div style="width: 600px; height: 330px; margin: 0px auto;">
+                <canvas baseChart
+                  [data]="doughnutChartData2"
+                  [labels]="doughnutChartLabels2"
+                  [chartType]="doughnutChartType"
+                  [options]="doughnutChartOptions"
+                  [legend]="doughnutChartLegend"
+                  (chartHover)="chartHovered($event)"
+                  (chartClick)="chartClicked($event)"></canvas>
+                </div>
+            </div>
+            <div style="display: block;" *ngIf="showdoChart3">
+              <h4>Users most mentioned</h4>
+              <div style="width: 600px; height: 330px; margin: 0px auto;">
+                <canvas baseChart
+                  [data]="doughnutChartData3"
+                  [labels]="doughnutChartLabels3"
+                  [chartType]="doughnutChartType"
+                  [options]="doughnutChartOptions"
+                  [legend]="doughnutChartLegend"
+                  (chartHover)="chartHovered($event)"
+                  (chartClick)="chartClicked($event)"></canvas>
+                </div>
+            </div>
+          </div>
+      </div>
+    </div>
+    <!-- Mobile-section -->
+    <div  *ngIf="mobileView" class="mobile-section twitterAnalysisContainer eight wide column ui segment full-bg in " style="width: calc(100% - 22px) !important;  margin: 10px !important;  padding: 0px !important;  float: left;" [ngClass]="{loading: (showLoader || showTwitterAnalysisLoader)}">
+
+      <div class="chart-header themeHeader" id="twitter-analysis">
+        <div class="card-header color-black head-common-padd" style="padding: 0px;font-size: 16px !important;">
+          <span>Twitter Analysis</span>
+          <span style="float:right;">
+            <button mat-stroked-button  (click)="toggleExpanCollpaseTA()" *ngIf="!TAExpandCollapse"> <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" enable-background="new 0 0 34 34" height="15px" id="Layer_1" version="1.1" viewBox="0 0 34 34" width="15px" xml:space="preserve"><g><polygon class="expcol" fill="#3f51b5" points="22.658,14.619 24.868,12.409 27.078,10.199 29.288,7.989 29.385,7.893 32.905,11.413 33.212,1.303    23.101,1.61 26.622,5.13 26.525,5.227 24.315,7.437 22.105,9.646 19.896,11.856 19.563,12.19 22.324,14.952  "/><polygon class="expcol" fill="#3f51b5" points="12.596,9.646 10.386,7.437 8.176,5.227 8.08,5.13 11.6,1.61 1.489,1.303 1.796,11.413 5.317,7.893    5.414,7.989 7.623,10.199 9.833,12.409 12.042,14.619 12.377,14.952 15.139,12.19 14.806,11.856  "/><polygon class="expcol" fill="#3f51b5" points="29.385,26.436 29.288,26.34 27.078,24.13 24.868,21.92 22.658,19.709 22.324,19.376 19.563,22.139    19.896,22.472 22.105,24.682 24.315,26.892 26.525,29.102 26.622,29.198 23.101,32.719 33.212,33.025 32.905,22.916  "/><polygon class="expcol" fill="#3f51b5" points="12.042,19.709 9.833,21.92 7.623,24.13 5.414,26.34 5.317,26.437 1.796,22.916 1.489,33.025    11.6,32.719 8.079,29.198 8.176,29.102 10.386,26.892 12.596,24.682 14.806,22.472 15.139,22.139 12.377,19.376  "/></g></svg> Expand </button> 
+            <button mat-stroked-button  (click)="toggleExpanCollpaseTA()" *ngIf="TAExpandCollapse"> <svg xmlns="http://www.w3.org/2000/svg" version="1.0" width="20" height="20" viewBox="0 0 960.000000 960.000000" preserveAspectRatio="xMidYMid meet">
+              <g transform="translate(0.000000,960.000000) scale(0.100000,-0.100000)" class="expcol" fill="#3f51b5" stroke="none">
+            <path d="M1177 8413 l-228 -228 328 -324 c749 -740 1783 -1775 1783 -1784 0 -7 -249 -9 -732 -6 l-733 4 0 -320 0 -320 1279 1 1278 2 2 1278 1 1279 -320 0 -320 0 4 -732 c3 -490 1 -733 -6 -733 -9 0 -1104 1094 -1794 1793 l-314 318 -228 -228z"/>
+              <path d="M7894 8347 c-938 -947 -1808 -1817 -1817 -1817 -7 0 -9 240 -6 733 l4 732 -320 0 -320 0 1 -1279 1 -1279 1279 -1 1279 -1 0 320 0 320 -732 -4 c-492 -3 -733 -1 -733 6 0 9 930 939 1838 1838 l272 270 -225 225 c-124 124 -227 226 -228 227 -2 1 -133 -129 -293 -290z"/>
+              <path d="M1594 4146 c-2 -6 -3 -151 -2 -321 l3 -310 733 4 c486 3 732 1 732 -6 0 -9 -933 -942 -1833 -1833 l-277 -275 227 -228 228 -227 265 267 c872 880 1834 1843 1843 1843 7 0 9 -242 6 -732 l-4 -733 320 0 320 0 -1 1279 -1 1279 -1278 2 c-919 1 -1278 -1 -1281 -9z"/>
+              <path d="M5437 4153 c-1 -1 -2 -577 -2 -1280 l0 -1278 320 0 320 0 -4 733 c-3 494 -1 732 6 732 9 0 1011 -1002 1783 -1783 l324 -328 228 228 229 228 -328 324 c-812 803 -1783 1775 -1783 1784 0 7 237 9 733 6 l732 -4 0 320 0 320 -1278 0 c-703 0 -1279 -1 -1280 -2z"/>
+              </g>
+              </svg> Collapse </button> 
+          </span>
+        </div>
+      </div>
+      <div class="clear"></div>
+      <div style="width: 100%;padding: 10px 20px;position: relative;clear: both;">
+          <p class="empty_data_msg" *ngIf="!showTwitterAnalysis">Data not Found.</p>
+          <div class="common-chart-div twitterAnalysisParentDiv" [ngStyle]="{'display': showTwitterAnalysis ? 'block' : 'none'}" >
+            <canvas id="twitter_analysis_chart"></canvas>
+          </div> 
+          <div class="taPieGraph" *ngIf="TAExpandCollapse">
+            <div style="display: block;" *ngIf="showdoChart1">
+              <h4>Users most retweeted</h4>
+              <div style="height: 225px;width: 415px;margin-left: -1rem;">
+                <canvas baseChart
+                  [data]="doughnutChartData1"
+                  [labels]="doughnutChartLabels1"
+                  [chartType]="doughnutChartType"
+                  [options]="doughnutChartOptions"
+                  [legend]="doughnutChartLegend"
+                  (chartHover)="chartHovered($event)"
+                  (chartClick)="chartClicked($event)"></canvas>
+                </div>
+            </div>
+            <div style="display: block;" *ngIf="showdoChart2">
+              <h4>Most hashtags used</h4>
+              <div style="height: 225px;width: 415px;margin-left: -1rem;">
+                <canvas baseChart
+                  [data]="doughnutChartData2"
+                  [labels]="doughnutChartLabels2"
+                  [chartType]="doughnutChartType"
+                  [options]="doughnutChartOptions"
+                  [legend]="doughnutChartLegend"
+                  (chartHover)="chartHovered($event)"
+                  (chartClick)="chartClicked($event)"></canvas>
+                </div>
+            </div>
+            <div style="display: block;" *ngIf="showdoChart3">
+              <h4>Users most mentioned</h4>
+              <div style="height: 225px;width: 415px;margin-left: -1rem;">
+                <canvas baseChart
+                  [data]="doughnutChartData3"
+                  [labels]="doughnutChartLabels3"
+                  [chartType]="doughnutChartType"
+                  [options]="doughnutChartOptions"
+                  [legend]="doughnutChartLegend"
+                  (chartHover)="chartHovered($event)"
+                  (chartClick)="chartClicked($event)"></canvas>
+                </div>
+            </div>
+          </div>
+      </div>
+    </div>
+
+    <!----------------------------------blogs---------------------------------------------->
+    <div  *ngIf="!mobileView" class="eight wide column ui segment full-bg in" style="width: 35% !important;margin: 10px 10px 10px 10px !important;height: 600px;padding: 0px !important;float: left; position: sticky; top: 10px;"  [ngClass]="{loading: (showLoader || showBlogsLoader)}">
+      <div class="comanyinfo-section w-100" style="height: 100%;margin-top: auto;">
+        <div class="ui doubling stackable grid container" id="container" style="width: 100% !important; margin-top: auto !important;">
+
+          <div class="chart-header themeHeader">
+            <div class="card-header color-black head-common-padd" style="padding: 0px;font-size: 16px !important;">
+              <span style="float:left;">Blogs</span>
+              <span style="float:right;" class="badge badge--info badge--small">{{onlyBlogsCount}}</span>
+            </div>
+          </div>
+          <p class="tweets_empty_data" *ngIf="!showBlogs">Data not Found.</p>
+          <div class="ui segment h-100 full-bg in" style="width:100%; overflow: auto;border: none;padding: 0px !important;box-shadow: none;height: 535px; margin: 0px;" (scroll)="onBlogsScroll($event)">
+
+            <div class="tweet-list-div">
+                <div *ngFor="let tweet of recent_blogs; let i = index;" style="overflow: hidden;padding: 10px 0px;border-bottom: 1px solid rgba(0,0,0,.125);">
+                  <div style="float: left;width: 10%;margin: 0px 10px;text-align: center;" *ngIf="tweet.profile_image_url"><a href="https://twitter.com/{{tweet.screen_name}}" target="_blank"><img class="auto-option-img" src="{{tweet.profile_image_url}}" style="height:35px; width:35px;"></a></div>
+
+                  <div style="float: left;width: calc(90% - 30px);margin: 0px;">
+                    <ul style="list-style: none;padding: 0px;margin: 0px;">
+                      <li class="tweet-name" *ngIf="tweet.name"><a href="{{tweet.source_link}}" target="_blank">{{tweet.name}}</a></li>
+                      <li class="tweet-screen-name" *ngIf="tweet.screen_name"><a href="{{tweet.source_link}}" target="_blank">Source</a> <span>{{tweet.tweet_date}}</span></li>
+                      <li class="tweet-text" *ngIf="tweet.tweet_text">{{tweet.tweet_text}}</li>
+                      <li class="tweet-text" *ngIf="tweet.text">{{tweet.text}}</li>
+                    </ul>
+                    <div>
+                      <mat-chip-list aria-label="Fish selection">
+                        <mat-chip color="primary" selected *ngFor="let tag of tweet.tags">{{tag}}</mat-chip>
+                      </mat-chip-list>
+                    </div>
+                  </div>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Mobile-section -->
+    <div  *ngIf="mobileView" class="eight wide column ui segment full-bg in blog-mobile"  [ngClass]="{loading: (showLoader || showBlogsLoader)}">
+      <div class="comanyinfo-section w-100" style="height: 100%;margin-top: auto;">
+        <div class="ui doubling stackable grid container" id="container" style="width: 100% !important; margin-top: auto !important;">
+
+          <div class="chart-header themeHeader">
+            <div class="card-header color-black head-common-padd" style="padding: 0px;font-size: 16px !important;">
+              <span style="float:left;">Blogs</span>
+              <span style="float:right;" class="badge badge--info badge--small">{{onlyBlogsCount}}</span>
+            </div>
+          </div>
+          <p class="tweets_empty_data" *ngIf="!showBlogs">Data not Found.</p>
+          <div class="ui segment h-100 full-bg in" style="width:100%; overflow: auto;border: none;padding: 0px !important;box-shadow: none;height: 535px; margin: 0px;" (scroll)="onBlogsScroll($event)">
+
+            <div class="tweet-list-div">
+                <div *ngFor="let tweet of recent_blogs; let i = index;" style="overflow: hidden;padding: 10px 0px;border-bottom: 1px solid rgba(0,0,0,.125);">
+                  <div style="float: left;width: 10%;margin: 0px 10px;text-align: center;" *ngIf="tweet.profile_image_url"><a href="https://twitter.com/{{tweet.screen_name}}" target="_blank"><img class="auto-option-img" src="{{tweet.profile_image_url}}" style="height:35px; width:35px;"></a></div>
+
+                  <div style="float: left;width: calc(90% - 30px);margin: 0px;">
+                    <ul style="list-style: none;padding: 0px;margin: 0px;">
+                      <li class="tweet-name" *ngIf="tweet.name"><a href="{{tweet.source_link}}" target="_blank">{{tweet.name}}</a></li>
+                      <li class="tweet-screen-name" *ngIf="tweet.screen_name"><a href="{{tweet.source_link}}" target="_blank">Source</a> <span>{{tweet.tweet_date}}</span></li>
+                      <li class="tweet-text" *ngIf="tweet.tweet_text">{{tweet.tweet_text}}</li>
+                      <li class="tweet-text" *ngIf="tweet.text">{{tweet.text}}</li>
+                    </ul>
+                    <div>
+                      <mat-chip-list aria-label="Fish selection">
+                        <mat-chip color="primary" selected *ngFor="let tag of tweet.tags">{{tag}}</mat-chip>
+                      </mat-chip-list>
+                    </div>
+                  </div>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-----------------------------word cloud---------------------------------------->
+    <div  *ngIf="!mobileView" class="eight wide column ui segment full-bg in" style="width: calc(65% - 40px) !important;  margin: 10px !important;  padding: 0px !important;  float: left;" [ngClass]="{loading: showLoader}">
+      <div class="chart-header themeHeader">
+        <div class="card-header color-black head-common-padd" style="padding: 0px;font-size: 16px !important;"><span>Wordcloud</span></div>
+      </div>
+      <div style="width: 100%;padding: 10px 20px;position: relative;clear: both;">
+        <p class="empty_data_msg" *ngIf="!showWordCloudD3">Data not Found.</p>
+        <div class="common-chart-div wcdiv">
+          <div id="competitor-word-cloud" style="width:100%; height:100%;"></div>
+        </div>
+      </div>
+    </div>
+    <!-- Mobile-section -->
+    <div  *ngIf="mobileView" class="eight wide column ui segment full-bg in" style="width: calc(100% - 22px) !important;  margin: 10px 10px !important;  padding: 0px !important;  float: left;" [ngClass]="{loading: showLoader}">
+      <div class="chart-header themeHeader">
+        <div class="card-header color-black head-common-padd" style="padding: 0px;font-size: 16px !important;"><span>Wordcloud</span></div>
+      </div>
+      <div style="width: 100%;padding: 10px 20px;position: relative;clear: both;">
+        <p class="empty_data_msg" *ngIf="!showWordCloudD3">Data not Found.</p>
+        <div class="common-chart-div wcdiv">
+          <div id="competitor-word-cloud" style="width:100%; height:100%;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div *ngIf="!toggleSocialTab" ><h3>No Data Found..</h3></div>
+</div>

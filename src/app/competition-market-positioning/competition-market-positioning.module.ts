@@ -24,6 +24,7 @@ import { MarketPositioningHighlightsComponent } from './components/market-positi
 import { CustomerReferencesComponent } from './components/customer-references/customer-references.component';
 import { AnalystRecognitionComponent } from './components/analyst-recognition/analyst-recognition.component';
 import { StrategyComponent } from './components/strategy/strategy.component';
+import { SocialListeningComponent } from './components/social-listening/social-listening.component';
 
 @NgModule({
   imports: [
@@ -60,7 +61,8 @@ import { StrategyComponent } from './components/strategy/strategy.component';
     MarketPositioningHighlightsComponent,
     CustomerReferencesComponent,
     AnalystRecognitionComponent,
-    StrategyComponent
+    StrategyComponent,
+    SocialListeningComponent
   ]
 })
 export class CompetitionMarketPositioningModule { }

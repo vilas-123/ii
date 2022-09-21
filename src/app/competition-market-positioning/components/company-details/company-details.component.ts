@@ -79,6 +79,7 @@ companyDetails:any[] = [];
 name: string = '';
 
 constructor(
+  private  router: Router,
   private competitorNameService:CompetitorNameService,
   public common: CommonServiceService, 
   private route: ActivatedRoute,  
@@ -89,6 +90,7 @@ constructor(
 ngOnInit() {
   this.setAccordianData();
   this.getcompanyDetails();
+  this.common.companyName.next(this.route.snapshot.params['name']);
 }
 
 getcompanyDetails(){
@@ -216,6 +218,7 @@ setTabIndex(val, index, iitem) {
     this.showCardBody = true;
   }
   this.setActiveTabData();
+  
 }
 setActiveTabData(){
   if (this.selectedTabIndex == 'market_positioning_highlights') {
@@ -349,6 +352,9 @@ setActiveTabData(){
       this.show_social_listening_tab = true;
       this.show_news_tab = false;
       this.show_job_analytics_tab = false;
+      
+
+      
     } else if (this.selectedTabIndex == 'news') {
       this.show_market_positioning_highlights_tab = false;
       this.show_lob_messaging_tab = false;

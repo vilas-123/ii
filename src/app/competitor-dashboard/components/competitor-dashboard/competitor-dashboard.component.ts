@@ -185,6 +185,7 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
   themes_data:any = [];
   wc_svgWidth = 700;
   wc_svgHeight = 300;
+  competitorName = ['Akamai','Microsoft'];
   constructor(private competitorDashboardService: CompetitorDashboardService, public common : CommonServiceService, public renderer: Renderer2, public breakpointObserver: BreakpointObserver) { }
 
   ngOnInit() {
@@ -200,7 +201,8 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
         this.mobileView = true;
       }
     });
-  }
+    this.selectedFilters
+       }
   //get twitter data after scroll
   getTwitterData(){
     this.competitorDashboardService.sendTwitterRequest({'filters': this.selectedFilters,'module_request':'tweets', 'offset': this.offset, 'offset_blog': this.offset_blog});
@@ -475,6 +477,7 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
             //set default selected menu
             if(!this.common.isEmpty(msg.competition_view_data.selected_filters)){
               this.selectedFilters = msg.competition_view_data.selected_filters;
+              console.log(this.selectedFilters, "yytytfdddu")
               if(!this.common.isEmpty(msg.competition_view_data.selected_filters.theme))
               {
                 let index = this.menuArr.indexOf(msg.competition_view_data.selected_filters.theme);
@@ -526,6 +529,7 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
     this.fitersObj = Object.assign({}, data);
     for(let i=0; i<this.filterList.length; i++){
       this.filterValueList[i] = (this.selectedFilters.hasOwnProperty(this.filterList[i]) && this.selectedFilters[this.filterList[i]]) ? this.selectedFilters[this.filterList[i]] : "";
+      console.log(this.filterValueList[i], "ggtfdfffccx")
     }
   }
 
@@ -1246,6 +1250,9 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
       for(let key in this.dashboardData['filters']){
         if(key != "theme"){
           allFilters[key] = this.dashboardData['filters'][key];
+
+          console.log(allFilters[key] ,"kgiuygyuguyguyguygiugi")
+
         }
       }
 
@@ -1259,11 +1266,13 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
         let keyIndex = this.filterList.indexOf(key)
         if(this.filterValueList[keyIndex] && this.filterValueList[keyIndex].length){
           this.selectedFilters[key] = this.filterValueList[keyIndex];
+          
         } else {
           
             // this.selectedFilters[key] = "";
         }
       }
+      console.log( this.selectedFilters ,"kgiuygyuguyguyguygiugi")
     }
     let totalFilters = this.filterValueList.length;
     let filetrsNotSet = 0;

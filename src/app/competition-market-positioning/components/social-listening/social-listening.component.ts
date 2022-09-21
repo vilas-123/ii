@@ -190,7 +190,7 @@ export class SocialListeningComponent implements OnInit {
   competitorsList: Array<string> = [];
   companyName;
   noData: boolean = false;
-  toggleSocialTab: boolean = true;
+  //toggleSocialTab: boolean = true;
   constructor(private competitorDashboardService: CompetitorDashboardService, public common : CommonServiceService, public renderer: Renderer2, public breakpointObserver: BreakpointObserver) { }
 
   ngOnInit() {

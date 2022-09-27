@@ -86,3 +86,6 @@
     border-top-left-radius: unset;
 }
 .collapsible {    overflow: hidden;  }
+.clear{
+    clear: both;
+}

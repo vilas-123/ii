@@ -554,6 +554,7 @@
                                                             <span *ngIf="key_trend_val.trend_description_proofpoints.length <= 200">{{key_trend_val.trend_description_proofpoints}} </span>
                                                             <app-v3-read-more *ngIf="key_trend_val.trend_description_proofpoints.length > 200" [text]="key_trend_val.trend_description_proofpoints" [maxLength]="200" (click)="setUserTracking('ReadMore',{sheet_name: 'Technology Trends', heading: key_trend_val.trend_header, text:key_trend_val.trend_description_proofpoints})"></app-v3-read-more>
                                                         </p>
+                                                        <div class="clear"></div>
                                                         <div class="listing" style="display: inline-flex;">
                                                             <ng-container *ngFor="let kt_val of key_trend_val.technology">
                                                                 <ng-container *ngIf="get_tech_img(kt_val, 'Technology'); else showTechName">

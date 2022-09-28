@@ -368,6 +368,8 @@ export class ValueChainOfIndustryComponent implements OnInit {
     '5g':'assets/industry-wall/images/technologies/5G.png',
     'automation': 'assets/industry-wall/images/technologies/RPA.png',
     'al': 'assets/industry-wall/images/technologies/AI_ML.png',
+    'security': 'assets/industry-wall/images/technologies/Security.png',
+    'audio_conferencing': 'assets/industry-wall/images/technologies/Audio_conference.png',
   }
   trend_img:any = {
     'advanced_process_automation': 'assets/industry-wall/images/trends/Advanced_Process_Automation.png',
@@ -860,12 +862,14 @@ export class ValueChainOfIndustryComponent implements OnInit {
   }
   get_tech_img(name, type)
   {
+    //console.log("name ang type--", name, type)
     if(name){
       var img_name = name.trim();
       img_name = img_name.split('/').join('_').toLowerCase();
       img_name = img_name.replace(/ /g,"_").replace('-',"_");
       if(type == 'Technology'){
         img_name = img_name.replace(/_+/g, '_');
+        //console.log("* image name is --", img_name)
         if(this.tech_img[img_name]){
           return this.tech_img[img_name];
         }else{

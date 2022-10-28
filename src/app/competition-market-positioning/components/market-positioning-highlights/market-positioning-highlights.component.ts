@@ -46,15 +46,16 @@ export class MarketPositioningHighlightsComponent implements OnInit {
   topFilterValueChange:string;
   showLoader: boolean = true;
   charlength:string;
-  columnA = [
-    'Highlights'
+  columnA = [ 
+    'Tagline'
     ]
   columnB =[
-    'Tagline']
-  columnC =[
-    'Messaging Theme',
+    'Messaging Theme']
+  columnC =[ 
+    'Highlights',
     'Ethos',
-    'Home Page Highlights'];
+    'Home Page Highlights'
+    ];
   MarketDetails: any[] = [];
   MarketHeaders: any[] = [];
   MarketTabularData: any[] = [];

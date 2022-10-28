@@ -12,41 +12,107 @@
         </div> 
     </div>
     <div class="tabs-des" *ngIf="!noData">
-        <div class="ui container">
-            <div class="ui tabs-ul">
-                <ng-container *ngFor="let w_name of Headers; let ind = index">
-                    <a class="item" [class.active]="selectedWidgetTabIndex == ind" (click)="selectedWidgetTabIndex = ind; analyst = '';" [title]="w_name">{{ w_name | removeUnderscore | char : 20 }}</a>
-                </ng-container>
+        <div class="ui equal width grid" style="margin: 0% 0% 0% 4%;">
+            <div class="row">
+              <div class="column">
+                <div class="ui">
+                    <div class="ui tabs-ul">
+                        <ng-container *ngFor="let w_name of Headers; let ind = index">
+                            <a class="item" [class.active]="selectedWidgetTabIndex == ind" (click)="selectedWidgetTabIndex = ind; analyst = '';" [title]="w_name">{{ w_name | removeUnderscore | char : 20 }}</a>
+                        </ng-container>
+                    </div>
+                </div>
             </div>
-            <ng-select [(ngModel)]="analyst" class="color-fff-imp marketing-view-select">
-                <ng-option value="">Select</ng-option>
-                <ng-option *ngFor="let analyst of analysts[Headers[selectedWidgetTabIndex]];" [value]="analyst">{{analyst}}</ng-option>
-             </ng-select>
-            <table class="ui celled table" style="margin-top: 0; margin-bottom: 20px;">
-                <tbody *ngIf="TabularData.length>0">
-                    <tr>
-                        <td>Analyst</td>
-                        <td>Analyst Category Name</td>
-                        <td>2022</td>
-                        <td>2021</td>
-                        <td>2020</td>
-                        <td>2019</td>
-                        <td>2018</td>
-                    </tr>
-                    <ng-container *ngFor="let data of TabularData">
-                        <tr *ngIf="data.LOB == Headers[selectedWidgetTabIndex] && analyst == ''? true : analyst == data.Analyst? true : false;">
-                            <td [title]="data.Analyst">{{data.Analyst | char : 30}}</td>
-                            <td>{{data['Analyst Category Name']}}</td>
-                            <td>{{data['2022'] != 'nan'? data['2022'] : ''}}</td>
-                            <td>{{data['2021'] != 'nan'? data['2021'] : ''}}</td>
-                            <td>{{data['2020'] != 'nan'? data['2020'] : ''}}</td>
-                            <td>{{data['2019'] != 'nan'? data['2019'] : ''}}</td>
-                            <td>{{data['2018'] != 'nan'? data['2018'] : ''}}</td>
+            </div> 
+            <div class="row">
+                <div class="column">
+                  <div class="ui"> 
+                    <div class="ui pointing secondary menu" [(ngModel)]="analyst" >
+                        <a class="active item" data-tab="first" style="font-size: large;font-weight: bold;">All</a>
+                        <a class="item" data-tab="second" style="font-size: large;font-weight: bold;" *ngFor="let analyst of analysts[Headers[selectedWidgetTabIndex]];">{{analyst}}</a>
+                        <!-- <a class="item" data-tab="third">Third</a> -->
+                      </div>
+                    <table class="ui celled table">
+                        <thead>
+                          <tr>
+                          <th>Analyst</th>
+                          <th>Analyst Category Name</th>
+                          <th>2022</th>
+                          <th>2021</th>
+                          <th>2020</th>
+                          <th>2019</th>
+                          <th>2018</th>
                         </tr>
-                    </ng-container>
-                </tbody>
-            </table>
+                    </thead>
+                        <tbody *ngIf="TabularData.length>0"> 
+                            <ng-container *ngFor="let data of TabularData">
+                                <tr *ngIf="data.LOB == Headers[selectedWidgetTabIndex] && analyst == ''? true : analyst == data.Analyst? true : false;">
+                                    <td [title]="data.Analyst">{{data.Analyst | char : 30}}</td>
+                                    <td>{{data['Analyst Category Name']}}</td>
+                                    <td>{{data['2022'] != 'nan'? data['2022'] : ''}}</td>
+                                    <td>{{data['2021'] != 'nan'? data['2021'] : ''}}</td>
+                                    <td>{{data['2020'] != 'nan'? data['2020'] : ''}}</td>
+                                    <td>{{data['2019'] != 'nan'? data['2019'] : ''}}</td>
+                                    <td>{{data['2018'] != 'nan'? data['2018'] : ''}}</td>
+                                </tr>
+                            </ng-container>
+                        </tbody>
+                      </table>
+                  </div>
+              </div>
+            </div>
+            
+              
         </div>
+    </div>
+
+
+
+
+
+
+
+    <div class="ui container" style="display:none;">
+        <div class="ui tabs-ul">
+            <ng-container *ngFor="let w_name of Headers; let ind = index">
+                <a class="item" [class.active]="selectedWidgetTabIndex == ind" (click)="selectedWidgetTabIndex = ind; analyst = '';" [title]="w_name">{{ w_name | removeUnderscore | char : 20 }}</a>
+            </ng-container>
+        </div>
+        <div class="ui pointing secondary menu" [(ngModel)]="analyst" >
+            <!-- <a class="active item" data-tab="first">First</a> -->
+            <a class="item" data-tab="second" *ngFor="let analyst of analysts[Headers[selectedWidgetTabIndex]];">{{analyst}}</a>
+            <!-- <a class="item" data-tab="third">Third</a> -->
+          </div>
+        <ng-select [(ngModel)]="analyst" class="color-fff-imp marketing-view-select">
+            <ng-option value="">Select</ng-option>
+            <ng-option *ngFor="let analyst of analysts[Headers[selectedWidgetTabIndex]];" [value]="analyst">{{analyst}}</ng-option>
+         </ng-select>
+
+        
+        <table class="ui celled table" style="margin-top: 0; margin-bottom: 20px;">
+            <tbody *ngIf="TabularData.length>0">
+                <tr>
+                    <td>Analyst</td>
+                    <td>Analyst Category Name</td>
+                    <td>2022</td>
+                    <td>2021</td>
+                    <td>2020</td>
+                    <td>2019</td>
+                    <td>2018</td>
+                </tr>
+                <ng-container *ngFor="let data of TabularData">
+                    <tr *ngIf="data.LOB == Headers[selectedWidgetTabIndex] && analyst == ''? true : analyst == data.Analyst? true : false;">
+                        <td [title]="data.Analyst">{{data.Analyst | char : 30}}</td>
+                        <td>{{data['Analyst Category Name']}}</td>
+                        <td>{{data['2022'] != 'nan'? data['2022'] : ''}}</td>
+                        <td>{{data['2021'] != 'nan'? data['2021'] : ''}}</td>
+                        <td>{{data['2020'] != 'nan'? data['2020'] : ''}}</td>
+                        <td>{{data['2019'] != 'nan'? data['2019'] : ''}}</td>
+                        <td>{{data['2018'] != 'nan'? data['2018'] : ''}}</td>
+                    </tr>
+                </ng-container>
+            </tbody>
+        </table>
     </div>
   </div>
   

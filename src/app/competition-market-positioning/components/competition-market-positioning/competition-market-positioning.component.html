@@ -1,11 +1,63 @@
 <div class="comanyinfo-section w-100 main-dashboard-div" id="marketing-d">
   <div class="ui doubling stackable grid container"  id="container" style="width: 94% !important; margin-left: auto !important; margin-right: auto !important;">
+   
+    
+    <div  style="width: 100%;">
+      <h1 class="textd  ">List Of Companies ({{baseFilters.length }})</h1>
+      <!-- class="well well-sm" -->
+      
+      <div class="btn-group pull-right"  style="position: relative;bottom: 50%;">
+        
+         <div class="ui toggle checkbox" style="position: absolute;right: 112%;"> 
+          <span style="position: absolute;right: 75px;color: white;font-size: large;">Compare</span>
+          <input type="checkbox" name="public"> 
+          <label></label>
+        </div> 
+              <button class="ui big button" (click)="onDisplayModeChange(1)" style="padding: 11px 11px 11px 11px;line-height: 23px;position: relative;top: 5px;"
+          [ngClass]="{'btn-primary active': displayMode === 2}"><i class="list icon" style="margin: 0; font-size: 25px;"></i> </button> 
+           <button class="ui big button" [ngClass]="{'btn-primary active': displayMode === 1}" (click)="onDisplayModeChange(2)" style="padding: 5px 9px 14px 10px;line-height: 29px;"><i class="th large icon" style="margin: 0;"></i> </button>   
+           
+            
 
+      </div>
+  </div>
     <!----------------------------------Start filters------------------------->
     <div  *ngIf="!mobileView" class="sixteen wide computer four wide tablet sixteen wide mobile column" id="custom-padd" [ngClass]="{'disable-filters': showLoader}">
       <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in">
         <div class="desktop-left">
-          <div class="chart-select desktop-left relative select-box-section"  style="margin-bottom: 0px !important;width: 300px" *ngFor="let filters of filterList; let i = index;">
+          <div class="ui category search">
+            <div class="ui icon input">
+              <div class="custom-search-box d-inline-block" style="margin: 0;padding: 0;">
+
+                <!-- /////////// -->
+                  <div class="ui left icon input  search-block d-inline-block w-100 relative search-results" style="width: fit-content;">
+                    <input type="text" id="search-box" placeholder="Search by company"
+                   autocomplete="off" />
+                    <i class="search icon menu-search-icon"></i>
+                    <div class="searchmsg" *ngIf="showmsg"> Company Not Found For "{{ search }}"</div>
+    
+    
+    
+    
+                  </div>
+     
+    
+                </div>
+            </div>
+            <div class="results"></div>
+          
+          <button class="ui trewi button"(change)="changedMainValue($event, filters)">CSP (21) </button>  
+          <button class="ui trewi button" (change)="changedMainValue($event, filters)">Big Tech (9)</button>
+          <button class="ui trewi button" (change)="changedMainValue($event, filters)">Pure Play (25)</button>
+          <button class="ui trewi button"(change)="changedMainValue($event, filters)">Professional Service Provider/SI (5) </button>
+          <!-- <button class="ui trewi  button" (change)="changedMainValue($event, filters)">Followed</button> -->
+
+          
+        </div>
+        
+        
+          <!-- <div class="chart-select desktop-left relative select-box-section"  style="margin-bottom: 0px !important;width: 300px" *ngFor="let filters of filterList; let i = index;">
+            
             <div class="W-100 CustomlabelField color-fff-imp" style="top: -2px!important;">{{filters| removeUnderscore | titlecase  }}</div>
 
                 <ng-select class="W-100 color-fff-imp marketing-view-select" [items]="fitersObj[filters]" [ngClass]="{'disable-dropdown': !fitersObj[filters].length}"
@@ -16,19 +68,92 @@
                 </ng-select>
           </div>
           <div class="ui button headCustomBtn pull-right reset-button" (click)="resetFilter()">Reset Filter</div>
+           -->
+        </div>
+        <div class="pull-right" style="position: absolute;top: 0px;right: 1%;" >
+          <p style="color: white;margin: 0;font-size: 18px;">Sort By:</p>
+          <select class="ui dropdown button headCustomBtn " style="height: 45px;">
+            <option value="">Populer First</option>
+            <option value="1">Male</option>
+            <option value="0">Female</option>
+          </select>
+          <button class="ui big button headCustomBtn" (click)="onDisplayModeChange(1)" style="padding: 11px 6px 16px 6px;height: 45px;" ><i class="filter icon" style="margin: 0;font-size: 22px;"></i> </button> 
+          
         </div>
       </div>
     </div>
 
     <!-----------------------end filters -------------------------->
-
-    <!--------------------------------------------start company listing for desktop---------------->
-    <div  *ngIf="!mobileView" class="themeContainer sixteen wide column ui segment full-bg in" style="margin: 10px !important;  padding: 0px !important;  float: left;" [ngClass]="{loading: showLoader}">
-      <div class="chart-header themeHeader">
-        <div class="card-header color-black head-common-padd" style="padding: 0px; font-size: 16px !important;">
-          <span>List Of Companies</span>
+    <div id="products" class="row list-group"   *ngIf="displayMode === 2">
+     
+      <div class="ui card" [routerLink]= "['/company-details/' + company['Competitor Name']]" *ngFor="let company of baseFilters;">
+        <div class="content">
+          <div class="pull-left search-company-logo">
+            <img src="{{company.Logo}}" alt="{{company['Competitor Name']}}" suiPopup popupText="{{company['Competitor Name']}}" class="w-100 d-inline-block"> 
+          </div>
+         <div class="cardss">{{company['Competitor Name']}}</div> 
+          <div class="left floated cordrate"> <i class="star icon"></i> 4.5/5</div>
         </div>
+        
+        <div class="content">
+          <span class="right floated">
+            <i class="hockey puck icon"></i>
+            $168 Bn
+          </span>
+          <i class="users icon"></i>
+          1001+
+        </div> 
       </div>
+  </div>
+
+  <div id="products" class="row list-group"   *ngIf="displayMode === 1"> 
+    <!-- <table class="table table-sm"> 
+      <thead class="textd">
+        <tr>
+          <th scope="col">Company Name</th>
+          <th scope="col">Tag</th>
+          <th scope="col">Revenue</th>
+          <th scope="col">Emploayee</th>
+          <th scope="col">Ratings</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr  class ="table-light" *ngFor="let company of baseFilters;"> 
+          <td>{{company['Competitor Name']}}</td>
+          <td>{{company['Competitor Name']}}</td>
+          <td>{{company['Competitor Name']}}</td>
+          <td>{{company['Competitor Name']}}</td>
+          <td>{{company['Competitor Name']}}</td>
+        </tr>
+       
+      </tbody>
+    </table> -->
+    <table class="ui very basic table">
+      <thead>
+        <tr class="textded">
+          <th>Company Name</th>
+          <th>Tag</th>
+          <th >Revenue</th>
+          <th>Emploayee</th>
+          <th>Ratings</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let company of baseFilters;" style="background: white; position: relative !important;bottom: 9px!important;font-size: 18px;">
+          <td><b>{{company['Competitor Name']}}</b></td>
+          <td>{{company['Competitor Category']}}</td>
+          <td>$168 Bn</td>
+          <td>11001</td>
+          <td>* 4.5/5</td>
+        </tr>
+         
+      </tbody>
+    </table>
+    
+  </div>
+    <!--------------------------------------------start company listing for desktop---------------->
+    <!-- <div  *ngIf="!mobileView" class="themeContainer sixteen wide column ui segment full-bg in" style="margin: 10px !important;  padding: 0px !important;  float: left;" [ngClass]="{loading: showLoader}">
+      
       <p class="empty_data_msg" style="margin: 0px 20px; padding: 10px 0px; clear: both;" *ngIf="baseFilters.length == 0">Data not Found.</p>
       <div class="themeChartContentContianer clear" *ngIf="showCompanies">
         <div class="themeGraphChartWrapper clear" style="padding: 20px;">
@@ -44,7 +169,7 @@
           </div>
         </div>
       </div>
-    </div>
+    </div> -->
     <!------------------------end cmpany listing for desktop----------------------------------------->
 
   </div>

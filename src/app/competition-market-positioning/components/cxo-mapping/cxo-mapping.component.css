@@ -59,9 +59,11 @@ ng-select>div>div.single>div.toggle {
     padding: 5px !important;
   }
   .search-company-logo1{
-    width: 64px !important;
+    width: 51px !important;
     min-height: 64px !important;
-    position: relative !important;
+    position: absolute !important;
+    top: 0%;
+    right: 0%; 
   }
   .search-section {
      padding :30px ;
@@ -70,3 +72,38 @@ ng-select>div>div.single>div.toggle {
       max-height: 24px !important;
       float: left;
   }
+  .cmn-tabs .tabs-ul .item {
+    padding: 6px 0px;
+    margin-right: -1px;
+    border: 2px solid #9557f9;
+    height: 53px;
+    width: 19%;
+    min-height: 46px;
+    text-align: center;
+    font-size: 18px;
+    line-height: 18px;
+    font-weight: 400;
+    background-color: #353b8200;
+    color: #765ba1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: .4s ease-in-out;}
+.cmn-tabs .tabs-ul {
+    display: flex;
+    margin: 7px 2%;
+}
+.cmn-tabs .tabs-ul .item.active, .oyster .cmn-tabs .tabs-ul .item:hover {
+    color: #fff;
+    background-color: #353c82;
+    box-shadow: 2px 2px 4px 1px rgb(0 0 0 / 30%);
+    border-color: transparent;
+}
+.tabs-ul .item a {
+    cursor: pointer;
+}
+.not-found {
+    text-align: center;
+    color: #3e3434;
+    margin: 20px;
+}

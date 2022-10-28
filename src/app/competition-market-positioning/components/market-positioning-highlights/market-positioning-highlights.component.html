@@ -1,79 +1,112 @@
-<div class="value-chain-main cmn-tabs transition">    
-  <div class="ui container">
-      <!-- <div class="ui tabs-ul" *ngIf="widgetNameArr">
-          <ng-container *ngFor="let w_name of widgetNameArr; let ind = index">
-              <a class="item" [class.active]="selectedWidgetTabIndex == ind" (click)="onChangeWidgetTab(ind, w_name)">{{ w_name | removeUnderscore }}</a>
-          </ng-container>
-      </div> -->
-      
-      <div class="select-padding" *ngIf="showLoader">
-          <div class="ui grid">
-              <div class="sixteen wide column">
-                  <div class="ui segment in cmn-segment" [ngClass]="{loading: showLoader }" style="margin-bottom: 5rem;"></div>
+ 
+  <div class="tabs-des" style="margin-top: 2%;">
+    <div class="ui equal width grid" style="margin: 0% 0%;">
+      <div class="row">
+        <div class="column">
+          <div class="ui"><div class="ui floating message" style="margin: 0px 0px 0px 20px;background: white;">
+            <div class="ui grid"> 
+              <div class="row">
+                <div class="two wide column">
+                  <div class="" style="width: 85px;
+                  border: 1px solid #cfc9c9b8;
+                  padding: 33px 30%;
+                  margin: 0 13%;
+                  height: 85px;
+                  right: 0px;
+                  position: relative;
+                  background: #fff;">
+                    <i class="tags icon" style="font-size: 50px;color: #2d2f7f;"></i>
+                  </div>
+                </div>
+                <div class="thirteen wide column" >
+                 <div class="header" style="font-size: 22px;font-weight: 200;padding: 2% 8%; color: #0f0f13;"> Tagline</div>
+                 <div class="description" style="text-align: justify;color: #585b66;margin: 0px 0%  0 8%;" *ngFor="let list of MarketDetails[selectedWidgetTabIndex]['Tagline'].split(';')">
+                  {{list}} 
+                 </div> 
+                </div> 
               </div>
-          </div>
-      </div>        
-  </div>
-  <div class="tabs-des">
-      <div class="ui container">
-          <table class="ui celled table" style="margin-top: 0; margin-bottom: 20px;">
-              <tbody>
-                <tr >
-                  <th  class="first-child cxo-font-size" >             
-                    Highlights   
-                  </th>
-                  </tr>
-                <tr *ngFor="let market of MarketTabularData; let i=index;">
-                  <td class="last-child">
-                    <ul>
-                      <li
-                          *ngFor="let list of MarketDetails[selectedWidgetTabIndex]['Highlights'].split(';')">
-                          {{list}}</li>
+               
+            </div>
+           
+          </div></div>
+        </div>
+        <div class="column">
+          <div class="ui"> <div class="ui floating message" style="margin: 0px 0px 0px 20px;background: white;">
+            <div class="ui grid"> 
+              <div class="row">
+                <div class="two wide column">
+                  <div class="" style="width: 85px;
+                  border: 1px solid #cfc9c9b8;
+                  padding: 33px 30%;
+                  margin: 0 13%;
+                  height: 85px;
+                  right: 0px;
+                  position: relative;
+                  background: #fff;">
+                    <i class="envelope open icon" style="font-size: 50px;color: #2d2f7f;"></i>
+                  </div>
+                </div>
+                
+                <div class="thirteen wide column" *ngFor = "let secondrow of columnB">
+                 <div class="header" style="font-size: 22px;font-weight: 200;padding: 2% 8%; color: #0f0f13;">{{secondrow}}</div>
+                 <div class="description" style="text-align: justify;color: #585b66;margin: 0px 0%  0 8%;"    *ngFor="let market of MarketTabularData; let i=index;">
+                  {{market['Messaging Theme'] | semicolonLineBreak }}
+                 </div> 
+                </div> 
+              </div>
+               
+            </div>
+            </div></div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="column">
+          <div class="ui ">
+            <sui-accordion class="styled fluid">
+              <sui-accordion-panel [isOpen]="true" *ngFor="let market of MarketTabularData">
+                  <div title>
+                      <i class="dropdown icon"></i>
+                      Highlights
+                  </div>
+                  <div content>
+                    <ul >
+                      <li *ngFor="let market of MarketTabularData[selectedWidgetTabIndex]['Highlights'].split(';')">
+                          {{market | semicolonLineBreak}}</li>
+                  </ul> 
+                  </div>
+              </sui-accordion-panel>
+              <sui-accordion-panel  *ngFor="let list2 of MarketDetails">
+                  <div title>
+                      <i class="dropdown icon"></i>
+                      Ethos
+                  </div>
+                  <div content>
+                    <ul >
+                      <li *ngFor="let list2 of MarketDetails[selectedWidgetTabIndex]['Ethos'].split(';')">
+                          {{list2 | semicolonLineBreak}}</li>
                   </ul>
-                    <!-- {{market.Highlights | semicolonLineBreak}} -->
-                </td>
-                </tr>
-              </tbody>
-              <tbody>
-                <tr >
-                  <th  class="first-child cxo-font-size" *ngFor = "let secondrow of columnB">             
-                {{secondrow}}</th></tr>  
-                <tr *ngFor="let market of MarketTabularData; let i=index;">
-                  <td class="last-child pull ">
-                    {{market.Tagline | semicolonLineBreak}}
-                </td>
-                </tr>
-              </tbody>
-              <tbody>
-                <tr >
-                  <th  class="first-child cxo-font-size" *ngFor = "let thirdrow of columnC">             
-                <div>{{thirdrow}}</div></th></tr>
-             
-                <tr *ngFor="let market of MarketTabularData; let i=index;">
-                  <td class="last-child">
-                    {{market['Messaging Theme'] | semicolonLineBreak }}
-                </td>
-                <td class="last-child">
+                  </div>
+              </sui-accordion-panel>
+              <sui-accordion-panel  *ngFor="let list of MarketDetails">
+                <div title>
+                    <i class="dropdown icon"></i>
+                    Home Page Highlights
+                </div>
+                <div content>
                   <ul>
                     <li
-                        *ngFor="let list of MarketDetails[selectedWidgetTabIndex]['Ethos'].split(';')">
+                        *ngFor="let list of MarketDetails[selectedWidgetTabIndex]['Home Page Highlights'].split(';')">
                         {{list | semicolonLineBreak}}</li>
                 </ul>
-                  <!-- {{market['Ethos'] | semicolonLineBreak }} -->
-              </td>
-              <td class="last-child" style="width:500px">
-                <!-- <ul>
-                  <li
-                      *ngFor="let list of MarketDetails[selectedWidgetTabIndex]['Home Page Highlights'].split(';')">
-                      {{list | semicolonLineBreak}}</li>
-              </ul> -->
-                {{market['Home Page Highlights'] | semicolonLineBreak }}
-            </td>
-
-                </tr>
-              
-              </tbody>
-          </table>
+                </div>
+            </sui-accordion-panel>
+          </sui-accordion>
+          </div>
+        </div>
+         
       </div>
-  </div>
-</div>
+      
+    </div>
+     
+  </div> 
+  

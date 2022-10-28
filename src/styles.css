@@ -122,7 +122,33 @@ html {
   transform: translateZ(0);
   /* cursor: pointer; */
 }
-
+.ui.styled.accordion .accordion .active.title, .ui.styled.accordion .accordion .title:hover, .ui.styled.accordion .active.title, .ui.styled.accordion .title:hover {
+  background:  linear-gradient(165deg, #463e87 100%, #8f2aac 25%)!important;
+  color: rgba(252, 249, 249, 0.87)!important;
+}
+.ui.styled.accordion .accordion .title, .ui.styled.accordion .title {
+  background:  linear-gradient(165deg, #463e87 100%, #8f2aac 25%)!important;
+  margin-bottom:10px;
+  color: rgba(252, 249, 249, 0.87)!important;
+}
+.ui.accordion .accordion .title .dropdown.icon, .ui.accordion .title .dropdown.icon { 
+  -webkit-transform: rotate(270deg); 
+  transform: rotate(270deg) ;
+  width: 1em;
+  height: 1em;
+  margin: 0 0.25rem 0 0;
+  padding: 0;
+  position: absolute;
+  font-size: 2em;
+  color: #463e87;
+  right: 2%;
+  border-radius: 36px;
+  background: white;
+}
+.ui.styled.accordion .active.title {
+  background:  linear-gradient(165deg, #463e87 100%, #8f2aac 25%)!important;
+  color: rgba(252, 249, 249, 0.87)!important;
+}
 .propensity_page_css {
   padding-bottom: 0 !important;
 }
@@ -133,10 +159,10 @@ html {
 }
 
 .search-company-logo {
-  width: 64px;
+  width: 80px;
   border: 1px solid #cccccc85;
   border-radius: 4px;
-  min-height: 64px;
+  min-height: 80px;
   position: relative;
 }
 
@@ -145,7 +171,7 @@ html {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  padding: 5px;
+  padding: 2px;
 }
 
 .notification .bell {

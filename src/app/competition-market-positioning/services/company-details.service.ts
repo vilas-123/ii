@@ -26,10 +26,11 @@ export class CompanyDetailsService {
           }
       ],
       "sheet_name": sheet_name,
-      "api_id": 81,
-      "bid": 4,
-      "account_id": 3
+      "api_id": 19,
+      "bid": 2,
+      "account_id": 1
     }
-    return this.http.post<any>(environment.cmp_url +'/api/excel-data?token=ptCwQ-8tVlvNVSdoF7QTJuGn_JFI7eFcj5V2tODjLDkQVNNSS04MS1leGNlbHVybA&bid=4', payload);
+    return       this.http.post<any>(environment.cmp_url +'/api/excel-data?token=8PiDP9jCup5By_oGfFEPF-w0ECntZnmaTtTMuH9ZcsAQ01QIChEbyBOb3QgVG91Y2gpLTE5LWV4Y2VsdXJs&bid=2', payload)
+
   }
 }

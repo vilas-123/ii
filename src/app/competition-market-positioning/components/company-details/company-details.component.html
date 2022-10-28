@@ -4,98 +4,199 @@
   </div>
 </div>
 <div class="container-fluid" *ngIf="!showLoader">
-  <div class="oyster">        
-      <div class="industrywall-main">
-          <div class="title-section">
-              <!-- <h2 class="indutryWallTitle">Campaign <span> Intelligence</span>   </h2> -->
-          </div>
-          <div class="" *ngIf="!common.isEmpty(companyDetails)">
-              <table class="ui table" style="background: transparent;border: 0;color: #fff;">
-                  <tbody>
-                      <tr style="display: flex;">
-                          <td class="img-cnt">
-                            <div class="company-logo">
-                                <img class="w-100"  src ="{{companyDetails.Logo}}"/>
-                            </div>
-                          </td>
-                          <td style="padding-right: 2rem;">
-                              <div class="header">{{companyDetails['Competitor Name']}}</div>
-                              <div class="description" style="color: #fff; text-align: justify;">
-                                  {{companyDetails['Business Description']}}
-                                  <div class="" style="color: white; display: flex;justify-content: space-between; font-size: 1rem;margin-top: 1.5rem;">
-                                    <table>
-                                        <tr>
-                                            <td>
-                                                <b>Email: </b><a href="mailto:{{companyDetails['Analyst Email Id']}}" target="_blank" style="color: #fff;">{{companyDetails['Analyst Email Id']}}</a>
-                                            </td>
-                                            <td>
-                                                <b>Revenue: </b>{{companyDetails['Revenue']}}
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                                <b>Employees: </b>{{companyDetails['Employees']}}
-                                            </td>
-                                            <td>
-                                                <b>Revenue Change (YoY): </b>{{companyDetails['Revenue Change (YoY)']}}
-                                            </td>
-                                        </tr>
-                                    </table>  
-                                      <span>Date: {{companyDetails['Date of Modification']}}</span>
-                                  </div>
-                              </div>
-                          </td>   
-                      </tr>
-                  </tbody>
-              </table>
-          </div>
-          <div class="ui grid accordion" #accordianIndustryWallEl>
-              <div class="ui three column row doubling stackable">
-                  <div class="ui column card" *ngFor="let companyItem of companyaccordianData; let i = index">
-                      <div class="header theme-color-{{numMapArr[i]}} title" 
-                      [class.active]="selectedTabIndex === companyItem.company_main_title_key" 
-                      (click)="setTabIndex(companyItem.company_main_title_key, i, companyItem)"> 
-                          <div class="main-title-name">
-                              <h6>{{companyItem.company_main_title}}</h6>
-                              <ng-container *ngIf="companyItem.company_sub_link">
-                                  <p *ngFor="let companySubItem of companyItem.company_sub_link">
-                                     - {{companySubItem}}
-                                  </p>
-                              </ng-container>
-                          </div>
+    
+
+  <!-- <div class="container"> -->
+    <div class="row">
+		<div class="col-xs-12"> 
+			<!-- tabs -->
+			<div class="tabbable tabs-left" style="    padding: 0% 3.5%;">
+				<ul class="nav nav-tabs" style="width: 20%;">
+					<li class="active" style="width: 100%; position: relative; float: left; text-align: left; margin-bottom: -1px!important; display: block;padding: 2px 0px; background: no-repeat;"><a href="#home" data-toggle="tab" style="height: 67px;width: 100%;font-size: large;padding: 20px 30px;text-align: left;"><i class="handshake icon" style="font-size: 16px; margin-right: 2%;"></i> Introduction           </a></li>
+					<li style="width: 100%; position: relative; float: left; text-align: left; margin-bottom: -1px!important; display: block;padding: 2px 0px; background: no-repeat;"><a href="#about" style="height: 67px;width: 100%;font-size: large;padding: 20px 30px;text-align: left;" data-toggle="tab"><i class="university icon" style="font-size: 16px; margin-right: 2%;"></i> Market Position Highlight</a></li>
+					<li style="width: 100%; position: relative; float: left; text-align: left; margin-bottom: -1px!important; display: block;padding: 2px 0px; background: no-repeat;"><a href="#services"style="height: 67px;width: 100%;font-size: large;padding: 20px 30px;text-align: left;" data-toggle="tab"><i class="briefcase icon" style="font-size: 16px; margin-right: 2%;"></i>  LOB Messaging</a></li>
+					<li style="width: 100%; position: relative; float: left; text-align: left; margin-bottom: -1px!important; display: block;padding: 2px 0px; background: no-repeat;"><a href="#contact" style="height: 67px;width: 100%;font-size: large;padding: 20px 30px;text-align: left;"data-toggle="tab"><i class="industry icon" style="font-size: 16px; margin-right: 2%;"></i>  Industry Messaging</a></li>
+          <li style="width: 100%; position: relative; float: left; text-align: left; margin-bottom: -1px!important; display: block;padding: 2px 0px; background: no-repeat;"><a href="#custMsg" style="height: 67px;width: 100%;font-size: large;padding: 20px 30px;text-align: left;" data-toggle="tab"><i class="address card icon" style="font-size: 16px; margin-right: 2%;"></i>  Customer Messaging</a></li>
+					<li style="width: 100%; position: relative; float: left; text-align: left; margin-bottom: -1px!important; display: block;padding: 2px 0px; background: no-repeat;"><a href="#analReco" style="height: 67px;width: 100%;font-size: large;padding: 20px 30px;text-align: left;" data-toggle="tab"><i class="chart pie icon" style="font-size: 16px; margin-right: 2%;"></i>  Analyst Recognition</a></li>
+          <li style="width: 100%; position: relative; float: left; text-align: left; margin-bottom: -1px!important; display: block;padding: 2px 0px; background: no-repeat;"><a href="#cxoMap" style="height: 67px;width: 100%;font-size: large;padding: 20px 30px;text-align: left;" data-toggle="tab"><i class="user icon" style="font-size: 16px; margin-right: 2%;"></i>  CXO Mapping</a></li>
+					<li style="width: 100%; position: relative; float: left; text-align: left; margin-bottom: -1px!important; display: block;padding: 2px 0px; background: no-repeat;"><a href="#customr" style="height: 67px;width: 100%;font-size: large;padding: 20px 30px;text-align: left;" data-toggle="tab"> <i class="user plus icon" style="font-size: 16px; margin-right: 2%;"></i> Customer References</a></li>
+				</ul>
+				<div class="tab-content"  *ngIf="!common.isEmpty(companyDetails)">
+					<div class="tab-pane active" id="home">                
+						<div class="">
+              <i style="color: white;font-size: 15px;">All Company > {{companyDetails['Competitor Name']}}</i>
+							<h1 style="color: white;font-size: 40px;">Introduction</h1>
+              <div class="ui grid"> 
+                <div class="row">
+                  <div class="two wide column">
+                    <div class="company-logo">
+                      <img class="w-100"  src ="{{companyDetails.Logo}}"/>
+                    </div>
+                  </div>
+                  <div class="thirteen wide column">
+                   <div class="header" style="color: white;font-size: 25px;font-weight: 200;padding: 1% 5%;">{{companyDetails['Competitor Name']}} <span style="font-size: 17px;font-weight: 300;margin-left: 3%;"><i class="star icon"></i> 4.5/5 5 Ratings</span></div>
+                   <div class="description" style="color: #fff; text-align: justify;padding: 1% 5%;">
+                    {{companyDetails['Business Description']}} 
+                   </div>  
+                  </div> 
+                </div>
+                <div class="row">
+
+                <div class="ten wide column"><div class="ui label" style="width: -webkit-fill-available;text-align: justify;height: 50px;padding: 2%;margin-left: 2%;color: #312e80;font-size: 16px;background: #f7f6f4;"><i class="envelope icon"></i>  <a href="mailto:{{companyDetails['Analyst Email Id']}}" target="_blank" style="color:#312e80;font-weight: 200;">{{companyDetails['Analyst Email Id']}}</a></div> </div>
+                <div class="six wide column"><div class="ui label" style="width: -webkit-fill-available;text-align: justify;height: 50px;padding: 4%; color: #0f0f13;font-size: 16px;background: #f7f6f4;"><i class="calendar alternate icon"></i>  Date Updated: <b> {{companyDetails['Date of Modification']}}</b></div></div>
+                
+                </div>
+                 <div class="row">
+                  
+                  <div class="ui cards" style="margin-left: 2%;">
+                    <div class="card">
+                      <div class="content">
+                        <div class="header"><b>Total Nos. of Employees </b> </div>
+                        <div class="e" style="font-size: 30px; font-weight: 700;  color: rgb(27, 0, 77);">{{companyDetails['Employees']}}</div>
+                     
                       </div>
-                      <div class="sixteen wide column content {{selectedTabIndex == companyItem.company_main_title_key? 'active' : ''}}" [@openClose]="showCardBody ? 'open' : 'closed'">
-                        <ng-container *ngIf="companyItem.company_main_title_key == 'market_positioning_highlights'">
-                            <app-market-positioning-highlights *ngIf="show_market_positioning_highlights_tab" [CompetitorName]="companyDetails['Competitor Name']"></app-market-positioning-highlights>
-                        </ng-container>
-                        <ng-container *ngIf="companyItem.company_main_title_key == 'lob_messaging'">
-                            <app-lob-messaging *ngIf="show_lob_messaging_tab" [CompetitorName]="companyDetails['Competitor Name']"></app-lob-messaging>
-                        </ng-container>
-                        <ng-container *ngIf="companyItem.company_main_title_key == 'industry_messaging'">
-                            <app-industry-messaging *ngIf="show_industry_messaging_tab" [CompetitorName]="companyDetails['Competitor Name']"></app-industry-messaging>
-                        </ng-container>
-                        <ng-container *ngIf="companyItem.company_main_title_key == 'customer_messaging'">
-                            <app-customer-messaging *ngIf="show_customer_messaging_tab" [CompetitorName]="companyDetails['Competitor Name']"></app-customer-messaging>
-                        </ng-container>
-                        <ng-container *ngIf="companyItem.company_main_title_key == 'cxo_mapping'">
-                            <app-cxo-mapping *ngIf="show_cxo_mapping_tab" [CompetitorName]="companyDetails['Competitor Name']"></app-cxo-mapping>
-                        </ng-container>
-                        <ng-container *ngIf="companyItem.company_main_title_key == 'customer_references'">
-                            <app-customer-references *ngIf="show_customer_references_tab" [CompetitorName]="companyDetails['Competitor Name']"></app-customer-references>
-                        </ng-container>
-                        <ng-container *ngIf="companyItem.company_main_title_key == 'analyst_recognition'">
-                            <app-analyst-recognition *ngIf="show_analyst_recognition_tab" [CompetitorName]="companyDetails['Competitor Name']"></app-analyst-recognition>
-                        </ng-container>
-                        <ng-container *ngIf="companyItem.company_main_title_key == 'strategy'">
-                            <app-strategy *ngIf="show_strategy_tab" [CompetitorName]="companyDetails['Competitor Name']"></app-strategy>
-                        </ng-container>
-                        <ng-container *ngIf="companyItem.company_main_title_key == 'social_listening'">
-                            <app-social-listening *ngIf="show_social_listening_tab" ></app-social-listening>
-                        </ng-container>
+                    </div>
+                    <div class="card">
+                      <div class="content">
+                        <div class="header"><b>Total Revenue </b> </div> 
+                        <div   style="font-size: 30px; overflow: hidden;
+                        white-space: nowrap;
+                        text-overflow: ellipsis;
+                        max-width: 100%;height: 49px;font-weight: 700; color: rgb(27, 0, 77);">
+                          {{companyDetails['Revenue']}}
+                        </div>
                       </div>
-                  </div>                
+                    </div>
+                    <div class="card">
+                      <div class="content">
+                        <div class="header"><b>Revenue Change (YoY)</b> </div>
+                        <div   style="font-size: 30px; font-weight: 700;  color: rgb(27, 0, 77);">
+                          {{companyDetails['Revenue Change (YoY)']}} %
+                        </div>
+                      </div>
+                    </div>
+                  </div>   
+                </div>  
               </div>
-          </div>
-      </div>
-  </div>
+              
+
+						
+                                           
+						</div>
+					</div> 
+					<div class="tab-pane" id="about"> 
+            <div class="">
+              <i style="color: white;font-size: 15px;">All Company > {{companyDetails['Competitor Name']}}</i>
+							<h1 style="color: white;font-size: 40px;">Market Position Highlight</h1>
+              <div class="container-fluid" style="width: 100%;background: white;border-radius: 6px;margin: 5px;box-shadow: 4px 6px #3e3a3a70;"> 
+  
+                  <app-market-positioning-highlights   [CompetitorName]="companyDetails['Competitor Name']"></app-market-positioning-highlights> 
+               </div>                            
+						</div> 
+						  
+					</div>
+				
+					<div class="tab-pane" id="services"> 
+            <div class="">
+              <i style="color: white;font-size: 15px;">All Company > {{companyDetails['Competitor Name']}}</i>
+							<h1 style="color: white;font-size: 40px;">LOB Messaging</h1>
+              <div class="ui grid" style="width: 100%;background: white;border-radius: 6px;margin: 5px;box-shadow: 4px 6px #3e3a3a70;"> 
+ 
+                <div class="row">
+                  <!-- <app-market-positioning-highlights   [CompetitorName]="companyDetails['Competitor Name']"></app-market-positioning-highlights> -->
+                  <app-lob-messaging   [CompetitorName]="companyDetails['Competitor Name']"></app-lob-messaging>
+ 
+                </div> 
+              </div>
+              
+
+						
+                                           
+						</div> 
+					</div>
+				
+					<div class="tab-pane" id="contact"> 
+            <div class="">
+              <i style="color: white;font-size: 15px;">All Company > {{companyDetails['Competitor Name']}}</i>
+							<h1 style="color: white;font-size: 40px;">Industry Messaging</h1>
+              <div class="ui grid" style="width: 100%;background: white;border-radius: 6px;margin: 5px;box-shadow: 4px 6px #3e3a3a70;"> 
+ 
+                <div class="row">
+                  <!-- <app-market-positioning-highlights   [CompetitorName]="companyDetails['Competitor Name']"></app-market-positioning-highlights> -->
+                  <app-industry-messaging [CompetitorName]="companyDetails['Competitor Name']"></app-industry-messaging>
+
+                </div> 
+              </div>                            
+						</div> 
+					</div>
+
+
+          <div class="tab-pane" id="custMsg"> 
+            <div class="">
+              <i style="color: white;font-size: 15px;">All Company > {{companyDetails['Competitor Name']}}</i>
+							<h1 style="color: white;font-size: 40px;">Customer Messaging</h1>
+              <div class="ui grid" style="width: 100%;background: white;border-radius: 6px;margin: 5px;box-shadow: 4px 6px #3e3a3a70;"> 
+ 
+                <div class="row">
+                  <app-customer-messaging [CompetitorName]="companyDetails['Competitor Name']"></app-customer-messaging>
+                 
+                </div> 
+              </div>                            
+						</div> 
+					</div>
+
+
+
+          <div class="tab-pane" id="analReco"> 
+            <div class="">
+              <i style="color: white;font-size: 15px;">All Company > {{companyDetails['Competitor Name']}}</i>
+							<h1 style="color: white;font-size: 40px;">Analyst Recognition</h1>
+              <div class="ui grid" style="width: 100%;background: white;border-radius: 6px;margin: 5px;box-shadow: 4px 6px #3e3a3a70;"> 
+ 
+                <div class="row">
+                  <app-analyst-recognition   [CompetitorName]="companyDetails['Competitor Name']" style="width: 100%;"></app-analyst-recognition> 
+                </div> 
+              </div>                            
+						</div> 
+					</div>
+
+
+          <div class="tab-pane" id="cxoMap"> 
+            <div class="">
+              <i style="color: white;font-size: 15px;">All Company > {{companyDetails['Competitor Name']}}</i>
+							<h1 style="color: white;font-size: 40px;">CXO Mapping</h1>
+              <div class="ui grid" style="width: 100%;background: white;border-radius: 6px;margin: 5px;box-shadow: 4px 6px #3e3a3a70;"> 
+ 
+                <div class="row">
+                  <app-cxo-mapping  [CompetitorName]="companyDetails['Competitor Name']"></app-cxo-mapping>
+
+                </div> 
+              </div>                            
+						</div> 
+					</div>
+
+          <div class="tab-pane" id="customr"> 
+            <div class="">
+              <i style="color: white;font-size: 15px;">All Company > {{companyDetails['Competitor Name']}}</i>
+							<h1 style="color: white;font-size: 40px;">Customer References</h1>
+              <div class="ui grid" style="width: 100%;background: white;border-radius: 6px;margin: 5px;box-shadow: 4px 6px #3e3a3a70;"> 
+ 
+                <div class="row">
+                  <app-customer-references  [CompetitorName]="companyDetails['Competitor Name']"></app-customer-references>
+
+                </div> 
+              </div>                            
+						</div> 
+					</div>
+				</div>
+			</div>
+			<!-- /tabs -->
+		</div>
+	  </div>
+<!-- </div> -->
+
+
+
+
+
 </div>

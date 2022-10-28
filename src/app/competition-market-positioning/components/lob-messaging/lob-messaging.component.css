@@ -54,18 +54,28 @@ td.message div div span:last-child {
     margin-left: 5px;
 }
 button.usecase {
-    background-color: #353c82;
-    border-color: #fff;
-    padding: 10px 15px;
-    margin-left: 10px;
-    font-size: 12px;
-    border-radius: 4px;
-    color: #fff;
-    border: 0;
+  
     cursor: pointer;
+    padding: 6px 0px;
+        margin-right: -1px;
+        border: 2px solid #9557f9;
+        height: 53px;
+        width: 10%;
+        min-height: 46px;
+        text-align: center;
+        font-size: 18px;
+        line-height: 18px;
+        font-weight: 400;
+        background-color: #353b8200;
+        color: #765ba1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: .4s ease-in-out;
 }
 button.usecase.active {
-    background: linear-gradient(165deg, #9d5ab0 25%, #463e87 100%);
+    color: #fff;
+    background-color: #353c82;
     box-shadow: 2px 2px 4px 1px rgb(0 0 0 / 30%);
     border-color: transparent;
 }
@@ -87,6 +97,53 @@ button.usecase.active {
 }
 .not-found {
     text-align: center;
-    color: #fff;
+    color: rgb(44, 31, 31);
     margin: 20px;
+}
+.cmn-tabs .tabs-ul .item {
+    padding: 6px 0px;
+    margin-right: -1px;
+    border: 2px solid #9557f9;
+    height: 53px;
+    width: 19%;
+    min-height: 46px;
+    text-align: center;
+    font-size: 18px;
+    line-height: 18px;
+    font-weight: 400;
+    background-color: #353b8200;
+    color: #765ba1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: .4s ease-in-out;}
+.item {
+        padding: 6px 0px;
+        margin-right: -1px;
+        border: 2px solid #9557f9;
+        height: 53px;
+        width: 19%;
+        min-height: 46px;
+        text-align: center;
+        font-size: 18px;
+        line-height: 18px;
+        font-weight: 400;
+        background-color: #353b8200;
+        color: #765ba1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: .4s ease-in-out;}
+.cmn-tabs .tabs-ul {
+    display: flex;
+    margin: 7px 2%;
+}
+.cmn-tabs .tabs-ul .item.active, .oyster .cmn-tabs .tabs-ul .item:hover {
+    color: #fff;
+    background-color: #353c82;
+    box-shadow: 2px 2px 4px 1px rgb(0 0 0 / 30%);
+    border-color: transparent;
+}
+.tabs-ul .item a {
+    cursor: pointer;
 }

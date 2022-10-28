@@ -1,4 +1,4 @@
-table {
+/* table {
     border-spacing: 5px !important;
     background: transparent !important;
     border: 0 !important;
@@ -8,14 +8,22 @@ table td {
     background: #ebedec;
     border-radius: 5px;
 }
-table tr:first-child td {
-    background: linear-gradient(165deg, #9d5ab0 25%, #463e87 100%);
-    color: #fff;
-    min-width: 120px;
-    text-align: center;
-}
+
 .tabs-ul {
     margin-left: 5px;
+} */
+table tr:first-child td {
+    background:  rgb(212, 228, 227);
+    color: rgb(55, 54, 54);
+    min-width: 120px;
+    text-align: left;
+}
+.ui.table {
+    font-size: 16px!important;
+}
+.heardbold{
+    text-align: left!important;
+    font-weight: bold!important;
 }
 button.usecase {
     background-color: #353c82;
@@ -49,5 +57,40 @@ ng-select>div>div.single>div.toggle {
 .not-found {
     text-align: center;
     color: #fff;
+    margin: 20px;
+}
+.cmn-tabs .tabs-ul .item {
+    padding: 6px 0px;
+    margin-right: -1px;
+    border: 2px solid #9557f9;
+    height: 53px;
+    width: 19%;
+    min-height: 46px;
+    text-align: center;
+    font-size: 18px;
+    line-height: 18px;
+    font-weight: 400;
+    background-color: #353b8200;
+    color: #765ba1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: .4s ease-in-out;}
+.cmn-tabs .tabs-ul {
+    display: flex;
+    margin: 7px 2%;
+}
+.cmn-tabs .tabs-ul .item.active, .oyster .cmn-tabs .tabs-ul .item:hover {
+    color: #fff;
+    background-color: #353c82;
+    box-shadow: 2px 2px 4px 1px rgb(0 0 0 / 30%);
+    border-color: transparent;
+}
+.tabs-ul .item a {
+    cursor: pointer;
+}
+.not-found {
+    text-align: center;
+    color: #3e3434;
     margin: 20px;
 }

@@ -1,3 +1,66 @@
+.tabs-left > .nav-tabs {
+    border-bottom: 0;
+  }
+  .tab-content{
+    margin-left: 22%;
+  }
+  .tab-pane {
+    position: relative;
+    padding-top: 10px!important;
+}
+  .tab-content > .tab-pane,
+  .pill-content > .pill-pane {
+    display: none;
+   
+  }
+  .ui.card, .ui.cards>.card{
+    width: 31.7%!important;
+  }
+  .tab-content > .active,
+  .pill-content > .active {
+    display: block; 
+  }
+  
+  .tabs-left > .nav-tabs > li {
+    float: none;
+  }
+  
+  .tabs-left > .nav-tabs > li > a {
+    /* min-width: 74px; */
+    margin-right: 0;
+    margin-bottom: 3px;
+  }
+  
+  .tabs-left > .nav-tabs {
+    float: left;
+    margin-right: 19px;
+    /* border-right: 1px solid #ddd; */
+  }
+  
+  .tabs-left > .nav-tabs > li > a {
+    margin-right: -1px;
+    -webkit-border-radius: 4px 0 0 4px;
+       -moz-border-radius: 4px 0 0 4px;
+            border-radius: 4px 0 0 4px;
+  }
+  .ui.card, .ui.cards>.card {
+    padding: 10px 45px!important;
+
+  }
+  .nav-tabs > li::after{ 
+    background-color: #ffffff03!important;
+  }
+  
+  .tabs-left > .nav-tabs .active > a,
+  .tabs-left > .nav-tabs .active > a:hover,
+  .tabs-left > .nav-tabs .active > a:focus {
+    border-color: #ddd transparent #ddd #ddd;
+    *border-right-color: #ffffff;
+  }
+  .nav-tabs>li.active>a, .nav-tabs>li.active>a:hover, .nav-tabs>li.active>a:focus {
+    background:#360873!important;
+    color: white!important;
+  }
 .img_clr {
     background-color: orangered;
 }
@@ -15,10 +78,11 @@
 }
 
 .company-logo {
-    margin: 0 auto;
+    /* margin: 0 auto; */
     width: 100px;
-    border: 1px solid #cccccc85;
-    border-radius: 4px;
+    border: 6px solid #ffffff85;
+    padding: 50%;
+    margin: 0 13%;
     min-height: 100px;
     position: relative;
     background: #fff;

@@ -377,6 +377,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
                   this.topAccountsViewArr = this.accessEmailArray;
                   this.showLearningDashboard = (this.accessEmailArray.indexOf(userData.email.toLowerCase()) != -1) ? true : false;
                   this.showcampainDashboard = (this.campaincenteraccess.indexOf(userData.email.toLowerCase()) != -1) ? true : false;
+                  // this.showcampainDashboard = (this.cicButton.indexOf(userData.email)!= -1) ? true : false;
                   
                   
                   //Download report and upload/update data

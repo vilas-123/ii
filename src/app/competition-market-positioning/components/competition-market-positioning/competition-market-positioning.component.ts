@@ -4,7 +4,8 @@ import { Component, OnInit } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
 import { environment } from 'src/environments/environment';
-
+import * as $ from "jquery";
+declare var $: any;
 interface LinksType{
   name: string,
   path: string,
@@ -33,6 +34,7 @@ export class CompetitionMarketPositioningComponent implements OnInit {
   filterValueList: any = [];
   getDataSubscription: Subscription;
   showCompanies = true;
+  displayMode:number=2;
 
   constructor(
     public breakpointObserver: BreakpointObserver,
@@ -42,16 +44,18 @@ export class CompetitionMarketPositioningComponent implements OnInit {
       let payload = {
         "parameter": [],
         "sheet_name": "List of Companies",
-        "api_id":81,
-        "bid": 4,
-        "account_id": 3
+        "api_id":19,
+        "bid": 2,
+        "account_id": 1
       }
       this.showLoader = true;
-      this.http.post<any>(environment.cmp_url +'/api/excel-data?token=ptCwQ-8tVlvNVSdoF7QTJuGn_JFI7eFcj5V2tODjLDkQVNNSS04MS1leGNlbHVybA&bid=4', payload).subscribe((data:any) => {
+      this.http.post<any>(environment.cmp_url +'/api/excel-data?token=8PiDP9jCup5By_oGfFEPF-w0ECntZnmaTtTMuH9ZcsAQ01QIChEbyBOb3QgVG91Y2gpLTE5LWV4Y2VsdXJs&bid=2', payload).subscribe((data:any) => {
         this.showLoader = false;
         if(data.data) {
+          debugger
           this.companyList = data.data.data;
-          this.baseFilters = this.companyList;
+          this.baseFilters = this.companyList; 
+          console.log(JSON.stringify(this.baseFilters) + "rfrrfrfrfrfr")
           this.filters['competitor category'] = this.filterSelectedValue('Competitor Category');
           this.filters['Companies'] = this.filterSelectedValue('Competitor Name');
           this.adjustMobileView();
@@ -64,7 +68,9 @@ export class CompetitionMarketPositioningComponent implements OnInit {
   ngOnInit() {
     this.adjustMobileView();
   }
-
+  onDisplayModeChange(mode: number): void {
+    this.displayMode = mode;
+  }
   filterSelectedValue (name: string, fName = '') {
     if(fName) {
       this.filters['Companies'] = this.companyList.filter((v) => this.filterValueList[0] == v[name]).map(e => e[fName]).filter((v, i, a) => a.indexOf(v) === i);
@@ -85,8 +91,9 @@ export class CompetitionMarketPositioningComponent implements OnInit {
       }
     });
     this.createFilters(this.filters);
-  }
-
+  } 
+  
+ 
   //create filters
   createFilters(data){
     let filters = [];
@@ -107,6 +114,7 @@ export class CompetitionMarketPositioningComponent implements OnInit {
   }
 
   changedMainValue() {
+    debugger
     let filterVal = [];
     if(this.filterValueList[0]) {
       filterVal = this.companyList.filter((company) => this.filterValueList[0] == company['Competitor Category']); 
@@ -126,4 +134,4 @@ export class CompetitionMarketPositioningComponent implements OnInit {
     }, 100);
     this.baseFilters = this.companyList;
   }
-}
+} 

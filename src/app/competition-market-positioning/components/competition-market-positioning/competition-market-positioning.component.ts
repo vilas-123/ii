@@ -1,6 +1,6 @@
 import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
 import { environment } from 'src/environments/environment';
@@ -19,7 +19,10 @@ interface LinksType{
 })
 
 export class CompetitionMarketPositioningComponent implements OnInit {
+  value = false;
+  value1;
 
+  
   showLoader = false;
   filterList = [];
   filters = {};
@@ -51,8 +54,7 @@ export class CompetitionMarketPositioningComponent implements OnInit {
       this.showLoader = true;
       this.http.post<any>(environment.cmp_url +'/api/excel-data?token=8PiDP9jCup5By_oGfFEPF-w0ECntZnmaTtTMuH9ZcsAQ01QIChEbyBOb3QgVG91Y2gpLTE5LWV4Y2VsdXJs&bid=2', payload).subscribe((data:any) => {
         this.showLoader = false;
-        if(data.data) {
-          debugger
+        if(data.data) { 
           this.companyList = data.data.data;
           this.baseFilters = this.companyList; 
           console.log(JSON.stringify(this.baseFilters) + "rfrrfrfrfrfr")
@@ -67,6 +69,9 @@ export class CompetitionMarketPositioningComponent implements OnInit {
 
   ngOnInit() {
     this.adjustMobileView();
+  }
+  changed() {
+    this.value1 = this.value;
   }
   onDisplayModeChange(mode: number): void {
     this.displayMode = mode;
@@ -113,8 +118,9 @@ export class CompetitionMarketPositioningComponent implements OnInit {
     }
   }
 
-  changedMainValue() {
+  changedMainValue(value) {
     debugger
+    this.filterValueList[0] =value;
     let filterVal = [];
     if(this.filterValueList[0]) {
       filterVal = this.companyList.filter((company) => this.filterValueList[0] == company['Competitor Category']); 
@@ -126,7 +132,21 @@ export class CompetitionMarketPositioningComponent implements OnInit {
     }
     this.baseFilters = filterVal;
   }
+  sort(property) {
+    // this.isDesc = !this.isDesc; //change the direction
+    this.filterValueList[1] = property;
+    let filterVal = this.filterValueList[1] ? 1 : -1;
 
+    this.companyList.sort(function(a, b) {
+      if (a[property] < b[property]) {
+        return -1 * filterVal;
+      } else if (a[property] > b[property]) {
+        return 1 * filterVal;
+      } else {
+        return 0;
+      }
+    });
+  }
   resetFilter() {
     this.filterValueList = [];
     setTimeout(() => {

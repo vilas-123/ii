@@ -25,6 +25,7 @@ import { CustomerReferencesComponent } from './components/customer-references/cu
 import { AnalystRecognitionComponent } from './components/analyst-recognition/analyst-recognition.component';
 import { StrategyComponent } from './components/strategy/strategy.component';
 import { SocialListeningComponent } from './components/social-listening/social-listening.component';
+import { SwitchComponent } from './components/switch/switch.component';
 
 @NgModule({
   imports: [
@@ -62,7 +63,8 @@ import { SocialListeningComponent } from './components/social-listening/social-l
     CustomerReferencesComponent,
     AnalystRecognitionComponent,
     StrategyComponent,
-    SocialListeningComponent
+    SocialListeningComponent,
+    SwitchComponent
   ]
 })
 export class CompetitionMarketPositioningModule { }

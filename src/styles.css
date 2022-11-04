@@ -23,7 +23,17 @@ html {
 .landing-page {
   overflow: auto;
 }
-
+.ui.modal{
+  width: 75%!important;
+  height: fit-content!important;
+  margin: 0 auto!important;
+  background: #3f3f6e!important;
+  position:fixed!important;
+  top: 80%!important;
+}
+.ui.modal>.content{
+  background: #fff0!important;
+}
 .header-class {
   position: fixed !important;
 }
@@ -123,15 +133,42 @@ html {
   /* cursor: pointer; */
 }
 .ui.styled.accordion .accordion .active.title, .ui.styled.accordion .accordion .title:hover, .ui.styled.accordion .active.title, .ui.styled.accordion .title:hover {
-  background:  linear-gradient(165deg, #463e87 100%, #8f2aac 25%)!important;
+  /* background:  linear-gradient(165deg, #463e87 100%, #8f2aac 25%)!important; */
+  background: #262d7d;
+  background: linear-gradient(to bottom, #262d7d, #5c368d);
   color: rgba(252, 249, 249, 0.87)!important;
 }
 .ui.styled.accordion .accordion .title, .ui.styled.accordion .title {
-  background:  linear-gradient(165deg, #463e87 100%, #8f2aac 25%)!important;
+  background: #262d7d;
+  background: linear-gradient(to bottom, #262d7d, #5c368d);
+  /* background:  linear-gradient(165deg, #463e87 100%, #8f2aac 25%)!important; */
   margin-bottom:10px;
   color: rgba(252, 249, 249, 0.87)!important;
+  font-size:18px;
 }
-.ui.accordion .accordion .title .dropdown.icon, .ui.accordion .title .dropdown.icon { 
+li{
+  font-size: 15px;
+  color: #443286;
+}
+.ui.accordion .accordion .active.title .chevron.down.icon, .ui.accordion .active.title .chevron.down.icon {
+  -webkit-transform: rotate(0deg);
+  transform: rotate(0deg);
+}
+.ui.accordion .accordion .title .chevron.down.icon, .ui.accordion .title .chevron.down.icon {
+  -webkit-transform: rotate(180deg);
+  transform: rotate(180deg);
+    width: 30px;
+    height: 30px;
+    margin: 0 0.25rem 0 0;
+    padding: 3px;
+    position: absolute;
+    font-size: 24px;
+    color: #463e87;
+    right: 2%;
+    border-radius: 36px;
+    background: white;
+}
+/* .ui.accordion .accordion .title .dropdown.icon, .ui.accordion .title .dropdown.icon { 
   -webkit-transform: rotate(270deg); 
   transform: rotate(270deg) ;
   width: 1em;
@@ -148,7 +185,7 @@ html {
 .ui.styled.accordion .active.title {
   background:  linear-gradient(165deg, #463e87 100%, #8f2aac 25%)!important;
   color: rgba(252, 249, 249, 0.87)!important;
-}
+} */
 .propensity_page_css {
   padding-bottom: 0 !important;
 }
@@ -555,10 +592,12 @@ html {
 }
 
 .description {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 400;
   line-height: 20px !important;
-  color: #dfe1ed;
+  color: #272d7d!important;
+  margin: 0px 0%  0 8%;
+  text-align: justify;
 }
 
 .read-more {

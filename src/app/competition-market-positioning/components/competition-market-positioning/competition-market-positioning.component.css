@@ -76,6 +76,12 @@ table td {
   /* min-width: 120px;
   text-align: center;
 } */
+.page .ui.modal {
+  margin: 0 auto!important;
+  height: fit-content!important;
+  background-color: #1e2368!important;
+}
+
 .cardss
   {
     margin: 10px 0px 10px 30%;

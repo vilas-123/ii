@@ -23,6 +23,23 @@
 .tabs-ul {
     margin-left: 5px;
 }
+/* li::before {
+    content: "• ";
+    color: #4b0279;  
+  } */
+  ul {
+    list-style: none;
+    margin: 0 20px;
+  }
+  
+  ul li::before {
+    content: "\2022";
+    color:#4b0279;
+    font-weight: bold;
+    display: inline-block; 
+    width: 1em;
+    margin-left: -1em;
+  }
 button.usecase {
     background-color: #353c82;
     border-color: #fff;

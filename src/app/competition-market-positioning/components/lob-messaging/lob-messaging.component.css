@@ -73,6 +73,19 @@ button.usecase {
         justify-content: center;
         transition: .4s ease-in-out;
 }
+ul {
+    list-style: none;
+    margin: 0 20px;
+  }
+  
+  ul li::before {
+    content: "\2022";
+    color:#4b0279;
+    font-weight: bold;
+    display: inline-block; 
+    width: 1em;
+    margin-left: -1em;
+  }
 button.usecase.active {
     color: #fff;
     background-color: #353c82;

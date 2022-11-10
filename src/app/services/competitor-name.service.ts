@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environments/environment';
-import { Observable } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 
 const AccountUrl = environment.cmp_url;
 @Injectable({
@@ -9,9 +9,12 @@ const AccountUrl = environment.cmp_url;
 })
 
 export class CompetitorNameService {
-
+  private sharedData: Subject<any> = new Subject<any>();
+  sharedData$: Observable<any> = this.sharedData.asObservable();
   constructor(private http:HttpClient) { }
-
+  setData(updatedData) { 
+    this.sharedData.next(updatedData);
+  }
   postcompitatorName(name: string):Observable<any>{
     let payload = {
       "parameter": [

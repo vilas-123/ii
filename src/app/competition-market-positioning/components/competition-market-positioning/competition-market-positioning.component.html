@@ -1,17 +1,17 @@
 <div class="comanyinfo-section w-100 main-dashboard-div" id="marketing-d">
-  <div class="ui doubling stackable grid container"  id="container" style="width: 94% !important; margin-left: auto !important; margin-right: auto !important;">
+  <div class="ui doubling stackable grid container"  id="container" style="width: 94% !important; margin-left: auto !important; margin-right: auto !important;" *ngIf="!isgroupList" >
    
     
     <div  style="width: 100%;height: 70px;">
       <h1 class="textd  ">List Of Companies ({{baseFilters.length }})</h1>
-      <!-- class="well well-sm" --> 
+      <!-- class="well well-sm" Shared Data - {{ sharedData }} --> 
       <div class="btn-group pull-right"  style="position: relative;bottom: 100%;">
         
          <div class="ui toggle checkbox" style="position: absolute;right: 100%;"> 
           <span style="position: absolute;right: 75px;color: white;font-size: large;">Compare</span>
           <!-- <input type="checkbox" name="public"> 
           <label></label> -->
-          <app-switch size="small" name="skip_notification" (change)="changed()" [(ngModel)]="value"></app-switch>
+          <app-switch size="small" name="skip_notification" (change)="changed()" [(ngModel)]="value" style="position: absolute;right: 100%;"></app-switch>
  
         </div> 
               <button class="ui big button" (click)="onDisplayModeChange(1)" style="padding: 11px 11px 11px 11px;line-height: 23px;position: relative;top: 5px;"
@@ -38,13 +38,13 @@
             </div>
             <div class="results"></div>
           
-          <button class="ui trewi button"(click)="changedMainValue('CSP')">CSP (21) </button>  
-          <button class="ui trewi button"(click)="changedMainValue('Big Tech')">Big Tech (9)</button>
-          <button class="ui trewi button" (click)="changedMainValue('Pure Play')">Pure Play (25)</button>
-          <button class="ui trewi button"(click)="changedMainValue('Professional Service Provider/SI')">Professional Service Provider/SI (5) </button>
-          <button class="ui trewi  button" (click)="resetFilter()">Reset Filter</button>
+          <button class="ui trewi button"    (click)="changedMainValue('CSP')">CSP</button>  
+          <button class="ui trewi button"   (click)="changedMainValue('Big Tech')">Big Tech</button>
+          <button class="ui trewi button"   (click)="changedMainValue('Pure Play')">Pure Play</button>
+          <button class="ui trewi button" (click)="changedMainValue('Professional Service Provider/SI')">Professional Service Provider/SI</button>
+          <button class="ui trewi  button"  (click)="resetFilter()">Reset Filter</button>
 
-          
+          <!-- [ngClass]="{'trewi active': displayMode2  }" -->
         </div>
          
         <!-- <div class="chart-select desktop-left relative select-box-section"  style="margin-bottom: 0px !important;width: 300px" *ngFor="let filters of filterList; let i = index;">
@@ -115,31 +115,35 @@
       </div>
     </div>
 
-    <!-----------------------end filters  *ngIf="displayMode === 2" -------------------------->
-    <div id="products" class="row list-group" *ngIf="displayMode === 2 && value===true" style="opacity:0.7;" >
+    <!-----------------------[routerLink]= "['/company-details/' + company['Competitor Name']]"  end filters  *ngIf="displayMode === 2" -------------------------->
+    <div id="products" class="row list-group" style="margin: 0 auto;" *ngIf="displayMode === 2 && value"  >
      
-      <div class="ui card" [routerLink]= "['/company-details/' + company['Competitor Name']]" *ngFor="let company of baseFilters;">
+      <div class="ui card" style="width: 320px!important; background: #ffffff9e;" (click)="onSelect(company['Competitor Name'], i) " *ngFor="let company of baseFilters; let i = index;" >
+        <span class="fddddd" style="border-radius: 50%!important;" *ngIf="selectedCompnies[i]">
+          <i class="check icon" style="color:#464681; font-size: 40px; margin: 20px 15px;"></i>
+        </span>
         <div class="content">
           <div class="pull-left search-company-logo">
             <img src="{{company.Logo}}" alt="{{company['Competitor Name']}}" suiPopup popupText="{{company['Competitor Name']}}" class="w-100 d-inline-block"> 
           </div>
          <div class="cardss">{{company['Competitor Name']}}</div> 
-          <div class="left floated cordrate"> <i class="star icon"></i> 4.5/5</div>
+          <div class="left floated cordrate"><i class="star icon"></i>  4.5/5</div>
         </div>
         
         <div class="content">
           <span class="right floated">
             <i class="hockey puck icon"></i>
-            $168 Bn
+            {{company['Currency']}} {{company['Revenue']}} {{company['Mn or Bn']}}
           </span>
           <i class="users icon"></i>
-          1001+
+          {{company['Employees']}}
         </div> 
+     
       </div>
   </div>
-  <div id="products" class="row list-group" *ngIf="displayMode === 2 && value===false"   >
+  <div id="products" class="row list-group" style="margin: 0 auto;" *ngIf="displayMode === 2 && value===false">
      
-    <div class="ui card" [routerLink]= "['/company-details/' + company['Competitor Name']]" *ngFor="let company of baseFilters;">
+    <div class="ui card" style="width: 320px!important;" [routerLink]= "['/company-details/' + company['Competitor Name']]" *ngFor="let company of baseFilters;">
       <div class="content">
         <div class="pull-left search-company-logo">
           <img src="{{company.Logo}}" alt="{{company['Competitor Name']}}" suiPopup popupText="{{company['Competitor Name']}}" class="w-100 d-inline-block"> 
@@ -151,11 +155,11 @@
       <div class="content">
         <span class="right floated">
           <i class="hockey puck icon"></i>
-          $168 Bn
+          {{company['Currency']}} {{company['Revenue']}} {{company['Mn or Bn']}}
         </span>
         <i class="users icon"></i>
-        1001+
-      </div> 
+        {{company['Employees']}}
+      </div>  
     </div>
 </div>
   <div id="products" class="row list-group"   *ngIf="displayMode === 1"> 
@@ -183,47 +187,171 @@
     </table>
     
   </div>
-  <sui-modal [isClosable]="true" (dismissed)="alert($event)" #modal *ngIf="value===true">
-    <!-- <div class="header">Example</div> -->
-    <div class="content">
-        <button class="ui button pull-right" (click)="modal.deny()">X</button>
-        <div class="row">
-                  
-          <div class="ui cards" style="margin-left: 2%;">
-            <div class="card">
-              <div class="content">
-                <div class="header"><b>Total Nos. of Employees </b> </div>
-                <div class="e" style="font-size: 26px; font-weight: 700;  color: rgb(27, 0, 77);"> add</div>
-             
+  
+    <div class="content" *ngIf="value" style="position: fixed;bottom: 0;left: 15%;min-height: 200px; margin: 0 auto;background: #24025c;width: 70%;">
+        <button class="ui button pull-right" style="margin-top: 1%;" (click)="dena()">X</button>
+        <div class="row list-group" >
+          <div class="ui card " (click)="cean(i)"  style="display: inline-block; cursor: pointer;" *ngFor="let lisrt of groupList; let i = index; "  >
+            <div class="content" *ngIf="groupList[0]">
+              <div class="pull-left search-company-logo">
+                <img src="{{lisrt.Logo}}" alt="{{lisrt['Competitor Name']}}" suiPopup popupText="{{lisrt['Competitor Name']}}" class="w-100 d-inline-block"> 
               </div>
+             <div class="cardss">{{lisrt['Competitor Name']}}</div> 
+              <div class="left floated cordrate"><i class="star icon"></i>  4.5/5</div>
+              <button class="pull-right" style="margin-top: -14%;background: transparent;border: none;">X</button>
             </div>
-            <div class="card">
-              <div class="content">
-                <div class="header"><b>Total Revenue </b> </div> 
-                <div   style="font-size: 26px; overflow: hidden;
-                white-space: nowrap;
-                text-overflow: ellipsis;
-                max-width: 100%;height: 49px;font-weight: 700; color: rgb(27, 0, 77);">
-                 add
-                </div>
-              </div>
-            </div>
-            <div class="card">
-              <div class="content">
-                <div class="header"><b>Revenue Change (YoY)</b> </div>
-                <div   style="font-size: 26px; font-weight: 700;  color: rgb(27, 0, 77);">
-                  add
-                </div>
-              </div>
-            </div>
-          </div>   
+            
+            <div class="content" *ngIf="groupList[0]">
+              <span class="right floated">
+                <i class="hockey puck icon"></i>
+                {{lisrt['Currency']}} {{lisrt['Revenue']}} {{lisrt['Mn or Bn']}}
+              </span>
+              <i class="users icon"></i>
+              {{lisrt['Employees']}}
+            </div> 
+          </div>  
+          <div class="ui card "style="display: inline-block;" *ngIf="!groupList[0]">
+            <div class="content" style="height: 11rem;"> 
+              <div class="left floated cordrate" style="text-align: center;margin-top: 14%;font-size: 20px;">Select Company</div>
+            </div> 
+          </div>
+          <div class="ui card "style="display: inline-block;" *ngIf="!groupList[1]">
+            <div class="content" style="height: 11rem;"> 
+              <div class="left floated cordrate" style="text-align: center;margin-top: 14%;font-size: 20px;">Select Company</div>
+            </div> 
+          </div>
+          <div class="ui card "style="display: inline-block;" *ngIf="!groupList[2]">
+            <div class="content" style="height: 11rem;"> 
+              <div class="left floated cordrate" style="text-align: center;margin-top: 14%;font-size: 20px;">Select Company</div>
+            </div> 
+          </div>
+          
+          <div class="ui card " style="display: inline-block;background: none;width: 155px!important;position: absolute;top: 19%; right: 5%;box-shadow: none!important;">
+            <!--   (click)="gotonext()"  routerLink="/compare/{{ sharedData }}" -->
+            <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal"  class="ui button headCustomBtn " style="height: 45px;bottom: 8px;font-size: 22px!important;font-weight: bold!important; border-top: .5px solid #e7e4e4!important;">Compare</button><br>
+            <button (click)="clearAll()" class="ui button " style="color:#FFFFFF;height: 45px;bottom: 8px;font-size: 16px!important;font-weight: bold!important; background: transparent;"  ><u>Clear All</u></button>
+          </div>
         </div>  
     </div>
-    <!-- <div class="actions">
-      
-        <button class="ui green button" (click)="modal.approve('done')" autofocus>OK</button>
-    </div> -->
-</sui-modal>
+    
+ 
+
+<!-- <sui-modal id="filterpop" [isClosable]="true" (dismissed)="alert($event)" #modal >
+  <div class="header">More Option</div>
+  <div class="content">
+    <div class="ui form">
+      <div class="grouped fields" style="display:inline-flex; margin:0px 9px 2em 9px"> 
+          <div class="field" style="margin: 8px 11px;">
+              <sui-radio-button name="example" value="hello"  [(ngModel)]="eRadio">By LOB</sui-radio-button>
+          </div>
+          <div class="field">
+              <sui-radio-button name="example" value="world" [(ngModel)]="eRadio">By Industry</sui-radio-button>
+          </div>
+          <div class="field">
+              <sui-radio-button name="example" value="example" [(ngModel)]="eRadio">By Customer Segment</sui-radio-button>
+          </div>
+          
+      </div>
+  </div>
+    <ng-template let-result let-query="query" #template>
+      {{ result.title }} ({{ result.index }})
+  </ng-template>
+  <sui-search [options]="options"
+              optionsField="title"
+              [resultTemplate]="template"
+              [retainSelectedResult]="false"
+              (resultSelected)="alert($event.title)"></sui-search>
+      <div class="ui form">
+        <div class="grouped fields" style="margin:0px 9px 2em 9px"> 
+            <div class="field">
+                <sui-radio-button name="example" value="hello" [(ngModel)]="eRadio">UCC</sui-radio-button>
+            </div>
+            <div class="field">
+                <sui-radio-button name="example" value="world" [(ngModel)]="eRadio">Cloud & Data Center</sui-radio-button>
+            </div>
+            <div class="field">
+                <sui-radio-button name="example" value="example" [(ngModel)]="eRadio">Security</sui-radio-button>
+            </div>
+            <div class="field">
+              <sui-radio-button name="example" value="example" [(ngModel)]="eRadio">Mobility & IOT</sui-radio-button>
+          </div>
+            
+        </div>
+    </div>
+  </div>
+  <div class="actions">
+      <button class="ui big button headCustomBtn" style="font-size: 20px !important;width: 130px;height: 48px;border-radius: 5%!important;color: #413085!important;border: .5px solid #413085!important;" (click)="modal.deny()">Cancel</button>
+      <button class="ui  button" style="color:white;  font-size: 20px !important;width: 130px;height: 48px;border-radius: 5%!important;background: #413085!important;"(click)="approvedd()" autofocus>Apply</button>
+  </div>
+</sui-modal> -->
+ 
+
+<!-- Modal -->
+<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog" style="width: 769px;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLabel" style="font-size: 20px;">More Option</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="margin-top: -27px;">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="ui form">
+          <div class="grouped fields" style="display:inline-flex; margin:0px 9px 2em 9px"> 
+              <div class="field" style="margin: 8px 11px;">
+                  <sui-radio-button name="example" value="hello"  [(ngModel)]="eRadio">By LOB</sui-radio-button>
+              </div>
+              <div class="field">
+                  <sui-radio-button name="example" value="world" [(ngModel)]="eRadio">By Industry</sui-radio-button>
+              </div>
+              <div class="field">
+                  <sui-radio-button name="example" value="example" [(ngModel)]="eRadio">By Customer Segment</sui-radio-button>
+              </div>
+              <!-- <div class="field">
+                  <sui-radio-button name="example" [value]="{ example: 'object' }" [(ngModel)]="eRadio">
+                      Value: {{ '{' }} example: "object" }
+                  </sui-radio-button>
+              </div> -->
+          </div>
+      </div>
+        <ng-template let-result let-query="query" #template>
+          {{ result.title }} ({{ result.index }})
+      </ng-template>
+      <sui-search [options]="options"
+                  optionsField="title"
+                  [resultTemplate]="template"
+                  [retainSelectedResult]="false"
+                  (resultSelected)="alert($event.title)"></sui-search>
+          <div class="ui form">
+            <div class="grouped fields" style="margin:0px 9px 2em 9px"> 
+                <div class="field">
+                    <sui-radio-button name="example" value="hello" [(ngModel)]="eRadio">UCC</sui-radio-button>
+                </div>
+                <div class="field">
+                    <sui-radio-button name="example" value="world" [(ngModel)]="eRadio">Cloud & Data Center</sui-radio-button>
+                </div>
+                <div class="field">
+                    <sui-radio-button name="example" value="example" [(ngModel)]="eRadio">Security</sui-radio-button>
+                </div>
+                <div class="field">
+                  <sui-radio-button name="example" value="example" [(ngModel)]="eRadio">Mobility & IOT</sui-radio-button>
+              </div>
+                <!-- <div class="field">
+                    <sui-radio-button name="example" [value]="{ example: 'object' }" [(ngModel)]="eRadio">
+                        Value: {{ '{' }} example: "object" }
+                    </sui-radio-button>
+                </div> -->
+            </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button"  class="ui big button headCustomBtn" style="font-size: 18px !important;width: 150px;height: 48px;border-radius: 5%!important;color: #413085!important;border: .5px solid #413085!important;"  data-dismiss="modal">Cancel</button>
+        <button type="button" class="ui big button" style="color:white;  font-size: 18x !important;width: 150px;height: 48px;border-radius: 5%!important;background: #413085!important;"(click)="approvedd()" data-dismiss="modal">Apply</button>
+      </div>
+    </div>
+  </div>
+</div>
     <!--------------------------------------------start company listing for desktop---------------->
     <!-- <div  *ngIf="!mobileView" class="themeContainer sixteen wide column ui segment full-bg in" style="margin: 10px !important;  padding: 0px !important;  float: left;" [ngClass]="{loading: showLoader}">
       
@@ -246,4 +374,199 @@
     <!------------------------end cmpany listing for desktop----------------------------------------->
 
   </div>
+
+
+
+
+
+
+  <div  style="width: 100%;padding: 0px 4%; " *ngIf="isgroupList">
+    <h1 class="textd" style="color: white;">Compare</h1>
+    <!-- class="well well-sm" --> 
+    <div class="btn-group pull-right"  style="position: relative;bottom: 100%;">
+      
+       <div class="ui toggle checkbox" style="position: absolute;right: 100%;"> 
+        <button class="ui big button" (click)="dena()" style="padding: 11px 11px 11px 11px;line-height: 23px;position: relative;bottom: 66px;width: 100px;"> Close X </button>
+      </div>  
+    </div>
+
+    <div class="value-chain-main cmn-tabs transition" style="background:white;padding: 0px 2%;">    
+      
+      
+      <div class="tabs-des" > 
+          
+                <div class="ui equal width center aligned padded grid" >
+                  <div class="row">
+                    <div class="column"  *ngFor="let lisrt of groupList" style="margin: 0px 0px;padding: 0 0px 0px 0px;">
+                      <div class="ui floating message" style="margin: 0px 0px 10px 0px;background: white;">
+                        <div class="ui grid"> 
+
+                        <div class="row">
+                            <div class="two wide column">
+                            <div class="" style="width: 85px;
+                            border: 1px solid #cfc9c9b8;
+                            padding: 10px 9%;
+                            margin: 0 0 0 19%;
+                            height: 85px;
+                            right: 0px;
+                            position: relative;
+                            background: #fff;">
+                            <img src="{{lisrt.Logo}}" alt="{{lisrt['Competitor Name']}}" suiPopup popupText="{{lisrt['Competitor Name']}}" class="w-100 d-inline-block"> 
+           
+                                <!-- <i class="envelope open icon" style="font-size: 50px;color: #2d2f7f;"></i> -->
+                            </div>
+                            </div>
+                            
+                            <div class="thirteen wide column"  >
+                            <div class="header" style="font-size: 22px;font-weight: 200;text-align: left;padding: 2% 0 2% 13%; color: #0f0f13;">
+                              {{lisrt['Competitor Name']}}
+                       <button class="pull-right" style="margin-right: -44px;background: transparent;border: none;">X</button>
+                      </div>
+                            <div class="description" style="text-align: justify;color: #585b66;margin: 0px 0%  0 8%;">
+                              <!-- {{Details[selectedWidgetTabIndex]['Messaging Theme']}} --> 
+                              <div class="left floated cordrate"><i class="star icon"></i>  4.5/5</div>
+                              
+                            </div> 
+                            </div> 
+                        </div>
+                        
+                        </div>
+                        </div>
+                        <sui-accordion class="styled fluid">
+                          <sui-accordion-panel [isOpen]="true" >
+                            
+                              <div title style="margin: 0;text-align: left;"> 
+                                  Business  Description
+                              </div>
+                              <div content style="display: flex; margin: 0px 0% 0px 0%;padding: 0px 0px 0px 0px;">
+                                <div style="width: 100%;padding: 0;text-align: left;height: 9rem;overflow: auto;">
+                                    <p>{{lisrt['Business Description']}}</p>
+                                </div>
+                                 
+                              </div>
+                          </sui-accordion-panel> 
+                            <sui-accordion-panel [isOpen]="true" style="margin: 0;">
+                              
+                                <div title  style="margin: 0;text-align: left;"> <i class="hockey puck icon"></i>  Revenue  </div>
+                                <div content style="display: flex; margin: 0px 0% 0px 0%;padding: 0px 0px 0px 0px;">
+                                  <div style="width: 100%;padding: 0;text-align: left;">
+                                      <p>  {{lisrt['Currency']}} {{lisrt['Revenue']}} {{lisrt['Mn or Bn']}} </p>
+                                  </div>
+                                   
+                                </div>
+                            </sui-accordion-panel>  
+                            <sui-accordion-panel [isOpen]="true" >
+                      
+                              <div title style="margin: 0;text-align: left;"><i class="users icon"></i>  Emploayee
+                              </div>
+                              <div content style="display: flex; margin: 0px 0% 0px 0%;padding: 0px 0px 0px 0px;">
+                                <div style="width: 100%;padding: 0;text-align: left;">
+                                    <p> {{lisrt['Employees']}}</p>
+                                </div>
+                                 
+                              </div>
+                          </sui-accordion-panel>
+                          <sui-accordion-panel [isOpen]="true" >
+                        
+                            <div title style="margin: 0;text-align: left;">  Revenue Growth
+                            </div>
+                            <div content style="display: flex; margin: 0px 0% 0px 0%;padding: 0px 0px 0px 0px;">
+                              <div style="width: 100%;padding: 0;text-align: left;">
+                                  <p> {{lisrt['Revenue Change (YoY)']}} %</p>
+                              </div>
+                               
+                            </div>
+                        </sui-accordion-panel>
+
+                        <sui-accordion-panel [isOpen]="true" >
+                        
+                          <div title style="margin: 0;text-align: left;">  Highlights
+                          </div>
+                          <div content style="display: flex; margin: 0px 0% 0px 0%;padding: 0px 0px 0px 0px;">
+                            <div style="width: 100%;padding: 0;text-align: left;height: 9rem;overflow: auto;">
+                                <p> {{lisrt['Employees']}}</p>
+                            </div>
+                            <!-- <i class="chevron down icon"></i> -->
+                          </div>
+                      </sui-accordion-panel>
+
+                      <sui-accordion-panel [isOpen]="true" >
+                        
+                        <div title style="margin: 0;text-align: left;">  Tagline
+                        </div>
+                        <div content style="display: flex; margin: 0px 0% 0px 0%;padding: 0px 0px 0px 0px;">
+                          <div style="width: 100%;padding: 0;text-align: left;">
+                              <p> {{lisrt['Employees']}}</p>
+                          </div>
+                          <!-- <i class="chevron down icon"></i> -->
+                        </div>
+                    </sui-accordion-panel>
+                    <sui-accordion-panel [isOpen]="true" >
+                        
+                      <div title style="margin: 0;text-align: left;">Message Theme
+                      </div>
+                      <div content style="display: flex; margin: 0px 0% 0px 0%;padding: 0px 0px 0px 0px;">
+                        <div style="width: 100%;padding: 0;text-align: left;">
+                            <p> {{lisrt['Employees']}}</p>
+                        </div>
+                        <!-- <i class="chevron down icon"></i> -->
+                      </div>
+                  </sui-accordion-panel>
+                  <sui-accordion-panel [isOpen]="true" >
+                        
+                    <div title style="margin: 0;text-align: left;">Ethos
+                    </div>
+                    <div content style="display: flex; margin: 0px 0% 0px 0%;padding: 0px 0px 0px 0px;">
+                      <div style="width: 100%;padding: 0;text-align: left;">
+                          <p> {{lisrt['Employees']}}</p>
+                      </div>
+                      <!-- <i class="chevron down icon"></i> -->
+                    </div>
+                </sui-accordion-panel>
+                          </sui-accordion>
+                    </div>
+ 
+                  </div> 
+                  
+                </div> 
+   
+      </div>
+    </div>
+    
 </div>
+</div>
+<!-- <sui-modal [isClosable]="true" (dismissed)="alert($event)" #modal *ngIf="isSelectedV">  
+    <div class="header">Example</div>  
+    <div class="content"  style="min-height: 200px;position: absolute; top: 25%; margin: 0 auto; width:50%;">
+      <button class="ui button pull-right" style="margin-top: 1%;" (click)="dena()">X</button>
+      <div class="row list-group">
+        <div class="ui card " style="display: inline-block" >
+          <div class="content">
+            <div class="pull-left search-company-logo">
+        <img src="{{lisrt.Logo}}" alt="{{lisrt['Competitor Name']}}" suiPopup popupText="{{lisrt['Competitor Name']}}" class="w-100 d-inline-block">   
+            </div>
+           <div class="cardss"> sdsdsd</div> 
+            <div class="left floated cordrate"><i class="star icon"></i>  4.5/5</div>
+          </div>
+          
+          <div class="content">
+            <span class="right floated">
+              <i class="hockey puck icon"></i>
+              cvdfdfd
+            </span>
+            <i class="users icon"></i> xfdfdfdfdf
+          </div> 
+        </div>  
+        
+        <div class="ui card " style="display: inline-block;background: none;width: 155px!important;position: absolute;top: 19%; right: 5%;box-shadow: none!important;">
+        
+          <button  class="ui button headCustomBtn " style="height: 45px;bottom: 8px;font-size: 22px!important;font-weight: bold!important; border-top: .5px solid #e7e4e4!important;">Compare</button><br>
+          <button class="ui button " style="color:#FFFFFF;height: 45px;bottom: 8px;font-size: 16px!important;font-weight: bold!important; background: transparent;"  ><u>Clear All</u></button>
+        </div>
+      </div>  
+  </div>
+  <div class="actions">
+    
+      <button class="ui green button" (click)="modal.approve('done')" autofocus>OK</button>
+  </div>
+ </sui-modal> -->

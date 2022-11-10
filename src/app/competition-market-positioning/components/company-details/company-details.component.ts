@@ -84,6 +84,7 @@ constructor(
   public common: CommonServiceService, 
   private route: ActivatedRoute,  
 ) {
+  debugger
   this.name = this.route.snapshot.params['name'];
 }
 
@@ -94,6 +95,7 @@ ngOnInit() {
 }
 
 getcompanyDetails(){
+  
   this.competitorNameService.postcompitatorName(this.name).subscribe((data:any) => {
     this.showLoader = false;
     if(data.data.data) {

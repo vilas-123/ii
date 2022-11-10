@@ -396,11 +396,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
             this.showTopAccounts = (this.topAccountsViewArr.indexOf(userData.email) != -1) ? true : false;
 
             if(userData.usertype){
-              this.userType = userData.usertype;
-                  console.log(this.userType ,"yyyyyyyyyy")
+              this.userType = userData.usertype; 
               // call for email data
-              this.emailerData = [];
-              console.log(this.emailerData,"fhhchgcghhggh")
+              this.emailerData = []; 
               if (this.userType == "analyst") {
                   this.showSearchBar = true;
 

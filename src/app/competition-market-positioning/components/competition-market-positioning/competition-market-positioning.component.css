@@ -29,6 +29,32 @@
   height: 1.5rem;
   border-radius: 500rem;
 }
+
+:hover .selection {
+  opacity: 1;
+}
+.mat-elevation-z4 .selection {
+  opacity: 1;
+}
+.card-selected {
+  border: 2px solid #283593;
+}
+
+.selection {
+  opacity: 0;
+  cursor: pointer;
+  color: #283593;
+  background: #fff;
+  position: absolute;
+  right:-10px;
+  top:-10px;
+  border-radius: 100%;
+  height: 24px;
+  width: 24px;
+}
+
+
+
 .table-light{
  background: #fff !important;
 }
@@ -38,6 +64,9 @@
 .ui.basic.table th {
   padding: 13px!important;
  }
+ .active{
+  background: #bbbbbb !important; 
+}
 .trewi {
   background: #fff !important;
  border-radius: 500rem;
@@ -79,7 +108,7 @@ table td {
 .page .ui.modal {
   margin: 0 auto!important;
   height: fit-content!important;
-  background-color: #1e2368!important;
+  /* background-color: #1e2368!important; */
 }
 
 .cardss

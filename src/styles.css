@@ -590,7 +590,16 @@ li{
   font-family: semibold-font;
   text-transform: capitalize;
 }
-
+.fddddd{
+  position: absolute;
+  width: 80px;
+  left: 40%;
+  top: 25%; 
+  border-radius: 50%!important;
+  height: 80px;
+  background: #ffffff;
+  border: #1e2368 solid 2px;
+}
 .description {
   font-size: 15px;
   font-weight: 400;
@@ -3276,10 +3285,25 @@ ol.bloack.ui.list li {
   -webkit-transform: translate(-50%, -50%) !important;
   transform: translate(-50%, -50%) !important;
 }
-
+.ui.radio.checkbox .box, .ui.radio.checkbox label  {
+  margin-right: 20px;
+  font-size: 20px;
+  font-weight: lighter;
+  color: #412f76;
+}
 .ui.modal .scrolling.content {
   max-height: 100% !important;
   height: 94% !important;
+}
+#filterpop .ui.modal {
+  width: 52%!important;
+  height: -webkit-fit-content!important;
+  height: -moz-fit-content!important;
+  height: fit-content!important;
+  margin: 0 auto!important;
+  background: #fafafa!important;
+  position: fixed!important;
+  top: 20%!important;
 }
 
 .ui.modal .scrolling.content iframe {

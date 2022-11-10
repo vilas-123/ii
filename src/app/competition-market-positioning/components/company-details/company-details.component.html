@@ -48,28 +48,31 @@
                 </div>
                  <div class="row">
                   
-                  <div class="ui cards" style="margin-left: 2%;">
+                  <div class="ui cards" style="margin-left: 2%;width: inherit;">
                     <div class="card">
                       <div class="content">
                         <div class="header"><b>Total Nos. of Employees </b> </div>
+                        <p style="font-size: 16px;   color: rgb(27, 0, 77);">{{companyDetails['Employees Comment']}}</p>
                         <div class="e" style="font-size: 26px; font-weight: 700;  color: rgb(27, 0, 77);">{{companyDetails['Employees']}}</div>
                      
                       </div>
                     </div>
                     <div class="card">
                       <div class="content">
-                        <div class="header"><b>Total Revenue </b> </div> 
+                        <div class="header"><b>Total Revenue </b> </div>
+                        <p style="font-size: 16px;   color: rgb(27, 0, 77);">{{companyDetails['Revenue Comment']}}</p> 
                         <div   style="font-size: 26px; overflow: hidden;
                         white-space: nowrap;
                         text-overflow: ellipsis;
-                        max-width: 100%;height: 49px;font-weight: 700; color: rgb(27, 0, 77);">
-                          {{companyDetails['Revenue']}}
+                        max-width: 100%;height: 49px;font-weight: 700; color: rgb(27, 0, 77);"> 
+                          {{companyDetails['Currency']}} {{companyDetails['Revenue']}} {{companyDetails['Mn or Bn']}}
                         </div>
                       </div>
                     </div>
                     <div class="card">
                       <div class="content">
                         <div class="header"><b>Revenue Change (YoY)</b> </div>
+                        <br>
                         <div   style="font-size: 26px; font-weight: 700;  color: rgb(27, 0, 77);">
                           {{companyDetails['Revenue Change (YoY)']}} %
                         </div>

@@ -1,0 +1,171 @@
+table {
+    border-spacing: 5px !important;
+    background: transparent !important;
+    border: 0 !important;
+    margin-bottom: 35px
+}
+table td:first-child {
+    background: linear-gradient(165deg, #9d5ab0 25%, #463e87 100%);
+    text-align: center;
+    border-radius: 4px;
+    color: #fff;
+    width: 20%;
+}
+table td:last-child {
+    background: #ebedec;
+    border-radius: 5px;
+    width: 80%;
+}
+td.message .middle div {
+    margin: 0 5px;
+    width: -moz-calc(100% - 10px);
+    width: -webkit-calc(100% - 10px);
+    width: -o-calc(100% - 10px);
+    width: calc(100% - 10px);
+}
+td.message div {
+    width: 33.333%;
+    float: left;
+}
+td.message div div {
+    background: #ebedec;
+    border-radius: 4px;
+    width: 100%;
+}
+td.message {
+    background: transparent !important;
+    padding: 0;
+    width: 100%;
+}
+td.message div div span {
+    width: 100%;
+    padding: 8px 0;
+    display: block;
+    border-top-right-radius: 4px;
+    border-top-left-radius: 4px;
+}
+td.message div div span:first-child {
+    background: linear-gradient(165deg, #9d5ab0 25%, #463e87 100%);
+}
+td.message div div span:last-child {
+    color: rgba(0,0,0,.87)
+}
+.tabs-ul {
+    margin-left: 5px;
+}
+button.usecase {
+  
+    cursor: pointer;
+    padding: 6px 0px;
+        margin-right: -1px;
+        border: 2px solid #9557f9;
+        height: 53px;
+        width: 10%;
+        min-height: 46px;
+        text-align: center;
+        font-size: 18px;
+        line-height: 18px;
+        font-weight: 400;
+        background-color: #353b8200;
+        color: #765ba1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: .4s ease-in-out;
+}
+ul {
+    list-style: none;
+    margin: 0 20px;
+  }
+  
+  ul li::before {
+    content: "\2022";
+    color:#4b0279;
+    font-weight: bold;
+    display: inline-block; 
+    width: 1em;
+    margin-left: -1em;
+  }
+button.usecase.active {
+    color: #fff;
+    background-color: #353c82;
+    box-shadow: 2px 2px 4px 1px rgb(0 0 0 / 30%);
+    border-color: transparent;
+}
+.usecaseDesc {
+    margin: 10px 0 0 10px;
+}
+.usecaseDesc a {
+    text-decoration: underline;
+}
+.col-4 {
+    width: 33%;
+    float: left;
+}
+.fdiv span {
+    padding: 0 20px;
+}
+.fdiv {
+    margin: 10px 0;
+}
+.not-found {
+    text-align: center;
+    color: rgb(44, 31, 31);
+    margin: 20px;
+}
+.cmn-tabs .tabs-ul .item {
+    padding: 6px 0px;
+    margin-right: -1px;
+    border: 2px solid #9557f9;
+    height: 53px;
+    width: 19%;
+    min-height: 46px;
+    text-align: center;
+    font-size: 18px;
+    line-height: 18px;
+    font-weight: 400;
+    background-color: #353b8200;
+    color: #765ba1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: .4s ease-in-out;}
+.item {
+        padding: 6px 0px;
+        margin-right: -1px;
+        border: 2px solid #9557f9;
+        height: 53px;
+        width: 19%;
+        min-height: 46px;
+        text-align: center;
+        font-size: 18px;
+        line-height: 18px;
+        font-weight: 400;
+        background-color: #353b8200;
+        color: #765ba1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: .4s ease-in-out;}
+.cmn-tabs .tabs-ul {
+    display: flex;
+    margin: 7px 2%;
+}
+.content .active .transition .visible{
+    margin: 0!important;
+    padding: 0!important;
+}
+.active.content {
+    display: block;
+    margin: 0!important;
+    padding: 0!important;
+}
+.cmn-tabs .tabs-ul .item.active, .oyster .cmn-tabs .tabs-ul .item:hover {
+    color: #fff;
+    background-color: #353c82;
+    box-shadow: 2px 2px 4px 1px rgb(0 0 0 / 30%);
+    border-color: transparent;
+}
+.tabs-ul .item a {
+    cursor: pointer;
+}

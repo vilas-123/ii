@@ -5,6 +5,7 @@ import { Subscription } from 'rxjs';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
 import { environment } from 'src/environments/environment';
 import * as $ from "jquery";
+import { CompetitorNameService } from 'src/app/services/competitor-name.service';
 declare var $: any;
 interface LinksType{
   name: string,
@@ -20,15 +21,20 @@ interface LinksType{
 
 export class CompetitionMarketPositioningComponent implements OnInit {
   value = false;
+  isgroupListss=false;
   value1;
-
-  
+  isgroupList= false;
+  groupList = [];
+  groupListmo=false;
+  isSelectedV= false;
+  ​selectedCompnies: boolean[] =[false];
   showLoader = false;
   filterList = [];
   filters = {};
+  selectedWidgetTabIndex: number = 0;
   baseFilters = [];
   companyList = [];
-
+  companyDetails:any[] = [];
   mobileView: boolean = false;
   selectedFilters = {};
   multiSelectFilter: any = [];
@@ -38,15 +44,18 @@ export class CompetitionMarketPositioningComponent implements OnInit {
   getDataSubscription: Subscription;
   showCompanies = true;
   displayMode:number=2;
-
+  displayMode2: boolean = false;
+  data = "ddcdcd";
+  sharedData: string;
   constructor(
     public breakpointObserver: BreakpointObserver,
     public common : CommonServiceService,
+    private competitorNameService:CompetitorNameService,
     private http: HttpClient
     ) {
       let payload = {
         "parameter": [],
-        "sheet_name": "List of Companies",
+        "sheet_name": "Master Sheet",
         "api_id":19,
         "bid": 2,
         "account_id": 1
@@ -57,6 +66,8 @@ export class CompetitionMarketPositioningComponent implements OnInit {
         if(data.data) { 
           this.companyList = data.data.data;
           this.baseFilters = this.companyList; 
+          // this.baseFilters.forEach((item)=>{​this.​selectedCompnies.push(false)}​​) 
+          // this.companyList.forEach((item)=>{selectedCompanies.push(false)})
           console.log(JSON.stringify(this.baseFilters) + "rfrrfrfrfrfr")
           this.filters['competitor category'] = this.filterSelectedValue('Competitor Category');
           this.filters['Companies'] = this.filterSelectedValue('Competitor Name');
@@ -68,10 +79,49 @@ export class CompetitionMarketPositioningComponent implements OnInit {
     }
 
   ngOnInit() {
+    this.competitorNameService.sharedData$
+    .subscribe(sharedData => this.sharedData = sharedData);
     this.adjustMobileView();
+  }
+
+  onSelect(name, index){  
+    this.​selectedCompnies[index]=true;  
+    this.competitorNameService.postcompitatorName(name).subscribe((data:any) => {
+      this.showLoader = false;
+      if(data.data.data) {
+        console.log(name)
+        this.companyDetails= data.data.data[0]; 
+        this.isSelectedV =true;
+      } else {
+        console.error('Unable to fetch data!');
+      } 
+      this.groupList.push(this.companyDetails); 
+      if(this.groupList[2]){
+        alert("Here Compare only three Companys!")
+      } 
+    }); 
   }
   changed() {
     this.value1 = this.value;
+  }
+  gotonext(){
+    // this.isgroupList =true; 
+    this.groupListmo=true;
+    // this.isSelectedV =true;
+  }
+  approvedd(){
+    this.groupListmo=false;
+    this.isgroupList =true;  
+  }
+  clearAll(){
+    this.groupList=[];
+    this.​selectedCompnies=[false];
+  }
+  dena(){
+    this.groupList=[];
+    this.value=false; 
+    this.isgroupList =false;
+    this.groupListmo=false;
   }
   onDisplayModeChange(mode: number): void {
     this.displayMode = mode;
@@ -84,7 +134,12 @@ export class CompetitionMarketPositioningComponent implements OnInit {
       return this.companyList.map(e => e[name]).filter((v, i, a) => a.indexOf(v) === i);
     }
   }
-
+  cean(i){
+    debugger
+    this.groupList[i]=true;  
+    this.​selectedCompnies[i]=false; 
+    this.groupList=[];
+  }
   adjustMobileView() {
     this.breakpointObserver
     .observe(['(min-width: 769px)'])
@@ -118,11 +173,11 @@ export class CompetitionMarketPositioningComponent implements OnInit {
     }
   }
 
-  changedMainValue(value) {
-    debugger
+  changedMainValue(value) { 
     this.filterValueList[0] =value;
     let filterVal = [];
     if(this.filterValueList[0]) {
+      this.displayMode2=true;
       filterVal = this.companyList.filter((company) => this.filterValueList[0] == company['Competitor Category']); 
       this.filterSelectedValue('Competitor Category', 'Competitor Name');     
     }
@@ -132,21 +187,7 @@ export class CompetitionMarketPositioningComponent implements OnInit {
     }
     this.baseFilters = filterVal;
   }
-  sort(property) {
-    // this.isDesc = !this.isDesc; //change the direction
-    this.filterValueList[1] = property;
-    let filterVal = this.filterValueList[1] ? 1 : -1;
-
-    this.companyList.sort(function(a, b) {
-      if (a[property] < b[property]) {
-        return -1 * filterVal;
-      } else if (a[property] > b[property]) {
-        return 1 * filterVal;
-      } else {
-        return 0;
-      }
-    });
-  }
+  
   resetFilter() {
     this.filterValueList = [];
     setTimeout(() => {

@@ -4,6 +4,7 @@ import { RouterModule, Routes } from '@angular/router';
 import { CompetitionMarketPositioningComponent } from './components/competition-market-positioning/competition-market-positioning.component';
 import { AuthGuard } from '../home/auth.gaurd';
 import { CompanyDetailsComponent } from './components/company-details/company-details.component';
+import { CompareComponent } from './components/compare/compare.component';
 
 const routes: Routes = [ 
   { path:"competition-market-positioning", 
@@ -12,6 +13,10 @@ const routes: Routes = [
   },
   { path:"company-details/:name", 
     component: CompanyDetailsComponent,
+    //canActivate: [AuthGuard]
+  },
+  { path:"compare/:name", 
+    component: CompareComponent,
     //canActivate: [AuthGuard]
   },
 ];

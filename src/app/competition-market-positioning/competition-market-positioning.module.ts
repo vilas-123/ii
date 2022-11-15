@@ -26,7 +26,8 @@ import { AnalystRecognitionComponent } from './components/analyst-recognition/an
 import { StrategyComponent } from './components/strategy/strategy.component';
 import { SocialListeningComponent } from './components/social-listening/social-listening.component';
 import { SwitchComponent } from './components/switch/switch.component';
-import { CompareComponent } from './components/compare/compare.component';
+import { CompareComponent } from './components/compare/compare.component'; 
+import { CmpNewsComponent } from './components/cmp-news/cmp-news.component';
 
 @NgModule({
   imports: [
@@ -66,7 +67,8 @@ import { CompareComponent } from './components/compare/compare.component';
     StrategyComponent,
     SocialListeningComponent,
     SwitchComponent,
-    CompareComponent
+    CompareComponent, 
+    CmpNewsComponent
   ]
 })
 export class CompetitionMarketPositioningModule { }

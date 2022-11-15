@@ -1,0 +1,47 @@
+<div class="value-chain-main cmn-tabs transition">    
+  <div class="ui container">
+      <div class="select-padding" *ngIf="showLoader">
+          <div class="ui grid">
+              <div class="sixteen wide column">
+                  <div class="ui segment in cmn-segment" [ngClass]="{loading: showLoader }" style="margin-bottom: 5rem;"></div>
+              </div>
+          </div>
+      </div>
+      <div *ngIf="noData" class="not-found">
+          Not Found!
+      </div> 
+  </div>
+  <div class="tabs-des" *ngIf="!noData">
+      <div class="ui ">
+          <div class="ui tabs-ul">
+              <ng-container *ngFor="let w_name of Headers; let ind = index">
+                  <a class="item btn-default" [class.active]="selectedWidgetTabIndex == ind" (click)="selectedWidgetTabIndex = ind; selectedWidgetTabIndusty  = 0;" [title]="w_name">{{ w_name | removeUnderscore | char : 20 }}</a>
+              </ng-container>
+          </div>
+          <br>
+           
+          <table class="ui celled table" style="margin: 2% 1% 3% 1%;">
+              <tbody *ngIf="TabularData.length>0">
+                  <tr class="heardbold">
+                      <td>Geography</td>
+                      <td>Business Challenge</td>
+                      <td>Solution</td>
+                      <td>Products</td>
+                      <td>Benefits</td>
+                  
+                  </tr>
+                  <ng-container *ngFor="let data of TabularData">
+                      <tr *ngIf="data.LOB == Headers[selectedWidgetTabIndex] && data.Industry == industries[Headers[selectedWidgetTabIndex]][selectedWidgetTabIndusty]">
+                          <td [title]="data.Geography">{{data.Geography | char : 30}}</td>
+                          <td>{{data['Business Challenge']}}</td>
+                          <td>{{data['Solution'] != 'nan'? data['Solution'] : ''}}</td>
+                          <td>{{data['Products'] != 'nan'? data['Products'] : ''}}</td>
+                          <td>{{data['Benefits'] != 'nan'? data['Benefits'] : ''}}</td>
+                       
+                      </tr>
+                  </ng-container>
+              </tbody>
+          </table>
+      </div>
+  </div>
+</div>

@@ -1,0 +1,121 @@
+/* table {
+    border-spacing: 5px !important;
+    background: transparent !important;
+    border: 0 !important;
+    margin-bottom: 35px
+}
+table td {
+    background: #ebedec;
+    border-radius: 5px;
+}
+
+.tabs-ul {
+    margin-left: 5px;
+} */
+table tr:first-child td {
+    background:  rgb(212, 228, 227);
+    color: rgb(55, 54, 54);
+    min-width: 120px;
+    text-align: left;
+}
+.ui.table {
+    font-size: 16px!important;
+}
+.heardbold{
+    text-align: left!important;
+    font-weight: bold!important;
+}
+button.usecase {
+    background-color: #353c82;
+    border-color: #fff;
+    padding: 10px 15px;
+    margin-left: 10px;
+    font-size: 12px;
+    border-radius: 4px;
+    color: #fff;
+    border: 0;
+    cursor: pointer;
+}
+button.usecase.active {
+    background: linear-gradient(165deg, #9d5ab0 25%, #463e87 100%);
+    box-shadow: 2px 2px 4px 1px rgb(0 0 0 / 30%);
+    border-color: transparent;
+}
+.usecaseDesc {
+    margin: 10px 0 0 10px;
+}
+.usecaseDesc a {
+    text-decoration: underline;
+}
+ng-select {
+    width: 350px;
+    margin-left: 5px;
+}
+ng-select>div>div.single>div.toggle {
+    color: white !important;
+}
+.not-found {
+    text-align: center;
+    color: #fff;
+    margin: 20px;
+}
+.cmn-tabs .tabs-ul .item 
+    {
+        padding: 6px 27px;
+        margin-right: 15px;
+        border: 2px solid #716a7d00;
+        height: 53px;
+        width: 18%;
+    min-height: 46px;
+    text-align: center;
+    font-size: 18px;
+    line-height: 18px;
+    font-weight: 400;
+    background-color: #8e79b0;
+    color: #3e2b5c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: .4s ease-in-out;}
+.cmn-tabs .tabs-ul {
+    display: flex;
+    margin: 7px 2%;
+}
+.cmn-tabs .tabs-ul .item.active, .oyster .cmn-tabs .tabs-ul .item:hover {
+    color: #3b2263;
+    background-color: #ffffff;
+    box-shadow: 2px 2px 4px 1px rgb(0 0 0 / 30%);
+    border-color: transparent;
+}
+.tabs-ul .item a {
+    cursor: pointer;
+}
+.not-found {
+    text-align: center;
+    color: #3e3434;
+    margin: 20px;
+}
+.btn {
+    margin-left: 12px;
+    margin-right: 12px;
+  }
+  /* Boostrap Buttons Styling */
+  
+  .btn-default {
+    /* font-family: Raleway-SemiBold;
+    font-size: 13px;  */
+    padding: 1% 2%; 
+    color: rgba(61, 48, 111, 0.75);
+    letter-spacing: 0px;
+    line-height: 15px;
+    /* border: 2px solid rgba(108, 89, 179, 0); */
+    border-radius: 40px;
+    background: transparent;
+    transition: all 0.3s ease 0s;
+  }
+  
+  .btn-default .active {
+    color: rgba(255, 255, 255, 0.75);
+    background: rgba(61, 48, 111, 0.75);
+    border: 2px solid rgba(136, 136, 136, 0.75);
+  }

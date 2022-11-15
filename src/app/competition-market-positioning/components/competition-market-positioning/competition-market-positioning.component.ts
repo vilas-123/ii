@@ -6,6 +6,7 @@ import { CommonServiceService } from 'src/app/shared/services/common/common-serv
 import { environment } from 'src/environments/environment';
 import * as $ from "jquery";
 import { CompetitorNameService } from 'src/app/services/competitor-name.service';
+import { CompanyDetailsService } from '../../services/company-details.service';
 declare var $: any;
 interface LinksType{
   name: string,
@@ -47,9 +48,18 @@ export class CompetitionMarketPositioningComponent implements OnInit {
   displayMode2: boolean = false;
   data = "ddcdcd";
   sharedData: string;
+  topFilterValueChange:string; 
+  Details: any[] = [];
+  Headers: any[] = [];
+  TabularData: any[] = [];
+  usecaseLink: any[] = [];
+  CompetitorName:string;
+  industries: any = {};
+  
   constructor(
     public breakpointObserver: BreakpointObserver,
     public common : CommonServiceService,
+    private companyDetailsService: CompanyDetailsService,
     private competitorNameService:CompetitorNameService,
     private http: HttpClient
     ) {
@@ -84,7 +94,8 @@ export class CompetitionMarketPositioningComponent implements OnInit {
     this.adjustMobileView();
   }
 
-  onSelect(name, index){  
+  onSelect(name, index){   
+    this.CompetitorName=name;
     this.​selectedCompnies[index]=true;  
     this.competitorNameService.postcompitatorName(name).subscribe((data:any) => {
       this.showLoader = false;
@@ -105,8 +116,9 @@ export class CompetitionMarketPositioningComponent implements OnInit {
     this.value1 = this.value;
   }
   gotonext(){
+   this.getLOB();
     // this.isgroupList =true; 
-    this.groupListmo=true;
+    // this.groupListmo=true;
     // this.isSelectedV =true;
   }
   approvedd(){
@@ -134,8 +146,7 @@ export class CompetitionMarketPositioningComponent implements OnInit {
       return this.companyList.map(e => e[name]).filter((v, i, a) => a.indexOf(v) === i);
     }
   }
-  cean(i){
-    debugger
+  cean(i){ 
     this.groupList[i]=true;  
     this.​selectedCompnies[i]=false; 
     this.groupList=[];
@@ -194,5 +205,86 @@ export class CompetitionMarketPositioningComponent implements OnInit {
       this.filterValueList = ['', ''];
     }, 100);
     this.baseFilters = this.companyList;
+  }
+  getLOB(){  
+     this.companyDetailsService.getTabDetails("LOB Messaging",this.CompetitorName).subscribe((data:any) => {
+        this.showLoader = false;
+        if(data.message == 'success') {
+          // this.noData = false;
+          this.Details = data.data.data;
+          this.Headers = this.Details.map(lob => lob.LOB);
+          for (let i = 0; i < this.Details.length; i++) {
+            let dataH = [];
+            for(let key of Object.keys(this.Details[i])) {
+              if (key.indexOf('Use Case 1') != -1 && this.Details[i][key] != 'nan') {
+                this.usecaseLink = Object.keys(this.Details[i]).filter((val) => val.indexOf('Link ') != -1 && this.Details[i][val] != 'nan');
+                dataH.push({ 
+                  cases: Object.keys(this.Details[i]).filter((val) => val.indexOf('Use Case') != -1 && this.Details[i][val] != 'nan'),
+                  links: Object.keys(this.Details[i]).filter((val) => val.indexOf('Link ') != -1 && this.Details[i][val] != 'nan')
+                });
+              }
+            }
+            this.TabularData.push({ data: dataH });
+          }
+        } else {
+          // this.noData = true;
+          console.error('Unable to fetch data!');
+        }
+      });
+    
+  }
+  getIndustry(name) {
+    this.companyDetailsService.getTabDetails("Industry Messaging", this.CompetitorName).subscribe((data:any) => {
+      this.showLoader = false;
+      if(data.message == 'success') {
+        // this.noData = false;
+        this.Details = data.data.data;
+        this.Headers = this.Details.map(val => val.Industry);
+        let columnA = [
+          'Tagline',
+          'Messaging Theme',
+          'Messaging Tone 1',
+          'Messaging Tone 2',
+          'Regional & Other Highlights',
+          'Products/Solutions',
+          'Value Proposition',
+          'Content Strategy'];
+        for (let i = 0; i < this.Details.length; i++) {
+          let dataH = [];
+          for(let key of Object.keys(this.Details[i])) {
+            if(columnA.indexOf(key) != -1 && this.Details[i][key] != 'nan') {
+              dataH.push({ name: key, value: this.Details[i][key] });
+            } else if (key.indexOf('Use Case 1') != -1 && this.Details[i][key] != 'nan') {
+              this.usecaseLink = Object.keys(this.Details[i]).filter((val) => val.indexOf('Link ') != -1 && this.Details[i][val] != 'nan');
+              dataH.push({ name: 'Use Cases', value: Object.keys(this.Details[i]).filter((val) => val.indexOf('Use Case') != -1 && this.Details[i][val] != 'nan')});
+            }
+          }
+          this.TabularData.push({ data: dataH });
+        }
+      } else {
+        // this.noData = true;
+        console.error('Unable to fetch data!');
+      }
+    });
+  } 
+  getCustmerz() {
+    this.companyDetailsService.getTabDetails("Customer References", this.CompetitorName).subscribe((data:any) => {
+      this.showLoader = false;
+      if(data.message == 'success') {
+        // this.noData = false;
+        this.TabularData = data.data.data;
+        this.Headers = Array.from(new Set(this.TabularData.map(lob => lob.LOB)));
+        this.Headers.forEach((header) => {
+          this.industries[header] = Array.from(new Set(this.TabularData.filter(lob => lob.LOB == header).map(row => row.Industry)));
+        }) 
+        // this.IndustryData = Array.from(new Set(this.TabularData.map(reference => reference.Industry)));
+        // this.IndustryData.forEach((header) => {
+        // //   this.industries[header] = Array.from(new Set(this.TabularData.filter(reference => reference.Industry == header).map(row => row.Geography)));
+        // // }) 
+      } else {
+        // this.noData = true;
+        console.error('Unable to fetch data!');
+      }
+    });
   }
 } 

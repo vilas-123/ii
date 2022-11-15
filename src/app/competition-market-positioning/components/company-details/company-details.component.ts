@@ -83,8 +83,7 @@ constructor(
   private competitorNameService:CompetitorNameService,
   public common: CommonServiceService, 
   private route: ActivatedRoute,  
-) {
-  debugger
+) { 
   this.name = this.route.snapshot.params['name'];
 }
 

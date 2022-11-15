@@ -17,8 +17,7 @@
               <button class="ui big button" (click)="onDisplayModeChange(1)" style="padding: 11px 11px 11px 11px;line-height: 23px;position: relative;top: 5px;"
           [ngClass]="{'btn-primary active': displayMode === 2}"><i class="list icon" style="margin: 0; font-size: 25px;"></i> </button> 
            <button class="ui big button" [ngClass]="{'btn-primary active': displayMode === 1}" (click)="onDisplayModeChange(2)" style="padding: 5px 9px 14px 10px;line-height: 29px;"><i class="th large icon" style="margin: 0;"></i> </button>   
-           
-            
+             
 
       </div>
   </div>
@@ -43,7 +42,7 @@
           <button class="ui trewi button"   (click)="changedMainValue('Pure Play')">Pure Play</button>
           <button class="ui trewi button" (click)="changedMainValue('Professional Service Provider/SI')">Professional Service Provider/SI</button>
           <button class="ui trewi  button"  (click)="resetFilter()">Reset Filter</button>
-
+          <!-- <app-news [newsData]="allNewsData" *ngIf="allNewsData"></app-news> -->
           <!-- [ngClass]="{'trewi active': displayMode2  }" -->
         </div>
          
@@ -228,7 +227,7 @@
           
           <div class="ui card " style="display: inline-block;background: none;width: 155px!important;position: absolute;top: 19%; right: 5%;box-shadow: none!important;">
             <!--   (click)="gotonext()"  routerLink="/compare/{{ sharedData }}" -->
-            <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal"  class="ui button headCustomBtn " style="height: 45px;bottom: 8px;font-size: 22px!important;font-weight: bold!important; border-top: .5px solid #e7e4e4!important;">Compare</button><br>
+            <button type="button" class="btn btn-primary" (click)="gotonext()"  data-toggle="modal" data-target="#exampleModal"  class="ui button headCustomBtn " style="height: 45px;bottom: 8px;font-size: 22px!important;font-weight: bold!important; border-top: .5px solid #e7e4e4!important;">Compare</button><br>
             <button (click)="clearAll()" class="ui button " style="color:#FFFFFF;height: 45px;bottom: 8px;font-size: 16px!important;font-weight: bold!important; background: transparent;"  ><u>Clear All</u></button>
           </div>
         </div>  
@@ -296,17 +295,18 @@
           <span aria-hidden="true">&times;</span>
         </button>
       </div>
-      <div class="modal-body">
+      <div class="modal-body"> 
         <div class="ui form">
           <div class="grouped fields" style="display:inline-flex; margin:0px 9px 2em 9px"> 
-              <div class="field" style="margin: 8px 11px;">
-                  <sui-radio-button name="example" value="hello"  [(ngModel)]="eRadio">By LOB</sui-radio-button>
+              
+            <div class="field" style="margin: 8px 11px;">
+                  <sui-radio-button name="example" value="hello" (click)="getLOB()"  [(ngModel)]="eRadio">By LOB</sui-radio-button>
               </div>
               <div class="field">
-                  <sui-radio-button name="example" value="world" [(ngModel)]="eRadio">By Industry</sui-radio-button>
+                  <sui-radio-button name="example" value="world" (click)="getIndustry()"  [(ngModel)]="eRadio">By Industry</sui-radio-button>
               </div>
               <div class="field">
-                  <sui-radio-button name="example" value="example" [(ngModel)]="eRadio">By Customer Segment</sui-radio-button>
+                  <sui-radio-button name="example" value="example" (click)="getCustmerz()"  [(ngModel)]="eRadio">By Customer Segment</sui-radio-button>
               </div>
               <!-- <div class="field">
                   <sui-radio-button name="example" [value]="{ example: 'object' }" [(ngModel)]="eRadio">
@@ -315,28 +315,23 @@
               </div> -->
           </div>
       </div>
-        <ng-template let-result let-query="query" #template>
+      <div class="ui form">
+      <input style="margin:0px 9px 2em 9px" type="email" class="form-control" id="exampleInputEmail1" placeholder="search" aria-describedby="emailHelp">
+    </div>
+        <!-- <ng-template let-result let-query="query" #template>
           {{ result.title }} ({{ result.index }})
-      </ng-template>
-      <sui-search [options]="options"
+      </ng-template> -->
+      <!-- <sui-search [options]="options"
                   optionsField="title"
                   [resultTemplate]="template"
                   [retainSelectedResult]="false"
-                  (resultSelected)="alert($event.title)"></sui-search>
+                  (resultSelected)="alert($event.title)"></sui-search> -->
           <div class="ui form">
             <div class="grouped fields" style="margin:0px 9px 2em 9px"> 
-                <div class="field">
-                    <sui-radio-button name="example" value="hello" [(ngModel)]="eRadio">UCC</sui-radio-button>
+                <div class="field" *ngFor="let w_name of Headers; let ind = index">
+                    <sui-radio-button name="w_name" value="w_name" (click)="selectedWidgetTabIndex = ind; selectedUseCaseTabIndex = 0;">{{ w_name }}</sui-radio-button>
                 </div>
-                <div class="field">
-                    <sui-radio-button name="example" value="world" [(ngModel)]="eRadio">Cloud & Data Center</sui-radio-button>
-                </div>
-                <div class="field">
-                    <sui-radio-button name="example" value="example" [(ngModel)]="eRadio">Security</sui-radio-button>
-                </div>
-                <div class="field">
-                  <sui-radio-button name="example" value="example" [(ngModel)]="eRadio">Mobility & IOT</sui-radio-button>
-              </div>
+               
                 <!-- <div class="field">
                     <sui-radio-button name="example" [value]="{ example: 'object' }" [(ngModel)]="eRadio">
                         Value: {{ '{' }} example: "object" }
@@ -382,6 +377,38 @@
 
   <div  style="width: 100%;padding: 0px 4%; " *ngIf="isgroupList">
     <h1 class="textd" style="color: white;">Compare</h1>
+    <div class="row">
+      <div class="column">
+        <div class="ui form">
+          <div class="grouped fields" style="display:inline-flex; margin:0px 9px 2em 9px"> 
+              
+            <div class="field" style="margin: 8px 11px;">
+                  <sui-radio-button name="example" value="hello" (click)="getLOB()"  [(ngModel)]="eRadio">By LOB</sui-radio-button>
+              </div>
+              <div class="field">
+                  <sui-radio-button name="example" value="world" (click)="getIndustry()"  [(ngModel)]="eRadio">By Industry</sui-radio-button>
+              </div>
+              <div class="field">
+                  <sui-radio-button name="example" value="example" (click)="getCustmerz()"  [(ngModel)]="eRadio">By Customer Segment</sui-radio-button>
+              </div> 
+                <ng-container *ngFor="let w_name of Headers; let ind = index">
+                    <a class="item" [class.active]="selectedWidgetTabIndex == ind"
+                        (click)="selectedWidgetTabIndex = ind; selectedUseCaseTabIndex = 0;" [title]="w_name">{{ w_name
+                        | removeUnderscore | char : 20 }}</a>
+                </ng-container>
+          </div>
+      </div>
+        <div class="ui">
+            <div class="ui tabs-ul">
+            <ng-container *ngFor="let w_name of Headers; let ind = index">
+                <a class="item" [class.active]="selectedWidgetTabIndex == ind"
+                    (click)="selectedWidgetTabIndex = ind; selectedUseCaseTabIndex = 0;" [title]="w_name">{{ w_name
+                    | removeUnderscore | char : 20 }}</a>
+            </ng-container>
+        </div>
+        </div>
+    </div>
+    </div>
     <!-- class="well well-sm" --> 
     <div class="btn-group pull-right"  style="position: relative;bottom: 100%;">
       

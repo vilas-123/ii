@@ -108,12 +108,9 @@ export class CompetitionMarketPositioningComponent implements OnInit {
     }else{
     this.CompetitorName=name; 
     if(this.CompetitorName){
-      this.getLOB(name);
-      this.groupList[0]=this.ishodssa;
+      this.getLOB(name); 
       
-    }else{
-      return;
-    }
+    } 
     
     this.​selectedCompnies[index]=true;  
     this.competitorNameService.postcompitatorName(name).subscribe((data:any) => {

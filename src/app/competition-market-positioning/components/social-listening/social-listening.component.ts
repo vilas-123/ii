@@ -56,7 +56,7 @@ export class SocialListeningComponent implements OnInit {
   matrixYLabels:any = []
   minValue: number = 0;
   maxValue: number = 10;
-  showDateRange: boolean = false;
+  showDateRange: boolean = true;
   showDateRangeSubmitBtn: boolean = false;
   basepath: any;
   filterType = [];
@@ -244,8 +244,8 @@ export class SocialListeningComponent implements OnInit {
   // get blog data
   getBlogData(){
 
-    this.competitorDashboardService.sendTwitterRequest({'filters': this.selectedFilters,'module_request':'blogs', 'offset': this.offset, 'offset_blog': this.offset_blog});
-    if(this.getBlogDataSubscription){
+    if(this.getBlogDataSubscription){    this.competitorDashboardService.sendTwitterRequest({'filters': this.selectedFilters,'module_request':'blogs', 'offset': this.offset, 'offset_blog': this.offset_blog});
+
       this.getBlogDataSubscription.unsubscribe();
     }
     this.getBlogDataSubscription = this.competitorDashboardService.getBlogsData().subscribe(
@@ -270,7 +270,7 @@ export class SocialListeningComponent implements OnInit {
   }
   //get all dashboard data
   getData(){
-    this.disableSlider = true;
+    // this.disableSlider = true;
     this.moduleRequest = 'all';
     this.selectedFilters['cmp'] = true;
     this.selectedFilters['company_name']=this.companyName;

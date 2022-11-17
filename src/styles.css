@@ -20,6 +20,14 @@ html {
   min-height: 100vh;
   /* background-color: #e4e4ef42; */
 }
+
+/* midiaUmesh */ 
+.tabshrf{
+  height: 60px!important;;width: 100%!important;;font-size: 16px!important;;padding: 16px 31px!important;;text-align: left!important;;
+ }
+/* midiaUmesh */
+
+
 .landing-page {
   overflow: auto;
 }
@@ -3285,12 +3293,12 @@ ol.bloack.ui.list li {
   -webkit-transform: translate(-50%, -50%) !important;
   transform: translate(-50%, -50%) !important;
 }
-.ui.radio.checkbox .box, .ui.radio.checkbox label  {
+/* .ui.radio.checkbox .box, .ui.radio.checkbox label  {
   margin-right: 20px;
   font-size: 20px;
   font-weight: lighter;
   color: #412f76;
-}
+} */
 .ui.modal .scrolling.content {
   max-height: 100% !important;
   height: 94% !important;
@@ -3305,7 +3313,12 @@ ol.bloack.ui.list li {
   position: fixed!important;
   top: 20%!important;
 }
-
+.ui.radio.checkbox label {
+  margin-right: 20px;
+  font-size: 20px;
+  font-weight: lighter;
+  color: #ffffff;
+}
 .ui.modal .scrolling.content iframe {
   width: 100% !important;
   height: 100% !important;

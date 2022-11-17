@@ -70,10 +70,12 @@
 .trewi {
   background: #fff !important;
  border-radius: 500rem;
- font-size: 18px;
+ font-size: 14px;
+ /* font-size: 18px; */ 
  color: rgb(13, 1, 56);
  font-weight: 400;
  }
+ 
  .divright{
   position: absolute;
   right: 0;

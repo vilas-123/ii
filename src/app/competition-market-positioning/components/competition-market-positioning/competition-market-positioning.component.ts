@@ -7,6 +7,7 @@ import { environment } from 'src/environments/environment';
 import * as $ from "jquery";
 import { CompetitorNameService } from 'src/app/services/competitor-name.service';
 import { CompanyDetailsService } from '../../services/company-details.service';
+import { elementClassProp } from '@angular/core/src/render3/instructions';
 declare var $: any;
 interface LinksType{
   name: string,
@@ -24,8 +25,11 @@ export class CompetitionMarketPositioningComponent implements OnInit {
   value = false;
   isgroupListss=false;
   value1;
+  ishodssa=true;
   isgroupList= false;
   groupList = [];
+  lobDatastore= [];
+  grouName = [];
   groupListmo=false;
   isSelectedV= false;
   ​selectedCompnies: boolean[] =[false];
@@ -55,6 +59,7 @@ export class CompetitionMarketPositioningComponent implements OnInit {
   usecaseLink: any[] = [];
   CompetitorName:string;
   industries: any = {};
+  ffdata: string;
   
   constructor(
     public breakpointObserver: BreakpointObserver,
@@ -78,7 +83,7 @@ export class CompetitionMarketPositioningComponent implements OnInit {
           this.baseFilters = this.companyList; 
           // this.baseFilters.forEach((item)=>{​this.​selectedCompnies.push(false)}​​) 
           // this.companyList.forEach((item)=>{selectedCompanies.push(false)})
-          console.log(JSON.stringify(this.baseFilters) + "rfrrfrfrfrfr")
+          console.log(JSON.stringify(this.baseFilters[0]) + "rfrrfrfrfrfr")
           this.filters['competitor category'] = this.filterSelectedValue('Competitor Category');
           this.filters['Companies'] = this.filterSelectedValue('Competitor Name');
           this.adjustMobileView();
@@ -89,13 +94,27 @@ export class CompetitionMarketPositioningComponent implements OnInit {
     }
 
   ngOnInit() {
+    
     this.competitorNameService.sharedData$
     .subscribe(sharedData => this.sharedData = sharedData);
     this.adjustMobileView();
+    
   }
 
-  onSelect(name, index){   
-    this.CompetitorName=name;
+  onSelect(name, index){ 
+    debugger 
+    if(this.groupList.length===3){ 
+      return ;
+    }else{
+    this.CompetitorName=name; 
+    if(this.CompetitorName){
+      this.getLOB(name);
+      this.groupList[0]=this.ishodssa;
+      
+    }else{
+      return;
+    }
+    
     this.​selectedCompnies[index]=true;  
     this.competitorNameService.postcompitatorName(name).subscribe((data:any) => {
       this.showLoader = false;
@@ -103,20 +122,29 @@ export class CompetitionMarketPositioningComponent implements OnInit {
         console.log(name)
         this.companyDetails= data.data.data[0]; 
         this.isSelectedV =true;
+        
       } else {
         console.error('Unable to fetch data!');
       } 
-      this.groupList.push(this.companyDetails); 
-      if(this.groupList[2]){
-        alert("Here Compare only three Companys!")
-      } 
-    }); 
+      this.groupList.push(this.companyDetails);  
+    });   
+  }
+  // console.log(this.grouName[0] +"nammmmmmmmmme");
+  // if(this.grouName.length===1){ 
+  //   this.getLOB(this.grouName[0])
+  // }else if(this.grouName.length===2){  
+  //   this.getLOB(this.grouName[1])
+  //  } else if(this.grouName.length===3){ 
+  //   debugger
+  //   this.getLOB(this.grouName[2])
+  //  }  
   }
   changed() {
     this.value1 = this.value;
   }
   gotonext(){
-   this.getLOB();
+    this.getLOB(name)
+  //  this.getLOB(this.grouName);
     // this.isgroupList =true; 
     // this.groupListmo=true;
     // this.isSelectedV =true;
@@ -183,7 +211,23 @@ export class CompetitionMarketPositioningComponent implements OnInit {
       this.filterValueList[i] = (this.selectedFilters.hasOwnProperty(this.filterList[i]) && this.selectedFilters[this.filterList[i]]) ? this.selectedFilters[this.filterList[i]] : "";
     }
   }
+fiterrsort(name , fName){
+  debugger
+  if(fName) {
+    this.filters['Companies'] = this.companyList.filter((v) => this.filterValueList[0] == v[name]).map(e => e[fName]).filter((v, i, a) => a.indexOf(v) === i);
+    this.createFilters(this.filters)
+  } else {
+    return this.companyList.map(e => e[name]).filter((v, i, a) => a.indexOf(v) === i);
+  }
+  let filterVal = []; 
+  let companyList = (filterVal.length>0)? filterVal : this.companyList;
+  // filterVal = this.companyList.filter((company) => this.filterValueList[1] == company['Competitor Category']); 
+  filterVal = companyList.filter((company) => this.filterValueList[1] == company['Competitor Name']);
 
+  this.baseFilters.sort((a,b) =>{
+  return (a.filterVal-b.filterVal)
+})
+}
   changedMainValue(value) { 
     this.filterValueList[0] =value;
     let filterVal = [];
@@ -192,6 +236,12 @@ export class CompetitionMarketPositioningComponent implements OnInit {
       filterVal = this.companyList.filter((company) => this.filterValueList[0] == company['Competitor Category']); 
       this.filterSelectedValue('Competitor Category', 'Competitor Name');     
     }
+     
+    this.baseFilters = filterVal;
+  }
+  changedMainValue2($event) { 
+    this.filterValueList[0] =($event.target.vlue);
+    let filterVal = []; 
     if(this.filterValueList[1]) {
       let companyList = (filterVal.length>0)? filterVal : this.companyList;
       filterVal = companyList.filter((company) => this.filterValueList[1] == company['Competitor Name']);
@@ -206,7 +256,9 @@ export class CompetitionMarketPositioningComponent implements OnInit {
     }, 100);
     this.baseFilters = this.companyList;
   }
-  getLOB(){  
+  
+  getLOB(utser){   
+    this.CompetitorName= utser;
      this.companyDetailsService.getTabDetails("LOB Messaging",this.CompetitorName).subscribe((data:any) => {
         this.showLoader = false;
         if(data.message == 'success') {
@@ -226,12 +278,16 @@ export class CompetitionMarketPositioningComponent implements OnInit {
             }
             this.TabularData.push({ data: dataH });
           }
+          this.lobDatastore.push(this.Details);
         } else {
           // this.noData = true;
           console.error('Unable to fetch data!');
         }
+       
       });
     
+      this.ffdata = JSON.stringify(this.lobDatastore);
+      console.log(this.ffdata + "rrrrrrrrrrkkkksss");
   }
   getIndustry(name) {
     this.companyDetailsService.getTabDetails("Industry Messaging", this.CompetitorName).subscribe((data:any) => {

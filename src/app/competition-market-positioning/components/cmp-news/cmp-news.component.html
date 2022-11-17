@@ -14,33 +14,53 @@
   <div class="tabs-des" *ngIf="!noData">
       <div class="ui ">
           <div class="ui tabs-ul">
-              <ng-container *ngFor="let w_name of Headers; let ind = index">
-                  <a class="item btn-default" [class.active]="selectedWidgetTabIndex == ind" (click)="selectedWidgetTabIndex = ind; selectedWidgetTabIndusty  = 0;" [title]="w_name">{{ w_name | removeUnderscore | char : 20 }}</a>
+              <ng-container *ngFor="let w_name of TabularData; let ind = index">
+                  <a class="item btn-default"  [class.active]="selectedWidgetTabIndex == ind" (click)="selecte(ind)" [title]="w_name" >{{ w_name | removeUnderscore | char : 20 }}</a>
               </ng-container>
           </div>
           <br>
            
           <table class="ui celled table" style="margin: 2% 1% 3% 1%;">
-              <tbody *ngIf="TabularData.length>0">
+              <tbody *ngIf="!dslll">
                   <tr class="heardbold">
-                      <td>Geography</td>
-                      <td>Business Challenge</td>
-                      <td>Solution</td>
-                      <td>Products</td>
-                      <td>Benefits</td>
-                  
-                  </tr>
-                  <ng-container *ngFor="let data of TabularData">
-                      <tr *ngIf="data.LOB == Headers[selectedWidgetTabIndex] && data.Industry == industries[Headers[selectedWidgetTabIndex]][selectedWidgetTabIndusty]">
-                          <td [title]="data.Geography">{{data.Geography | char : 30}}</td>
-                          <td>{{data['Business Challenge']}}</td>
-                          <td>{{data['Solution'] != 'nan'? data['Solution'] : ''}}</td>
-                          <td>{{data['Products'] != 'nan'? data['Products'] : ''}}</td>
-                          <td>{{data['Benefits'] != 'nan'? data['Benefits'] : ''}}</td>
-                       
+                      <td>Category</td>
+                      <td>Recents Developments</td> 
+                  </tr> 
+                            <tr> 
+                          <td [title]="TabularData1.category">{{TabularData1.category}}</td>
+                          <td> <p>{{TabularData1.headline}} {{TabularData1.snippet}}</p>
+                        <div><span>source :<b>{{TabularData1.source_name}} </b></span><span style="float: right;"><i class="calendar alternate outline icon"></i> {{TabularData1.date}}</span></div>
+                        </td> 
                       </tr>
-                  </ng-container>
+                      <tr> 
+                        <td [title]="TabularData2.category">{{TabularData2.category}}</td>
+                        <td> <p>{{TabularData2.headline}} {{TabularData2.snippet}}</p>
+                            <div><span>source :<b>{{TabularData2.source_name}} </b></span><span style="float: right;"><i class="calendar alternate outline icon"></i> {{TabularData2.date}}</span></div>
+
+                      </td> 
+                   
+                  </tr> 
               </tbody>
+              <tbody *ngIf="dslll">
+                <tr class="heardbold">
+                    <td>Category</td>
+                    <td>Recents Developments</td> 
+                </tr> 
+                          <tr> 
+                        <td [title]="TabularData3.it_category">{{TabularData3.it_category}}</td>
+                        <td> <p>{{TabularData3.headline}} {{TabularData3.snippet}}</p>
+                      <div><span>source :<b>{{TabularData3.source_name}} </b></span><span style="float: right;"><i class="calendar alternate outline icon"></i> {{TabularData3.date}}</span></div>
+                      </td> 
+                    </tr>
+                    <!-- <tr> 
+                      <td [title]="TabularData4.it_category">{{TabularData4.it_category}}</td>
+                      <td> <p>{{TabularData4.headline}} {{TabularData4.snippet}}</p>
+                          <div><span>source :<b>{{TabularData4.source_name}} </b></span><span style="float: right;"><i class="calendar alternate outline icon"></i> {{TabularData4.date}}</span></div>
+
+                    </td> 
+                 
+                </tr>  -->
+            </tbody>
           </table>
       </div>
   </div>

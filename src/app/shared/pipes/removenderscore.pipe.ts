@@ -8,5 +8,6 @@ export class RemoveUnderscorePipe implements PipeTransform {
     if(value) {
       return value.replace(/_/g, " ");
   }
+  
 }
 }

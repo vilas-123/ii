@@ -20,7 +20,9 @@
     width: 100%;
     clear: both;
   }
-  
+  .legendsDiv ul li{
+    color: fff!important;
+  }
   .auto-option-img {
     height: 29px;
     width: 29px;

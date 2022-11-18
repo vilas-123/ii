@@ -120,7 +120,7 @@
     <!-----------------------[routerLink]= "['/company-details/' + company['Competitor Name']]"  end filters  *ngIf="displayMode === 2" -------------------------->
     <div id="products" class="row list-group" style="margin: 0 auto;" *ngIf="displayMode === 2 && value"  >
      
-      <div class="ui card" style="width: 320px!important; background: #ffffff9e;" (click)="onSelect(company['Competitor Name'], i) " *ngFor="let company of baseFilters; let i = index;" >
+      <div class="ui card" style="background: #ffffff9e;" (click)="onSelect(company['Competitor Name'], i) " *ngFor="let company of baseFilters; let i = index;" >
         <span class="fddddd" style="border-radius: 50%!important;" *ngIf="selectedCompnies[i]">
           <i class="check icon" style="color:#464681; font-size: 40px; margin: 20px 15px;"></i>
         </span>
@@ -145,7 +145,7 @@
   </div>
   <div id="products" class="row list-group" style="margin: 0 auto;" *ngIf="displayMode === 2 && value===false">
      
-    <div class="ui card" style="width: 320px!important;" [routerLink]= "['/company-details/' + company['Competitor Name']]" *ngFor="let company of baseFilters;">
+    <div class="ui card" [routerLink]= "['/company-details/' + company['Competitor Name']]" *ngFor="let company of baseFilters;">
       <div class="content">
         <div class="pull-left search-company-logo">
           <img src="{{company.Logo}}" alt="{{company['Competitor Name']}}" suiPopup popupText="{{company['Competitor Name']}}" class="w-100 d-inline-block"> 
@@ -192,8 +192,8 @@
   
     <div class="content" *ngIf="value" style="position: fixed;bottom: 0;left: 15%;min-height: 200px; margin: 0 auto;background: #24025c;width: 70%;">
         <button class="ui button pull-right" style="margin-top: 1%;" (click)="dena()">X</button>
-        <div class="row list-group" >
-          <div class="ui card " (click)="cean(i)"  style="display: inline-block; cursor: pointer;" *ngFor="let lisrt of groupList; let i = index; "  >
+        <div class="row list-group " style="display:flex;">
+          <div class="ui card comrbox" (click)="cean(i)"  style="display: inline-block; cursor: pointer;" *ngFor="let lisrt of groupList; let i = index; "  >
             <div class="content" *ngIf="groupList[0]">
               <div class="pull-left search-company-logo">
                 <img src="{{lisrt.Logo}}" alt="{{lisrt['Competitor Name']}}" suiPopup popupText="{{lisrt['Competitor Name']}}" class="w-100 d-inline-block"> 
@@ -212,26 +212,34 @@
               {{lisrt['Employees']}}
             </div> 
           </div>  
-          <div class="ui card "style="display: inline-block;" *ngIf="!groupList[0]">
-            <div class="content" style="height: 11rem;"> 
-              <div class="left floated cordrate" style="text-align: center;margin-top: 14%;font-size: 20px;">Select Company</div>
+          <div class="ui card  comrbox"  *ngIf="!groupList[0]">
+            <div class="content"> 
+              <div class="left floated cordrate cord3"  >Select Company</div>
             </div> 
           </div>
-          <div class="ui card "style="display: inline-block;" *ngIf="!groupList[1]">
-            <div class="content" style="height: 11rem;"> 
-              <div class="left floated cordrate" style="text-align: center;margin-top: 14%;font-size: 20px;">Select Company</div>
+          <div class="ui card comrbox"  *ngIf="!groupList[1]">
+            <div class="content" > 
+              <div class="left floated cordrate cord3" >Select Company</div>
             </div> 
           </div>
-          <div class="ui card "style="display: inline-block;" *ngIf="!groupList[2]">
-            <div class="content" style="height: 11rem;"> 
-              <div class="left floated cordrate" style="text-align: center;margin-top: 14%;font-size: 20px;">Select Company</div>
+          <div class="ui card comrbox"  *ngIf="!groupList[2]">
+            <div class="content"> 
+              <div class="left floated cordrate cord3" >Select Company</div>
             </div> 
           </div>
           
-          <div class="ui card " style="display: inline-block;background: none;width: 155px!important;position: absolute;top: 19%; right: 5%;box-shadow: none!important;">
+          <div class="ui comprboxt"style="margin: 2% auto;">
             <!--   (click)="gotonext()"  routerLink="/compare/{{ sharedData }}" -->
-            <button type="button" class="btn btn-primary" (click)="approvedd()"  data-toggle="modal"   class="ui button headCustomBtn " style="height: 45px;bottom: 8px;font-size: 22px!important;font-weight: bold!important; border-top: .5px solid #e7e4e4!important;">Compare</button><br>
-            <button (click)="clearAll()" class="ui button " style="color:#FFFFFF;height: 45px;bottom: 8px;font-size: 16px!important;font-weight: bold!important; background: transparent;"  ><u>Clear All</u></button>
+            <button type="button" class="btn btn-primary" style="
+            width: inherit;
+            margin: 10px auto;
+        " (click)="approvedd()"  data-toggle="modal"   class="ui button headCustomBtn comprB"  >Compare</button><br>
+            <button (click)="clearAll()" class="ui button comprB" style="
+            background: transparent;
+            border: 0 solid!important;
+            width: max-content;
+            color: #fafaf8;
+        "  ><u>Clear All</u></button>
           </div>
         </div>  
     </div>

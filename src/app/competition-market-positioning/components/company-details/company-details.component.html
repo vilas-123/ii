@@ -10,18 +10,18 @@
     <div class="row">
 		<div class="col-xs-12"> 
 			<!-- tabs -->
-			<div class="tabbable tabs-left" style="    padding: 0% 3.5%;">
+			<div class="tabbable tabs-left" style="padding: 0% 3.5%;">
 				<ul class="nav nav-tabs" style="width: 20%;">
-					<li class="active" style="width: 100%; position: relative; float: left; text-align: left; margin-bottom: -1px!important; display: block;padding: 2px 0px; background: no-repeat;"><a href="#home" data-toggle="tab" class="tabshrf"><i class="handshake icon" style="font-size: 16px; margin-right: 2%;"></i> Introduction           </a></li>
-					<li style="width: 100%; position: relative; float: left; text-align: left; margin-bottom: -1px!important; display: block;padding: 2px 0px; background: no-repeat;"><a href="#about" class="tabshrf" data-toggle="tab"><i class="university icon" style="font-size: 16px; margin-right: 2%;"></i> Market Position Highlights</a></li>
-					<li style="width: 100%; position: relative; float: left; text-align: left; margin-bottom: -1px!important; display: block;padding: 2px 0px; background: no-repeat;"><a href="#services"class="tabshrf"data-toggle="tab"><i class="briefcase icon" style="font-size: 16px; margin-right: 2%;"></i>  LOB Messaging</a></li>
-					<li style="width: 100%; position: relative; float: left; text-align: left; margin-bottom: -1px!important; display: block;padding: 2px 0px; background: no-repeat;"><a href="#contact" style="height: 67px;width: 100%;font-size: large;padding: 20px 30px;text-align: left;"data-toggle="tab"><i class="industry icon" style="font-size: 16px; margin-right: 2%;"></i>  Industry Messaging</a></li>
-          <li style="width: 100%; position: relative; float: left; text-align: left; margin-bottom: -1px!important; display: block;padding: 2px 0px; background: no-repeat;"><a href="#custMsg" class="tabshrf"data-toggle="tab"><i class="address card icon" style="font-size: 16px; margin-right: 2%;"></i>  Customer Messaging</a></li>
-					<li style="width: 100%; position: relative; float: left; text-align: left; margin-bottom: -1px!important; display: block;padding: 2px 0px; background: no-repeat;"><a href="#analReco" class="tabshrf"data-toggle="tab"><i class="chart pie icon" style="font-size: 16px; margin-right: 2%;"></i>  Analyst Recognition</a></li>
-          <li style="width: 100%; position: relative; float: left; text-align: left; margin-bottom: -1px!important; display: block;padding: 2px 0px; background: no-repeat;"><a href="#cxoMap" class="tabshrf"data-toggle="tab"><i class="user icon" style="font-size: 16px; margin-right: 2%;"></i>  CXO Mapping</a></li>
-					<li style="width: 100%; position: relative; float: left; text-align: left; margin-bottom: -1px!important; display: block;padding: 2px 0px; background: no-repeat;"><a href="#customr" class="tabshrf"data-toggle="tab"> <i class="user plus icon" style="font-size: 16px; margin-right: 2%;"></i> Customer References</a></li>
-          <li style="width: 100%; position: relative; float: left; text-align: left; margin-bottom: -1px!important; display: block;padding: 2px 0px; background: no-repeat;"><a href="#social" class="tabshrf"data-toggle="tab"> <i class="users icon" style="font-size: 16px; margin-right: 2%;"></i> Social Listening</a></li>
-          <li style="width: 100%; position: relative; float: left; text-align: left; margin-bottom: -1px!important; display: block;padding: 2px 0px; background: no-repeat;"><a href="#news" class="tabshrf"data-toggle="tab"> <i class="file alternate icon" style="font-size: 16px; margin-right: 2%;"></i> News</a></li>
+					<li class="active tabSide"><a href="#home" data-toggle="tab" class="tabshrf"><i class="handshake icon" style="font-size: 16px; margin-right: 2%;"></i> Introduction           </a></li>
+					<li class="tabSide"><a href="#about" class="tabshrf" data-toggle="tab"><i class="university icon" style="font-size: 16px; margin-right: 2%;"></i> Market Position Highlights</a></li>
+					<li class="tabSide"><a href="#services"class="tabshrf"data-toggle="tab"><i class="briefcase icon" style="font-size: 16px; margin-right: 2%;"></i>  LOB Messaging</a></li>
+					<li class="tabSide"><a href="#contact"  class="tabshrf"data-toggle="tab"><i class="industry icon" style="font-size: 16px; margin-right: 2%;"></i>  Industry Messaging</a></li>
+          <li class="tabSide"><a href="#custMsg" class="tabshrf"data-toggle="tab"><i class="address card icon" style="font-size: 16px; margin-right: 2%;"></i>  Customer Messaging</a></li>
+					<li class="tabSide"><a href="#analReco" class="tabshrf"data-toggle="tab"><i class="chart pie icon" style="font-size: 16px; margin-right: 2%;"></i>  Analyst Recognition</a></li>
+          <li class="tabSide"><a href="#cxoMap" class="tabshrf"data-toggle="tab"><i class="user icon" style="font-size: 16px; margin-right: 2%;"></i>  CXO Mapping</a></li>
+					<li class="tabSide"><a href="#customr" class="tabshrf"data-toggle="tab"> <i class="user plus icon" style="font-size: 16px; margin-right: 2%;"></i> Customer References</a></li>
+          <li class="tabSide"><a href="#social" class="tabshrf"data-toggle="tab"> <i class="users icon" style="font-size: 16px; margin-right: 2%;"></i> Social Listening</a></li>
+          <li class="tabSide"><a href="#news" class="tabshrf"data-toggle="tab"> <i class="file alternate icon" style="font-size: 16px; margin-right: 2%;"></i> News</a></li>
 				</ul>
 				<div class="tab-content"  *ngIf="!common.isEmpty(companyDetails)">
 					<div class="tab-pane active" id="home">                
@@ -159,7 +159,7 @@
               <div class="ui grid" style="width: 100%;background: white;border-radius: 6px;margin: 5px;box-shadow: 4px 6px #3e3a3a70;"> 
  
                 <div class="row">
-                  <app-analyst-recognition   [CompetitorName]="companyDetails['Competitor Name']" style="width: 100%;"></app-analyst-recognition> 
+                  <app-analyst-recognition  [CompetitorName]="companyDetails['Competitor Name']" style="width: 100%;"></app-analyst-recognition> 
                 </div> 
               </div>                            
 						</div> 
@@ -200,13 +200,13 @@
               <div class="ui grid" style="width: 100%;background: rgba(255, 255, 255, 0);border: none;margin: 5px; "> 
  
                 <div class="row">
-                  <app-social-listening ></app-social-listening>
+                  <!-- <app-social-listening ></app-social-listening> -->
 
                 </div> 
               </div>                            
 						</div> 
 					</div>
-          <div class="tab-pane" id="news"> 
+            <div class="tab-pane" id="news"> 
             <div class="">
               <i style="color: white;font-size: 15px;">All Company > {{companyDetails['Competitor Name']}}</i>
 							<h1 style="color: white;font-size: 40px;">News</h1>
@@ -218,8 +218,7 @@
                 </div> 
               </div>                            
 						</div> 
-					</div>
-
+					</div>  
 				</div>
 			</div>
 			<!-- /tabs -->

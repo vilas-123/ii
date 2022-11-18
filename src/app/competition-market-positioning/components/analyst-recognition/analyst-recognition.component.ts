@@ -74,7 +74,7 @@ export class AnalystRecognitionComponent implements OnInit{
         }) 
       } else {
         this.noData = true;
-        console.error('Unable to fetch data!');
+        // console.error('Unable to fetch data!');
       }
     });
   }

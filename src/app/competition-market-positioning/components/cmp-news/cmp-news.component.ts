@@ -13,6 +13,7 @@ export class CmpNewsComponent implements OnInit {
   @Input() CompetitorName:string;
   topFilterValueChange:string;
   showLoader: boolean = true;
+  showNewsBlock:boolean = false;
   Headers: any[] = [];
   IndustryData: any[] = [];
   industries: any = {};
@@ -30,6 +31,8 @@ export class CmpNewsComponent implements OnInit {
   TabularData1: any;
   TabularData3: any;
   TabularData4: any;
+  allNewsData: any;
+  newslist: any = [];
   constructor(
     private competitorDashboardService: CompetitorDashboardService,
     public common: CommonServiceService,
@@ -43,46 +46,41 @@ export class CmpNewsComponent implements OnInit {
     this.selectedNewsF
   }
 
-  // getTabDetails() {
-  //   this.companyDetailsService.getTabDetails("Customer References", this.CompetitorName).subscribe((data:any) => {
-  //     this.showLoader = false;
-  //     if(data.message == 'success') {
-  //       this.noData = false;
-  //       this.TabularData = data.data.data;
-  //       this.Headers = Array.from(new Set(this.TabularData.map(lob => lob.filters)));
-  //       this.Headers.forEach((header) => {
-  //         this.industries[header] = Array.from(new Set(this.TabularData.filter(lob => lob.LOB == header).map(row => row.Industry)));
-  //       }) 
-  //       // this.IndustryData = Array.from(new Set(this.TabularData.map(reference => reference.Industry)));
-  //       // this.IndustryData.forEach((header) => {
-  //       // //   this.industries[header] = Array.from(new Set(this.TabularData.filter(reference => reference.Industry == header).map(row => row.Geography)));
-  //       // // }) 
-  //     } else {
-  //       this.noData = true;
-  //       console.error('Unable to fetch data!');
-  //     }
-  //   });
-  // }
+  
   getData(){  
+    debugger
     var newsfData = {
       "company_name": this.CompetitorName,  
       "timestamp": new Date().getTime(),  
       'flag':true,
     };
     this.competitorDashboardService.sendNewsRequest(newsfData);
-    // if(this.getDataSubscription){
-    //   this.getDataSubscription.unsubscribe();
-    // }
+     //to get get RecentDevelopment Data
+    //  this.getDataSubscription = this.competitorDashboardService.getNewsData().subscribe((msg:any)  => {
+
+    //   if(!this.common.isEmpty(msg)
+    //     && !this.common.isEmpty(msg.recent_development_data)
+    //     && !this.common.isEmpty(msg.recent_development_data.company_data)
+    //     && !this.common.isEmpty(msg.recent_development_data.company_data.widget_data)) {
+    //       this.allNewsData = msg.recent_development_data.company_data.data;
+    //       console.log("daaaaaatttaaatt" + JSON.stringify(this.allNewsData));
+    //       this.newslist =  msg.recent_development_data.company_data.widget_data;
+    //       this.showNewsBlock = true;
+    //     } else {
+    //       // this.newHasData = true;
+    //       this.showNewsBlock = true;
+    //     }
+
+    // })
+    //to get get RecentDevelopment Data
+    if(this.getDataSubscription){
+      this.getDataSubscription.unsubscribe();
+    }
     // this.emptyData();
     this.getDataSubscription = this.competitorDashboardService.getNewsData().subscribe(
       
       (msg: any)  => {
-        console.log("jkdsssssssssssss", msg);
-        // this.showLoader = false; 
-        // if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.competition_view_data)){
-
-        //   // this.dashboardData = msg.competition_view_data;  
-        // }
+        console.log("jkdsssssssssssss", msg);  
         this.showLoader = false;
       if(msg.source_name == 'recent_development') {
         this.noData = false;
@@ -90,18 +88,9 @@ export class CmpNewsComponent implements OnInit {
         this.TabularData1 = msg.recent_development_data.company_data.filter_data['Business Strategy']['Business Continuity Strategy'][0];
         this.TabularData2 = msg.recent_development_data.company_data.filter_data['Business Strategy']['Business Continuity Strategy'][1];
         this.TabularData3 = msg.recent_development_data.company_data.filter_data['IT Initiatives']['Cloud First strategy'][0];
-        // this.TabularData4 = msg.recent_development_data.company_data.filter_data['IT Initiatives']['Cloud First strategy'][1];
-
-console.log(this.TabularData2, "meradataaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
-        // this.Headers = Array.from(new Set(this.TabularData.map(lob => lob.filters)));
-        //       this.Headers.forEach((header) => {
-        //         this.industries[header] = Array.from(new Set(this.TabularData.filter(lob => lob.filters == header).map(row => row.company_data.filter_data)));
-        //       }) 
         
-        this.IndustryData = Array.from(new Set(this.TabularData2.map(reference => reference.filter_data)));
-        this.IndustryData.forEach((header) => {
-          this.industries[header] = Array.from(new Set(this.TabularData2.filter(reference => reference.filter_data == header).map(row => row['Business Strategy'])));
-        }) 
+console.log(this.TabularData2, "meradataaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
+      
       } else {
         this.noData = true;
         console.error('Unable to fetch data!');

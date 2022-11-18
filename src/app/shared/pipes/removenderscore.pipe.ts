@@ -4,7 +4,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 
 export class RemoveUnderscorePipe implements PipeTransform {
   transform(value: any, args?: any): any {
-    console.log("*** value is --", value);
+    // console.log("*** value is --", value);
     if(value) {
       return value.replace(/_/g, " ");
   }

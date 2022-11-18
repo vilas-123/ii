@@ -201,7 +201,7 @@ export class SocialListeningComponent implements OnInit {
     })
     this.filtericon = 'assets/images/filter-icon.svg';
     this.emptyData();
-    
+    console.log(JSON.stringify(this.filterList) +"555555555555555555555555555555555")
     this.breakpointObserver
     .observe(['(min-width: 769px)'])
     .subscribe((state: BreakpointState) => {
@@ -290,7 +290,7 @@ export class SocialListeningComponent implements OnInit {
     this.emptyData();
     this.getDataSubscription = this.competitorDashboardService.getDashboardData().subscribe(
       (msg: any)  => {
-        // console.log("jkdsssssssssssss", msg);
+        console.log("jkdsssssssssssss", msg);
         this.showLoader = false;
         this.showTwitterLoader = false;
         this.showBlogsLoader = false;

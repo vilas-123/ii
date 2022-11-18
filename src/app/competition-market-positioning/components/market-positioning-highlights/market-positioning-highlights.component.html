@@ -3,62 +3,44 @@
     <div class="ui equal width grid" style="margin: 0% 0%;">
       <div class="row">
         <div class="column">
-          <div class="ui"><div class="ui floating message" style="margin: 0px 0px 0px 20px;background: white;">
-            <div class="ui grid"> 
-              <div class="row">
-                <div class="two wide column">
-                  <div class="" style="width: 85px;
-                  border: 1px solid #cfc9c9b8;
-                  padding: 33px 30%;
-                  margin: 0 13%;
-                  height: 85px;
-                  right: 0px;
-                  position: relative;
-                  background: #fff;">
-                    <i class="tags icon" style="font-size: 50px;color: #2d2f7f;"></i>
+          <div class="ui">
+            <div class="ui floating message" style="margin: 0px 0px 0px 20px;background: white;">
+             
+                <div class="thirteen wide column textboc"  >
+                  <div class="licon">
+                    <i class="tags icon iconbiger"></i>
                   </div>
-                </div>
-                <div class="thirteen wide column" >
+                  <div class="textboxss">
                  <div class="header" style="font-size: 22px;font-weight: 200;padding: 2% 8%; color: #0f0f13;"> Tagline</div>
                  <div class="description" style="text-align: justify;color: #585b66;margin: 0px 0%  0 8%;" *ngFor="let list of MarketDetails[selectedWidgetTabIndex]['Tagline'].split(';')">
                   {{list}} 
                  </div> 
-                </div> 
-              </div>
-               
-            </div>
+                </div>
+                </div>  
            
-          </div></div>
+              </div>
+            </div>
         </div>
         <div class="column">
-          <div class="ui"> <div class="ui floating message" style="margin: 0px 0px 0px 20px;background: white;">
-            <div class="ui grid"> 
-              <div class="row">
-                <div class="two wide column">
-                  <div class="" style="width: 85px;
-                  border: 1px solid #cfc9c9b8;
-                  padding: 33px 30%;
-                  margin: 0 13%;
-                  height: 85px;
-                  right: 0px;
-                  position: relative;
-                  background: #fff;">
-                    <i class="envelope open icon" style="font-size: 50px;color: #2d2f7f;"></i>
+          <div class="ui"><div class="ui floating message" style="margin: 0px 0px 0px 20px;background: white;">
+             
+                <div class="thirteen wide column textboc"  >
+                  <div class="licon">
+                    <i class="envelope open icon iconbiger"></i>
                   </div>
-                </div>
-                
-                <div class="thirteen wide column" *ngFor = "let secondrow of columnB">
-                 <div class="header" style="font-size: 22px;font-weight: 200;padding: 2% 8%; color: #0f0f13;">{{secondrow}}</div>
+                  <div class="textboxss" *ngFor = "let secondrow of columnB">
+                 <div class="header" style="font-size: 22px;font-weight: 200;padding: 2% 8%; color: #0f0f13;"> {{secondrow}}</div>
                  <div class="description" style="text-align: justify;color: #585b66;margin: 0px 0%  0 8%;"    *ngFor="let market of MarketTabularData; let i=index;">
                   {{market['Messaging Theme'] | semicolonLineBreak }}
                  </div> 
-                </div> 
+                 </div> 
+                </div>
+                </div>  
+           
               </div>
-               
             </div>
-            </div></div>
-        </div>
-      </div>
+      </div> 
+      
       <div class="row">
         <div class="column">
           <div class="ui ">

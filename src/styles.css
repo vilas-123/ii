@@ -22,9 +22,20 @@ html {
 }
 
 /* midiaUmesh */ 
-.tabshrf{
-  height: 60px!important;;width: 100%!important;;font-size: 16px!important;;padding: 16px 31px!important;;text-align: left!important;;
- }
+
+.ui.card .comrbox{ display: inline-block;width:33%!important;}
+.cord3{ height: 11rem; text-align: center;margin-top: 14%;font-size: 20px;}
+.comprboxt{display: inline-block;background: none;width: 155px!important;
+  position: absolute;top: 19%; right: 5%;box-shadow: none!important;
+}
+.comprB{
+  height: 45px;
+  bottom: 8px; 
+  background: transparent;
+  font-size: 16px!important;
+  font-weight: bold!important;
+  border-top: 0.5px solid #e7e4e4!important;
+}
 /* midiaUmesh */
 
 
@@ -849,8 +860,121 @@ td h5 {
 .top-left {
   top: 1em;
   left: 1em;
+} 
+@media screen and (max-width :1280px){
+  .tabSide{
+    width: 100%!important;position: relative!important;float: left!important; text-align: left; margin-bottom: -1px!important; display: block;padding: 2px 0px!important; background: no-repeat;
+  }
+  .ui.card, .ui.cards>.card {
+    padding: 1px 5px!important;
+
+  }
+  .ui.card, .ui.cards>.card{
+    width: 30.2%!important;
+  }
+  .tabshrf {
+    /* background: #069b17!important; */
+    height: 60px!important;
+    width: 100%!important;
+    margin: 0px auto!important;
+    font-size: 13px!important;
+    padding: 15px 11px!important;
+    text-align: left!important;
 }
+.licon{
+  width: 70px!important;
+  border: 1px solid #cfc9c9b8!important;
+  padding: 18px 11%!important; 
+  height: 70px; 
+  background: #fff;
+}
+.textboc {
+  display: flex!important;
+  width: 100%!important;
+  font-size: 48px!important;
+  padding: 2px 0!important;
+}
+.iconbiger{
+  font-size: 35px!important;
+  position: relative!important;
+  color: #2d2f7f;
+  right: 20px!important;
+} 
+.ui.card, .ui.cards>.card {
+  padding: 2px 4px!important;
+}
+}
+@media screen and (min-width :1280px){
+  .ui.card, .ui.cards>.card {
+    padding: 2px 4px!important;
+}
+  .iconbiger{
+    font-size: 50px!important;
+    position: relative!important;
+    color: #2d2f7f;
+    right: 30px!important;
+  }
+  .textboc {
+    display: flex!important;
+    width: 100%!important;
+    font-size: 48px!important;
+    padding: 2px 0!important;
+}
+  .licon{    width: 80px!important;
+    border: 1px solid #cfc9c9b8!important;
+    padding: 30px 12%!important;
+    height: 80px;
+    background: #fff;
+  }
+  /* .ui.card, .ui.cards>.card {
+    padding: 10px 45px!important; 
+  } */
+  .ui.card, .ui.cards>.card{
+    width: 31.7%!important;
+  }
+  .tabSide{
+    width: 100%!important;position: relative!important;float: left!important; text-align: left; margin-bottom: -1px!important; display: block;padding: 2px 0px!important; background: no-repeat;
+  }
+  .tabshrf {
+    /* background: #9b0606!important; */
+   margin: 0 auto!important;
+    height: 60px!important;
+    width: 100%!important;
+    font-size: 14px!important;
+    padding: 15px 15px!important;
+    text-align: left!important;
+}
+}
+
 @media screen and (min-width: 800px) {
+    
+  .comprB{
+        height: 45px;
+        bottom: 8px; 
+        background: transparent;
+        font-size: 16px!important;
+        font-weight: bold!important;
+        border-top: 0.5px solid #e7e4e4!important;
+    }
+  .comprboxt{
+    display: inline-block;
+    background: none;
+    width: 98px!important;
+    position: absolute;
+    top: 19%;
+    right: 2%;
+    box-shadow: none!important;
+}
+  .ui.card .comrbox{
+    display: inline-block;width:25%!important;
+}
+.cord3{
+    text-align: center;
+    margin-top: 14%;
+    font-size: 20px;
+    height: 8rem;
+}
+/* ----------------------umesh */
   .forexpamd-bottom-left {
     bottom: -0.4em;
     left: 0;

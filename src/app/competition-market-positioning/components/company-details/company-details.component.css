@@ -13,24 +13,24 @@
     display: none;
    
   }
-  .ui.card, .ui.cards>.card{
+  /* .ui.card, .ui.cards>.card{
     width: 31.7%!important;
-  }
+  } */
   .tab-content > .active,
   .pill-content > .active {
     display: block; 
   }
-  
+/*   
   .tabs-left > .nav-tabs > li {
     float: none;
   }
   
   .tabs-left > .nav-tabs > li > a {
-    /* min-width: 74px; */
+     
     margin-right: 0;
     margin-bottom: 3px;
   }
-  
+   */
   .tabs-left > .nav-tabs {
     float: left;
     margin-right: 19px;
@@ -43,10 +43,10 @@
        -moz-border-radius: 4px 0 0 4px;
             border-radius: 4px 0 0 4px;
   }
-  .ui.card, .ui.cards>.card {
+  /* .ui.card, .ui.cards>.card {
     padding: 10px 45px!important;
 
-  }
+  } */
   .nav-tabs > li::after{ 
     background-color: #ffffff03!important;
   }

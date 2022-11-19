@@ -73,10 +73,13 @@ export class CXOMappingComponent implements OnInit {
   }
 
   formatContent(content: string) {
-    if (this.completeWords) {
-      this.limit = content.substr(0, this.limit).lastIndexOf(' ');
+    if(content){
+      if (this.completeWords) {
+        this.limit = content.substr(0, this.limit).lastIndexOf(' ');
+      } 
+      return `${content.substr(0, this.limit)}...`;
     }
-    return `${content.substr(0, this.limit)}...`;
+    return `${content}`;
   }
   getTabDetails() {
     this.companyDetailsService.getTabDetails("CXO Mapping", this.CompetitorName).subscribe((data:any) => {

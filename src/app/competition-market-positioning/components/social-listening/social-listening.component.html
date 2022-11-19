@@ -42,28 +42,22 @@
               <div class="item" data-value="0"> cxcxcxc</div>
             </div>
           </div> -->
-          <div class="ui button headCustomBtn dropdown button" style="width: 100%;padding: 15% 9%!important;"  >
-            <ng-select class="W-100 color-fff-imp marketing-view-select" [items]="filterList" [ngClass]="{'disable-dropdown': filterList.length == 0}"
+          <!-- <div class="ui button headCustomBtn dropdown button" style="width: 100%;padding: 15% 9%!important;"  > -->
+            <ng-select class="W-100 color-fff-imp marketing-view-select " [items]="filterList" [ngClass]="{'disable-dropdown': filterList.length == 0}"
             [virtualScroll]="true"
             [(ngModel)]="filterList"
             (change)="changedMainValue($event)">
           </ng-select>
-        </div>
-      </div>
-      <div sstyle="margin: 0 3% 0 0%;width: 20%;">
-        <div class="text" style="color: #fff;">Region</div>
-          <!-- <div class="ui button headCustomBtn dropdown button" style="width: 100%;padding: 15% 9%!important;"  > -->
-            <div class="ui selection dropdown  headCustomBtn ">
-              <input type="hidden" name="gender">
-              <i class="dropdown icon"></i>
-              <div class="default text">Select Region</div>
-              <div class="menu">
-                <div class="item" data-value="1">Male</div>
-                <div class="item" data-value="0"> cxcxcxc</div>
-              </div>
-            </div>
         <!-- </div> -->
-      </div>
+         </div>
+      <!-- <div style="margin: 0 3% 0 0%;width: 20%;">
+        <div class="text" style="color: #fff;">Region</div> 
+            <ng-select class="W-100 color-fff-imp marketing-view-select " [items]="filterList" [ngClass]="{'disable-dropdown': filterList.length == 0}"
+            [virtualScroll]="true"
+            [(ngModel)]="filterList"
+            (change)="changedMainValue($event)">
+          </ng-select> 
+      </div> -->
       <div class="custom-slider competitor-slider" style="width: 100%;float: left;display: flex;margin: 0 5%;" *ngIf = "showDateRange && !mobileView" [ngClass]="{'disable-range-slider': disableSlider}">
         <div style="width: 100%;float: left;padding-top: 20px;padding-bottom: 10px;">
           <ng5-slider [(value)]="minValue" [(highValue)]="maxValue" [options]="rangeOptions" (userChange)="onUserChange();" [ngClass]="{'disable-slider': disablePlay}"></ng5-slider>
@@ -73,15 +67,7 @@
         </div>
       </div>
             <!-- <div class="chart-select desktop-left relative select-box-section"  style="margin-bottom: 0px !important;width: 210px">
-                <div class="W-100 CustomlabelField color-fff-imp" style="top: -2px!important;">LOB</div>
-     
-                <ng-select class="W-100 color-fff-imp marketing-view-select" [items]="filterList" [ngClass]="{'disable-dropdown': filterList.length == 0}"
-                  [virtualScroll]="true"
-                  [(ngModel)]="filterList"
-                  (change)="changedMainValue($event)">
-                </ng-select>
-
-              </div>
+                
 
             <button class="table-buttton desktop-left clearFilters filter-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearFilters()" *ngIf="showClearFilter">
               <img class="filtericon" [src]="filtericon" alt="">
@@ -299,7 +285,7 @@
     <!-----------------------------tweets chart---------------------------------------->
     <div  *ngIf="!mobileView" class="eight wide column ui segment full-bg in" style="width: 35% !important;margin:10px !important;height: 600px;padding: 0px !important;float: left;"  [ngClass]="{loading: (showLoader || showTwitterLoader)}">
       <div class="comanyinfo-section w-100" style="height: 100%;margin-top: auto;">
-        <div class="ui doubling stackable grid container" id="container" style="width: 100% !important; margin-top: auto !important;">
+        <div class="ui doubling stackable grid container" id="container" style="width: 100% !important; margin-top:0 auto !important;">
 
           <div class="chart-header themeHeader">
             <div class="card-header color-black head-common-padd" style="padding: 0px;font-size: 16px !important;">
@@ -515,7 +501,7 @@
     <!----------------------------------blogs---------------------------------------------->
     <div  *ngIf="!mobileView" class="eight wide column ui segment full-bg in" style="width: 35% !important;margin: 10px 10px 10px 10px !important;height: 600px;padding: 0px !important;float: left; position: sticky; top: 10px;"  [ngClass]="{loading: (showLoader || showBlogsLoader)}">
       <div class="comanyinfo-section w-100" style="height: 100%;margin-top: auto;">
-        <div class="ui doubling stackable grid container" id="container" style="width: 100% !important; margin-top: auto !important;">
+        <div class="ui doubling stackable grid container" id="container" style="width: 100% !important; margin-top:0 auto !important;">
 
           <div class="chart-header themeHeader">
             <div class="card-header color-black head-common-padd" style="padding: 0px;font-size: 16px !important;">

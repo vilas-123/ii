@@ -56,7 +56,7 @@ export class SocialListeningComponent implements OnInit {
   matrixYLabels:any = []
   minValue: number = 0;
   maxValue: number = 10;
-  showDateRange: boolean = true;
+  showDateRange: boolean = false;
   showDateRangeSubmitBtn: boolean = false;
   basepath: any;
   filterType = [];
@@ -270,10 +270,11 @@ export class SocialListeningComponent implements OnInit {
   }
   //get all dashboard data
   getData(){
-    // this.disableSlider = true;
+    this.disableSlider = true;
     this.moduleRequest = 'all';
     this.selectedFilters['cmp'] = true;
     this.selectedFilters['company_name']=this.companyName;
+    this.selectedFilters['date_range']=["27-04-2022", "18-11-2022"];
     var filterData = {
       'filters': this.selectedFilters, 
       'offset': this.offset,
@@ -440,6 +441,7 @@ export class SocialListeningComponent implements OnInit {
           this.showTwitterAnalysis = false;
         }
         if (!this.common.isEmpty(msg.competition_view_data.date_range)){
+          debugger
           this.showDateRange = true;
           var startDate = moment(new Date()).format("DD-MM-YYYY");//msg.competition_view_data.date_range[0]
           var endDate = moment(new Date()).subtract(1,'years').format("DD-MM-YYYY");//msg.competition_view_data.date_range[1]

@@ -769,7 +769,14 @@ li{
 .color-light-blue {
   color: #8caaf8;
 }
+.ng-select .ng-select-container{
+  border-bottom:1px solid white!important ;
+  min-height: 2px!important ;
 
+}
+.legendsDiv ul li{
+  color: #fff!important;
+}
 .grading-list-head {
   font-size: 16px;
   /* font-weight: 400; */

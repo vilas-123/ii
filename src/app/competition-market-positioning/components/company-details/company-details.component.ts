@@ -88,11 +88,11 @@ constructor(
 }
 
 ngOnInit() {
-  this.setAccordianData();
+ 
   this.getcompanyDetails();
   this.common.companyName.next(this.route.snapshot.params['name']);
 }
-
+// this.setAccordianData();
 getcompanyDetails(){
   
   this.competitorNameService.postcompitatorName(this.name).subscribe((data:any) => {
@@ -116,71 +116,71 @@ setAccordianData(){
       'company_view_status':false,
       'company_inner_data': []
     },
-    {
-      'company_main_title': 'LOB Messaging',
-      'company_main_title_key': 'lob_messaging',
-      'company_route_link': 'thematic-view',
-      'company_sub_link': [],
-      'company_view_status':false,
-      'company_inner_data': []
-    },
-    {
-      'company_main_title': 'Industry Messaging',
-      'company_main_title_key': 'industry_messaging',
-      'company_route_link': 'ict-spends',
-      'company_sub_link': [],//'Tata Comms Addressable'
-      'company_view_status':false,
-      'company_inner_data': []
-    },
-    {
-      'company_main_title': 'Customer Messaging',
-      'company_main_title_key':'customer_messaging',
-      'company_route_link': 'account-insights-reports',
-      'company_sub_link': [],
-      'company_view_status':false,
-      'company_inner_data': []
-    },
-    {
-      'company_main_title': 'Analyst Recognition',
-      'company_main_title_key':'analyst_recognition',
-      'company_route_link': 'social_listening_tool',
-      'company_sub_link': [],
-      'company_view_status':false,
-      'company_inner_data': []
-    },
-    {
-      'company_main_title': 'CXO Mapping',
-      'company_main_title_key':'cxo_mapping',
-      'company_route_link':'customer-reference',
-      'company_sub_link': [],
-      'company_view_status':false,
-      'company_inner_data': []
-    },
-    {
-      'company_main_title': 'Customer References',
-      'company_main_title_key':'customer_references',
-      'company_route_link':'account-insights-reports',
-      'company_sub_link': [],
-      'company_view_status':false,
-      'company_inner_data': []
-    },
-    {
-      'company_main_title': 'Strategy',
-      'company_main_title_key':'strategy',
-      'company_route_link':'social_listening_tool',
-      'company_sub_link': [],
-      'company_view_status':false,
-      'company_inner_data': []
-    },
+    // {
+    //   'company_main_title': 'LOB Messaging',
+    //   'company_main_title_key': 'lob_messaging',
+    //   'company_route_link': 'thematic-view',
+    //   'company_sub_link': [],
+    //   'company_view_status':false,
+    //   'company_inner_data': []
+    // },
+    // {
+    //   'company_main_title': 'Industry Messaging',
+    //   'company_main_title_key': 'industry_messaging',
+    //   'company_route_link': 'ict-spends',
+    //   'company_sub_link': [],//'Tata Comms Addressable'
+    //   'company_view_status':false,
+    //   'company_inner_data': []
+    // },
+    // {
+    //   'company_main_title': 'Customer Messaging',
+    //   'company_main_title_key':'customer_messaging',
+    //   'company_route_link': 'account-insights-reports',
+    //   'company_sub_link': [],
+    //   'company_view_status':false,
+    //   'company_inner_data': []
+    // },
+    // {
+    //   'company_main_title': 'Analyst Recognition',
+    //   'company_main_title_key':'analyst_recognition',
+    //   'company_route_link': 'social_listening_tool',
+    //   'company_sub_link': [],
+    //   'company_view_status':false,
+    //   'company_inner_data': []
+    // },
+    // {
+    //   'company_main_title': 'CXO Mapping',
+    //   'company_main_title_key':'cxo_mapping',
+    //   'company_route_link':'customer-reference',
+    //   'company_sub_link': [],
+    //   'company_view_status':false,
+    //   'company_inner_data': []
+    // },
+    // {
+    //   'company_main_title': 'Customer References',
+    //   'company_main_title_key':'customer_references',
+    //   'company_route_link':'account-insights-reports',
+    //   'company_sub_link': [],
+    //   'company_view_status':false,
+    //   'company_inner_data': []
+    // },
+    // {
+    //   'company_main_title': 'Strategy',
+    //   'company_main_title_key':'strategy',
+    //   'company_route_link':'social_listening_tool',
+    //   'company_sub_link': [],
+    //   'company_view_status':false,
+    //   'company_inner_data': []
+    // },
    
-    {
-      'company_main_title': 'Emotional Marketing Value',
-      'company_main_title_key':'emotional_marketing_value',
-      'company_route_link':'customer-marketing_tool',
-      'company_sub_link': [],
-      'company_view_status':false,
-      'company_inner_data': []
-    },
+    // {
+    //   'company_main_title': 'Emotional Marketing Value',
+    //   'company_main_title_key':'emotional_marketing_value',
+    //   'company_route_link':'customer-marketing_tool',
+    //   'company_sub_link': [],
+    //   'company_view_status':false,
+    //   'company_inner_data': []
+    // },
     {
       'company_main_title': 'Social Listening',
       'company_main_title_key':'social_listening',
@@ -189,214 +189,214 @@ setAccordianData(){
       'company_view_status':false,
       'company_inner_data': []
     },
-    {
-      'company_main_title': 'News',
-      'company_main_title_key':'news',
-      'company_route_link':'customer-references_tool',
-      'company_sub_link': [],
-      'company_view_status':false,
-      'company_inner_data': []
-    },
-    {
-      'company_main_title': 'Job Analytics',
-      'company_main_title_key':'job_analytics',
-      'company_route_link':'indusrty_reference_value',
-      'company_sub_link': [],
-      'company_view_status':false,
-      'company_inner_data': []
-    },
+    // {
+    //   'company_main_title': 'News',
+    //   'company_main_title_key':'news',
+    //   'company_route_link':'customer-references_tool',
+    //   'company_sub_link': [],
+    //   'company_view_status':false,
+    //   'company_inner_data': []
+    // },
+    // {
+    //   'company_main_title': 'Job Analytics',
+    //   'company_main_title_key':'job_analytics',
+    //   'company_route_link':'indusrty_reference_value',
+    //   'company_sub_link': [],
+    //   'company_view_status':false,
+    //   'company_inner_data': []
+    // },
 
   ]
 }
-setTabIndex(val, index, iitem) {
-  if(val == this.selectedTabIndex){
-    this.showCardBody = false;
-    this.selectedTabIndex = null;
-    this.companySectionName = null;
-  }else{
-    this.selectedTabIndex = val;
-    this.companySectionName = this.selectedTabIndex;
-    this.showCardBody = true;
-  }
-  this.setActiveTabData();
+// setTabIndex(val, index, iitem) {
+//   if(val == this.selectedTabIndex){
+//     this.showCardBody = false;
+//     this.selectedTabIndex = null;
+//     this.companySectionName = null;
+//   }else{
+//     this.selectedTabIndex = val;
+//     this.companySectionName = this.selectedTabIndex;
+//     this.showCardBody = true;
+//   }
+//   this.setActiveTabData();
   
-}
-setActiveTabData(){
-  if (this.selectedTabIndex == 'market_positioning_highlights') {
-    this.show_market_positioning_highlights_tab = true;
-    this.show_lob_messaging_tab = false;
-    this.show_industry_messaging_tab = false;
-    this.show_customer_messaging_tab = false;
-    this.show_analyst_recognition_tab = false;
-    this.show_cxo_mapping_tab = false;
-    this.show_strategy_tab = false;
-    this.show_customer_references_tab = false;
-    this.show_emotional_marketing_value_tab = false;
-    this.show_social_listening_tab = false;
-    this.show_news_tab = false;
-    this.show_job_analytics_tab = false;
-  } else if (this.selectedTabIndex == 'lob_messaging') {
-    this.show_market_positioning_highlights_tab = false;
-    this.show_lob_messaging_tab = true;
-    this.show_industry_messaging_tab = false;
-    this.show_customer_messaging_tab = false;
-    this.show_analyst_recognition_tab = false;
-    this.show_cxo_mapping_tab = false;
-    this.show_strategy_tab = false;
-    this.show_customer_references_tab = false;
-    this.show_emotional_marketing_value_tab = false;
-    this.show_social_listening_tab = false;
-    this.show_news_tab = false;
-    this.show_job_analytics_tab = false;
-  } else if (this.selectedTabIndex == 'industry_messaging') {
-    this.show_market_positioning_highlights_tab = false;
-    this.show_lob_messaging_tab = false;
-    this.show_industry_messaging_tab = true;
-    this.show_customer_messaging_tab = false;
-    this.show_analyst_recognition_tab = false;
-    this.show_cxo_mapping_tab = false;
-    this.show_strategy_tab = false;
-    this.show_customer_references_tab = false;
-    this.show_emotional_marketing_value_tab = false;
-    this.show_social_listening_tab = false;
-    this.show_news_tab = false;
-    this.show_job_analytics_tab = false;
-  } else if (this.selectedTabIndex == 'customer_messaging') {
-    this.show_market_positioning_highlights_tab = false;
-    this.show_lob_messaging_tab = false;
-    this.show_industry_messaging_tab = false;
-    this.show_customer_messaging_tab = true;
-    this.show_analyst_recognition_tab = false;
-    this.show_cxo_mapping_tab = false;
-    this.show_strategy_tab = false;
-    this.show_customer_references_tab = false;
-    this.show_emotional_marketing_value_tab = false;
-    this.show_social_listening_tab = false;
-    this.show_news_tab = false;
-    this.show_job_analytics_tab = false;
-  } else if (this.selectedTabIndex == 'analyst_recognition') {
-    this.show_market_positioning_highlights_tab = false;
-    this.show_lob_messaging_tab = false;
-    this.show_industry_messaging_tab = false;
-    this.show_customer_messaging_tab = false;
-    this.show_analyst_recognition_tab = true;
-    this.show_cxo_mapping_tab = false;
-    this.show_strategy_tab = false;
-    this.show_customer_references_tab = false;
-    this.show_emotional_marketing_value_tab = false;
-    this.show_social_listening_tab = false;
-    this.show_news_tab = false;
-    this.show_job_analytics_tab = false;
-  } else if (this.selectedTabIndex == 'cxo_mapping') {
-      this.show_market_positioning_highlights_tab = false;
-      this.show_lob_messaging_tab = false;
-      this.show_industry_messaging_tab = false;
-      this.show_customer_messaging_tab = false;
-      this.show_analyst_recognition_tab = false;
-      this.show_cxo_mapping_tab = true;
-      this.show_strategy_tab = false;
-      this.show_customer_references_tab = false;
-      this.show_emotional_marketing_value_tab = false;
-      this.show_social_listening_tab = false;
-      this.show_news_tab = false;
-      this.show_job_analytics_tab = false;
-    } else if (this.selectedTabIndex == 'customer_references') {
-      this.show_market_positioning_highlights_tab = false;
-      this.show_lob_messaging_tab = false;
-      this.show_industry_messaging_tab = false;
-      this.show_customer_messaging_tab = false;
-      this.show_analyst_recognition_tab = false;
-      this.show_cxo_mapping_tab = false;
-      this.show_strategy_tab = false;
-      this.show_customer_references_tab = true;
-      this.show_emotional_marketing_value_tab = false;
-      this.show_social_listening_tab = false;
-      this.show_news_tab = false;
-      this.show_job_analytics_tab = false;
-    } else if (this.selectedTabIndex == 'strategy') {
-      this.show_market_positioning_highlights_tab = false;
-      this.show_lob_messaging_tab = false;
-      this.show_industry_messaging_tab = false;
-      this.show_customer_messaging_tab = false;
-      this.show_analyst_recognition_tab = false;
-      this.show_cxo_mapping_tab = false;
-      this.show_strategy_tab = true;
-      this.show_customer_references_tab = false;
-      this.show_emotional_marketing_value_tab = false;
-      this.show_social_listening_tab = false;
-      this.show_news_tab = false;
-      this.show_job_analytics_tab = false;
+// }
+// setActiveTabData(){
+//   if (this.selectedTabIndex == 'market_positioning_highlights') {
+//     this.show_market_positioning_highlights_tab = true;
+//     this.show_lob_messaging_tab = false;
+//     this.show_industry_messaging_tab = false;
+//     this.show_customer_messaging_tab = false;
+//     this.show_analyst_recognition_tab = false;
+//     this.show_cxo_mapping_tab = false;
+//     this.show_strategy_tab = false;
+//     this.show_customer_references_tab = false;
+//     this.show_emotional_marketing_value_tab = false;
+//     this.show_social_listening_tab = false;
+//     this.show_news_tab = false;
+//     this.show_job_analytics_tab = false;
+//   } else if (this.selectedTabIndex == 'lob_messaging') {
+//     this.show_market_positioning_highlights_tab = false;
+//     this.show_lob_messaging_tab = true;
+//     this.show_industry_messaging_tab = false;
+//     this.show_customer_messaging_tab = false;
+//     this.show_analyst_recognition_tab = false;
+//     this.show_cxo_mapping_tab = false;
+//     this.show_strategy_tab = false;
+//     this.show_customer_references_tab = false;
+//     this.show_emotional_marketing_value_tab = false;
+//     this.show_social_listening_tab = false;
+//     this.show_news_tab = false;
+//     this.show_job_analytics_tab = false;
+//   } else if (this.selectedTabIndex == 'industry_messaging') {
+//     this.show_market_positioning_highlights_tab = false;
+//     this.show_lob_messaging_tab = false;
+//     this.show_industry_messaging_tab = true;
+//     this.show_customer_messaging_tab = false;
+//     this.show_analyst_recognition_tab = false;
+//     this.show_cxo_mapping_tab = false;
+//     this.show_strategy_tab = false;
+//     this.show_customer_references_tab = false;
+//     this.show_emotional_marketing_value_tab = false;
+//     this.show_social_listening_tab = false;
+//     this.show_news_tab = false;
+//     this.show_job_analytics_tab = false;
+//   } else if (this.selectedTabIndex == 'customer_messaging') {
+//     this.show_market_positioning_highlights_tab = false;
+//     this.show_lob_messaging_tab = false;
+//     this.show_industry_messaging_tab = false;
+//     this.show_customer_messaging_tab = true;
+//     this.show_analyst_recognition_tab = false;
+//     this.show_cxo_mapping_tab = false;
+//     this.show_strategy_tab = false;
+//     this.show_customer_references_tab = false;
+//     this.show_emotional_marketing_value_tab = false;
+//     this.show_social_listening_tab = false;
+//     this.show_news_tab = false;
+//     this.show_job_analytics_tab = false;
+//   } else if (this.selectedTabIndex == 'analyst_recognition') {
+//     this.show_market_positioning_highlights_tab = false;
+//     this.show_lob_messaging_tab = false;
+//     this.show_industry_messaging_tab = false;
+//     this.show_customer_messaging_tab = false;
+//     this.show_analyst_recognition_tab = true;
+//     this.show_cxo_mapping_tab = false;
+//     this.show_strategy_tab = false;
+//     this.show_customer_references_tab = false;
+//     this.show_emotional_marketing_value_tab = false;
+//     this.show_social_listening_tab = false;
+//     this.show_news_tab = false;
+//     this.show_job_analytics_tab = false;
+//   } else if (this.selectedTabIndex == 'cxo_mapping') {
+//       this.show_market_positioning_highlights_tab = false;
+//       this.show_lob_messaging_tab = false;
+//       this.show_industry_messaging_tab = false;
+//       this.show_customer_messaging_tab = false;
+//       this.show_analyst_recognition_tab = false;
+//       this.show_cxo_mapping_tab = true;
+//       this.show_strategy_tab = false;
+//       this.show_customer_references_tab = false;
+//       this.show_emotional_marketing_value_tab = false;
+//       this.show_social_listening_tab = false;
+//       this.show_news_tab = false;
+//       this.show_job_analytics_tab = false;
+//     } else if (this.selectedTabIndex == 'customer_references') {
+//       this.show_market_positioning_highlights_tab = false;
+//       this.show_lob_messaging_tab = false;
+//       this.show_industry_messaging_tab = false;
+//       this.show_customer_messaging_tab = false;
+//       this.show_analyst_recognition_tab = false;
+//       this.show_cxo_mapping_tab = false;
+//       this.show_strategy_tab = false;
+//       this.show_customer_references_tab = true;
+//       this.show_emotional_marketing_value_tab = false;
+//       this.show_social_listening_tab = false;
+//       this.show_news_tab = false;
+//       this.show_job_analytics_tab = false;
+//     } else if (this.selectedTabIndex == 'strategy') {
+//       this.show_market_positioning_highlights_tab = false;
+//       this.show_lob_messaging_tab = false;
+//       this.show_industry_messaging_tab = false;
+//       this.show_customer_messaging_tab = false;
+//       this.show_analyst_recognition_tab = false;
+//       this.show_cxo_mapping_tab = false;
+//       this.show_strategy_tab = true;
+//       this.show_customer_references_tab = false;
+//       this.show_emotional_marketing_value_tab = false;
+//       this.show_social_listening_tab = false;
+//       this.show_news_tab = false;
+//       this.show_job_analytics_tab = false;
     
-    } else if (this.selectedTabIndex == 'emotional_marketing_value') {
-      this.show_market_positioning_highlights_tab = false;
-      this.show_lob_messaging_tab = false;
-      this.show_industry_messaging_tab = false;
-      this.show_customer_messaging_tab = false;
-      this.show_analyst_recognition_tab = false;
-      this.show_cxo_mapping_tab = false;
-      this.show_strategy_tab = false;
-      this.show_customer_references_tab = false;
-      this.show_emotional_marketing_value_tab = true;
-      this.show_social_listening_tab = false;
-      this.show_news_tab = false;
-      this.show_job_analytics_tab = false;
-    } else if (this.selectedTabIndex == 'social_listening') {
-      this.show_market_positioning_highlights_tab = false;
-      this.show_lob_messaging_tab = false;
-      this.show_industry_messaging_tab = false;
-      this.show_customer_messaging_tab = false;
-      this.show_analyst_recognition_tab = false;
-      this.show_cxo_mapping_tab = false;
-      this.show_strategy_tab = false;
-      this.show_customer_references_tab = false;
-      this.show_emotional_marketing_value_tab = false;
-      this.show_social_listening_tab = true;
-      this.show_news_tab = false;
-      this.show_job_analytics_tab = false;
+//     } else if (this.selectedTabIndex == 'emotional_marketing_value') {
+//       this.show_market_positioning_highlights_tab = false;
+//       this.show_lob_messaging_tab = false;
+//       this.show_industry_messaging_tab = false;
+//       this.show_customer_messaging_tab = false;
+//       this.show_analyst_recognition_tab = false;
+//       this.show_cxo_mapping_tab = false;
+//       this.show_strategy_tab = false;
+//       this.show_customer_references_tab = false;
+//       this.show_emotional_marketing_value_tab = true;
+//       this.show_social_listening_tab = false;
+//       this.show_news_tab = false;
+//       this.show_job_analytics_tab = false;
+//     } else if (this.selectedTabIndex == 'social_listening') {
+//       this.show_market_positioning_highlights_tab = false;
+//       this.show_lob_messaging_tab = false;
+//       this.show_industry_messaging_tab = false;
+//       this.show_customer_messaging_tab = false;
+//       this.show_analyst_recognition_tab = false;
+//       this.show_cxo_mapping_tab = false;
+//       this.show_strategy_tab = false;
+//       this.show_customer_references_tab = false;
+//       this.show_emotional_marketing_value_tab = false;
+//       this.show_social_listening_tab = true;
+//       this.show_news_tab = false;
+//       this.show_job_analytics_tab = false;
       
 
       
-    } else if (this.selectedTabIndex == 'news') {
-      this.show_market_positioning_highlights_tab = false;
-      this.show_lob_messaging_tab = false;
-      this.show_industry_messaging_tab = false;
-      this.show_customer_messaging_tab = false;
-      this.show_analyst_recognition_tab = false;
-      this.show_cxo_mapping_tab = false;
-      this.show_strategy_tab = false;
-      this.show_customer_references_tab = false;
-      this.show_emotional_marketing_value_tab = false;
-      this.show_social_listening_tab = false;
-      this.show_news_tab = true;
-      this.show_job_analytics_tab = false;
-    } else if (this.selectedTabIndex == 'job_analytics') {
-      this.show_market_positioning_highlights_tab = false;
-      this.show_lob_messaging_tab = false;
-      this.show_industry_messaging_tab = false;
-      this.show_customer_messaging_tab = false;
-      this.show_analyst_recognition_tab = false;
-      this.show_cxo_mapping_tab = false;
-      this.show_strategy_tab = false;
-      this.show_customer_references_tab = false;
-      this.show_emotional_marketing_value_tab = false;
-      this.show_social_listening_tab = false;
-      this.show_news_tab = false;
-      this.show_job_analytics_tab = true;
-    } else {
-      this.show_market_positioning_highlights_tab = false;
-      this.show_lob_messaging_tab = false;
-      this.show_industry_messaging_tab = false;
-      this.show_customer_messaging_tab = false;
-      this.show_analyst_recognition_tab = false;
-      this.show_cxo_mapping_tab = false;
-      this.show_strategy_tab = false;
-      this.show_customer_references_tab = false;
-      this.show_emotional_marketing_value_tab = false;
-      this.show_social_listening_tab = false;
-      this.show_news_tab = false;
-      this.show_job_analytics_tab = false;
-    }
-}
+//     } else if (this.selectedTabIndex == 'news') {
+//       this.show_market_positioning_highlights_tab = false;
+//       this.show_lob_messaging_tab = false;
+//       this.show_industry_messaging_tab = false;
+//       this.show_customer_messaging_tab = false;
+//       this.show_analyst_recognition_tab = false;
+//       this.show_cxo_mapping_tab = false;
+//       this.show_strategy_tab = false;
+//       this.show_customer_references_tab = false;
+//       this.show_emotional_marketing_value_tab = false;
+//       this.show_social_listening_tab = false;
+//       this.show_news_tab = true;
+//       this.show_job_analytics_tab = false;
+//     } else if (this.selectedTabIndex == 'job_analytics') {
+//       this.show_market_positioning_highlights_tab = false;
+//       this.show_lob_messaging_tab = false;
+//       this.show_industry_messaging_tab = false;
+//       this.show_customer_messaging_tab = false;
+//       this.show_analyst_recognition_tab = false;
+//       this.show_cxo_mapping_tab = false;
+//       this.show_strategy_tab = false;
+//       this.show_customer_references_tab = false;
+//       this.show_emotional_marketing_value_tab = false;
+//       this.show_social_listening_tab = false;
+//       this.show_news_tab = false;
+//       this.show_job_analytics_tab = true;
+//     } else {
+//       this.show_market_positioning_highlights_tab = false;
+//       this.show_lob_messaging_tab = false;
+//       this.show_industry_messaging_tab = false;
+//       this.show_customer_messaging_tab = false;
+//       this.show_analyst_recognition_tab = false;
+//       this.show_cxo_mapping_tab = false;
+//       this.show_strategy_tab = false;
+//       this.show_customer_references_tab = false;
+//       this.show_emotional_marketing_value_tab = false;
+//       this.show_social_listening_tab = false;
+//       this.show_news_tab = false;
+//       this.show_job_analytics_tab = false;
+//     }
+// }
 
 toggleSildeTabDetails() {
   this.showCardBody = !this.showCardBody;

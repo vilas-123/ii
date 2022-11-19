@@ -13,7 +13,7 @@ import { LayoutModule } from '@angular/cdk/layout';
 import { MatChipsModule, MatButtonToggleModule, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule } from '@angular/material';
 import { ChartsModule } from 'ng2-charts';
 import { Ng5SliderModule } from 'ng5-slider';
-import { NgxSliderModule } from "@angular-slider/ngx-slider";
+// import { NgxSliderModule } from "@angular-slider/ngx-slider";
 import { OwlModule } from 'ngx-owl-carousel';
 import { IndustryWallRoutingModule } from '../industry-wall/industry-wall-routing.module';
 import { V3PropensityModule } from '../v3-propensity/v3-propensity.module';
@@ -45,7 +45,7 @@ import { CmpNewsComponent } from './components/cmp-news/cmp-news.component';
     IndustryWallRoutingModule,
     OwlModule,
     Ng5SliderModule,
-    NgxSliderModule,
+    // NgxSliderModule,
     MatChipsModule,
     MatButtonToggleModule,
     MatButtonModule,

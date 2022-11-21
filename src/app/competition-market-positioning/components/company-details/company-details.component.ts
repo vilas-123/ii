@@ -1,9 +1,12 @@
 import { Component, ElementRef, OnInit, ViewChildren, QueryList, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
-import { CompetitorNameService } from 'src/app/services/competitor-name.service';
+//import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
+import { CommonServiceService } from '../../../shared/services/common/common-service.service';
+import { CompetitorNameService} from '../../../services/competitor-name.service'
+//import { CompetitorNameService } from 'src/app/services/competitor-name.service';
 import {trigger, transition, animate, style, state, group} from '@angular/animations';
-import { CompetitorDashboardService } from 'src/app/competitor-dashboard/services/competitor-dashboard.service';
+import { CompetitorDashboardService } from '../../../competitor-dashboard/services/competitor-dashboard.service'
+//import { CompetitorDashboardService } from 'src/app/competitor-dashboard/services/competitor-dashboard.service';
 import { Subscription } from 'rxjs';
 
 @Component({

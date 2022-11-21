@@ -29,7 +29,7 @@ import { SocialListeningComponent } from './components/social-listening/social-l
 import { SwitchComponent } from './components/switch/switch.component';
 import { CompareComponent } from './components/compare/compare.component'; 
 import { CmpNewsComponent } from './components/cmp-news/cmp-news.component';
-
+import { JobAnalyticsComponent } from './components/job-analytics/job-analytics.component';
 @NgModule({
   imports: [
     CommonModule,
@@ -70,7 +70,8 @@ import { CmpNewsComponent } from './components/cmp-news/cmp-news.component';
     SocialListeningComponent,
     SwitchComponent,
     CompareComponent, 
-    CmpNewsComponent
+    CmpNewsComponent,
+    JobAnalyticsComponent
   ]
 })
 export class CompetitionMarketPositioningModule { }

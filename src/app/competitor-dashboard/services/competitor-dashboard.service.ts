@@ -57,4 +57,12 @@ export class CompetitorDashboardService {
         .fromEvent("competition_view_dashboard_twitter_analysis_data_to_ui")
         .pipe(map( data => { return data; } ));
   }
+  sendJobAnalyticsData(query){
+    this.socket.emit("job_analytics", query);
+  }
+  getJobAnalyticsData(){
+    return this.socket
+        .fromEvent("job_analytics_return_ui")
+        .pipe(map( data => { return data; } ));
+  }
 }

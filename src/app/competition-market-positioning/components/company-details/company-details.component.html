@@ -22,6 +22,10 @@
 					<li class="tabSide"><a href="#customr" class="tabshrf"data-toggle="tab"> <i class="user plus icon" style="font-size: 16px; margin-right: 2%;"></i> Customer References</a></li>
           <li class="tabSide"><a href="#social" (click)="getDataGet()"  class="tabshrf"data-toggle="tab"> <i class="users icon" style="font-size: 16px; margin-right: 2%;"></i> Social Listening</a></li>
           <li class="tabSide"><a href="#news" (click)="getData()"  class="tabshrf"data-toggle="tab"> <i class="file alternate icon" style="font-size: 16px; margin-right: 2%;"></i> News</a></li>
+          <!-- <li style="width: 100%; position: relative; float: left; text-align: left; margin-bottom: -1px!important; display: block;padding: 2px 0px; background: no-repeat;">
+            <a href="#jobAnalyt" style="height: 67px;width: 100%;font-size: large;padding: 20px 30px;text-align: left;" data-toggle="tab"> <i class="chart pie icon" style="font-size: 16px; margin-right: 2%;"></i> Job Analytics</a></li> -->
+          <li class="tabSide"><a href="#jobAnalyt" class="tabshrf" data-toggle="tab">
+            <i class="chart pie icon" style="font-size: 16px; margin-right: 2%;"></i> Job Analytics</a></li>
 				</ul>
 				<div class="tab-content"  *ngIf="!common.isEmpty(companyDetails)">
 					<div class="tab-pane active" id="home">                
@@ -218,7 +222,20 @@
                 </div> 
               </div>                            
 						</div> 
-					</div>  
+					</div> 
+          <div class="tab-pane" id="jobAnalyt"> 
+            <div class="">
+              <i style="color: white;font-size: 15px;">All Company > {{companyDetails['Competitor Name']}}</i>
+							<h1 style="color: white;font-size: 40px;">Job Analytics</h1>
+              <div class="ui grid" style="width: 100%;background: rgba(255, 255, 255, 0);border: none;margin: 5px; "> 
+ 
+                <div class="row">
+                  <app-job-analytics  [CompetitorName]="companyDetails['Competitor Name']"></app-job-analytics>
+
+                </div> 
+              </div>                            
+						</div> 
+					</div> 
 				</div>
 			</div>
 			<!-- /tabs -->

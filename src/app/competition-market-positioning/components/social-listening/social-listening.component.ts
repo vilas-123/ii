@@ -84,7 +84,12 @@ export class SocialListeningComponent implements OnInit {
   isBlogScroll: boolean = true;
   stopScroll: boolean;
   stopBlogScroll: boolean;
-  
+  regions = [
+    { id: 1, name: 'APAC' },
+    { id: 2, name: 'Americas' },
+    { id: 3, name: 'Europe' },
+    { id: 4, name: 'India' }
+  ];
   themeCategoryToggleOptions: Array<String> = ["Technology", "Business", "Testimony"];
   themeObjectiveToggleOptions: Array<String> = ["Awareness", "Consideration", "Decision"];
   selectedValueThemeCategory:any;
@@ -201,7 +206,6 @@ export class SocialListeningComponent implements OnInit {
     })
     this.filtericon = 'assets/images/filter-icon.svg';
     this.emptyData();
-    console.log(JSON.stringify(this.filterList) +"555555555555555555555555555555555")
     this.breakpointObserver
     .observe(['(min-width: 769px)'])
     .subscribe((state: BreakpointState) => {

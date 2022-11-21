@@ -3,6 +3,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
 import { CompetitorNameService } from 'src/app/services/competitor-name.service';
 import {trigger, transition, animate, style, state, group} from '@angular/animations';
+import { CompetitorDashboardService } from 'src/app/competitor-dashboard/services/competitor-dashboard.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-company-details',
@@ -47,7 +49,7 @@ export class CompanyDetailsComponent implements OnInit {
 showCardBody = false;
 numMapArr:any = ['one','two','three','four','five','six','one','two','three','four','five','six'];
 companyaccordianData:any = [];
-
+showNewsBlock:boolean = false;
 show_market_positioning_highlights_tab: boolean = true;
 show_lob_messaging_tab: boolean = false;
 show_industry_messaging_tab: boolean = false;
@@ -60,7 +62,7 @@ show_emotional_marketing_value_tab: boolean = false;
 show_social_listening_tab: boolean = false;
 show_news_tab: boolean = false;
 show_job_analytics_tab: boolean = false;
-
+getDataSubscription : Subscription;
 showLoader: boolean = true;
 showLoaderEvent: boolean = true;
 dataNotFound: boolean = false;
@@ -77,9 +79,12 @@ ict_data_not_available_flag:boolean = false;
 companybaseFilters = [];
 companyDetails:any[] = [];
 name: string = '';
-
+allNewsData: any;
+newslist: any = [];
+isSocialList=false;
 constructor(
   private  router: Router,
+  private competitorDashboardService: CompetitorDashboardService,
   private competitorNameService:CompetitorNameService,
   public common: CommonServiceService, 
   private route: ActivatedRoute,  
@@ -91,6 +96,9 @@ ngOnInit() {
  
   this.getcompanyDetails();
   this.common.companyName.next(this.route.snapshot.params['name']);
+}
+getDataGet(){
+  this.isSocialList=true;
 }
 // this.setAccordianData();
 getcompanyDetails(){
@@ -417,4 +425,30 @@ public checkIctDataFlag(flag: any):void {
   }
   
 }
+// ---------------------------------------------------
+// getData(){  
+//   var newsfData = {
+//     "company_name": this.name ,  
+//     "timestamp": new Date().getTime(),  
+//     'flag':true,
+//   };
+//   this.competitorDashboardService.sendNewsRequest(newsfData);
+//    //to get get RecentDevelopment Data
+//    this.getDataSubscription = this.competitorDashboardService.getNewsData().subscribe((msg:any)  => {
+
+//     if(!this.common.isEmpty(msg)
+//       && !this.common.isEmpty(msg.recent_development_data)
+//       && !this.common.isEmpty(msg.recent_development_data.company_data)
+//       && !this.common.isEmpty(msg.recent_development_data.company_data.widget_data)) {
+//         this.allNewsData = msg.recent_development_data.company_data.data;
+//         console.log("daaaaaatttaaatt" + JSON.stringify(this.allNewsData));
+//         this.newslist =  msg.recent_development_data.company_data.widget_data;
+//         this.showNewsBlock = true;
+//       } else {
+//         // this.newHasData = true;
+//         this.showNewsBlock = true;
+//       }
+
+//   })
+// }
 }

@@ -1,0 +1,360 @@
+<div class="value-chain-main cmn-tabs transition">
+  <!-- <div class="ui container">
+    <div class="select-padding">
+      <div class="ui grid">
+        <div>
+          <div
+            class="ui segment in cmn-segment"
+            style="margin-bottom: 5rem"
+          >
+        </div>
+        </div>
+      </div>
+    </div>
+  </div> -->
+  <div *ngIf="noData" class="not-found">Not Found!</div>
+
+  <div class="ui grid" style="margin-left:10px;">
+    <div class="row">
+      <div class="eight wide column">
+        <div class="chart-container">
+          <div class="chartToggler">
+            <div>
+              <h4>Job Statistics</h4>
+            </div>
+            <div>
+              <button
+                class="ui button"
+                (click)="onDisplayModeChange('chart')"
+                style="
+                  padding: 11px 11px 11px 11px;
+                  line-height: 23px;
+                  position: relative;
+                  top: 5px;
+                "
+                [ngClass]="{ 'btn-primary active': displayMode === 'chart' }"
+              >
+              <i class="chart line icon"></i>
+              </button>
+              <button
+                class="ui button"
+                [ngClass]="{ 'btn-primary active': displayMode === 'table' }"
+                (click)="onDisplayModeChange('table')"
+                style="padding: 5px 9px 14px 10px; line-height: 29px"
+              >
+                <i class="table icon" style="margin: 0"></i>
+              </button>
+            </div>
+          </div>
+          <div  *ngIf="displayMode == 'chart'" style="width:100%;" class="container">
+            <canvas
+           
+            style="width: 100%"
+            id="combo_chart"
+            #comboChart
+          ></canvas>
+          </div>
+          
+          <div *ngIf="displayMode == 'table'">
+            <div class="ui container">
+                <table class="ui celled table">
+                  <thead>
+                    <tr>
+                      <th>Active</th>
+                      <th>Closed</th>
+                      <th>Posted</th>
+                      <th>Date</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <ng-container>
+                      <tr *ngFor="let data of jobStatTableData">
+                        <td>{{ data["Active"] }}</td>
+                        <td>{{ data["Closed"] }}</td>
+                        <td>{{ data["Posted"] }}</td>
+                        <td>{{ data["Date"] }}</td>
+                      </tr>
+                    </ng-container>
+                  </tbody>
+                </table>
+              </div>
+          </div>
+        </div>
+      </div>
+      <div class="eight wide column">
+        <div class="chart-container" style="height: 410px;
+        max-height: 410px;
+        overflow-y: auto;">
+          <!-- <div class="ui container"> -->
+            <div class="chartToggler">
+                <div>
+                  <h4>Themes</h4><div class="ng-tns-c23-8"> <h6 style="margin: bottom 0px;">Current Vs Previous</h6></div>
+                </div>
+                <div>
+                  <button
+                    class="ui button"
+                    (click)="onDisplayModeChange1('grid')"
+                    style="
+                      padding: 11px 11px 11px 11px;
+                      line-height: 23px;
+                      position: relative;
+                      top: 5px;
+                    "
+                    [ngClass]="{ 'btn-primary active': displayMode === 'grid' }"
+                  >
+                  <i class="th icon"></i>
+                  </button>
+                  <button
+                    class="ui button"
+                    [ngClass]="{ 'btn-primary active': displayMode === 'table1' }"
+                    (click)="onDisplayModeChange1('table1')"
+                    style="padding: 5px 9px 14px 10px; line-height: 29px"
+                  >
+                    <i class="table icon" style="margin: 0"></i>
+                  </button>
+                </div>
+              </div>
+              <div *ngIf="displayMode1 == 'table1'">
+                <table class="ui celled table">
+                    <thead>
+                      <tr>
+                        <th>Name</th>
+                        <th>Growth (%)</th>
+                        <th>Current vs Previous month</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <ng-container>
+                        <tr *ngFor="let data of themeData">
+                          <td>{{ data["Name"] }}</td>
+                          <td>{{ data["Growth (%)"] }}</td>
+                          <td>{{ data["Current vs Previous month"] }}</td>
+                        </tr>
+                      </ng-container>
+                    </tbody>
+                  </table>
+              </div>
+              <div class="ui grid" style="margin:10px;" *ngIf="displayMode1 == 'grid'">
+                <div class=" three wide coloumn grid-data" *ngFor="let data of themeData">
+                    <h5 class="theme-name">{{ data["Name"] }}</h5>
+                    <h3 class="growth ">
+                    <i class="arrow down icon" style="color:red" *ngIf="data['Growth (%)'] &lt; 0" ></i>
+                    <i class="arrow up icon" style="color:rgb(0, 255, 42)" *ngIf="data['Growth (%)'] >= 0" ></i>
+                    {{ data["Growth (%)"] }}%</h3>
+                    <h6 class="current-data">{{ data["Current vs Previous month"] }}</h6>
+                </div>
+
+                <!-- <table class="ui very basic table">
+                    <thead>
+                      <tr class="textded">
+                        <th>Name</th>
+                        <th>Growth (%)</th>
+                        <th>Current vs Previous month</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr
+                        *ngFor="let data of themeData"
+                        style="
+                          background: white;
+                          position: relative !important;
+                          bottom: 9px !important;
+                          font-size: 18px;
+                        "
+                      >
+                        <td style="color: #240266">{{ data["Name"] }}</td>
+                        <td style="color: #240266">{{ data["Growth (%)"] }}</td>
+                        <td style="color: #240266">
+                          {{ data["Current vs Previous month"] }}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table> -->
+              </div>
+
+              <!-- </div> -->
+            
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="ui grid"style="margin-left:10px;">
+    <div class="row">
+      <div class="eight wide column">
+        <div class="chart-container">
+            <div class="container" style="padding-left: 0px; padding-right: 0px;">
+
+                <div class="chartToggler" style="width:49%">
+                    <div>
+                      <h4>Jobs by  Location</h4>
+                    </div>
+                    <div>
+                      <button
+                        class="ui button"
+                        (click)="onDisplayModeChange2('map')"
+                        style="
+                          padding: 11px 11px 11px 11px;
+                          line-height: 23px;
+                          position: relative;
+                          top: 5px;
+                        "
+                        [ngClass]="{ 'btn-primary active': displayMode2 === 'map' }"
+                      >
+                      <i class="chart line icon"></i>
+                      </button>
+                      <button
+                        class="ui button"
+                        [ngClass]="{ 'btn-primary active': displayMode2 === 'table2' }"
+                        (click)="onDisplayModeChange2('table2')"
+                        style="padding: 5px 9px 14px 10px; line-height: 29px"
+                      >
+                        <i class="table icon" style="margin: 0"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <div  *ngIf="displayMode2 == 'map'" style="width:100%;" class="container">
+                    Map Not Found
+                    <!-- <canvas
+                   
+                    style="width: 100%"
+                    id="combo_chart"
+                    #comboChart
+                  ></canvas> -->
+                  </div>
+                  
+                  <div *ngIf="displayMode2 == 'table2'">
+                    <div class="ui container">
+                        <table class="ui celled table" style="width:48%">
+                          <thead>
+                            <tr>
+                              <th>Region</th>
+                              <th>Count</th>
+                              <th>Percentage</th>
+                              
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <ng-container>
+                              <tr *ngFor="let data of jobLocationData">
+                                <td>{{ data["Region"] }}</td>
+                                <td>{{ data["Count"] }}</td>
+                                <td>{{ data["Percentage"] }}</td>
+                                
+                              </tr>
+                            </ng-container>
+                          </tbody>
+                        </table>
+                      </div>
+                  </div>
+            </div>
+        </div>
+      </div>
+      <div class="eight wide column">
+        <div class="chart-container">
+          <div class="ui container" style="padding-left: 0px; padding-right: 0px;">
+            <div class="chartToggler" >
+                <div>
+                  <h4>Occupation</h4><div class="ng-tns-c23-8"> <h6 style="margin: bottom 0px;">Current Vs Previous</h6></div>
+                </div>
+                
+                
+                <div>
+                  <button
+                    class="ui button"
+                    (click)="onDisplayModeChange3('grid1')"
+                    style="
+                      padding: 11px 11px 11px 11px;
+                      line-height: 23px;
+                      position: relative;
+                      top: 5px;
+                    "
+                    [ngClass]="{ 'btn-primary active': displayMode3 === 'grid1' }"
+                  >
+                  <i class="th icon"></i>
+                  </button>
+                  <button
+                    class="ui button"
+                    [ngClass]="{ 'btn-primary active': displayMode3 === 'table3' }"
+                    (click)="onDisplayModeChange3('table3')"
+                    style="padding: 5px 9px 14px 10px; line-height: 29px"
+                  >
+                    <i class="table icon" style="margin: 0"></i>
+                  </button>
+                </div>
+              </div>
+              <div *ngIf="displayMode3 == 'table3'">
+                <table class="ui celled table">
+                    <thead>
+                      <tr>
+                        <th>Name</th>
+                        <th>Growth (%)</th>
+                        <th>Current vs Previous month</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <ng-container>
+                        <tr *ngFor="let data of jobOccupationData">
+                          <td>{{ data["Name"] }}</td>
+                          <td>{{ data["Growth (%)"] }}</td>
+                          <td>{{ data["Current vs Previous month"] }}</td>
+                        </tr>
+                      </ng-container>
+                    </tbody>
+                  </table>
+              </div>
+              <div class="ui grid" style="margin:10px;" *ngIf="displayMode3 == 'grid1'">
+                <div class=" three wide coloumn grid-data" *ngFor="let data of jobOccupationData">
+                    <h5 class="theme-name">{{ data["Name"] }}</h5>
+                    <h3 class="growth ">
+                    <i class="arrow down icon" style="color:red"></i>
+                    {{ data["Growth (%)"] }}%</h3>
+                    <h6 class="current-data">{{ data["Current vs Previous month"] }}</h6>
+                </div>
+
+               
+              </div>
+
+              </div>
+            
+          </div>
+        </div>
+    </div>
+    </div>
+  </div>
+
+  <div class="tabs-des" *ngIf="!noData">
+    <!-- <div class="ui equal width grid" style="margin: 0% 0% 0% 4%;">
+    <div class="row">
+        <div class="column">
+          <div class="ui"> 
+           
+            <table class="ui celled table">
+                <thead>
+                  <tr >
+                  <th>Name</th>
+                  <th>Growth (%)</th>
+                  <th>Current vs Previous month</th>
+                 
+                </tr>
+            </thead>
+                <tbody > 
+                    <ng-container >
+                        <tr *ngFor="let data of themeData">
+                            
+                            <td>{{data['Name']}}</td>
+                            <td>{{data['Growth (%)']}}</td>
+                            <td>{{data['Current vs Previous month']}}</td>
+                            
+                        </tr>
+                    </ng-container>
+                </tbody>
+              </table>
+          </div>
+      </div>
+    </div>
+    </div> -->
+    <!-- <div id="products" class="row list-group" *ngIf="displayMode === 1">
+      
+    </div> -->
+  </div>
+  

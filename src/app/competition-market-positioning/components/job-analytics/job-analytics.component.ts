@@ -1,0 +1,340 @@
+import { Component, Input, OnInit, AfterViewInit,ElementRef, ViewChild} from '@angular/core';
+import { CommonServiceService } from '../../../shared/services/common/common-service.service';
+import { animate, state, style, transition, trigger, group } from '@angular/animations';
+import { CompanyDetailsService } from '../../services/company-details.service';
+import { CompetitorDashboardService } from '../../../competitor-dashboard/services/competitor-dashboard.service';
+import {Chart} from 'chart.js';
+// import Chart from 'chart.js/auto';
+
+import { Subscription } from 'rxjs';
+@Component({
+  selector: 'app-job-analytics',
+  templateUrl: './job-analytics.component.html',
+  styleUrls: ['./job-analytics.component.css'],
+  animations: [
+    trigger('openClose', [
+        state('open', style({
+            height: '*',
+            opacity: 1,
+        })),
+        state('closed', style({
+            height: '0',
+            opacity: 0,
+        })),
+        transition('open => closed', [
+          group([
+            animate('600ms ease-in-out', style({
+                'height': '0'
+            })),
+            animate('400ms ease-in-out', style({
+                'opacity': '0'
+            }))
+          ])
+        ]),
+        transition('closed => open', [
+          group([
+            animate('600ms ease-in-out', style({
+                'height': '*'
+            })),
+            animate('800ms ease-in-out', style({
+                'opacity': '1'
+            }))
+          ])
+        ]),
+    ]),
+  ]
+})
+export class JobAnalyticsComponent implements OnInit, AfterViewInit {
+  @Input() CompetitorName:string;
+  topFilterValueChange:string;
+  showLoader: boolean = true;
+  CxoDetails: any[] = [];
+  noData: boolean = false;
+  jobStatTableData: any[]= [];
+  jobLocationData: any[]= [];
+  jobOccupationData: any[]=[];
+  themeData: any[]=[];
+  TabularData: any[] = [];
+  TabularData2: any;
+  TabularData1: any;
+  TabularData3: any;
+  TabularData4: any;
+  chart: Chart ;
+  displayMode: string = 'chart';
+  displayMode1: string = 'grid';
+  displayMode2: string = 'map';
+  displayMode3: string = 'grid1';
+  flag: boolean= true;
+
+  jobAnalyticsResponse: any;
+
+  getAnalysisDataSubscription: Subscription;
+  @Input() content: string;
+  @Input() limit: number;
+  @Input() completeWords: boolean;
+
+  isContentToggled: boolean;
+  nonEditedContent: string;
+  @ViewChild('comboChart') comboChart: ElementRef;
+  // @ViewChild('myCanvas') canvasRef: ElementRef;
+  constructor(
+    public common: CommonServiceService,
+    private companyDetailsService: CompanyDetailsService,
+    private competitorDashboardService: CompetitorDashboardService
+  ) {
+    // Chart.register(...registerables);
+  }
+
+  ngAfterViewInit(): void {
+    this.getJobAnalyticsData()
+    
+  }
+  
+  ngOnInit(): void {
+    //this.getTabDetails();
+   
+    this.nonEditedContent = this.content;
+    this.content = this.formatContent(this.content);
+   
+  }
+
+  createChart(chartData){
+    let ctx: any =this.comboChart.nativeElement.getContext("2d");
+    const lineCanvasEle: any = document.getElementById('line_chart')
+    let chartObject: Chart;
+    chartObject = new Chart(ctx, {
+    type:'bar',
+        data: {
+          labels: chartData.Date,
+          datasets: [
+            { data: chartData.Closed, type: 'bar', label: 'Closed', backgroundColor: '#57CF64' },
+            { data: chartData.Posted, type: 'bar', label: 'Posted',backgroundColor: '#4670B8' },
+             { data: chartData.Active ,type:'line', label: 'Active', borderColor: 'yellow' },
+            //{ data: [1500,1600,200,50,250,1000,450,2000,4500,1500,400,4500,4200] ,type:'line', label: 'Active', borderColor: '#00DEA5' },
+          ],
+        },
+        options: {
+          // responsive: true,
+          scales: {
+            yAxes: [{
+              scaleLabel: {
+                display: true,
+                labelString: 'No Of Posted/Closed Job'
+              }
+            },
+            // {beginAtZero: true,
+            //   position: 'right',
+            //   scaleLabel: {
+            //     // display: true,
+            //     labelString: 'Tesging'
+            //   }
+            // }
+          ],
+    
+          // percentage: {
+          //   beginAtZero: true,
+          //   position: 'right',
+          //   title: {
+          //     display: true,
+
+          //     text: "testing"
+          //   }
+          // }
+          },
+          plugins: {
+            labels: {
+              render: () => {}
+            }
+          }
+        }
+      });
+console.log("******* chart object is --", chartObject)
+      this.chart = chartObject;
+  }
+
+  toggleContent() {
+    this.isContentToggled = !this.isContentToggled;
+    this.content = this.isContentToggled ? this.nonEditedContent : this.formatContent(this.content);
+  }
+
+  formatContent(content: string) {
+    if (this.completeWords) {
+      this.limit = content.substr(0, this.limit).lastIndexOf(' ');
+    }
+    return `${content.substr(0, this.limit)}...`;
+  }
+
+  buildThemeData(data) {
+    console.log("** theme raw data is --", data)
+    // let index = 0;
+    data['Name'].forEach((item, index)=>{
+      let tempObj = {
+        Name: data['Name'][index],
+        'Growth (%)' : data['Growth (%)'][index],
+        'Current vs Previous month':data['Current vs Previous month'][index]
+      }
+      
+      this.themeData.push(tempObj);
+   
+     
+     
+   
+    })
+    this.flag=false;
+  }
+
+  buildJobStatData(data) {
+    console.log("** job stat data --", data)
+    // let index = 0;
+    data['Active'].forEach((item, index)=>{
+      let tempObj = {
+        'Active': data['Active'][index],
+        'Closed' : data['Closed'][index],
+        'Posted':data['Posted'][index],
+        'Date':data['Date'][index],
+        
+      }
+      // index++;
+     this.jobStatTableData.push(tempObj);
+    })
+    
+    // for(let obj in data) {
+  
+     
+    // }
+
+    console.log("**** theme data --", this.themeData)
+
+   
+
+  }
+  buildJobLocationData(data) {
+    console.log("** job Location data --", data)
+    // let index = 0;
+    data['Region'].forEach((item, index)=>{
+      let tempObj = {
+        'Region': data['Region'][index],
+        'Count' : data['Count'][index],
+        'Percentage':data['Percentage'][index],
+        
+        
+      }
+     this.jobLocationData.push(tempObj);
+
+    })
+    this.flag=true;
+   
+  }
+  buildOccupationData(data) {
+    console.log("** Occupation data --", data)
+    // let index = 0;
+    data['Name'].forEach((item, index)=>{
+      let tempObj = {
+        'Name': data['Name'][index],
+        'Growth (%)' : data['Growth (%)'][index],
+        'Current vs Previous month':data['Current vs Previous month'][index],
+        
+        
+      }
+      // index++;
+     this.jobOccupationData.push(tempObj);
+    })
+    this.flag=false;
+
+  }
+
+  onDisplayModeChange(mode) {
+    this.displayMode = mode;
+    if(this.displayMode == 'chart') {
+setTimeout(()=>{
+
+  this.createChart(this.jobAnalyticsResponse.jobstat);
+})
+    }     
+    // this.getJobAnalyticsData();
+  }
+  onDisplayModeChange1(mode) {
+    this.displayMode1 = mode;
+    if(this.displayMode1 == 'grid'&& this.flag==true) {
+setTimeout(()=>{
+
+  this.buildThemeData(this.jobAnalyticsResponse.themes);
+})
+    }     
+    
+  }
+  onDisplayModeChange2(mode) {
+    this.displayMode2 = mode;
+    if(this.displayMode2 == 'map' && this.flag==true) {
+setTimeout(()=>{
+
+  this.buildJobLocationData(this.jobAnalyticsResponse.joblocation);
+})
+    }     
+    
+  }
+  onDisplayModeChange3(mode) {
+    this.displayMode3 = mode;
+    if(this.displayMode3 == 'grid1' && this.flag==true) {
+setTimeout(()=>{
+
+  this.buildOccupationData(this.jobAnalyticsResponse.occupation);
+
+})
+    }     
+    
+  }
+
+
+  
+  getJobAnalyticsData(){  
+    
+    var analyticsData = {
+      "company_name": this.CompetitorName,
+    };
+    this.competitorDashboardService.sendJobAnalyticsData(analyticsData);
+    if(this.getAnalysisDataSubscription){
+      this.getAnalysisDataSubscription.unsubscribe();
+    }
+   
+    this.getAnalysisDataSubscription = this.competitorDashboardService.getJobAnalyticsData().subscribe(
+      
+      (msg: any)  => {
+        this.jobAnalyticsResponse = msg;
+        this.createChart(this.jobAnalyticsResponse.jobstat);
+        console.log("jobAnalytics response", msg.jobstat); 
+        this.buildThemeData(this.jobAnalyticsResponse.themes);
+        this.buildJobStatData(this.jobAnalyticsResponse.jobstat);
+        this.buildJobLocationData(this.jobAnalyticsResponse.joblocation);
+        this.buildOccupationData(this.jobAnalyticsResponse.occupation);
+
+    
+
+
+        console.log("theme response", this.themeData); 
+          //if(msg.themes.Name == '') {
+          //this.noData = false;
+          // this.TabularData = msg.recent_development_data.filters; 
+          // this.TabularData1 = msg.recent_development_data.company_data.filter_data['Business Strategy']['Business Continuity Strategy'][0];
+          // this.TabularData2 = msg.recent_development_data.company_data.filter_data['Business Strategy']['Business Continuity Strategy'][1];
+          // this.TabularData3 = msg.recent_development_data.company_data.filter_data['IT Initiatives']['Cloud First strategy'][0];
+          
+  //console.log(this.TabularData2, "")
+        
+        // } else {
+        //   this.noData = true;
+        //   console.error('Unable to fetch data!');
+        // }
+        
+  // getNewAnalysisData(){
+  //   if(this.getAnalysisDataSubscription){ this.getAnalysisDataSubscription.unsubscribe(); }
+
+  //   this.getAnalysisDataSubscription = this.competitorDashboardService.getAnalysisData().subscribe((msg: any)  => {
+  //     console.log(this.getAnalysisDataSubscription , "qwrqdddd")
+        //this.showTwitterAnalysisLoader = false;
+        // if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.competition_view_data)){
+        //     console.log('only Twitter analysis data -----> ', msg.competition_view_data.themes);
+        // }
+    });
+  }    
+}

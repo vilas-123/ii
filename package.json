@@ -1,0 +1,8 @@
+{
+  "dependencies": {
+    "angular-chart.js": "^1.1.1"
+  },
+  "devDependencies": {
+    "@angular-devkit/build-angular": "^15.0.0"
+  }
+}

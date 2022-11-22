@@ -49,12 +49,7 @@ export class CXOMappingComponent implements OnInit {
   Linkedinimage: any;
   Highlightsimage: any;
   Contentimage: any;
-  @Input() content: string;
-  @Input() limit: number;
-  @Input() completeWords: boolean;
-
-  isContentToggled: boolean;
-  nonEditedContent: string;
+   
 
   constructor(
     public common: CommonServiceService,
@@ -63,24 +58,9 @@ export class CXOMappingComponent implements OnInit {
   }
   
   ngOnInit(): void {
-    this.getTabDetails();
-    this.nonEditedContent = this.content;
-    this.content = this.formatContent(this.content);
+    this.getTabDetails(); 
   }
-  toggleContent() {
-    this.isContentToggled = !this.isContentToggled;
-    this.content = this.isContentToggled ? this.nonEditedContent : this.formatContent(this.content);
-  }
-
-  formatContent(content: string) {
-    if(content){
-      if (this.completeWords) {
-        this.limit = content.substr(0, this.limit).lastIndexOf(' ');
-      } 
-      return `${content.substr(0, this.limit)}...`;
-    }
-    return `${content}`;
-  }
+   
   getTabDetails() {
     this.companyDetailsService.getTabDetails("CXO Mapping", this.CompetitorName).subscribe((data:any) => {
       this.showLoader = false;

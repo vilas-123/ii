@@ -93,14 +93,14 @@ constructor(
 }
 
 ngOnInit() {
- 
+  this.setAccordianData();
   this.getcompanyDetails();
   this.common.companyName.next(this.route.snapshot.params['name']);
 }
 getDataGet(){
   this.isSocialList=true;
 }
-// this.setAccordianData();
+
 getcompanyDetails(){
   
   this.competitorNameService.postcompitatorName(this.name).subscribe((data:any) => {
@@ -124,71 +124,71 @@ setAccordianData(){
       'company_view_status':false,
       'company_inner_data': []
     },
-    // {
-    //   'company_main_title': 'LOB Messaging',
-    //   'company_main_title_key': 'lob_messaging',
-    //   'company_route_link': 'thematic-view',
-    //   'company_sub_link': [],
-    //   'company_view_status':false,
-    //   'company_inner_data': []
-    // },
-    // {
-    //   'company_main_title': 'Industry Messaging',
-    //   'company_main_title_key': 'industry_messaging',
-    //   'company_route_link': 'ict-spends',
-    //   'company_sub_link': [],//'Tata Comms Addressable'
-    //   'company_view_status':false,
-    //   'company_inner_data': []
-    // },
-    // {
-    //   'company_main_title': 'Customer Messaging',
-    //   'company_main_title_key':'customer_messaging',
-    //   'company_route_link': 'account-insights-reports',
-    //   'company_sub_link': [],
-    //   'company_view_status':false,
-    //   'company_inner_data': []
-    // },
-    // {
-    //   'company_main_title': 'Analyst Recognition',
-    //   'company_main_title_key':'analyst_recognition',
-    //   'company_route_link': 'social_listening_tool',
-    //   'company_sub_link': [],
-    //   'company_view_status':false,
-    //   'company_inner_data': []
-    // },
-    // {
-    //   'company_main_title': 'CXO Mapping',
-    //   'company_main_title_key':'cxo_mapping',
-    //   'company_route_link':'customer-reference',
-    //   'company_sub_link': [],
-    //   'company_view_status':false,
-    //   'company_inner_data': []
-    // },
-    // {
-    //   'company_main_title': 'Customer References',
-    //   'company_main_title_key':'customer_references',
-    //   'company_route_link':'account-insights-reports',
-    //   'company_sub_link': [],
-    //   'company_view_status':false,
-    //   'company_inner_data': []
-    // },
-    // {
-    //   'company_main_title': 'Strategy',
-    //   'company_main_title_key':'strategy',
-    //   'company_route_link':'social_listening_tool',
-    //   'company_sub_link': [],
-    //   'company_view_status':false,
-    //   'company_inner_data': []
-    // },
+    {
+      'company_main_title': 'LOB Messaging',
+      'company_main_title_key': 'lob_messaging',
+      'company_route_link': 'thematic-view',
+      'company_sub_link': [],
+      'company_view_status':false,
+      'company_inner_data': []
+    },
+    {
+      'company_main_title': 'Industry Messaging',
+      'company_main_title_key': 'industry_messaging',
+      'company_route_link': 'ict-spends',
+      'company_sub_link': [],//'Tata Comms Addressable'
+      'company_view_status':false,
+      'company_inner_data': []
+    },
+    {
+      'company_main_title': 'Customer Messaging',
+      'company_main_title_key':'customer_messaging',
+      'company_route_link': 'account-insights-reports',
+      'company_sub_link': [],
+      'company_view_status':false,
+      'company_inner_data': []
+    },
+    {
+      'company_main_title': 'Analyst Recognition',
+      'company_main_title_key':'analyst_recognition',
+      'company_route_link': 'social_listening_tool',
+      'company_sub_link': [],
+      'company_view_status':false,
+      'company_inner_data': []
+    },
+    {
+      'company_main_title': 'CXO Mapping',
+      'company_main_title_key':'cxo_mapping',
+      'company_route_link':'customer-reference',
+      'company_sub_link': [],
+      'company_view_status':false,
+      'company_inner_data': []
+    },
+    {
+      'company_main_title': 'Customer References',
+      'company_main_title_key':'customer_references',
+      'company_route_link':'account-insights-reports',
+      'company_sub_link': [],
+      'company_view_status':false,
+      'company_inner_data': []
+    },
+    {
+      'company_main_title': 'Strategy',
+      'company_main_title_key':'strategy',
+      'company_route_link':'social_listening_tool',
+      'company_sub_link': [],
+      'company_view_status':false,
+      'company_inner_data': []
+    },
    
-    // {
-    //   'company_main_title': 'Emotional Marketing Value',
-    //   'company_main_title_key':'emotional_marketing_value',
-    //   'company_route_link':'customer-marketing_tool',
-    //   'company_sub_link': [],
-    //   'company_view_status':false,
-    //   'company_inner_data': []
-    // },
+    {
+      'company_main_title': 'Emotional Marketing Value',
+      'company_main_title_key':'emotional_marketing_value',
+      'company_route_link':'customer-marketing_tool',
+      'company_sub_link': [],
+      'company_view_status':false,
+      'company_inner_data': []
+    },
     {
       'company_main_title': 'Social Listening',
       'company_main_title_key':'social_listening',
@@ -197,22 +197,22 @@ setAccordianData(){
       'company_view_status':false,
       'company_inner_data': []
     },
-    // {
-    //   'company_main_title': 'News',
-    //   'company_main_title_key':'news',
-    //   'company_route_link':'customer-references_tool',
-    //   'company_sub_link': [],
-    //   'company_view_status':false,
-    //   'company_inner_data': []
-    // },
-    // {
-    //   'company_main_title': 'Job Analytics',
-    //   'company_main_title_key':'job_analytics',
-    //   'company_route_link':'indusrty_reference_value',
-    //   'company_sub_link': [],
-    //   'company_view_status':false,
-    //   'company_inner_data': []
-    // },
+    {
+      'company_main_title': 'News',
+      'company_main_title_key':'news',
+      'company_route_link':'customer-references_tool',
+      'company_sub_link': [],
+      'company_view_status':false,
+      'company_inner_data': []
+    },
+    {
+      'company_main_title': 'Job Analytics',
+      'company_main_title_key':'job_analytics',
+      'company_route_link':'indusrty_reference_value',
+      'company_sub_link': [],
+      'company_view_status':false,
+      'company_inner_data': []
+    },
 
   ]
 }
@@ -426,29 +426,28 @@ public checkIctDataFlag(flag: any):void {
   
 }
 // ---------------------------------------------------
-// getData(){  
-//   var newsfData = {
-//     "company_name": this.name ,  
-//     "timestamp": new Date().getTime(),  
-//     'flag':true,
-//   };
-//   this.competitorDashboardService.sendNewsRequest(newsfData);
-//    //to get get RecentDevelopment Data
-//    this.getDataSubscription = this.competitorDashboardService.getNewsData().subscribe((msg:any)  => {
+getData(){  
+  var newsfData = {
+    "company_name": this.name ,  
+    "timestamp": new Date().getTime(),  
+    'flag':true,
+  };
+  this.competitorDashboardService.sendNewsRequest(newsfData);
+   //to get get RecentDevelopment Data
+   this.getDataSubscription = this.competitorDashboardService.getNewsData().subscribe((msg:any)  => {
+console.log("ccccccccctest" + msg)
+    if(!this.common.isEmpty(msg)
+      && !this.common.isEmpty(msg.recent_development_data)
+      && !this.common.isEmpty(msg.recent_development_data.company_data)
+      && !this.common.isEmpty(msg.recent_development_data.company_data.widget_data)) {
+        this.allNewsData = msg.recent_development_data.company_data; 
+        this.newslist =  msg.recent_development_data.company_data.widget_data;
+        this.showNewsBlock = true;
+      } else {
+        // this.newHasData = true;
+        this.showNewsBlock = true;
+      }
 
-//     if(!this.common.isEmpty(msg)
-//       && !this.common.isEmpty(msg.recent_development_data)
-//       && !this.common.isEmpty(msg.recent_development_data.company_data)
-//       && !this.common.isEmpty(msg.recent_development_data.company_data.widget_data)) {
-//         this.allNewsData = msg.recent_development_data.company_data.data;
-//         console.log("daaaaaatttaaatt" + JSON.stringify(this.allNewsData));
-//         this.newslist =  msg.recent_development_data.company_data.widget_data;
-//         this.showNewsBlock = true;
-//       } else {
-//         // this.newHasData = true;
-//         this.showNewsBlock = true;
-//       }
-
-//   })
-// }
+  })
+}
 }

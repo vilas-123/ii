@@ -9,7 +9,36 @@
     font-weight: 600 !important;
     color: #fff !important;
   }
-  
+  .chart-select:nth-child(1) {
+    background: red;
+    display: none;
+  }
+  .chart-select:nth-child(3) {
+    background: red;
+    display: none;
+  }
+ 
+  .ng-input {
+    flex: 1;
+    z-index: 2;
+    position: absolute;
+    /* width: 100%; */
+}
+  .chart-select:nth-child(5) {
+    background: red;
+    display: none;
+  }
+  .chart-select:nth-child(6) {
+    background: red;
+    display: none;
+  }
+  .ng-input:nth-child(4){
+    position: absolute!important;
+    left: 0!important;
+    width: 100%!important;
+}
+  /* Selects the second li element in a list */
+   
   .dashboard-data {
     width: 48% !important;
     margin: 10px !important;

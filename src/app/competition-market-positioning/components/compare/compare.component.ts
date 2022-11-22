@@ -10,72 +10,34 @@ import { CompanyDetailsService } from '../../services/company-details.service';
   styleUrls: ['./compare.component.css']
 })
 export class CompareComponent implements OnInit {
-  sharedData: string;
-  @Input() CompetitorName:string;
-  topFilterValueChange:string;
-  showLoader: boolean = true;
-  Details: any[] = [];
-  Headers: any[] = [];
-  TabularData: any[] = [];
-  usecaseLink: any[] = [];
-  selectedWidgetTabIndex: number = 0;
-  selectedUseCaseTabIndex: number = 0;
-  noData: boolean = false;
-  groupList:{};
-  name: string = '';
+  @Input() content: string;
+  @Input() limit: number;
+  @Input() completeWords: boolean;
 
-constructor(
-  private  router: Router, 
-  private companyDetailsService: CompanyDetailsService,
-  private competitorNameService:CompetitorNameService,
-  public common: CommonServiceService, 
-  private route: ActivatedRoute,  
-) {
-  debugger
-  this.name = this.route.snapshot.params['name'];
-}
-   
-  
-  ngOnInit(): void {
-    // this.competitorNameService.sharedData$.subscribe(sharedData => this.sharedData = sharedData);
-    this.getTabDetails();
-    this.groupList = sessionStorage.getItem('groupList');
-    console.log(this.groupList + "hjshsj")
+  isContentToggled: boolean;
+  nonEditedContent: string;
+
+  constructor() {
+
   }
 
-  getTabDetails() {
-    
-    this.companyDetailsService.getTabDetails("Industry Messaging", this.CompetitorName).subscribe((data:any) => {
-      this.showLoader = false;
-      if(data.message == 'success') {
-        this.noData = false;
-        this.Details = data.data.data;
-        this.Headers = this.Details.map(val => val.Industry);
-        let columnA = [
-          'Tagline',
-          'Messaging Theme',
-          'Messaging Tone 1',
-          'Messaging Tone 2',
-          'Regional & Other Highlights',
-          'Products/Solutions',
-          'Value Proposition',
-          'Content Strategy'];
-        for (let i = 0; i < this.Details.length; i++) {
-          let dataH = [];
-          for(let key of Object.keys(this.Details[i])) {
-            if(columnA.indexOf(key) != -1 && this.Details[i][key] != 'nan') {
-              dataH.push({ name: key, value: this.Details[i][key] });
-            } else if (key.indexOf('Use Case 1') != -1 && this.Details[i][key] != 'nan') {
-              this.usecaseLink = Object.keys(this.Details[i]).filter((val) => val.indexOf('Link ') != -1 && this.Details[i][val] != 'nan');
-              dataH.push({ name: 'Use Cases', value: Object.keys(this.Details[i]).filter((val) => val.indexOf('Use Case') != -1 && this.Details[i][val] != 'nan')});
-            }
-          }
-          this.TabularData.push({ data: dataH });
-        }
-      } else {
-        this.noData = true;
-        console.error('Unable to fetch data!');
-      }
-    });
-  }    
+  ngOnInit() {
+    debugger
+    console.log(this.content);
+    this.nonEditedContent = this.content;
+    this.content = this.formatContent(this.content);
+  }
+
+  toggleContent() {
+    debugger
+    this.isContentToggled = !this.isContentToggled;
+    this.content = this.isContentToggled ? this.nonEditedContent : this.formatContent(this.content);
+  }
+
+  formatContent(content: string) {
+    if (this.completeWords) {
+      this.limit = content.substr(0, this.limit).lastIndexOf(' ');
+    }
+    return `${content.substr(0, this.limit)}...`;
+  }
 }

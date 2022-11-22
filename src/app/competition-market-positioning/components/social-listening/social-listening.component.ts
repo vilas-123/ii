@@ -512,7 +512,9 @@ export class SocialListeningComponent implements OnInit {
             this.filterType = msg.competition_view_data.multiselect_filters;
           }
           console.log("*********** filters is --",msg.competition_view_data.filters )
-          this.createFilters(msg.competition_view_data.filters.lob);
+          // this.createFilters(msg.competition_view_data.filters.lob);
+          // this.createFilters(msg.competition_view_data.filters.region);
+          this.createFilters(msg.competition_view_data.filters);
           this.competitorsList = msg.competition_view_data.filters.competitor;
           if(this.competitorsList.includes(this.companyName)) {
             this.noData = false;
@@ -546,26 +548,45 @@ export class SocialListeningComponent implements OnInit {
   }
   //create filters
   createFilters(data){
+    debugger
     let filters = [];
-    // if(!this.common.isEmpty(data)){
-    //   let cnt = 0;
-    //   for(let subrow in data) {
-    //     if((!this.common.isEmpty(data[subrow]) || (!this.common.isEmpty(this.selectedFilters[subrow]))) && subrow != 'theme') {
-    //       filters.push(subrow);
-    //       this.multiSelectFilter.push(this.filterType[subrow]);
-    //     }
-    //   }
-    // }
-    this.filterList = Object.assign([], data);
-    this.filterList = this.filterList.map((item)=>{
-      return item.replace(/_/g, " ");
-    })
+    if(!this.common.isEmpty(data)){
+      let cnt = 0;
+      for(let subrow in data) {
+        if((!this.common.isEmpty(data[subrow]) || (!this.common.isEmpty(this.selectedFilters[subrow]))) && subrow != 'theme') {
+          filters.push(subrow);
+          this.multiSelectFilter.push(this.filterType[subrow]);
+        }
+      }
+    }
+    this.filterList = Object.assign([], filters);
     this.fitersObj = Object.assign({}, data);
     for(let i=0; i<this.filterList.length; i++){
       this.filterValueList[i] = (this.selectedFilters.hasOwnProperty(this.filterList[i]) && this.selectedFilters[this.filterList[i]]) ? this.selectedFilters[this.filterList[i]] : "";
       console.log(this.filterValueList[i], "ggtfdfffccx")
     }
   }
+  // createFilters(data){
+  //   let filters = [];
+  //   // if(!this.common.isEmpty(data)){
+  //   //   let cnt = 0;
+  //   //   for(let subrow in data) {
+  //   //     if((!this.common.isEmpty(data[subrow]) || (!this.common.isEmpty(this.selectedFilters[subrow]))) && subrow != 'theme') {
+  //   //       filters.push(subrow);
+  //   //       this.multiSelectFilter.push(this.filterType[subrow]);
+  //   //     }
+  //   //   }
+  //   // }
+  //   this.filterList = Object.assign([], data);
+  //   this.filterList = this.filterList.map((item)=>{
+  //     return item.replace(/_/g, " ");
+  //   })
+  //   this.fitersObj = Object.assign({}, data);
+  //   for(let i=0; i<this.filterList.length; i++){
+  //     this.filterValueList[i] = (this.selectedFilters.hasOwnProperty(this.filterList[i]) && this.selectedFilters[this.filterList[i]]) ? this.selectedFilters[this.filterList[i]] : "";
+  //     console.log(this.filterValueList[i], "ggtfdfffccx")
+  //   }
+  // }
 
   //create analysis chart data
   createAnalysisChartData(data){
@@ -1267,8 +1288,7 @@ export class SocialListeningComponent implements OnInit {
     this.getData();
   }
 
-  changedMainValue(value, filterValue) {
-
+  changedMainValue(value, filterValue) { 
     this.offset = 0;
     this.offset_blog = 0;
     this.isScroll = false;
@@ -1279,13 +1299,14 @@ export class SocialListeningComponent implements OnInit {
   }
 
   setFilterValues(){
+    debugger
     if(!this.common.isEmpty(this.dashboardData['filters'])) {
       let allFilters = {};
       for(let key in this.dashboardData['filters']){
         if(key != "theme"){
           allFilters[key] = this.dashboardData['filters'][key];
 
-          console.log(allFilters[key] ,"kgiuygyuguyguyguygiugi")
+          console.log(allFilters[key] ,"kgiuygyuguyguyguygiugi22")
 
         }
       }

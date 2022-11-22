@@ -57,13 +57,14 @@ export class CmpNewsComponent implements OnInit {
     this.competitorDashboardService.sendNewsRequest(newsfData);
      
     //to get get RecentDevelopment Data
-    if(this.getDataSubscription){
-      this.getDataSubscription.unsubscribe();
-    }
+    // if(this.getDataSubscription){
+    //   this.getDataSubscription.unsubscribe();
+    // }
     // this.emptyData();
     this.getDataSubscription = this.competitorDashboardService.getNewsData().subscribe(
       
       (msg: any)  => {
+        debugger
         console.log("jkdsssssssssssss", msg);  
         this.showLoader = false;
       if(msg.source_name == 'recent_development') {

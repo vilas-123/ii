@@ -214,10 +214,12 @@
               </div>
               <div class="row"> 
                 <!-- class="usecase"  -->
-                <button class="usecase" [name]="case" [class.active]="selectedUseCaseTabIndex == ind2"
-                                (click)="selectedUseCaseTabIndex = ind2"
-                                *ngFor="let case of TabularData[selectedWidgetTabIndex].data[0].cases; let ind2 = index">{{case}}</button>
-                             
+                <div style="width: 100%; display: flex;">
+                    <button class="usecase" [name]="case" [class.active]="selectedUseCaseTabIndex == ind2"
+                    (click)="selectedUseCaseTabIndex = ind2"
+                    *ngFor="let case of TabularData[selectedWidgetTabIndex].data[0].cases; let ind2 = index">{{case}}</button>
+         
+                </div>    
                             <div class="usecaseDesc">
                                 <p>{{Details[selectedWidgetTabIndex][TabularData[selectedWidgetTabIndex].data[0].cases[selectedUseCaseTabIndex]]}}
                                 </p>

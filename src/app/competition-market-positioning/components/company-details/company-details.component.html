@@ -13,7 +13,7 @@
 			<div class="tabbable tabs-left" style="padding: 0% 3.5%;">
 				<ul class="nav nav-tabs" style="width: 20%;">
 					<li class="active tabSide"><a href="#home" data-toggle="tab" class="tabshrf"><i class="handshake icon" style="font-size: 16px; margin-right: 2%;"></i> Introduction           </a></li>
-					<li class="tabSide"><a href="#about" class="tabshrf" data-toggle="tab"><i class="university icon" style="font-size: 16px; margin-right: 2%;"></i> Market Position Highlights</a></li>
+					<li class="tabSide"><a href="#about" class="tabshrf" data-toggle="tab"><i class="university icon" style="font-size: 16px; margin-right: 2%;"></i> Market Positioning Highlights</a></li>
 					<li class="tabSide"><a href="#services"class="tabshrf"data-toggle="tab"><i class="briefcase icon" style="font-size: 16px; margin-right: 2%;"></i>  LOB Messaging</a></li>
 					<li class="tabSide"><a href="#contact"  class="tabshrf"data-toggle="tab"><i class="industry icon" style="font-size: 16px; margin-right: 2%;"></i>  Industry Messaging</a></li>
           <li class="tabSide"><a href="#custMsg" class="tabshrf"data-toggle="tab"><i class="address card icon" style="font-size: 16px; margin-right: 2%;"></i>  Customer Messaging</a></li>
@@ -92,7 +92,7 @@
 					<div class="tab-pane" id="about"> 
             <div class="">
               <i style="color: white;font-size: 15px;">All Company > {{companyDetails['Competitor Name']}}</i>
-							<h1 style="color: white;font-size: 40px;">Market Position Highlights</h1>
+							<h1 style="color: white;font-size: 40px;">Market Positioning Highlights</h1>
               <div class="container-fluid" style="width: 100%;background: white;border-radius: 6px;margin: 5px;box-shadow: 4px 6px #3e3a3a70;"> 
   
                   <app-market-positioning-highlights   [CompetitorName]="companyDetails['Competitor Name']"></app-market-positioning-highlights> 
@@ -213,7 +213,7 @@
  
                 <div class="row">
                   <app-cmp-news  [CompetitorName]="companyDetails['Competitor Name']"></app-cmp-news>
-                  <!-- <app-cmp-news  [newsData]="allNewsData || allNewsData1" *ngIf="allNewsData"></app-cmp-news> -->
+                  <!-- <app-cmp-news  [newsData]="allNewsData" *ngIf="allNewsData"></app-cmp-news> -->
 
                 </div> 
               </div>                            

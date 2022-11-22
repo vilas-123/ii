@@ -14,9 +14,10 @@
       <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in">
         <div class="desktop-left">
           <div class="chart-select desktop-left relative select-box-section"  style="margin-bottom: 0px !important;width: 300px" *ngFor="let filters of filterList; let i = index;">
-            <div class="W-100 CustomlabelField color-fff-imp" style="top: -2px!important;">{{filters| removeUnderscore | titlecase  }}</div>
+            
+            <div *ngIf="![filters]==lob"  class="W-100 CustomlabelField color-fff-imp" style="top: -2px!important;">{{filters| removeUnderscore | titlecase  }}</div>
 
-                <ng-select class="W-100 color-fff-imp marketing-view-select" [items]="fitersObj[filters]" [ngClass]="{'disable-dropdown': !fitersObj[filters].length}"
+                <ng-select *ngIf="[filters]===lob"  class="W-100 color-fff-imp marketing-view-select" [items]="fitersObj[filters]" [ngClass]="{'disable-dropdown': !fitersObj[filters].length}"
                   [virtualScroll]="true"
                   [multiple]=multiSelectFilter[i]
                   [(ngModel)]="filterValueList[i]"
@@ -31,33 +32,17 @@
     <div  *ngIf="!mobileView" class="sixteen wide computer four wide tablet sixteen wide mobile column" id="custom-padd" [ngClass]="{'disable-filters': showLoader}">
       <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in">
         <div class="desktop-left"  style="display: flex;width: 100%;">
-          <div style="margin: 0 3% 0 0%;width: 20%;">
-          <div class="text" style="color: #fff;">LOB</div>
-          <!-- <div class="ui selection dropdown  headCustomBtn ">
-            <input type="hidden" name="gender">
-            <i class="dropdown icon"></i>
-            <div class="default text">Select LOB</div>
-            <div class="menu">
-              <div class="item" data-value="1">Male</div>
-              <div class="item" data-value="0"> cxcxcxc</div>
-            </div>
-          </div> -->
-          <!-- <div class="ui button headCustomBtn dropdown button" style="width: 100%;padding: 15% 9%!important;"  > -->
-            <ng-select class="W-100 color-fff-imp marketing-view-select " [items]="filterList" [ngClass]="{'disable-dropdown': filterList.length == 0}"
-            [virtualScroll]="true"
-            [(ngModel)]="filterList"
-            (change)="changedMainValue($event)">
-          </ng-select>
-        <!-- </div> -->
-         </div>
-      <div style="margin: 0 3% 0 0%;width: 20%;">
-        <div class="text" style="color: #fff;">Region</div> 
-            <ng-select class="W-100 color-fff-imp marketing-view-select " [items]="regions" [ngClass]="{'disable-dropdown': regions.length == 0}"
-            [virtualScroll]="true"
-            [(ngModel)]="regions"
-            (change)="changedMainValue($event)">
-          </ng-select> 
-      </div>
+          <div class="chart-select desktop-left relative select-box-section"  style="margin-bottom: 0px !important;width: 210px" *ngFor="let filters of filterList; let i = index;">
+            <div   class="W-100 CustomlabelField color-fff-imp" style="top: -2px!important;">{{filters| removeUnderscore | titlecase  }}</div>
+  
+            <ng-select class="W-100 color-fff-imp marketing-view-select" [items]="fitersObj[filters]" [ngClass]="{'disable-dropdown': !fitersObj[filters].length}"
+              [virtualScroll]="true"
+              [multiple]=multiSelectFilter[i]
+              [(ngModel)]="filterValueList[i]"
+              (change)="changedMainValue($event, filters)">
+            </ng-select>
+  
+          </div>
       <div class="custom-slider competitor-slider" style="width: 100%;float: left;display: flex;margin: 0 5%;" *ngIf = "showDateRange && !mobileView" [ngClass]="{'disable-range-slider': disableSlider}">
         <div style="width: 100%;float: left;padding-top: 20px;padding-bottom: 10px;">
           <ng5-slider [(value)]="minValue" [(highValue)]="maxValue" [options]="rangeOptions" (userChange)="onUserChange();" [ngClass]="{'disable-slider': disablePlay}"></ng5-slider>

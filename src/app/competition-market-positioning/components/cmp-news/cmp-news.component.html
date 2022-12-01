@@ -1,5 +1,5 @@
-<div class="value-chain-main cmn-tabs transition">    
-  <div class="ui container">
+<div class="value-chain-main cmn-tabs transition" *ngIf="ValueArr.length || KeyArr.length" >    
+  <!-- <div class="ui container">
       <div class="select-padding" *ngIf="showLoader">
           <div class="ui grid">
               <div class="sixteen wide column">
@@ -10,7 +10,7 @@
       <div *ngIf="noData" class="not-found">
           Not Found!
       </div> 
-  </div> -->
+  </div> 
    
     <div class="tabs-des" *ngIf="!noData">
        <div class="ui ">
@@ -57,18 +57,15 @@
             </tbody>
           </table> 
       </div>
-  </div> 
+  </div>  -->
 
 <!-- ------------------------------------------------------------------------- -->
-  <!-- <div class="card-header color-black head-common-padd ">
-    <span class="color-light-red" style="float: left;">News</span>
-    <div class="chart-select relative pull-left relative" style="min-width:
-    14em;margin-right:14px;float: left; margin-left: 70px; margin-top: 0px !important; margin-bottom: 10px !important; font-size: 12px !important; top: -15px;" *ngIf="!common.isEmpty(categoryArr)">
-      <ng-select class="W-100" [virtualScroll]="true" [items]="categoryArr" multiple="true" [searchable]="false"
-        bindLabel="Category" [(ngModel)]="categorySelected" (change)="createNewsArr()" [closeOnSelect]="true"
-        placeholder="Category" [hideSelected]="true">
-      </ng-select>
-    </div>
+  <div class="ui card-header color-black head-common-padd "> 
+    <div class="ui tabs-ul">
+      <ng-container *ngFor="let w_name of categoryArr; let ind = index"> 
+        <a class="item btn-default" *ngIf="!common.isEmpty(categoryArr)" [(ngModel)]="categorySelected"   [class.active]="selectedWidgetTabIndex == ind"  (click)="selectButton(ind)" [title]="w_name" >{{ w_name | removeUnderscore | char : 20 }}</a>
+      </ng-container>
+  </div> 
   </div>
    
   <div class="mobile-table-scroll-300">
@@ -88,9 +85,10 @@
           </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let Key of KeyArr ; let i = index;">
-          <td *ngIf="(Key != 'recommendations_length') && ValueArr[i]">{{Key | titlecase}}</td>
-          <td *ngIf="(Key != 'recommendations_length' )">
+        <tr *ngFor="let Key of KeyArr ; let i = index;"> 
+          <!-- && Key != '0' && Key != '1')  -->
+          <td *ngIf="(Key != 'recommendations_length')">{{Key | titlecase}} </td>
+          <td *ngIf="(Key != 'recommendations_length' ) ">
             <ul class="ui list expand-list"> 
                 <li *ngFor="let item of ValueArr[i]">
                   <div class="dotlist-div">
@@ -111,6 +109,8 @@
         </tr>
       </tbody>
   </table>
-  <div *ngIf="!ValueArr.length || !KeyArr.length" style="margin-top: 75px; text-align: center; font-size: 17px;">Relevant news not available for given categories.</div>
-  </div> -->
+  
 </div>
+</div>
+<div *ngIf="!ValueArr.length || !KeyArr.length" style="margin: 0 0% 0 4%;width: 100%;text-align: center;/* font-size: 17px; */background-color: aliceblue;">Relevant news not available for given categories.</div>
+

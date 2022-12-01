@@ -83,8 +83,18 @@ companybaseFilters = [];
 companyDetails:any[] = [];
 name: string = '';
 allNewsData: any;
+allNewsData1: any;
+
 newslist: any = [];
 isSocialList=false;
+  isSocialList2=false;
+  isSocialList3=false;
+  isSocialList4=false;
+  isSocialList5=false;
+  isSocialList6=false;
+  isSocialList7=false;
+  isSocialList8=false;
+
 constructor(
   private  router: Router,
   private competitorDashboardService: CompetitorDashboardService,
@@ -103,13 +113,34 @@ ngOnInit() {
 getDataGet(){
   this.isSocialList=true;
 }
+getDataGet2(){
+  this.isSocialList2=true;
+}
+getDataGet3(){
+  this.isSocialList3=true;
+}
+getDataGet4(){
+  this.isSocialList4=true;
+}
+getDataGet5(){
+  this.isSocialList5=true;
+}
+getDataGet6(){
+  this.isSocialList6=true;
+}
+getDataGet7(){
+  this.isSocialList7=true;
+}
+getDataGet8(){
+  this.isSocialList8=true;
+}
 
 getcompanyDetails(){
   
   this.competitorNameService.postcompitatorName(this.name).subscribe((data:any) => {
     this.showLoader = false;
     if(data.data.data) {
-      console.log(this.name)
+      // console.log(this.name)
       this.companyDetails= data.data.data[0];
     } else {
       console.error('Unable to fetch data!');
@@ -437,13 +468,13 @@ getData(){
   };
   this.competitorDashboardService.sendNewsRequest(newsfData);
    //to get get RecentDevelopment Data
-   this.getDataSubscription = this.competitorDashboardService.getNewsData().subscribe((msg:any)  => {
-console.log("ccccccccctest" + msg)
+   this.getDataSubscription = this.competitorDashboardService.getNewsData().subscribe((msg:any)  => {  
     if(!this.common.isEmpty(msg)
       && !this.common.isEmpty(msg.recent_development_data)
       && !this.common.isEmpty(msg.recent_development_data.company_data)
       && !this.common.isEmpty(msg.recent_development_data.company_data.widget_data)) {
         this.allNewsData = msg.recent_development_data.company_data; 
+        this.allNewsData1 = msg.recent_development_data;
         this.newslist =  msg.recent_development_data.company_data.widget_data;
         this.showNewsBlock = true;
       } else {
@@ -452,5 +483,8 @@ console.log("ccccccccctest" + msg)
       }
 
   })
+}
+backCmp(){  
+  this.router.navigate(['/competition-market-positioning']);
 }
 }

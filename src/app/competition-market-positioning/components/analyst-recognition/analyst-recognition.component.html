@@ -28,8 +28,8 @@
                 <div class="column">
                   <div class="ui"> 
                     <div class="ui pointing secondary menu" [(ngModel)]="analyst" >
-                        <a class="active item" data-tab="first" style="font-size: large;font-weight: bold;">All</a>
-                        <a class="item" data-tab="second" style="font-size: large;font-weight: bold;" *ngFor="let analyst of analysts[Headers[selectedWidgetTabIndex]];">{{analyst}}</a>
+                        <a class="item  active" data-tab="first" style="font-size: large;font-weight: bold;" (click)="onclicFun('')">All</a>
+                        <a class="item"  data-tab="second" style="font-size: large;font-weight: bold;" (click)="onclicFun(analyst)"  [ngClass]="{'active': analyst[i]?true :false}"  *ngFor="let analyst of analysts[Headers[selectedWidgetTabIndex]]; let i = index;">{{analyst}}</a>
                         <!-- <a class="item" data-tab="third">Third</a> -->
                       </div>
                     <table class="ui celled table">

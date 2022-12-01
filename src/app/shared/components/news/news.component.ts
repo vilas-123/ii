@@ -40,6 +40,7 @@ export class NewsComponent implements OnInit, OnChanges{
   }
 
   createNewsArr(){
+    debugger
     this.tableLoader = true;
     this.KeyArr = [];
     this.ValueArr = [];
@@ -80,6 +81,7 @@ export class NewsComponent implements OnInit, OnChanges{
   }
 
   ngOnChanges(changes: SimpleChanges){
+    debugger
     if(this.newsData.selected_filter){
       this.categoryArr = this.newsData.filters;
       this.categorySelected.push(this.newsData.selected_filter)

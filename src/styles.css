@@ -477,7 +477,23 @@ li{
     opacity 0.2s ease-out, -webkit-transform 0.3s ease-out;
   transition-delay: 0.1s;
 }
-
+.chart-select .ng-select .ng-select-container {
+  padding-bottom: 0px;
+  height: 60px!important;
+}
+.mat-button-toggle-label-content {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  display: inline-block;
+  line-height: 26px!important;
+  padding: 0 5px!important;
+  font-size: 12px!important;
+}
+.ui.cards > .card{
+  width: 22%!important;
+}
 #search-box:focus {
   border-bottom: 2px solid #72638a !important;
 }
@@ -641,7 +657,10 @@ li{
   width: 50%;
   float: left;
 }
-
+.textboxss{
+  width: -webkit-fill-available!important;
+  width: fill-available!important;
+}
 .full-col {
   width: 100%;
   float: left;
@@ -824,7 +843,12 @@ td h5 {
   font-size: 14px;
   font-weight: 400;
 }
-
+.ui.radio.checkbox label {
+  margin-right: 14px;
+  font-size: 14px !important;
+  font-weight: lighter;
+  color: #151111!important;
+}
 .head-common-padd {
   padding-bottom: 22px;
   text-transform: capitalize;
@@ -869,6 +893,9 @@ td h5 {
   left: 1em;
 } 
 @media screen and (max-width :1280px){
+  /* .ui.celled.table tr td:first-child, .ui.celled.table tr th:first-child{
+    font-size: 12px!important;
+  } */
   .tabSide{
     width: 100%!important;position: relative!important;float: left!important; text-align: left; margin-bottom: -1px!important; display: block;padding: 2px 0px!important; background: no-repeat;
   }
@@ -877,7 +904,7 @@ td h5 {
 
   }
   .ui.card, .ui.cards>.card{
-    width: 30.2%!important;
+    width: 26.2%!important;
   }
   .tabshrf {
     /* background: #069b17!important; */
@@ -889,9 +916,13 @@ td h5 {
     text-align: left!important;
 }
 .licon{
-  width: 70px!important;
+  width: 80px!important;
   border: 1px solid #cfc9c9b8!important;
-  padding: 18px 11%!important; 
+  position: relative;
+  width: 85px;
+  padding: 0;
+  top: 5%;
+  left: 0%;
   height: 70px; 
   background: #fff;
 }
@@ -902,10 +933,11 @@ td h5 {
   padding: 2px 0!important;
 }
 .iconbiger{
-  font-size: 35px!important;
+  font-size: 50px!important;
   position: relative!important;
   color: #2d2f7f;
-  right: 20px!important;
+  top: 33%!important;
+  left: 13%;
 } 
 .ui.card, .ui.cards>.card {
   padding: 2px 4px!important;
@@ -919,7 +951,8 @@ td h5 {
     font-size: 50px!important;
     position: relative!important;
     color: #2d2f7f;
-    right: 30px!important;
+    top: 33%!important;
+    left: 13%;
   }
   .textboc {
     display: flex!important;
@@ -927,9 +960,12 @@ td h5 {
     font-size: 48px!important;
     padding: 2px 0!important;
 }
-  .licon{    width: 80px!important;
+  .licon{ position: relative;
+    width: 85px;
     border: 1px solid #cfc9c9b8!important;
-    padding: 30px 12%!important;
+    padding: 0;
+    top: 5%;
+    left: 0%;
     height: 80px;
     background: #fff;
   }
@@ -937,7 +973,7 @@ td h5 {
     padding: 10px 45px!important; 
   } */
   .ui.card, .ui.cards>.card{
-    width: 31.7%!important;
+    width: 28.7%!important;
   }
   .tabSide{
     width: 100%!important;position: relative!important;float: left!important; text-align: left; margin-bottom: -1px!important; display: block;padding: 2px 0px!important; background: no-repeat;

@@ -49,8 +49,7 @@ export class CXOMappingComponent implements OnInit {
   Linkedinimage: any;
   Highlightsimage: any;
   Contentimage: any;
-   
-
+  public isReadMore:boolean = true; 
   constructor(
     public common: CommonServiceService,
     private companyDetailsService: CompanyDetailsService,

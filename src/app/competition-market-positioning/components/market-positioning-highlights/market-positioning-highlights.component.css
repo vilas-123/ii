@@ -31,7 +31,9 @@
     list-style: none;
     margin: 0 20px;
   }
-  
+  li{
+    text-align: justify!important;
+  }
   ul li::before {
     content: "\2022";
     color:#4b0279;

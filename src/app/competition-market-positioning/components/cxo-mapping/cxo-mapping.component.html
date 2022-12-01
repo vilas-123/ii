@@ -1,107 +1,95 @@
-<div class="value-chain-main cmn-tabs transition">    
-    <div class="ui container">
-
-        
+<div class="value-chain-main cmn-tabs transition">
+    <div class="ui container"> 
         <div class="select-padding" *ngIf="showLoader">
             <div class="ui grid">
                 <div class="sixteen wide column">
-                    <div class="ui segment in cmn-segment" [ngClass]="{loading: showLoader }" style="margin-bottom: 5rem;"></div>
+                    <div class="ui segment in cmn-segment" [ngClass]="{loading: showLoader }"
+                        style="margin-bottom: 5rem;"></div>
                 </div>
             </div>
-        </div>        
+        </div>
     </div>
     <div class="tabs-des">
         <div class="ui equal width grid" style="margin: 0% 0% 0% 4%;">
-            <div class="row"  *ngIf="cxoTabularData.length>0">
-                <div class="column" *ngFor="let data of cxoTabularData" style="width: 50%;">
-                    <div class="ui">
-                        <div class="ui floating message" style="margin: 1px 0px 0px 20px;background: white;/* height: 395px; */padding-bottom: 4%;margin-bottom: 5%;">
-                            <div class="ui grid"> 
-                            <div class="row">
+            <div class="row" *ngIf="cxoTabularData.length>0">
+                <div class="column " *ngFor="let data of cxoTabularData" style="width: 50%;">
+                    <div class="ui h-100">
+                        <div class="ui floating message "
+                            style="margin: 1px 0px 0px 20px;background: white;/*  */padding-bottom: 4%;margin-bottom: 5%;">
+                            <div class="ui grid">
                                 <div class="two wide column">
-                                <div class="" style="width: 70px;
-                                border: 1px solid #cfc9c9b8;
-                                padding: 21px 24%;
-                                margin: 0 58%;
-                                height: 70px;
-                                border-radius: 50%;
-                                right: 0px;
-                                position: relative;
-                                background: #fff;">
-                                    <i class="user icon" style="font-size: 40px;color: #2d2f7f;"></i>
+                                    <div class=""
+                                        style="width: 70px;  border: 1px solid #cfc9c9b8; height: 70px;border-radius: 50%;  ">
+                                        <i class="user icon"
+                                            style="font-size: 40px;padding: 25% 20%; color: #2d2f7f;"></i>
+                                    </div>
                                 </div>
+                                <div class="ten wide column">
+                                    <div class="header"
+                                        style="font-size: 22px;font-weight: 200;padding: 2% 8%; color: #0f0f13;">
+                                        {{data['Executive Name']| char : 30}}
+                                        <p style="font-size: 15px;">{{data['Title']}}</p>
+                                    </div>
                                 </div>
-                                
-                                <div class="thirteen wide column"  >
-                                <div class="header" style="font-size: 22px;font-weight: 200;padding: 2% 8%; color: #0f0f13;">{{data['Executive Name']| char : 30}}
-                                    <p style="font-size: 15px;">{{data['Title']}}</p>
-                                </div>
+                                <div class="two wide column">
                                     <div class="pull-right search-company-logo1">
-                                        <a href = "{{data['LinkedIn Profile']}}"  target="_blank"> 
-                                        <img [src]="Linkedinimage" alt="{{data['LinkedIn Profile']}}"  class="w-100 d-inline-block linkedin-logo img" >
+                                        <a href="{{data['LinkedIn Profile']}}" target="_blank">
+                                            <img [src]="Linkedinimage" alt="{{data['LinkedIn Profile']}}"
+                                                class="w-100 d-inline-block linkedin-logo img">
                                         </a>
                                     </div>
-                                </div> 
-                                
-                                
+                                </div>
                             </div>
-                            <div class="row" style="margin: -25px 0px">
+                            <div class="ui grid">
                                 <div class="two wide column">
-                                <div class="" style="width: 100px; 
-                                padding: 0px 14%;
-                                margin: 0 58%;
-                                height: 70px; 
-                                right: 0px;
-                                position: relative;
-                                background: #fff;">
-                                  <p>Content Type</p> 
-                                </div>
-                                </div>
-                                
-                                <div class="thirteen wide column"  >
-                                 
-                                <div class="description" style="text-align: justify;color: #585b66;margin: 0px 0%  0 8%;"> 
-                          {{data['Content Type'] }} 
+                                    <p style="width: 100px; 
+                             padding: 0px 14%;
+                             margin: 0 58%;
+                             height: 70px; 
+                             right: 0px;
+                             position: relative;
+                             background: #fff;">Content Type</p>
 
-                                </div> 
-                                
+                                </div>
+
+                                <div class="twelve wide column">
+                                    <div class="description"
+                                        style="text-align: justify;color: #585b66;margin: 0px 0%  0 8%;">
+                                        {{data['Content Type'] }}
+                                    </div>
+
+                                </div>
                             </div>
-                            </div>
-                            <div class="row" style="margin: -25px 0px">
+                            <div class="ui grid">
                                 <div class="two wide column">
-                                <div class="" style="width: 100px; 
-                                padding: 0px 14%;
-                                margin: 0 58%;
-                                height: 70px; 
-                                right: 0px;
-                                position: relative;
-                                background: #fff;">
-                                  <p>Highlights</p> 
+                                    <div class="" style="width: 100px; padding: 0px 14%; margin: 0 58%;  height: 70px; right: 0px;
+                            position: relative; background: #fff;">
+                                        <p>Highlights</p>
+                                    </div>
                                 </div>
+
+                                <div class="twelve wide column">
+                                    
+                                    <div class="description" style="text-align: justify;color: #585b66; "  [ngClass]="{'limitTextHeight': isReadMore}" >
+                                        {{data['Highlights'] }}
+                                       
+                                    </div>
+                                    <a href="#" style="
+                                    position: absolute;
+                                    right: 0;
+                                " *ngIf="!isContentToggled" (click)="isReadMore=!isReadMore">
+                                        {{ isReadMore ? 'Read More': 'Read Less' }} </a>    
                                 </div>
-                                
-                                <div class="thirteen wide column"> 
-                                    <div class="description" style="text-align: justify;color: #585b66;overflow: hidden;
-                                    text-overflow: ellipsis;
-                                    display: -webkit-box;
-                                    -webkit-line-clamp: 2; /* number of lines to show */
-                                            line-clamp: 2; 
-                                    -webkit-box-orient: vertical;margin: 0px 0%  0 8%;" >  
-                                    {{data['Highlights'] }}
-                                        <a href="#" *ngIf="!isContentToggled" (click)="toggleContent()" i18n>Read More</a>
-<a href="#" *ngIf="isContentToggled" (click)="toggleContent()" i18n>Read Less</a>
-                                    </div> 
-                               </div>
                             </div>
-                         </div>
+
+                        </div>
                     </div>
+
                 </div>
-                 
+
+
             </div>
-             
-              
+
         </div>
-         
     </div>
-  </div>
-  
+</div>

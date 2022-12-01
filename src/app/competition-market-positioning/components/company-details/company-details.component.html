@@ -10,16 +10,16 @@
     <div class="row">
 		<div class="col-xs-12"> 
 			<!-- tabs -->
-			<div class="tabbable tabs-left" style="padding: 0% 3.5%;">
+			<div class="tabbable tabs-left" style="padding: 0% 3.5%;display: flex;">
 				<ul class="nav nav-tabs" style="width: 20%;">
 					<li class="active tabSide"><a href="#home" data-toggle="tab" class="tabshrf"><i class="handshake icon" style="font-size: 16px; margin-right: 2%;"></i> Introduction           </a></li>
-					<li class="tabSide"><a href="#about" class="tabshrf" data-toggle="tab"><i class="university icon" style="font-size: 16px; margin-right: 2%;"></i> Market Positioning Highlights</a></li>
-					<li class="tabSide"><a href="#services"class="tabshrf"data-toggle="tab"><i class="briefcase icon" style="font-size: 16px; margin-right: 2%;"></i>  LOB Messaging</a></li>
-					<li class="tabSide"><a href="#contact"  class="tabshrf"data-toggle="tab"><i class="industry icon" style="font-size: 16px; margin-right: 2%;"></i>  Industry Messaging</a></li>
-          <li class="tabSide"><a href="#custMsg" class="tabshrf"data-toggle="tab"><i class="address card icon" style="font-size: 16px; margin-right: 2%;"></i>  Customer Messaging</a></li>
-					<li class="tabSide"><a href="#analReco" class="tabshrf"data-toggle="tab"><i class="chart pie icon" style="font-size: 16px; margin-right: 2%;"></i>  Analyst Recognition</a></li>
-          <li class="tabSide"><a href="#cxoMap" class="tabshrf"data-toggle="tab"><i class="user icon" style="font-size: 16px; margin-right: 2%;"></i>  CXO Mapping</a></li>
-					<li class="tabSide"><a href="#customr" class="tabshrf"data-toggle="tab"> <i class="user plus icon" style="font-size: 16px; margin-right: 2%;"></i> Customer References</a></li>
+					<li class="tabSide"><a href="#about" (click)="getDataGet2()"  class="tabshrf" data-toggle="tab"><i class="university icon" style="font-size: 16px; margin-right: 2%;"></i> Market Positioning Highlights</a></li>
+					<li class="tabSide"><a href="#services" (click)="getDataGet3()"  class="tabshrf"data-toggle="tab"><i class="briefcase icon" style="font-size: 16px; margin-right: 2%;"></i>  LOB Messaging</a></li>
+					<li class="tabSide"><a href="#contact" (click)="getDataGet4()"  class="tabshrf"data-toggle="tab"><i class="industry icon" style="font-size: 16px; margin-right: 2%;"></i>  Industry Messaging</a></li>
+          <li class="tabSide"><a href="#custMsg" (click)="getDataGet5()"  class="tabshrf"data-toggle="tab"><i class="address card icon" style="font-size: 16px; margin-right: 2%;"></i>  Customer Messaging</a></li>
+					<li class="tabSide"><a href="#analReco" (click)="getDataGet6()"  class="tabshrf"data-toggle="tab"><i class="chart pie icon" style="font-size: 16px; margin-right: 2%;"></i>  Analyst Recognition</a></li>
+          <li class="tabSide"><a href="#cxoMap" (click)="getDataGet7()"  class="tabshrf"data-toggle="tab"><i class="user icon" style="font-size: 16px; margin-right: 2%;"></i>  CXO Mapping</a></li>
+					<li class="tabSide"><a href="#customr" (click)="getDataGet8()" class="tabshrf"data-toggle="tab"> <i class="user plus icon" style="font-size: 16px; margin-right: 2%;"></i> Customer References</a></li>
           <li class="tabSide"><a href="#social" (click)="getDataGet()"  class="tabshrf"data-toggle="tab"> <i class="users icon" style="font-size: 16px; margin-right: 2%;"></i> Social Listening</a></li>
           <li class="tabSide"><a href="#news" (click)="getData()"  class="tabshrf"data-toggle="tab"> <i class="file alternate icon" style="font-size: 16px; margin-right: 2%;"></i> News</a></li>
           <!-- <li style="width: 100%; position: relative; float: left; text-align: left; margin-bottom: -1px!important; display: block;padding: 2px 0px; background: no-repeat;">
@@ -27,10 +27,10 @@
           <li class="tabSide"><a href="#jobAnalyt" class="tabshrf" data-toggle="tab">
             <i class="chart pie icon" style="font-size: 16px; margin-right: 2%;"></i> Job Analytics</a></li>
 				</ul>
-				<div class="tab-content"  *ngIf="!common.isEmpty(companyDetails)">
+				<div class="tab-content" style="width: 80%; margin: 0!important;"  *ngIf="!common.isEmpty(companyDetails)">
 					<div class="tab-pane active" id="home">                
 						<div class="">
-              <i style="color: white;font-size: 15px;">All Company > {{companyDetails['Competitor Name']}}</i>
+              <i style="color: white;font-size: 15px;">All Company > <a href="/competition-market-positioning"  [routerLink]= "['/competition-market-positioning']" >Back</a> > {{companyDetails['Competitor Name']}}</i>
 							<h1 style="color: white;font-size: 40px;">Introduction</h1>
               <div class="ui grid"> 
                 <div class="row">
@@ -57,7 +57,7 @@
                   <div class="ui cards" style="margin-left: 2%;width: inherit;">
                     <div class="card">
                       <div class="content">
-                        <div class="header"><b>Total Nos. of Employees </b> </div>
+                        <div class="header"><b>Total No. of Employees </b> </div>
                         <p style="font-size: 16px;   color: rgb(27, 0, 77);">{{companyDetails['Employees Comment']}}</p>
                         <div class="e" style="font-size: 26px; font-weight: 700;  color: rgb(27, 0, 77);">{{companyDetails['Employees']}}</div>
                      
@@ -65,6 +65,45 @@
                     </div>
                     <div class="card">
                       <div class="content">
+                        <div class="header"><b>Total Revenue </b> </div>
+                        <p style="font-size: 16px;   color: rgb(27, 0, 77);">
+                          <span *ngIf="companyDetails['Revenue Comment']=== 'nan'">No Data</span>
+
+                          <span *ngIf="companyDetails['Revenue Comment']!= 'nan'">{{companyDetails['Revenue Comment']}}</span>
+                        </p> 
+                        <div   style="font-size: 26px; overflow: hidden;
+                        white-space: nowrap;
+                        text-overflow: ellipsis;
+                        max-width: 100%;height: 49px;font-weight: 700; color: rgb(27, 0, 77);"> 
+                         <span *ngIf="companyDetails['Revenue'] === 'nan'">---</span>
+
+                         <span *ngIf="companyDetails['Revenue'] != 'nan'">{{companyDetails['Currency']}} {{companyDetails['Revenue']}} {{companyDetails['Mn or Bn']}}</span>
+                          
+                        </div>
+                      </div>
+                    </div>
+                    <div class="card">
+                      <div class="content">
+                        <div class="header"><b>Revenue Change (YoY)</b> </div>
+                        <br>
+                        <div   style="font-size: 26px; font-weight: 700;  color: rgb(27, 0, 77);">
+                          <span *ngIf="companyDetails['Revenue Change (YoY)'] === 'nan'">--</span> 
+                          <span *ngIf="companyDetails['Revenue Change (YoY)'] != 'nan'">{{companyDetails['Revenue Change (YoY)']}} %</span> 
+                        </div>
+                      </div>
+                    </div>
+                  </div>   
+                </div>  
+              </div>
+              <!-- <div class="ui grid">
+                    <div class="three column row">
+                      <div class="column">
+                        <div class="header"><b>Total No. of Employees </b> </div>
+                        <p style="font-size: 16px;   color: rgb(27, 0, 77);">{{companyDetails['Employees Comment']}}</p>
+                        <div class="e" style="font-size: 26px; font-weight: 700;  color: rgb(27, 0, 77);">{{companyDetails['Employees']}}</div>
+                     
+                      </div>
+                      <div class="column">
                         <div class="header"><b>Total Revenue </b> </div>
                         <p style="font-size: 16px;   color: rgb(27, 0, 77);">{{companyDetails['Revenue Comment']}}</p> 
                         <div   style="font-size: 26px; overflow: hidden;
@@ -74,9 +113,7 @@
                           {{companyDetails['Currency']}} {{companyDetails['Revenue']}} {{companyDetails['Mn or Bn']}}
                         </div>
                       </div>
-                    </div>
-                    <div class="card">
-                      <div class="content">
+                      <div class="column">
                         <div class="header"><b>Revenue Change (YoY)</b> </div>
                         <br>
                         <div   style="font-size: 26px; font-weight: 700;  color: rgb(27, 0, 77);">
@@ -84,22 +121,18 @@
                         </div>
                       </div>
                     </div>
-                  </div>   
-                </div>  
-              </div>
-              
+                    </div> -->
 
-						
-                                           
+		                          
 						</div>
 					</div> 
 					<div class="tab-pane" id="about"> 
             <div class="">
-              <i style="color: white;font-size: 15px;">All Company > {{companyDetails['Competitor Name']}}</i>
+              <i style="color: white;font-size: 15px;">All Company > <a href="/competition-market-positioning"  [routerLink]= "['/competition-market-positioning']" >Back</a> > {{companyDetails['Competitor Name']}}</i>
 							<h1 style="color: white;font-size: 40px;">Market Positioning Highlights</h1>
               <div class="container-fluid" style="width: 100%;background: white;border-radius: 6px;margin: 5px;box-shadow: 4px 6px #3e3a3a70;"> 
   
-                  <app-market-positioning-highlights   [CompetitorName]="companyDetails['Competitor Name']"></app-market-positioning-highlights> 
+                  <app-market-positioning-highlights *ngIf="isSocialList2"  [CompetitorName]="companyDetails['Competitor Name']"></app-market-positioning-highlights> 
                </div>                            
 						</div> 
 						  
@@ -107,13 +140,13 @@
 				
 					<div class="tab-pane" id="services"> 
             <div class="">
-              <i style="color: white;font-size: 15px;">All Company > {{companyDetails['Competitor Name']}}</i>
+              <i style="color: white;font-size: 15px;">All Company > <a href="/competition-market-positioning"  [routerLink]= "['/competition-market-positioning']" >Back</a> > {{companyDetails['Competitor Name']}}</i>
 							<h1 style="color: white;font-size: 40px;">LOB Messaging</h1>
               <div class="ui grid" style="width: 100%;background: white;border-radius: 6px;margin: 5px;box-shadow: 4px 6px #3e3a3a70;"> 
  
                 <div class="row">
                   <!-- <app-market-positioning-highlights   [CompetitorName]="companyDetails['Competitor Name']"></app-market-positioning-highlights> -->
-                  <app-lob-messaging   [CompetitorName]="companyDetails['Competitor Name']"></app-lob-messaging>
+                  <app-lob-messaging *ngIf="isSocialList3"  [CompetitorName]="companyDetails['Competitor Name']"></app-lob-messaging>
  
                 </div> 
               </div>
@@ -126,13 +159,13 @@
 				
 					<div class="tab-pane" id="contact"> 
             <div class="">
-              <i style="color: white;font-size: 15px;">All Company > {{companyDetails['Competitor Name']}}</i>
+              <i style="color: white;font-size: 15px;">All Company > <a href="/competition-market-positioning"  [routerLink]= "['/competition-market-positioning']" >Back</a> > {{companyDetails['Competitor Name']}}</i>
 							<h1 style="color: white;font-size: 40px;">Industry Messaging</h1>
               <div class="ui grid" style="width: 100%;background: white;border-radius: 6px;margin: 5px;box-shadow: 4px 6px #3e3a3a70;"> 
  
                 <div class="row">
                   <!-- <app-market-positioning-highlights   [CompetitorName]="companyDetails['Competitor Name']"></app-market-positioning-highlights> -->
-                  <app-industry-messaging [CompetitorName]="companyDetails['Competitor Name']"></app-industry-messaging>
+                  <app-industry-messaging *ngIf="isSocialList4" [CompetitorName]="companyDetails['Competitor Name']"></app-industry-messaging>
 
                 </div> 
               </div>                            
@@ -142,12 +175,12 @@
 
           <div class="tab-pane" id="custMsg"> 
             <div class="">
-              <i style="color: white;font-size: 15px;">All Company > {{companyDetails['Competitor Name']}}</i>
+              <i style="color: white;font-size: 15px;">All Company > <a href="/competition-market-positioning"  [routerLink]= "['/competition-market-positioning']" >Back</a> > {{companyDetails['Competitor Name']}}</i>
 							<h1 style="color: white;font-size: 40px;">Customer Messaging</h1>
               <div class="ui grid" style="width: 100%;background: white;border-radius: 6px;margin: 5px;box-shadow: 4px 6px #3e3a3a70;"> 
  
                 <div class="row">
-                  <app-customer-messaging [CompetitorName]="companyDetails['Competitor Name']"></app-customer-messaging>
+                  <app-customer-messaging *ngIf="isSocialList5" [CompetitorName]="companyDetails['Competitor Name']"></app-customer-messaging>
                  
                 </div> 
               </div>                            
@@ -158,12 +191,12 @@
 
           <div class="tab-pane" id="analReco"> 
             <div class="">
-              <i style="color: white;font-size: 15px;">All Company > {{companyDetails['Competitor Name']}}</i>
+              <i style="color: white;font-size: 15px;">All Company > <a href="/competition-market-positioning"  [routerLink]= "['/competition-market-positioning']" >Back</a> > {{companyDetails['Competitor Name']}}</i>
 							<h1 style="color: white;font-size: 40px;">Analyst Recognition</h1>
               <div class="ui grid" style="width: 100%;background: white;border-radius: 6px;margin: 5px;box-shadow: 4px 6px #3e3a3a70;"> 
  
                 <div class="row">
-                  <app-analyst-recognition  [CompetitorName]="companyDetails['Competitor Name']" style="width: 100%;"></app-analyst-recognition> 
+                  <app-analyst-recognition *ngIf="isSocialList6" [CompetitorName]="companyDetails['Competitor Name']" style="width: 100%;"></app-analyst-recognition> 
                 </div> 
               </div>                            
 						</div> 
@@ -172,12 +205,12 @@
 
           <div class="tab-pane" id="cxoMap"> 
             <div class="">
-              <i style="color: white;font-size: 15px;">All Company > {{companyDetails['Competitor Name']}}</i>
+              <i style="color: white;font-size: 15px;">All Company > <a href="/competition-market-positioning"  [routerLink]= "['/competition-market-positioning']" >Back</a> > {{companyDetails['Competitor Name']}}</i>
 							<h1 style="color: white;font-size: 40px;">CXO Mapping</h1>
               <div class="ui grid" style="width: 100%;background: white;border-radius: 6px;margin: 5px;box-shadow: 4px 6px #3e3a3a70;"> 
  
                 <div class="row">
-                  <app-cxo-mapping  [CompetitorName]="companyDetails['Competitor Name']"></app-cxo-mapping>
+                  <app-cxo-mapping *ngIf="isSocialList7" [CompetitorName]="companyDetails['Competitor Name']"></app-cxo-mapping>
 
                 </div> 
               </div>                            
@@ -186,12 +219,12 @@
 
           <div class="tab-pane" id="customr"> 
             <div class="">
-              <i style="color: white;font-size: 15px;">All Company > {{companyDetails['Competitor Name']}}</i>
+              <i style="color: white;font-size: 15px;">All Company > <a href="/competition-market-positioning"  [routerLink]= "['/competition-market-positioning']" >Back</a> > {{companyDetails['Competitor Name']}}</i>
 							<h1 style="color: white;font-size: 40px;">Customer References</h1>
               <div class="ui grid" style="width: 100%;background: white;border-radius: 6px;margin: 5px;box-shadow: 4px 6px #3e3a3a70;"> 
  
                 <div class="row">
-                  <app-customer-references  [CompetitorName]="companyDetails['Competitor Name']"></app-customer-references>
+                  <app-customer-references  *ngIf="isSocialList8"  [CompetitorName]="companyDetails['Competitor Name']"></app-customer-references>
 
                 </div> 
               </div>                            
@@ -199,7 +232,7 @@
 					</div>
           <div class="tab-pane" id="social"> 
             <div class="">
-              <i style="color: white;font-size: 15px;">All Company > {{companyDetails['Competitor Name']}}</i>
+              <i style="color: white;font-size: 15px;">All Company > <a href="/competition-market-positioning"  [routerLink]= "['/competition-market-positioning']" >Back</a> > {{companyDetails['Competitor Name']}}</i>
 							<h1 style="color: white;font-size: 40px;">Social Listening</h1>
               <div class="ui grid" style="width: 100%;background: rgba(255, 255, 255, 0);border: none;margin: 5px; "> 
                <div class="row">
@@ -211,13 +244,13 @@
 					</div>
             <div class="tab-pane" id="news"> 
             <div class="">
-              <i style="color: white;font-size: 15px;">All Company > {{companyDetails['Competitor Name']}}</i>
+              <i style="color: white;font-size: 15px;">All Company > <a href="/competition-market-positioning"  [routerLink]= "['/competition-market-positioning']" >Back</a> > {{companyDetails['Competitor Name']}}</i>
 							<h1 style="color: white;font-size: 40px;">News</h1>
               <div class="ui grid" style="width: 100%;background: rgba(255, 255, 255, 0);border: none;margin: 5px; "> 
  
-                <div class="row">
-                  <app-cmp-news  [CompetitorName]="companyDetails['Competitor Name']"></app-cmp-news>
-                  <!-- <app-cmp-news  [newsData]="allNewsData" *ngIf="allNewsData"></app-cmp-news> -->
+                <div class="row" *ngIf="allNewsData">
+                  <!-- <app-cmp-news  [CompetitorName]="companyDetails['Competitor Name']"></app-cmp-news> -->
+                  <app-cmp-news [newsData1]="allNewsData1"  ></app-cmp-news>
 
                 </div> 
               </div>                            
@@ -225,7 +258,7 @@
 					</div> 
           <div class="tab-pane" id="jobAnalyt"> 
             <div class="">
-              <i style="color: white;font-size: 15px;">All Company > {{companyDetails['Competitor Name']}}</i>
+              <i style="color: white;font-size: 15px;">All Company > <a href="/competition-market-positioning"  [routerLink]= "['/competition-market-positioning']" >Back</a> > {{companyDetails['Competitor Name']}}</i>
 							<h1 style="color: white;font-size: 40px;">Job Analytics</h1>
               <div class="ui grid" style="width: 100%;background: rgba(255, 255, 255, 0);border: none;margin: 5px; "> 
  

@@ -83,7 +83,7 @@ export class CompetitionMarketPositioningComponent implements OnInit {
           this.baseFilters = this.companyList; 
           // this.baseFilters.forEach((item)=>{​this.​selectedCompnies.push(false)}​​) 
           // this.companyList.forEach((item)=>{selectedCompanies.push(false)})
-          console.log(JSON.stringify(this.baseFilters[0]) + "rfrrfrfrfrfr")
+          console.log(JSON.stringify(this.baseFilters) + "rfrrfrfrfrfr")
           this.filters['competitor category'] = this.filterSelectedValue('Competitor Category');
           this.filters['Companies'] = this.filterSelectedValue('Competitor Name');
           this.adjustMobileView();
@@ -98,9 +98,61 @@ export class CompetitionMarketPositioningComponent implements OnInit {
     this.competitorNameService.sharedData$
     .subscribe(sharedData => this.sharedData = sharedData);
     this.adjustMobileView();
-    
+    // Default sort order on page load
+    this.baseFilters = this.baseFilters.sort((low, high) => low['Employees'] - high['Employees']);
   }
+  sort(value: any) {
 
+    debugger
+    switch (value) {
+      case "rLow":
+        {
+          this.baseFilters = this.baseFilters.sort((low, high) => low['Revenue'] - high['Revenue']);
+          break;
+        }
+        case "rHigh":
+        {
+          this.baseFilters = this.baseFilters.sort((low, high) => high['Revenue'] - low['Revenue']);
+          break;
+        }
+      case "Low":
+        {
+          this.baseFilters = this.baseFilters.sort((low, high) => low['Employees'] - high['Employees']);
+          break;
+        }
+
+      case "High":
+        {
+          this.baseFilters = this.baseFilters.sort((low, high) => high['Employees'] - low['Employees']);
+          break;
+        }
+
+      case "Name":
+        {
+          this.baseFilters = this.baseFilters.sort(function (low, high) {
+            if (low['Competitor Name'] > high['Competitor Name']) {
+              return -1;
+            }
+            else if (low['Competitor Name'] < high['Competitor Name']) {
+              return 1;
+            }
+            else {
+              return 0;
+            }
+          })
+          break;
+        }
+
+      default: {
+        this.baseFilters = this.baseFilters.sort((low, high) => low['Employees'] - high['Employees']);
+
+        break;
+      }
+
+    }
+    return this.baseFilters
+
+  }
   onSelect(name, index){ 
     debugger 
     if(this.groupList.length===3){ 
@@ -164,8 +216,10 @@ export class CompetitionMarketPositioningComponent implements OnInit {
     this.displayMode = mode;
   }
   filterSelectedValue (name: string, fName = '') {
+    debugger
     if(fName) {
       this.filters['Companies'] = this.companyList.filter((v) => this.filterValueList[0] == v[name]).map(e => e[fName]).filter((v, i, a) => a.indexOf(v) === i);
+    //  console.log(this.filters['Companies'] + "list dataaaaaaaaa")
       this.createFilters(this.filters)
     } else {
       return this.companyList.map(e => e[name]).filter((v, i, a) => a.indexOf(v) === i);
@@ -208,22 +262,37 @@ export class CompetitionMarketPositioningComponent implements OnInit {
       this.filterValueList[i] = (this.selectedFilters.hasOwnProperty(this.filterList[i]) && this.selectedFilters[this.filterList[i]]) ? this.selectedFilters[this.filterList[i]] : "";
     }
   }
-fiterrsort(name , fName){
+fiterrsort(name){ 
   debugger
-  if(fName) {
-    this.filters['Companies'] = this.companyList.filter((v) => this.filterValueList[0] == v[name]).map(e => e[fName]).filter((v, i, a) => a.indexOf(v) === i);
-    this.createFilters(this.filters)
+  if(name) {
+    this.baseFilters.sort(function(a, b){
+      let x = a["Competitor Name"].toLowerCase();
+      let y = b["Competitor Name"].toLowerCase();
+      if (x < y) {return -1;}
+      if (x > y) {return 1;}
+      return 0;
+    });
+    // this.baseFilters.sort((a,b)=>a["Competitor Name"]-b["Competitor Name"])
   } else {
-    return this.companyList.map(e => e[name]).filter((v, i, a) => a.indexOf(v) === i);
+    this.baseFilters.sort(function(a, b){
+      let y = a["Competitor Name"].toUpperCase();
+      let x = b["Competitor Name"].toUpperCase();
+      if (x > y) {return -1;}
+      if (x < y) {return 1;}
+      return 0;
+    });
   }
-  let filterVal = []; 
-  let companyList = (filterVal.length>0)? filterVal : this.companyList;
-  // filterVal = this.companyList.filter((company) => this.filterValueList[1] == company['Competitor Category']); 
-  filterVal = companyList.filter((company) => this.filterValueList[1] == company['Competitor Name']);
-
-  this.baseFilters.sort((a,b) =>{
-  return (a.filterVal-b.filterVal)
-})
+  // let filterVal = []; 
+  // let companyList = (filterVal.length>0)? filterVal : this.companyList;
+  //   filterVal = companyList.filter((company) => this.filterValueList[1] == company['Competitor Name']);
+   
+// filterVal = companyList.sort(function(a, b) { 
+//   var x = a['r']; var y = b['r'];
+//   return ((x < y) ? -1 : ((x > y) ? 1 : 0));
+// });
+//   this.baseFilters.sort((a,b) =>{
+//   return (a.filterVal-b.filterVal)
+// })
 }
   changedMainValue(value) { 
     this.filterValueList[0] =value;

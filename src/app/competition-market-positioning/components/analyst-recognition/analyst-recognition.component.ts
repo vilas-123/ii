@@ -48,20 +48,27 @@ export class AnalystRecognitionComponent implements OnInit{
   analysts: any = {};
   TabularData: any[] = [];
   usecaseLink: any[] = [];
+  aIsanalyst=false;
   selectedWidgetTabIndex: number = 0;
   analyst: string = '';
   noData: boolean = false;
+  datas: any;
 
   constructor(
     public common: CommonServiceService,
     private companyDetailsService: CompanyDetailsService,
-  ) {
+  ) { 
   }
   
   ngOnInit(): void {
     this.getTabDetails();
   }
-
+onclicFun(data){
+  debugger
+  this.analyst =data;
+  this.datas=data
+  this.aIsanalyst =true;
+}
   getTabDetails() {
     this.companyDetailsService.getTabDetails("Analyst Recognition", this.CompetitorName).subscribe((data:any) => {
       this.showLoader = false;

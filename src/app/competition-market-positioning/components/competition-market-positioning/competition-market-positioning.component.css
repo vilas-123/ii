@@ -93,7 +93,12 @@
   width: 24px;
 }
 
-
+.ui.radio.checkbox label {
+  margin-right: 14px;
+  font-size: 14px !important;
+  font-weight: lighter;
+  color: #151111!important;
+}
 
 .table-light{
  background: #fff !important;
@@ -104,9 +109,9 @@
 .ui.basic.table th {
   padding: 13px!important;
  }
- .active{
+ /* .active{
   background: #bbbbbb !important; 
-}
+} */
 .trewi {
   background: #fff !important;
  border-radius: 500rem;
@@ -152,7 +157,15 @@ table td {
   height: fit-content!important;
   /* background-color: #1e2368!important; */
 }
-
+.addclass:nth-child(3) {
+  color: #3f51b5;
+  background: red!important;
+  /* display: none; */
+}
+.addclass:nth-child(3) {
+  background: red;
+  display: none;
+}
 .cardss
   {
     margin: 10px 0px 10px 30%;
@@ -173,7 +186,7 @@ table td {
   position: relative;
   display: flex;
   flex-direction: column;
-  width: 335px!important;
+  width: 22%!important;
   min-height: 0;
   background: #fff;
   padding: 0;

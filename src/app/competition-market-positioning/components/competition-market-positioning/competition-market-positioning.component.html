@@ -5,19 +5,15 @@
     <div  style="width: 100%;height: 70px;">
       <div class="btn-group pull-left ">
         <h1 class="textd  ">List Of Companies ({{baseFilters.length }})</h1>
-      </div>
-      
-      <!-- class="well well-sm" Shared Data - {{ sharedData }}  style="position: relative;bottom: 100%;"--> 
+        
+      </div> 
       <div class="btn-group pull-right">
         
          <div class="ui toggle checkbox" style="position: absolute;right: 100%;"> 
-          <span style="position: absolute;right: 75px;color: white;font-size: large;">Compare</span>
-          <!-- <input type="checkbox" name="public"> 
-          <label></label> -->
+          <span style="position: absolute;right: 75px;color: white;font-size: large;">Compare</span> 
           <app-switch size="small" name="skip_notification" (change)="changed()" [(ngModel)]="value" style="position: absolute;right: 100%;"></app-switch>
- 
         </div> 
-              <button class="ui big button" (click)="onDisplayModeChange(1)" style="padding: 11px 11px 11px 11px;line-height: 23px;position: relative;top: 5px;"
+          <button class="ui big button" (click)="onDisplayModeChange(1)" style="padding: 11px 11px 11px 11px;line-height: 23px;position: relative;top: 5px;"
           [ngClass]="{'btn-primary active': displayMode === 2}"><i class="list icon" style="margin: 0; font-size: 25px;"></i> </button> 
            <button class="ui big button" [ngClass]="{'btn-primary active': displayMode === 1}" (click)="onDisplayModeChange(2)" style="padding: 5px 9px 14px 10px;line-height: 29px;"><i class="th large icon" style="margin: 0;"></i> </button>   
              
@@ -72,34 +68,53 @@
               <div class="menu" suiDropdownMenu> 
                   <div class="item">
                     <div class="field">
-                      <sui-radio-button name="example"  (click)="sort('CategoryName')" [(ngModel)]="eRadio">A-Z</sui-radio-button>
+                      <sui-radio-button name="example" style="color: black!important; font-size: 15px;" (click)="fiterrsort('CategoryName')" [(ngModel)]="eRadio">A-Z</sui-radio-button>
                   </div>
                   <div class="field">
-                      <sui-radio-button name="example" value="world" [(ngModel)]="eRadio">Z-A</sui-radio-button>
-                  </div> 
-                      <!-- <i class="trash icon"></i> -->
-                      <label>Ratings</label>
+                      <sui-radio-button name="example" style="color: black!important; font-size: 15px;" (click)="fiterrsort('')" value="world" (click)="fiterrsort('CategoryName')" [(ngModel)]="eRadio">Z-A</sui-radio-button>
+                  </div>  
+                      <label style="color: black!important; font-size: 15px;">Ratings</label>
                       <div class="field">
-                        <sui-radio-button name="example"  (click)="sort('CategoryName')" [(ngModel)]="eRadio1">Hight</sui-radio-button>
+                        <sui-radio-button name="example"  (click)="sort('High')" [(ngModel)]="eRadio1">Hight</sui-radio-button>
                     </div>
                     <div class="field">
-                        <sui-radio-button name="example" value="world2" [(ngModel)]="eRadio1">Low</sui-radio-button>
+                        <sui-radio-button name="example" value="world2" (click)="sort('Low')"  [(ngModel)]="eRadio1">Low</sui-radio-button>
+                    </div>
+                    <label style="color: black; font-size: 15px;">Revenue</label>
+                      <div class="field">
+                        <sui-radio-button name="example"  (click)="sort('rHigh')" [(ngModel)]="eRadio1">Hight</sui-radio-button>
+                    </div>
+                    <div class="field">
+                        <sui-radio-button name="example" value="world2" (click)="sort('rLow')"  [(ngModel)]="eRadio1">Low</sui-radio-button>
+                    </div>
+                    <label style="color: black; font-size: 15px;">Employees</label>
+                      <div class="field">
+                        <sui-radio-button name="example"  (click)="sort('High')" [(ngModel)]="eRadio2">Hight</sui-radio-button>
+                    </div>
+                    <div class="field">
+                        <sui-radio-button name="example" value="world2" (click)="sort('Low')"  [(ngModel)]="eRadio2">Low</sui-radio-button>
                     </div>
                   </div>
                    
               </div>
              </div> 
-             <ng-template let-popup #popupTemplate>
+             <ng-template right-popup #popupTemplate>
               <div class="header">Rating</div>
               <div class="content">
                   <!-- <sui-rating class="star" (click)="popup.close()"></sui-rating> -->
                   <!-- <label>Radio Button Example</label> -->
                   <div class="field">
-                      <sui-radio-button name="example" value="hello" [(ngModel)]="eRadio">Value: "hello"</sui-radio-button>
+                      <sui-radio-button name="example" value="hello" [(ngModel)]="CSP" (click)="changedMainValue('CSP')">CSP</sui-radio-button>
                   </div>
                   <div class="field">
-                      <sui-radio-button name="example" value="world" [(ngModel)]="eRadio">Value: "world"</sui-radio-button>
-                  </div>
+                    <sui-radio-button name="example" value="hello1" [(ngModel)]="eRadio4" (click)="changedMainValue('Big Tech')">Big Tech</sui-radio-button>
+                </div>
+                <div class="field">
+                  <sui-radio-button name="example" value="hello2" [(ngModel)]="eRadio5" (click)="changedMainValue('Pure Play')">Pure Play</sui-radio-button>
+              </div>
+              <div class="field">
+                <sui-radio-button name="example" value="hello3" [(ngModel)]="eRadio6" (click)="changedMainValue('Professional Service Provider/SI')">Professional Service Provider/SI</sui-radio-button>
+            </div>
                   <div class="field">
                       <sui-radio-button name="example" value="example" [(ngModel)]="eRadio">Value: "example"</sui-radio-button>
                   </div>
@@ -133,7 +148,7 @@
         </div>
         
         <div class="content">
-          <span class="right floated">
+          <span class="right floated" *ngIf="company['Revenue'] != 'nan'">
             <i class="hockey puck icon"></i>
             {{company['Currency']}} {{company['Revenue']}} {{company['Mn or Bn']}}
           </span>
@@ -155,7 +170,7 @@
       </div>
       
       <div class="content">
-        <span class="right floated">
+        <span class="right floated" *ngIf="company['Revenue'] != 'nan'">
           <i class="hockey puck icon"></i>
           {{company['Currency']}} {{company['Revenue']}} {{company['Mn or Bn']}}
         </span>
@@ -172,17 +187,17 @@
           <th>Company Name</th>
           <th>Tag</th>
           <th >Revenue</th>
-          <th>Emploayee</th>
+          <th>Employee</th>
           <th>Ratings</th>
         </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let company of baseFilters;" style="background: white; position: relative !important;bottom: 9px!important;font-size: 18px;">
+        <tr [routerLink]= "['/company-details/' + company['Competitor Name']]"  *ngFor="let company of baseFilters;" style="cursor: pointer; background: white; position: relative !important;bottom: 9px!important;font-size: 18px;">
           <td><b>{{company['Competitor Name']}}</b></td>
           <td style="color: #240266;">{{company['Competitor Category']}}</td>
-          <td style="color: #240266;">$168 Bn</td>
-          <td style="color: #240266;">11001</td>
-          <td style="color: #240266;">* 4.5/5</td>
+          <td style="color: #240266;"> {{company['Currency']}} {{company['Revenue']}} {{company['Mn or Bn']}}</td>
+          <td style="color: #240266;"> {{company['Employees']}}</td>
+          <td style="color: #240266;">*4.5/5</td>
         </tr>
          
       </tbody>
@@ -244,58 +259,7 @@
         </div>  
     </div>
     
- 
-
-<!-- <sui-modal id="filterpop" [isClosable]="true" (dismissed)="alert($event)" #modal >
-  <div class="header">More Option</div>
-  <div class="content">
-    <div class="ui form">
-      <div class="grouped fields" style="display:inline-flex; margin:0px 9px 2em 9px"> 
-          <div class="field" style="margin: 8px 11px;">
-              <sui-radio-button name="example" value="hello"  [(ngModel)]="eRadio">By LOB</sui-radio-button>
-          </div>
-          <div class="field">
-              <sui-radio-button name="example" value="world" [(ngModel)]="eRadio">By Industry</sui-radio-button>
-          </div>
-          <div class="field">
-              <sui-radio-button name="example" value="example" [(ngModel)]="eRadio">By Customer Segment</sui-radio-button>
-          </div>
-          
-      </div>
-  </div>
-    <ng-template let-result let-query="query" #template>
-      {{ result.title }} ({{ result.index }})
-  </ng-template>
-  <sui-search [options]="options"
-              optionsField="title"
-              [resultTemplate]="template"
-              [retainSelectedResult]="false"
-              (resultSelected)="alert($event.title)"></sui-search>
-      <div class="ui form">
-        <div class="grouped fields" style="margin:0px 9px 2em 9px"> 
-            <div class="field">
-                <sui-radio-button name="example" value="hello" [(ngModel)]="eRadio">UCC</sui-radio-button>
-            </div>
-            <div class="field">
-                <sui-radio-button name="example" value="world" [(ngModel)]="eRadio">Cloud & Data Center</sui-radio-button>
-            </div>
-            <div class="field">
-                <sui-radio-button name="example" value="example" [(ngModel)]="eRadio">Security</sui-radio-button>
-            </div>
-            <div class="field">
-              <sui-radio-button name="example" value="example" [(ngModel)]="eRadio">Mobility & IOT</sui-radio-button>
-          </div>
-            
-        </div>
-    </div>
-  </div>
-  <div class="actions">
-      <button class="ui big button headCustomBtn" style="font-size: 20px !important;width: 130px;height: 48px;border-radius: 5%!important;color: #413085!important;border: .5px solid #413085!important;" (click)="modal.deny()">Cancel</button>
-      <button class="ui  button" style="color:white;  font-size: 20px !important;width: 130px;height: 48px;border-radius: 5%!important;background: #413085!important;"(click)="approvedd()" autofocus>Apply</button>
-  </div>
-</sui-modal> -->
- 
-
+  
 <!-- Modal -->
 <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
   <div class="modal-dialog" style="width: 769px;">
@@ -388,7 +352,7 @@
 
   <div  style="width: 100%;padding: 0px 4%; " *ngIf="isgroupList">
     <h1 class="textd" style="color: white;">Compare</h1>
-    <div class="row">
+    <!-- <div class="row">
       <div class="column">
         <div class="ui form">
           <div class="grouped fields" style="display:inline-flex; margin:0px 9px 2em 9px"> 
@@ -408,8 +372,7 @@
       </div>
         <div class="ui">
             <div class="ui tabs-ul" style="display: flex;">
-              <p  *ngFor="let w_name of lobDatastore; let ind = index" style="width: -webkit-fill-available;">
-                <!-- <span>{{w_name}}</span> -->
+              <p  *ngFor="let w_name of lobDatastore; let ind = index" style="width: -webkit-fill-available;"> 
               <ng-container *ngFor="let w_name of Headers; let ind = index">
                 <a class="item" style="
                 background: white;
@@ -425,7 +388,7 @@
         </div>
         </div>
     </div>
-    </div>
+    </div> -->
     <!-- class="well well-sm" --> 
     <div class="btn-group pull-right"  style="position: relative;bottom: 100%;">
       
@@ -479,7 +442,7 @@
                         <sui-accordion class="styled fluid">
                           <sui-accordion-panel [isOpen]="true" >
                             
-                              <div title style="margin: 0;text-align: left;"> 
+                              <div title style="margin: 0;text-align: left;"   >
                                   Business  Description
                               </div>
                               <div content style="display: flex; margin: 0px 0% 0px 0%;padding: 0px 0px 0px 0px;">
@@ -489,9 +452,8 @@
                                  
                               </div>
                           </sui-accordion-panel> 
-                            <sui-accordion-panel [isOpen]="true" style="margin: 0;">
-                              
-                                <div title  style="margin: 0;text-align: left;"> <i class="hockey puck icon"></i>  Revenue  </div>
+                            <sui-accordion-panel [isOpen]="true" style="margin: 0;"> 
+                                <div title  style="margin: 0;text-align: left;"  ><i class="hockey puck icon"></i>  Revenue  </div>
                                 <div content style="display: flex; margin: 0px 0% 0px 0%;padding: 0px 0px 0px 0px;">
                                   <div style="width: 100%;padding: 0;text-align: left;">
                                       <p>  {{lisrt['Currency']}} {{lisrt['Revenue']}} {{lisrt['Mn or Bn']}} </p>
@@ -501,7 +463,7 @@
                             </sui-accordion-panel>  
                             <sui-accordion-panel [isOpen]="true" >
                       
-                              <div title style="margin: 0;text-align: left;"><i class="users icon"></i>  Emploayee
+                              <div title style="margin: 0;text-align: left;"  ><i class="users icon"></i> Employee
                               </div>
                               <div content style="display: flex; margin: 0px 0% 0px 0%;padding: 0px 0px 0px 0px;">
                                 <div style="width: 100%;padding: 0;text-align: left;">
@@ -579,8 +541,8 @@
     
 </div>
 </div>
-<!-- <sui-modal [isClosable]="true" (dismissed)="alert($event)" #modal *ngIf="isSelectedV">  
-    <div class="header">Example</div>  
+ 
+    <!-- <div class="header">Example</div>  
     <div class="content"  style="min-height: 200px;position: absolute; top: 25%; margin: 0 auto; width:50%;">
       <button class="ui button pull-right" style="margin-top: 1%;" (click)="dena()">X</button>
       <div class="row list-group">
@@ -598,7 +560,7 @@
               <i class="hockey puck icon"></i>
               cvdfdfd
             </span>
-            <i class="users icon"></i> xfdfdfdfdf
+            <i class="users icon"></i> 
           </div> 
         </div>  
         

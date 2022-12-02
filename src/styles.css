@@ -659,7 +659,7 @@ li{
 }
 .textboxss{
   width: -webkit-fill-available!important;
-  width: fill-available!important;
+  /* width: fill-available!important; */
 }
 .full-col {
   width: 100%;

@@ -148,36 +148,49 @@
         </div>
         
         <div class="content">
-          <span class="right floated" *ngIf="company['Revenue'] != 'nan'">
+          <span class="right floated" >
             <i class="hockey puck icon"></i>
+            <span *ngIf="company['Revenue'] != 'nan'"> 
             {{company['Currency']}} {{company['Revenue']}} {{company['Mn or Bn']}}
           </span>
+          </span>
+          
           <i class="users icon"></i>
+          <span *ngIf="company['Employees'] != 'nan'"> 
           {{company['Employees']}}
-        </div> 
+        </span>
+        </div>  
      
       </div>
   </div>
   <div id="products" class="row list-group" style="margin: 0 auto;" *ngIf="displayMode === 2 && value===false">
-     
-    <div class="ui card" [routerLink]= "['/company-details/' + company['Competitor Name']]" *ngFor="let company of baseFilters;">
-      <div class="content">
-        <div class="pull-left search-company-logo">
-          <img src="{{company.Logo}}" alt="{{company['Competitor Name']}}" suiPopup popupText="{{company['Competitor Name']}}" class="w-100 d-inline-block"> 
+    <div class="ui five doubling cards">
+      <div class="card" [routerLink]= "['/company-details/' + company['Competitor Name']]" *ngFor="let company of baseFilters;">
+        <div class="content">
+          <div class="pull-left search-company-logo">
+            <img src="{{company.Logo}}" alt="{{company['Competitor Name']}}" suiPopup popupText="{{company['Competitor Name']}}" class="w-100 d-inline-block"> 
+          </div>
+         <div class="cardss">{{company['Competitor Name']}}</div> 
+          <div class="left floated cordrate"> <i class="star icon"></i> 4.5/5</div>
         </div>
-       <div class="cardss">{{company['Competitor Name']}}</div> 
-        <div class="left floated cordrate"> <i class="star icon"></i> 4.5/5</div>
-      </div>
-      
-      <div class="content">
-        <span class="right floated" *ngIf="company['Revenue'] != 'nan'">
-          <i class="hockey puck icon"></i>
-          {{company['Currency']}} {{company['Revenue']}} {{company['Mn or Bn']}}
+        
+        <div class="content">
+          <span class="right floated" >
+            <i class="hockey puck icon"></i>
+            <span *ngIf="company['Revenue'] != 'nan'"> 
+            {{company['Currency']}} {{company['Revenue']}} {{company['Mn or Bn']}}
+          </span>
+          </span>
+          
+          <i class="users icon"></i>
+          <span *ngIf="company['Employees'] != 'nan'"> 
+          {{company['Employees']}}
         </span>
-        <i class="users icon"></i>
-        {{company['Employees']}}
-      </div>  
+        </div>  
+      </div>
+       
     </div>
+     
 </div>
   <div id="products" class="row list-group"   *ngIf="displayMode === 1"> 
     
@@ -352,7 +365,7 @@
 
   <div  style="width: 100%;padding: 0px 4%; " *ngIf="isgroupList">
     <h1 class="textd" style="color: white;">Compare</h1>
-    <!-- <div class="row">
+    <div class="row">
       <div class="column">
         <div class="ui form">
           <div class="grouped fields" style="display:inline-flex; margin:0px 9px 2em 9px"> 
@@ -388,7 +401,7 @@
         </div>
         </div>
     </div>
-    </div> -->
+    </div>
     <!-- class="well well-sm" --> 
     <div class="btn-group pull-right"  style="position: relative;bottom: 100%;">
       

@@ -160,8 +160,7 @@ export class CompetitionMarketPositioningComponent implements OnInit {
     }else{
     this.CompetitorName=name; 
     if(this.CompetitorName){
-      this.getLOB(name); 
-      
+      this.getLOB(name);  
     } 
     
     this.​selectedCompnies[index]=true;  
@@ -192,7 +191,7 @@ export class CompetitionMarketPositioningComponent implements OnInit {
     this.value1 = this.value;
   }
   gotonext(){
-    this.getLOB(name)
+    // this.getLOB(name)
   //  this.getLOB(this.grouName);
     // this.isgroupList =true; 
     // this.groupListmo=true;
@@ -324,6 +323,7 @@ fiterrsort(name){
   }
   
   getLOB(utser){   
+    debugger
     this.CompetitorName= utser;
      this.companyDetailsService.getTabDetails("LOB Messaging",this.CompetitorName).subscribe((data:any) => {
         this.showLoader = false;
@@ -344,14 +344,14 @@ fiterrsort(name){
             }
             this.TabularData.push({ data: dataH });
           }
-          this.lobDatastore.push(this.Details);
+         
         } else {
           // this.noData = true;
           console.error('Unable to fetch data!');
         }
        
       });
-    
+      this.lobDatastore.push(this.Details);
       this.ffdata = JSON.stringify(this.lobDatastore);
       console.log(this.ffdata + "rrrrrrrrrrkkkksss");
   }

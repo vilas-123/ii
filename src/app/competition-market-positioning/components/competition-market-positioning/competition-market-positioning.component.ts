@@ -28,6 +28,7 @@ export class CompetitionMarketPositioningComponent implements OnInit {
   ishodssa=true;
   isgroupList= false;
   groupList = [];
+  compList = [];
   lobDatastore= [];
   grouName = [];
   groupListmo=false;
@@ -83,7 +84,7 @@ export class CompetitionMarketPositioningComponent implements OnInit {
           this.baseFilters = this.companyList; 
           // this.baseFilters.forEach((item)=>{​this.​selectedCompnies.push(false)}​​) 
           // this.companyList.forEach((item)=>{selectedCompanies.push(false)})
-          console.log(JSON.stringify(this.baseFilters) + "rfrrfrfrfrfr")
+          // console.log(JSON.stringify(this.baseFilters) + "rfrrfrfrfrfr")
           this.filters['competitor category'] = this.filterSelectedValue('Competitor Category');
           this.filters['Companies'] = this.filterSelectedValue('Competitor Name');
           this.adjustMobileView();
@@ -101,9 +102,7 @@ export class CompetitionMarketPositioningComponent implements OnInit {
     // Default sort order on page load
     this.baseFilters = this.baseFilters.sort((low, high) => low['Employees'] - high['Employees']);
   }
-  sort(value: any) {
-
-    debugger
+  sort(value: any) { 
     switch (value) {
       case "rLow":
         {
@@ -160,7 +159,8 @@ export class CompetitionMarketPositioningComponent implements OnInit {
     }else{
     this.CompetitorName=name; 
     if(this.CompetitorName){
-      this.getLOB(name);  
+      this.compList.push(name); 
+      
     } 
     
     this.​selectedCompnies[index]=true;  
@@ -191,13 +191,22 @@ export class CompetitionMarketPositioningComponent implements OnInit {
     this.value1 = this.value;
   }
   gotonext(){
-    // this.getLOB(name)
+    this.getLOB(name)
   //  this.getLOB(this.grouName);
     // this.isgroupList =true; 
     // this.groupListmo=true;
     // this.isSelectedV =true;
   }
   approvedd(){
+    debugger
+    console.log(this.compList)
+    if(this.compList[1]){
+      this.getLOB(this.compList[0]);
+    }
+    if(this.compList[2]){
+      this.getLOB(this.compList[1]);
+      this.getLOB(this.compList[2]);
+    } 
     this.groupListmo=false;
     this.isgroupList =true;  
   }
@@ -214,8 +223,7 @@ export class CompetitionMarketPositioningComponent implements OnInit {
   onDisplayModeChange(mode: number): void {
     this.displayMode = mode;
   }
-  filterSelectedValue (name: string, fName = '') {
-    debugger
+  filterSelectedValue (name: string, fName = '') { 
     if(fName) {
       this.filters['Companies'] = this.companyList.filter((v) => this.filterValueList[0] == v[name]).map(e => e[fName]).filter((v, i, a) => a.indexOf(v) === i);
     //  console.log(this.filters['Companies'] + "list dataaaaaaaaa")
@@ -344,14 +352,14 @@ fiterrsort(name){
             }
             this.TabularData.push({ data: dataH });
           }
-         
+          this.lobDatastore.push(this.Details);
         } else {
           // this.noData = true;
           console.error('Unable to fetch data!');
         }
        
       });
-      this.lobDatastore.push(this.Details);
+    
       this.ffdata = JSON.stringify(this.lobDatastore);
       console.log(this.ffdata + "rrrrrrrrrrkkkksss");
   }

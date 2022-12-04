@@ -12,7 +12,7 @@
       </div> 
   </div>
   <div class="tabs-des" *ngIf="!noData">
-      <div class="ui ">
+      <div class="ui " style="padding: 2%">
           <div class="ui tabs-ul">
               <ng-container *ngFor="let w_name of Headers; let ind = index">
                   <a class="item" [class.active]="selectedWidgetTabIndex == ind" (click)="selectedWidgetTabIndex = ind; selectedWidgetTabIndusty  = 0;" [title]="w_name">{{ w_name | removeUnderscore | char : 20 }}</a>

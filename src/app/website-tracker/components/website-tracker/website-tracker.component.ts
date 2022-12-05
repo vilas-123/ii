@@ -21,6 +21,7 @@ export class WebsiteTrackerComponent implements OnInit {
   newGifIconImg;
   companyLogo = require('../../../../assets/images/company-icon.png');
   flag: boolean= true;
+  mobileView: boolean = false;
   constructor(private webTrackerService: WebsiteTrackerService) {}
 
   ngOnInit() {

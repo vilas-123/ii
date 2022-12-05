@@ -43,7 +43,7 @@
             </ng-select>
   
           </div>
-      <div class="custom-slider competitor-slider" style="width: 100%;float: left;display: flex;margin: 0 5%;" *ngIf = "showDateRange && !mobileView" [ngClass]="{'disable-range-slider': disableSlider}">
+      <div class="custom-slider competitor-slider" style="width: -webkit-fill-available;float: left;display: flex;margin: 0 5%;" *ngIf = "showDateRange && !mobileView" [ngClass]="{'disable-range-slider': disableSlider}">
         <div style="width: 100%;float: left;padding-top: 20px;padding-bottom: 10px;">
           <ng5-slider [(value)]="minValue" [(highValue)]="maxValue" [options]="rangeOptions" (userChange)="onUserChange();" [ngClass]="{'disable-slider': disablePlay}"></ng5-slider>
         </div>

@@ -32,6 +32,7 @@
 						<div class="">
               <i style="color: white;font-size: 15px;">All Company > <a href="/competition-market-positioning"  [routerLink]= "['/competition-market-positioning']" >Back</a> > {{companyDetails['Competitor Name']}}</i>
 							<h1 style="color: white;font-size: 40px;">Introduction</h1>
+              
               <div class="ui grid"> 
                 <div class="row">
                   <div class="two wide column">
@@ -46,84 +47,85 @@
                    </div>  
                   </div> 
                 </div>
-                <div class="row">
-
-                <div class="ten wide column"><div class="ui label" style="width: -webkit-fill-available;text-align: justify;height: 50px;padding: 2%;margin-left: 2%;color: #312e80;font-size: 16px;background: #f7f6f4;"><i class="envelope icon"></i>  <a href="mailto:{{companyDetails['Analyst Email Id']}}" target="_blank" style="color:#312e80;font-weight: 200;">{{companyDetails['Analyst Email Id']}}</a></div> </div>
-                <div class="six wide column"><div class="ui label" style="width: -webkit-fill-available;text-align: justify;height: 50px;padding: 4%; color: #0f0f13;font-size: 16px;background: #f7f6f4;"><i class="calendar alternate icon"></i>  Date Updated: <b> {{companyDetails['Date of Modification']}}</b></div></div>
-                
-                </div>
-                 <div class="row">
-                  
-                  <div class="ui cards" style="margin-left: 2%;width: inherit;">
-                    <div class="card">
-                      <div class="content">
-                        <div class="header"><b>Total No. of Employees </b> </div>
-                        <p style="font-size: 16px;   color: rgb(27, 0, 77);">{{companyDetails['Employees Comment']}}</p>
-                        <div class="e" style="font-size: 26px; font-weight: 700;  color: rgb(27, 0, 77);">{{companyDetails['Employees']}}</div>
-                     
-                      </div>
-                    </div>
-                    <div class="card">
-                      <div class="content">
-                        <div class="header"><b>Total Revenue </b> </div>
-                        <p style="font-size: 16px;   color: rgb(27, 0, 77);">
-                          <span *ngIf="companyDetails['Revenue Comment']=== 'nan'">No Data</span>
-
-                          <span *ngIf="companyDetails['Revenue Comment']!= 'nan'">{{companyDetails['Revenue Comment']}}</span>
-                        </p> 
-                        <div   style="font-size: 26px; overflow: hidden;
-                        white-space: nowrap;
-                        text-overflow: ellipsis;
-                        max-width: 100%;height: 49px;font-weight: 700; color: rgb(27, 0, 77);"> 
-                         <span *ngIf="companyDetails['Revenue'] === 'nan'">---</span>
-
-                         <span *ngIf="companyDetails['Revenue'] != 'nan'">{{companyDetails['Currency']}} {{companyDetails['Revenue']}} {{companyDetails['Mn or Bn']}}</span>
-                          
-                        </div>
-                      </div>
-                    </div>
-                    <div class="card">
-                      <div class="content">
-                        <div class="header"><b>Revenue Change (YoY)</b> </div>
-                        <br>
-                        <div   style="font-size: 26px; font-weight: 700;  color: rgb(27, 0, 77);">
-                          <span *ngIf="companyDetails['Revenue Change (YoY)'] === 'nan'">--</span> 
-                          <span *ngIf="companyDetails['Revenue Change (YoY)'] != 'nan'">{{companyDetails['Revenue Change (YoY)']}} %</span> 
-                        </div>
-                      </div>
-                    </div>
-                  </div>   
-                </div>  
+               
               </div>
-              <!-- <div class="ui grid">
-                    <div class="three column row">
-                      <div class="column">
-                        <div class="header"><b>Total No. of Employees </b> </div>
-                        <p style="font-size: 16px;   color: rgb(27, 0, 77);">{{companyDetails['Employees Comment']}}</p>
-                        <div class="e" style="font-size: 26px; font-weight: 700;  color: rgb(27, 0, 77);">{{companyDetails['Employees']}}</div>
-                     
-                      </div>
-                      <div class="column">
-                        <div class="header"><b>Total Revenue </b> </div>
-                        <p style="font-size: 16px;   color: rgb(27, 0, 77);">{{companyDetails['Revenue Comment']}}</p> 
-                        <div   style="font-size: 26px; overflow: hidden;
-                        white-space: nowrap;
-                        text-overflow: ellipsis;
-                        max-width: 100%;height: 49px;font-weight: 700; color: rgb(27, 0, 77);"> 
-                          {{companyDetails['Currency']}} {{companyDetails['Revenue']}} {{companyDetails['Mn or Bn']}}
-                        </div>
-                      </div>
-                      <div class="column">
-                        <div class="header"><b>Revenue Change (YoY)</b> </div>
-                        <br>
-                        <div   style="font-size: 26px; font-weight: 700;  color: rgb(27, 0, 77);">
-                          {{companyDetails['Revenue Change (YoY)']}} %
-                        </div>
+              <br>
+              <br>
+              <br>
+              <div class="ui grid container-fluid">
+                <div class="ten wide column" style="background: white; margin: 0;">
+                  <div class="card"><i class="envelope icon"> 
+                  </i><a href="mailto:{{companyDetails['Analyst Email Id']}}" target="_blank" style="color:#312e80;font-weight: 200;">{{companyDetails['Analyst Email Id']}}</a> 
+                  </div>
+                </div>
+                <div class="five wide column" style="background: white; margin: 0;">
+                  <div class="card">
+                  <i class="calendar alternate icon"></i>  Date Updated: <b> {{companyDetails['Date of Modification']}}</b> 
+                  </div>
+                </div> 
+               
+
+                <div class="five wide column" style="background: white; margin: 0;"> 
+                  <div class="card"> 
+                  <div class="content">
+                    <div class="header"><b>Total No. of Employees </b> </div>
+                    <p style="font-size: 16px;   color: rgb(27, 0, 77);">{{companyDetails['Employees Comment']}}</p>
+                    <div class="e" style="font-size: 26px; font-weight: 700;  color: rgb(27, 0, 77);">{{companyDetails['Employees']}}</div> 
+                  </div>
+                </div></div>
+                <div class="five wide column" style="background: white; margin: 0;">
+                  <div class="card"> 
+                    <div class="content">
+                      <div class="header"><b>Total Revenue </b> </div>
+                      <p style="font-size: 16px;   color: rgb(27, 0, 77);">
+                        <span *ngIf="companyDetails['Revenue Comment']=== 'nan'">No Data</span>
+
+                        <span *ngIf="companyDetails['Revenue Comment']!= 'nan'">{{companyDetails['Revenue Comment']}}</span>
+                      </p> 
+                      <div   style="font-size: 26px; overflow: hidden;
+                      white-space: nowrap;
+                      text-overflow: ellipsis;
+                      max-width: 100%;height: 49px;font-weight: 700; color: rgb(27, 0, 77);"> 
+                      
+                      <span *ngIf="companyDetails['Currency'] === 'nan'"> INR </span> 
+                      <span *ngIf="companyDetails['Currency'] != 'nan'"> {{companyDetails['Currency']}} </span> 
+                      <span *ngIf="companyDetails['Revenue'] === 'nan'">---</span> 
+                      <span *ngIf="companyDetails['Revenue'] != 'nan'"> {{companyDetails['Revenue']}} </span> 
+                      <span *ngIf="companyDetails['Mn or Bn'] === 'nan'"> </span>
+                      <span *ngIf="companyDetails['Mn or Bn'] != 'nan'"> {{companyDetails['Mn or Bn']}} </span>
+
+                      
+                        
                       </div>
                     </div>
-                    </div> -->
+                  </div>
+                </div>
 
-		                          
+                <div class="five wide column" style="background: white; margin: 0;" >
+                  <div class="card"> 
+                  <div class="content">
+                    <div class="header"><b>Revenue Change (YoY)</b> </div>
+                    <br>
+                    <div   style="font-size: 26px; font-weight: 700;  color: rgb(27, 0, 77);">
+                      <span *ngIf="companyDetails['Revenue Change (YoY)'] === 'nan'">--</span> 
+                      <span *ngIf="companyDetails['Revenue Change (YoY)'] != 'nan'">{{companyDetails['Revenue Change (YoY)']}} %</span> 
+                    </div>
+                  </div>
+                  </div>
+                </div>
+               
+              </div>
+              <!-- <div class="row">
+
+              <div class="ten wide column">
+                
+                <div class="ui label" style="width: -webkit-fill-available;text-align: justify;height: 50px;padding: 2%;margin-left: 2%;color: #312e80;font-size: 16px;background: #f7f6f4;"></div> </div>
+              <div class="six wide column">
+                
+                <div class="ui label" style="width: -webkit-fill-available;text-align: justify;height: 50px;padding: 4%; color: #0f0f13;font-size: 16px;background: #f7f6f4;"></div>
+              </div>
+              
+              </div>  -->       
 						</div>
 					</div> 
 					<div class="tab-pane" id="about"> 
@@ -132,7 +134,7 @@
 							<h1 style="color: white;font-size: 40px;">Market Positioning Highlights</h1>
               <div class="container-fluid" style="width: 100%;background: white;border-radius: 6px;margin: 5px;box-shadow: 4px 6px #3e3a3a70;"> 
   
-                  <app-market-positioning-highlights *ngIf="isSocialList2"  [CompetitorName]="companyDetails['Competitor Name']"></app-market-positioning-highlights> 
+                  <app-market-positioning-highlights *ngIf="isSocialList2"  [CompetitorName]="companyDetails['Competitor Name']" style="width: -webkit-fill-available;"></app-market-positioning-highlights> 
                </div>                            
 						</div> 
 						  
@@ -146,7 +148,7 @@
  
                 <div class="row">
                   <!-- <app-market-positioning-highlights   [CompetitorName]="companyDetails['Competitor Name']"></app-market-positioning-highlights> -->
-                  <app-lob-messaging *ngIf="isSocialList3"  [CompetitorName]="companyDetails['Competitor Name']"></app-lob-messaging>
+                  <app-lob-messaging *ngIf="isSocialList3" style="width: -webkit-fill-available;" [CompetitorName]="companyDetails['Competitor Name']"></app-lob-messaging>
  
                 </div> 
               </div>
@@ -165,7 +167,7 @@
  
                 <div class="row">
                   <!-- <app-market-positioning-highlights   [CompetitorName]="companyDetails['Competitor Name']"></app-market-positioning-highlights> -->
-                  <app-industry-messaging *ngIf="isSocialList4" [CompetitorName]="companyDetails['Competitor Name']"></app-industry-messaging>
+                  <app-industry-messaging *ngIf="isSocialList4" style="width: -webkit-fill-available;"[CompetitorName]="companyDetails['Competitor Name']"></app-industry-messaging>
 
                 </div> 
               </div>                            
@@ -180,7 +182,7 @@
               <div class="ui grid" style="width: 100%;background: white;border-radius: 6px;margin: 5px;box-shadow: 4px 6px #3e3a3a70;"> 
  
                 <div class="row">
-                  <app-customer-messaging *ngIf="isSocialList5" [CompetitorName]="companyDetails['Competitor Name']"></app-customer-messaging>
+                  <app-customer-messaging *ngIf="isSocialList5" style="width: -webkit-fill-available;" [CompetitorName]="companyDetails['Competitor Name']"></app-customer-messaging>
                  
                 </div> 
               </div>                            
@@ -196,7 +198,7 @@
               <div class="ui grid" style="width: 100%;background: white;border-radius: 6px;margin: 5px;box-shadow: 4px 6px #3e3a3a70;"> 
  
                 <div class="row">
-                  <app-analyst-recognition *ngIf="isSocialList6" [CompetitorName]="companyDetails['Competitor Name']" style="width: 100%;"></app-analyst-recognition> 
+                  <app-analyst-recognition *ngIf="isSocialList6" [CompetitorName]="companyDetails['Competitor Name']" style="width: -webkit-fill-available; "></app-analyst-recognition> 
                 </div> 
               </div>                            
 						</div> 
@@ -210,7 +212,7 @@
               <div class="ui grid" style="width: 100%;background: white;border-radius: 6px;margin: 5px;box-shadow: 4px 6px #3e3a3a70;"> 
  
                 <div class="row">
-                  <app-cxo-mapping *ngIf="isSocialList7" [CompetitorName]="companyDetails['Competitor Name']"></app-cxo-mapping>
+                  <app-cxo-mapping *ngIf="isSocialList7" [CompetitorName]="companyDetails['Competitor Name']" style="width: -webkit-fill-available; "></app-cxo-mapping>
 
                 </div> 
               </div>                            
@@ -224,7 +226,7 @@
               <div class="ui grid" style="width: 100%;background: white;border-radius: 6px;margin: 5px;box-shadow: 4px 6px #3e3a3a70;"> 
  
                 <div class="row">
-                  <app-customer-references  *ngIf="isSocialList8"  [CompetitorName]="companyDetails['Competitor Name']"></app-customer-references>
+                  <app-customer-references  *ngIf="isSocialList8" style="width: -webkit-fill-available;" [CompetitorName]="companyDetails['Competitor Name']"></app-customer-references>
 
                 </div> 
               </div>                            
@@ -236,7 +238,7 @@
 							<h1 style="color: white;font-size: 40px;">Social Listening</h1>
               <div class="ui grid" style="width: 100%;background: rgba(255, 255, 255, 0);border: none;margin: 5px; "> 
                <div class="row">
-                  <app-social-listening *ngIf="isSocialList"></app-social-listening>
+                  <app-social-listening *ngIf="isSocialList" style="width: -webkit-fill-available;"></app-social-listening>
 
                 </div> 
               </div>                            
@@ -250,7 +252,7 @@
  
                 <div class="row" *ngIf="allNewsData">
                   <!-- <app-cmp-news  [CompetitorName]="companyDetails['Competitor Name']"></app-cmp-news> -->
-                  <app-cmp-news [newsData1]="allNewsData1"  ></app-cmp-news>
+                  <app-cmp-news [newsData1]="allNewsData1" style="width: -webkit-fill-available;" ></app-cmp-news>
 
                 </div> 
               </div>                            
@@ -263,7 +265,7 @@
               <div class="ui grid" style="width: 100%;background: rgba(255, 255, 255, 0);border: none;margin: 5px; "> 
  
                 <div class="row">
-                  <app-job-analytics  [CompetitorName]="companyDetails['Competitor Name']"></app-job-analytics>
+                  <app-job-analytics style="width: -webkit-fill-available;" [CompetitorName]="companyDetails['Competitor Name']"></app-job-analytics>
 
                 </div> 
               </div>                            

@@ -478,7 +478,8 @@ li{
   transition-delay: 0.1s;
 }
 .chart-select .ng-select .ng-select-container {
-  padding-bottom: 0px;
+  padding-bottom: 9px;
+  margin: 3px;
   height: 60px!important;
 }
 .mat-button-toggle-label-content {
@@ -659,7 +660,7 @@ li{
 }
 .textboxss{
   width: -webkit-fill-available!important;
-  width: fill-available!important;
+  /* width: fill-available!important; */
 }
 .full-col {
   width: 100%;
@@ -5060,7 +5061,8 @@ input[type="radio"]:checked.rarioInput + label {
 
 .chart-select .ng-select .ng-select-container {
   overflow: hidden;
-  padding-bottom: 13px;
+  padding-bottom: 9px;
+  margin: 3px;
 }
 
 .chart-select.button-select .ng-select .ng-select-container {
@@ -5623,7 +5625,8 @@ modal .modal-background {
   color: #fff;
 }
 .chart-select .ng-select .ng-select-container {
-  padding-bottom: 0px;
+  padding-bottom: 9px;
+  margin: 3px;
 }
 .ng-has-value {
   transform: none;

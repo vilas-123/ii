@@ -13,22 +13,21 @@
         <div class="ui equal width grid" style="margin: 0% 0% 0% 4%;">
             <div class="row" *ngIf="cxoTabularData.length>0">
                 <div class="column " *ngFor="let data of cxoTabularData" style="width: 50%;">
-                    <div class="ui h-100">
+                    <div class="ui">
                         <div class="ui floating message "
                             style="margin: 1px 0px 0px 20px;background: white;/*  */padding-bottom: 4%;margin-bottom: 5%;">
                             <div class="ui grid">
-                                <div class="two wide column">
+                                <div class="three wide column">
                                     <div class=""
                                         style="width: 70px;  border: 1px solid #cfc9c9b8; height: 70px;border-radius: 50%;  ">
                                         <i class="user icon"
                                             style="font-size: 40px;padding: 25% 20%; color: #2d2f7f;"></i>
                                     </div>
                                 </div>
-                                <div class="ten wide column">
-                                    <div class="header"
-                                        style="font-size: 22px;font-weight: 200;padding: 2% 8%; color: #0f0f13;">
+                                <div class="nine wide column">
+                                    <div class="header" style="font-size: 20px;font-weight: 200;padding: 2% 0%;color: #0f0f13;">
                                         {{data['Executive Name']| char : 30}}
-                                        <p style="font-size: 15px;">{{data['Title']}}</p>
+                                        <p style="font-size: 13px;">{{data['Title']}}</p>
                                     </div>
                                 </div>
                                 <div class="two wide column">
@@ -42,34 +41,28 @@
                             </div>
                             <div class="ui grid">
                                 <div class="two wide column">
-                                    <p style="width: 100px; 
-                             padding: 0px 14%;
-                             margin: 0 58%;
-                             height: 70px; 
-                             right: 0px;
-                             position: relative;
-                             background: #fff;">Content Type</p>
-
+                                    <p style="padding: 0 15%;">Content Type</p> 
                                 </div>
 
                                 <div class="twelve wide column">
-                                    <div class="description"
-                                        style="text-align: justify;color: #585b66;margin: 0px 0%  0 8%;">
+                                    <div class="description" style="text-align: justify;color: #585b66;margin: 0px 0%  0 8%;"  [ngClass]="{'limitTextHeight': isReadMore}" >
                                         {{data['Content Type'] }}
-                                    </div>
-
+                                    </div> 
+                                    <a href="#" style="
+                                    position: absolute;
+                                    right: 0;
+                                " *ngIf="!isContentToggled" (click)="isReadMore=!isReadMore">
+                                        {{ isReadMore ? 'Read More': 'Read Less' }} </a>   
                                 </div>
                             </div>
                             <div class="ui grid">
                                 <div class="two wide column">
-                                    <div class="" style="width: 100px; padding: 0px 14%; margin: 0 58%;  height: 70px; right: 0px;
-                            position: relative; background: #fff;">
+                                    <div class="" style="width: 100px; height: 70px; right: 0px; position: relative; background: #fff;">
                                         <p>Highlights</p>
                                     </div>
                                 </div>
 
-                                <div class="twelve wide column">
-                                    
+                                <div class="twelve wide column"> 
                                     <div class="description" style="text-align: justify;color: #585b66; "  [ngClass]="{'limitTextHeight': isReadMore}" >
                                         {{data['Highlights'] }}
                                        
@@ -85,9 +78,7 @@
                         </div>
                     </div>
 
-                </div>
-
-
+                </div> 
             </div>
 
         </div>

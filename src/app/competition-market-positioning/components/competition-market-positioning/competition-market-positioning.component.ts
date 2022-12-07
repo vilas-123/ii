@@ -176,7 +176,9 @@ export class CompetitionMarketPositioningComponent implements OnInit {
       } 
       this.groupList.push(this.companyDetails);  
     });   
+    
   }
+  console.log(JSON.stringify(this.groupList))
   // console.log(this.grouName[0] +"nammmmmmmmmme");
   // if(this.grouName.length===1){ 
   //   this.getLOB(this.grouName[0])
@@ -313,8 +315,14 @@ fiterrsort(name){
     this.baseFilters = filterVal;
   }
   changedMainValue2($event) { 
+    debugger
     this.filterValueList[0] =($event.target.vlue);
-    let filterVal = []; 
+    let filterVal = [];  
+    if(this.filterValueList[0]) {
+      this.displayMode2=true;
+      filterVal = this.companyList.filter((company) => this.filterValueList[0] == company['Competitor Category']); 
+      this.filterSelectedValue('Competitor Category', 'Competitor Name');     
+    }
     if(this.filterValueList[1]) {
       let companyList = (filterVal.length>0)? filterVal : this.companyList;
       filterVal = companyList.filter((company) => this.filterValueList[1] == company['Competitor Name']);
@@ -338,6 +346,8 @@ fiterrsort(name){
         if(data.message == 'success') {
           // this.noData = false;
           this.Details = data.data.data;
+         this.lobDatastore.push(data.data.data);
+
           this.Headers = this.Details.map(lob => lob.LOB);
           for (let i = 0; i < this.Details.length; i++) {
             let dataH = [];
@@ -352,12 +362,11 @@ fiterrsort(name){
             }
             this.TabularData.push({ data: dataH });
           }
-          this.lobDatastore.push(this.Details);
+          console.log(JSON.stringify(this.lobDatastore) + "data stor")
         } else {
           // this.noData = true;
           console.error('Unable to fetch data!');
         }
-       
       });
     
       this.ffdata = JSON.stringify(this.lobDatastore);

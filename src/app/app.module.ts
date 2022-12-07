@@ -28,9 +28,8 @@ import { ToastrModule } from 'ngx-toastr';
 import { IndustryWallModule } from './industry-wall/industry-wall.module';
 import { HorrizontalQueryModule } from './horrizontal-query/horrizontal-query.module';
 import { CompetitionMarketPositioningModule } from './competition-market-positioning/competition-market-positioning.module';
-
+import {WebsiteTrackerModule} from './website-tracker/website-tracker/website-tracker.module'
 const config: SocketIoConfig = { url: environment.ws_url, options: { transports: ['websocket'] } };
-
 @NgModule({
   declarations: [
     AppComponent
@@ -65,7 +64,8 @@ const config: SocketIoConfig = { url: environment.ws_url, options: { transports:
       preventDuplicates: true,
     }),
     HorrizontalQueryModule,
-    CompetitionMarketPositioningModule
+    CompetitionMarketPositioningModule,
+    WebsiteTrackerModule
   ],
   providers: [],
   bootstrap: [AppComponent]

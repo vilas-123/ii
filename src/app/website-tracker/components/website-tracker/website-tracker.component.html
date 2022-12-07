@@ -1,0 +1,110 @@
+<div class="comanyinfo-section w-100 main-dashboard-div" id="marketing-d">
+  <div style="display: flex; justify-content: center;" class="title-section">
+    <h2 class="websiteTrackerTitle" style="color:white;">Webite <span>Tracking</span></h2>
+</div>
+  <div
+    
+    class="sixteen wide computer four wide tablet sixteen wide mobile column"
+    id="custom-padd"
+    [ngClass]="{ 'disable-filters': showLoader }"
+  >
+  
+    <div
+      class="ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in"
+    >
+      <div class="desktop-left">
+        <div class="ui category search">
+          <div class="ui grid" style="margin-left: 10px">
+            <div class="row">
+              <div class="four wide column">
+                <!-- <div> -->
+                <div
+                  style="width: 100%"
+                  class="chart-select desktop-left relative select-box-section"
+                >
+                  <div
+                    class="W-100 CustomlabelField color-fff-imp"
+                    style="top: -2px !important"
+                  >
+                    Company List
+                  </div>
+
+                  <ng-select
+                    class="W-100 color-fff-imp marketing-view-select"
+                    [items]="companyList"
+                    [virtualScroll]="true"
+
+                    (change)="onCompanyChange($event)"
+                  >
+                  </ng-select>
+
+                  <!-- </div> -->
+                </div>
+              </div>
+              <div class="twelve wide column">
+                <div class="ui grid" style="margin-left: 10px">
+                  <div class="row">
+                    <div class="four wide column">
+                      <button (click)="onTabClick('Mainpage')" class="ui trewi button tabButton">
+                        Mainpage
+                      </button>
+                    </div>
+                    <div class="four wide column">
+                      <button (click)="onTabClick('Youtube')" class="ui trewi button tabButton">Youtube</button>
+                    </div>
+                    <div class="four wide column">
+                      <button (click)="onTabClick('Blog')" class="ui trewi button tabButton">Blog</button>
+                    </div>
+                    <div class="four wide column">
+                      <button (click)="onTabClick('News room')" class="ui trewi button tabButton">
+                        News room
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+           
+          </div>
+        </div>
+      </div>
+
+      <div style="color:white;">
+        <!-- <h3>Website Tracking</h3> -->
+
+        <div>
+          <table class="ui celled table">
+            <thead>
+              <tr>
+                <th>Dates</th>
+                <th>Images</th>
+                <th>keyword</th>
+                <th>Link</th>
+              </tr>
+            </thead>
+            <tbody>
+              <ng-container>
+                <tr *ngFor="let data of websiteTableData; let i = index">
+                  <td>
+                    <img *ngIf="i < 3" [src]="newGifIconImg" style="position: relative;top: -6px;left: -5px;width: 40px;height: 40px;z-index: 10;" width="32" height="32">
+                    {{ data["dates"]*1000 | date: "dd MMM yyyy" }}</td>
+                  <td><a target="_blank" [href] ="data['image']">
+                    <img
+                          [src]="data['image']"
+                          alt="{{ data['image'] }}"
+                          class="d-inline-block img"
+                          width="200px"
+                          height="90px"
+                        /></a></td>
+                  <td>{{ data["keyword"] }}</td>
+                  <td>-</td>
+                </tr>
+              </ng-container>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

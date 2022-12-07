@@ -53,6 +53,7 @@ export class CommonServiceService {
   reportForWidgets = <any>[];
   marketingEmailIds:any = [];
   accountId: any;
+  geoMapData: any[];
   DownloadReportAndUploadDataEmailIds:any = [];
   companyName: BehaviorSubject<any> = new BehaviorSubject<any>('');
   // public IndustryWallDefaultValueListener = new BehaviorSubject('');
@@ -147,6 +148,16 @@ export class CommonServiceService {
            localStorage.setItem("=="+index, data);
        }
   }
+
+  setGeoMapData(data) {
+    this.geoMapData = data;
+  }
+
+  getGeoMapData() {
+    return this.geoMapData;
+  }
+
+
 
 
   getLocalData(index){

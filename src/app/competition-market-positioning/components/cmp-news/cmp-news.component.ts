@@ -46,17 +46,21 @@ selectButton(data){
   debugger
   
   let actb =this.categorySelected.indexOf(data)
-if(actb !=-1){ 
+if(data ==1){ 
   this.categorySelected.splice(actb,1); 
+//  this.categorySelected.push(data);
   this.selectedWidgetTabIndex=1;
-}else{
+}if(data ==0){
 //  this.isActiveButton=false;
- this.categorySelected.push(data);
+this.categorySelected.splice(actb,0); 
+
+//  this.categorySelected.push(data);
  this.selectedWidgetTabIndex=0;
 }
 this.createNewsArr()
 }
   createNewsArr(){ 
+    debugger
     this.tableLoader = true;
     this.KeyArr = [];
     this.ValueArr = [];
@@ -97,7 +101,7 @@ this.createNewsArr()
     this.categoryArr = data;
   }
 
-  ngOnChanges(changes: SimpleChanges){ 
+  ngOnChanges(changes: SimpleChanges){  
     if(this.newsData1.selected_filter){
       this.categoryArr = this.newsData1.filters;
       this.categorySelected.push(this.newsData1.selected_filter)

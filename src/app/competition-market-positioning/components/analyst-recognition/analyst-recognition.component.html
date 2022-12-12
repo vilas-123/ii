@@ -28,8 +28,8 @@
                 <div class="column">
                   <div class="ui"> 
                     <div class="ui pointing secondary menu" [(ngModel)]="analyst" >
-                        <a class="item  active" data-tab="first" style="font-size: large;font-weight: bold;" (click)="onclicFun('')">All</a>
-                        <a class="item"  data-tab="second" style="font-size: large;font-weight: bold;" (click)="onclicFun(analyst)"  [ngClass]="{'active': analyst[i]?true :false}"  *ngFor="let analyst of analysts[Headers[selectedWidgetTabIndex]]; let i = index;">{{analyst}}</a>
+                        <a class="item  active" data-tab="first" (click)="onclicFun('')">All</a>
+                        <a class="item"  data-tab="second" (click)="onclicFun(analyst)"  [ngClass]="{'active': analyst[i]?true :false}"  *ngFor="let analyst of analysts[Headers[selectedWidgetTabIndex]]; let i = index;">{{analyst}}</a>
                         <!-- <a class="item" data-tab="third">Third</a> -->
                       </div>
                     <table class="ui celled table">
@@ -47,7 +47,7 @@
                         <tbody *ngIf="TabularData.length>0"> 
                             <ng-container *ngFor="let data of TabularData">
                                 <tr *ngIf="data.LOB == Headers[selectedWidgetTabIndex] && analyst == ''? true : analyst == data.Analyst? true : false;">
-                                    <td [title]="data.Analyst">{{data.Analyst | char : 30}}</td>
+                                    <td [title]="data.Analyst">{{data.Analyst}}</td>
                                     <td>{{data['Analyst Category Name']}}</td>
                                     <td>{{data['2022'] != 'nan'? data['2022'] : ''}}</td>
                                     <td>{{data['2021'] != 'nan'? data['2021'] : ''}}</td>

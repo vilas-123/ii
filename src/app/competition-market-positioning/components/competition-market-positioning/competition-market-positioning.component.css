@@ -181,6 +181,21 @@ table td {
 .ui.card {
   margin: 12px!important;
 }
+.select-box-section:nth-child(1){
+  background: red!important;
+  color: red!important;
+  display: none!important;
+}
+.herseer{
+  margin: 0;text-align: left;
+}
+/* .herseer:nth-child(1){
+  display: none!important;
+} */
+.active{
+  background: rgb(13, 1, 56)!important;
+  color: white!important;
+}
 .ui.card, .ui.cards>.card {
   max-width: 100%;
   position: relative;

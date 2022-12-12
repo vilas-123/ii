@@ -68,7 +68,12 @@ button.usecase.active {
     color: #fff;
     margin: 20px;
 }
-
+.cmn-tabs .tabs-ul {
+    display: -webkit-box!important;
+    overflow: auto;
+    margin: 2px 1%!important;
+    padding: 12px 1%!important;
+}
 @media screen and (min-width :1280px){
     .cmn-tabs .tabs-ul .item {
         padding: 6px 0px;
@@ -104,11 +109,7 @@ button.usecase.active {
         justify-content: center;
         transition: .4s ease-in-out;
     }
-}
-.cmn-tabs .tabs-ul {
-    display: flex;
-    margin: 7px 2%;
-}
+} 
 .cmn-tabs .tabs-ul .item.active, .oyster .cmn-tabs .tabs-ul .item:hover {
     color: #fff;
     background-color: #353c82;

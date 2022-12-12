@@ -375,7 +375,6 @@ export class JobAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   getJobAnalyticsData() {
-    debugger;
 
     var analyticsData = {
       company_name: this.CompetitorName,

@@ -80,6 +80,7 @@
                 <th>Dates</th>
                 <th>Images</th>
                 <th>keyword</th>
+                <th>Relevant</th>
                 <th>Link</th>
               </tr>
             </thead>
@@ -95,9 +96,51 @@
                           alt="{{ data['image'] }}"
                           class="d-inline-block img"
                           width="200px"
-                          height="90px"
+                          height="90px" 
                         /></a></td>
                   <td>{{ data["keyword"] }}</td>
+                  <td style="display: flex;
+                  align-items: center;">
+                    <!-- <div class="inline fields">
+                      <div class="field">
+                        <div class="ui radio checkbox">
+                          <input (onChange)="test($event)" checked="checked" type="radio" name="relevant">
+                          <label>Yes</label>
+                        </div>
+                      </div>
+                      <div class="field">
+                        <div class="ui radio checkbox">
+                          <input (onChange)="test($event)" checked="checked" type="radio" name="relevant">
+                          <label>No</label>
+                        </div>
+                      </div>
+                    </div> -->
+
+                    <!-- <i class="thumbs up icon" style="font-size:40px;" (click)="submitRelevence('1', data, i)" [ngClass]="data['rating'] == '1' ? 'active' : 'inactive'"></i> -->
+                   
+                   <div *ngIf="data['rating'] == '0'">
+                    <i class="thumbs up outline icon" style="font-size:40px;" (click)="submitRelevence('1', data, i)"></i>
+                    <i class="thumbs down outline icon" style="font-size:40px;"   (click)="submitRelevence('2', data, i)"></i>
+                   </div>
+                   <div *ngIf="data['rating'] == '1'">
+                    <i class="thumbs up icon" style="font-size:40px;" (click)="submitRelevence('1', data, i)"></i>
+                    <i class="thumbs down outline icon" style="font-size:40px;"   (click)="submitRelevence('2', data, i)"></i>
+                   </div>
+                   <div *ngIf="data['rating'] == '2'">
+                    <i class="thumbs up outline icon" style="font-size:40px;" (click)="submitRelevence('1', data, i)"></i>
+                    <i class="thumbs down icon" style="font-size:40px;"   (click)="submitRelevence('2', data, i)"></i>
+                   </div>
+
+
+                    <!-- <button   " class="ui button">
+                      <i class="table icon" style="margin: 0"></i> 
+                    </button>
+                    <button  (click)="submitRelevence('no' ,data, i)" class="ui button">
+                      No
+                    </button>
+                    <div  [ngClass]="data['rating'] == '1' ? 'active' : 'inactive'"> Relevant</div> -->
+                  
+                  </td>
                   <td>-</td>
                 </tr>
               </ng-container>

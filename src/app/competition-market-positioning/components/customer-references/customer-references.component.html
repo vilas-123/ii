@@ -21,7 +21,7 @@
           <br>
           <div class="ui tabs-ul">
             <ng-container *ngFor="let w_name of industries[Headers[selectedWidgetTabIndex]]; let ind = index">
-                <a class="item" [class.active]="selectedWidgetTabIndusty == ind" (click)="selectedWidgetTabIndusty = ind;" [title]="w_name">{{ w_name | removeUnderscore | char : 20 }}</a>
+                <a class="item" [class.active]="selectedWidgetTabIndusty == ind" (click)="selectedWidgetTabIndusty = ind;" [title]="w_name">{{ w_name | removeUnderscore | char : 40 }}</a>
             </ng-container>
         </div>
           <table class="ui celled table" style="margin: 2% 1% 3% 1%;">

@@ -107,7 +107,6 @@ console.log("*** imageId",imageId)
     this.selectedImageFilters["image"] = imageId;
     this.selectedImageFilters["rating"] =  type;
 
-
     let filterData = {
       filters: this.selectedImageFilters,
     };

@@ -7,7 +7,7 @@
         <div class="swot_desc">
           <ul >
             <li *ngFor="let inneritem of widgets.data;index as i" >
-            <ng-container  *ngIf="inneritem.source == 'kable'" > {{inneritem.Description}}</ng-container> </li>            
+            <ng-container *ngIf="inneritem.source == 'kable'" > {{inneritem.Description}}</ng-container> </li>            
           </ul>
         </div>
       </div>

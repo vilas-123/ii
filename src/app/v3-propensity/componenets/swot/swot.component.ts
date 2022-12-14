@@ -12,6 +12,7 @@ export class SwotComponent implements OnInit {
   subSectionWidgetData:any = [];  
   swotDataNotFound: boolean = false;
   step ='strengths';
+  sourceName;
   constructor(private common: CommonServiceService ) {}
 
   ngOnInit() {
@@ -28,6 +29,10 @@ export class SwotComponent implements OnInit {
       if (!this.common.isEmpty(this.businessSwotData)) {
         if(!this.common.isEmpty(this.businessSwotData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'])) {
           this.subSectionWidgetData = this.businessSwotData['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
+          console.log(this.subSectionWidgetData,"****** subsection widget dataaa ")
+        
+          this.sourceName = this.subSectionWidgetData[0]['data'][13]['source']
+          console.log(this.sourceName,"***Source Name")
         }
       }else{
         console.log("inside swot not found");

@@ -6,7 +6,8 @@
         <p class="swot_heading">{{ widgets.name | titlecase }}</p>
         <div class="swot_desc">
           <ul >
-            <li *ngFor="let inneritem of widgets.data;index as i" > {{ inneritem.Description}} </li>            
+            <li *ngFor="let inneritem of widgets.data;index as i" >
+            <ng-container *ngIf="inneritem.source == 'kable'" > {{inneritem.Description}}</ng-container> </li>            
           </ul>
         </div>
       </div>
@@ -28,9 +29,11 @@
         <div class="ui card swotdata-section w-100">
           <div class="content">
             <div class="header">{{ widgets.name | titlecase }}</div>
-            <div class="description Strategy-list">
-                <ul class="ui list black-dots" >
-                    <li  *ngFor="let inneritem of widgets.data;index as i">{{inneritem.Description}}</li>
+            <div class="description Strategy-list" >
+                <ul class="ui list black-dots">
+                    <li  *ngFor="let inneritem of widgets.data;index as i">
+                     <ng-container  *ngIf="inneritem.source == 'kable'">{{inneritem.Description}} </ng-container>  
+                    </li>
                   </ul>
             </div>
           </div>

@@ -12,6 +12,7 @@ import { MarketingService } from "src/app/marketing-view/services/marketingServi
 export class WebsiteTrackerComponent implements OnInit {
   getDataSubscription: Subscription;
   selectedFilters = {};
+  selectedImageFilters = {};
   companyName: any[] = [];
   companyList: any[] = [];
   websiteTableData: any[] = [];
@@ -68,11 +69,13 @@ export class WebsiteTrackerComponent implements OnInit {
 
   buildWebsiteTableData(data) {
     //this.websiteTableData= [];
+    console.log(data, "dataaa")
     data["dates"].forEach((item, index) => {
       let tempObj = {
         dates: data["dates"][index],
         image: data["image"][index],
         keyword: data["keyword"][index],
+        rating: data["rating"][index]
         // 'Date':data['Date'][index],
       };
       // index++;
@@ -92,6 +95,40 @@ export class WebsiteTrackerComponent implements OnInit {
     console.log("*** selected company --", this.selectedCompany)
     this.getData();
     
+  }
+  submitRelevence(type, data, i) {
+    let imageIndex = data['image'].indexOf('All_final2/');
+    let imageId = data['image'].slice(imageIndex + 11);
+
+console.log("*** imageIndex",imageIndex)
+console.log("*** imageId",imageId)
+    this.selectedImageFilters["company_name"] = this.selectedCompany;
+    this.selectedImageFilters["selected_tab"] = this.selectedTab;
+    this.selectedImageFilters["image"] = imageId;
+    this.selectedImageFilters["rating"] =  type;
+
+    let filterData = {
+      filters: this.selectedImageFilters,
+    };
+    this.webTrackerService.sendWebsiteTrackerData(filterData);
+    if (this.getDataSubscription) {
+      this.getDataSubscription.unsubscribe();
+    }
+    this.getDataSubscription = this.webTrackerService
+      .getWebsiteTrackerData()
+      .subscribe((msg: any) => {
+        this.websiteTableData = [];
+        this.companyList = msg.data.companies_list;
+        console.log("company List is ----", this.companyList);
+        this.buildWebsiteTableData(msg.data);
+        this.imgPath =   msg.data.image;
+      });
+    // })
+    console.log(type, data ,i,"relevancedataaaaa")
+  }
+
+  test(event) {
+    console.log("*** envet", event)
   }
   
 }

@@ -3,6 +3,16 @@
     <div class="ui text loader">Loading Competition Market Positioning data. This may take a minute...</div>
   </div>
 </div>
+<ng-template let-context let-modal="modal" #modalTemplate>
+  <div class="header">Example</div>
+  <div class="content">
+      <p>{{ context.data }}</p>
+  </div>
+  <div class="actions">
+      <button class="ui red button" (click)="modal.deny('denied')">Cancel</button>
+      <button class="ui green button" (click)="modal.approve('approved')" autofocus>OK</button>
+  </div>
+</ng-template>
 <div class="container-fluid" *ngIf="!showLoader">
     
 
@@ -44,11 +54,15 @@
                    <div class="header" style="color: white;font-size: 25px;font-weight: 200;padding: 1% 5%;">{{companyDetails['Competitor Name']}} <span style="font-size: 17px;font-weight: 300;margin-left: 3%;"><i class="star icon"></i> 4.5/5 5 Ratings</span></div>
                    <div class="descr" style="color: #fff; text-align: justify;padding: 1% 5%; font-size: 15px; line-height: 20px; font-weight: 400;">
                     {{companyDetails['Business Description']}} 
+              <button class="button headCustomBtn" (click)="open()"><i class="comment icon"> </i> Rate & Feedback</button>
+
                    </div>  
+
                   </div> 
                 </div>
                
               </div>
+
               <br>
               <br>
               <br>

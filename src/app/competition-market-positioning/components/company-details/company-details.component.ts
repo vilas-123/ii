@@ -8,7 +8,10 @@ import {trigger, transition, animate, style, state, group} from '@angular/animat
 import { CompetitorDashboardService } from '../../../competitor-dashboard/services/competitor-dashboard.service'
 //import { CompetitorDashboardService } from 'src/app/competitor-dashboard/services/competitor-dashboard.service';
 import { Subscription } from 'rxjs';
-
+import {SuiModalService, TemplateModalConfig, ModalTemplate} from 'ng2-semantic-ui';
+export interface IContext {
+  data:string;
+}
 @Component({
   selector: 'app-company-details',
   templateUrl: './company-details.component.html',
@@ -94,8 +97,10 @@ isSocialList=false;
   isSocialList6=false;
   isSocialList7=false;
   isSocialList8=false;
-
-constructor(
+  @ViewChild('modalTemplate')
+    public modalTemplate:ModalTemplate<IContext, string, string>
+ 
+constructor(public modalService:SuiModalService,
   private  router: Router,
   private competitorDashboardService: CompetitorDashboardService,
   private competitorNameService:CompetitorNameService,
@@ -104,6 +109,7 @@ constructor(
 ) { 
   this.name = this.route.snapshot.params['name'];
 }
+
 
 ngOnInit() {
   this.setAccordianData();
@@ -147,7 +153,17 @@ getcompanyDetails(){
     }
   });
 }
+open(dynamicContent:string = "Example") {
+  const config = new TemplateModalConfig<IContext, string, string>(this.modalTemplate);
 
+  config.closeResult = "closed!";
+  config.context = { data: dynamicContent };
+
+  this.modalService
+      .open(config)
+      .onApprove(result => { /* approve callback */ })
+      .onDeny(result => { /* deny callback */});
+}
 setAccordianData(){
   this.companyaccordianData = [
     {

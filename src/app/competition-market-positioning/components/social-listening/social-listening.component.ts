@@ -563,7 +563,9 @@ export class SocialListeningComponent implements OnInit {
     this.fitersObj = Object.assign({}, data);
     for(let i=0; i<this.filterList.length; i++){
       this.filterValueList[i] = (this.selectedFilters.hasOwnProperty(this.filterList[i]) && this.selectedFilters[this.filterList[i]]) ? this.selectedFilters[this.filterList[i]] : "";
-      console.log(this.filterValueList[i], "ggtfdfffccx")
+      console.log(this.fitersObj.lob[3], "ggtfdfffccx")
+      console.log(this.filterValueList[0], "ggtfdfffccx")
+
     }
   }
   // createFilters(data){

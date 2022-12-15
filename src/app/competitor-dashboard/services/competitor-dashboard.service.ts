@@ -8,6 +8,15 @@ import { map, take } from 'rxjs/operators';
 export class CompetitorDashboardService {
 
   constructor(private socket: Socket) { }
+  sendRatingRequest(query){
+    console.log("query............. ",query);
+    this.socket.emit("cmp_rating_ui_dev", query);
+  }
+  getRatingData(){
+    return this.socket
+        .fromEvent("cmp_rating_dev_ui")
+        .pipe(map( data => { return data; } ));
+  }
   sendNewsRequest(query){
     console.log("query............. ",query);
     this.socket.emit("cmp_news", query);

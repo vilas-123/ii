@@ -154,6 +154,7 @@ getcompanyDetails(){
   });
 }
 open(dynamicContent:string = "Example") {
+  this.getRateingData();
   const config = new TemplateModalConfig<IContext, string, string>(this.modalTemplate);
 
   config.closeResult = "closed!";
@@ -502,5 +503,32 @@ getData(){
 }
 backCmp(){  
   this.router.navigate(['/competition-market-positioning']);
+}
+getRateingData(){  
+  debugger
+  var rateData = {"initial_call": 'True',"write_mode":'False',"company_name": "None"}
+  // {
+  //   "company_name": this.name ,  
+  //   "timestamp": new Date().getTime(),  
+  //   'flag':true,
+  // };
+  this.competitorDashboardService.sendRatingRequest(rateData);
+   //to get get RecentDevelopment Data
+   this.getDataSubscription = this.competitorDashboardService.getRatingData().subscribe((msg:any)  => {  
+    console.log(msg + "rating data")
+    if(!this.common.isEmpty(msg)
+      && !this.common.isEmpty(msg.recent_development_data)
+      && !this.common.isEmpty(msg.recent_development_data.company_data)
+      && !this.common.isEmpty(msg.recent_development_data.company_data.widget_data)) {
+        this.allNewsData = msg.recent_development_data.company_data; 
+        this.allNewsData1 = msg.recent_development_data;
+        this.newslist =  msg.recent_development_data.company_data.widget_data;
+        this.showNewsBlock = true;
+      } else {
+        // this.newHasData = true;
+        this.showNewsBlock = true;
+      }
+
+  })
 }
 }

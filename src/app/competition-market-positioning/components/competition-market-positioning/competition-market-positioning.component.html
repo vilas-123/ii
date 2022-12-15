@@ -5,6 +5,7 @@
       <div class="btn-group pull-left ">
         <h1 class="textd  ">List Of Companies ({{baseFilters.length}})</h1> 
       </div> 
+     
       <div class="btn-group pull-right"> 
          <div class="ui toggle checkbox" style="position: absolute;right: 100%;"> 
           <span style="position: absolute;right: 75px;color: white;font-size: large;">Compare</span> 
@@ -32,29 +33,11 @@
                     [(ngModel)]="filterValueList[i]"
                     (change)="changedMainValue2($event, filters)">
                   </ng-select>
-            </div>
-            <!-- <div class="ui icon input">
-              <div class="custom-search-box d-inline-block" style="margin: 0;padding: 0;"> 
-                  <div class="ui left icon input  search-block d-inline-block w-100 relative search-results" style="width: auto;">
-                    <input type="text" id="search-box" (change)="changedMainValue2($event, filters)" placeholder="Search by company" autocomplete="off" />
-                    <i class="search icon menu-search-icon"></i>
-                    <div class="searchmsg" *ngIf="showmsg"> Company Not Found For "{{ search }}"</div>  
-                  </div> 
-                  
-                </div>
-            </div>  -->
-          <button class="ui trewi button"   (click)="changedMainValue('CSP')" [ngClass]="{'active':   !displayMode2}">CSP</button>  
-          <button class="ui trewi button"   (click)="changedMainValue('Big Tech')" [ngClass]="{'active': !displayMode2}">Big Tech</button>
-          <button class="ui trewi button"   (click)="changedMainValue('Pure Play')" [ngClass]="{'active':   !displayMode2}">Pure Play</button>
-          <button class="ui trewi button"   (click)="changedMainValue('Professional Service Provider/SI')" [ngClass]="{'active':   !displayMode2}">Professional Service Provider/SI</button>
-          <button class="ui trewi  button"  (click)="resetFilter()" [ngClass]="{'active':  !displayMode2}">Reset Filter</button>
-          <!-- <app-news [newsData]="allNewsData" *ngIf="allNewsData"></app-news> -->
-          <!-- [ngClass]="{'trewi active': displayMode2  }" -->
-        </div>
-         
-        
-          <!-- <div class="ui button headCustomBtn pull-right reset-button" (click)="resetFilter()">Reset Filter</div>  -->
+            </div> 
           
+        <button class="ui trewi button"  *ngFor="let companyd of addValuedataa; let i = index;"  (click)="changedMainValue(companyd, i)" [ngClass]="{'active':colors[i]==true}">{{companyd}}</button>  
+        <button class="ui trewi  button"  (click)="resetFilter()" [ngClass]="{'active':  !displayMode2}">Reset Filter</button> 
+        </div> 
         </div>
         <div class="pull-right"  style="position: relative;bottom: 51%;right: -1%;">
           <p style="color: white;margin: 0;font-size: 16px;">Sort By:</p> 
@@ -99,6 +82,7 @@
               <div class="content">
                   <!-- <sui-rating class="star" (click)="popup.close()"></sui-rating> -->
                   <!-- <label>Radio Button Example</label> -->
+                  
                   <div class="field">
                       <sui-radio-button name="example" value="hello" [(ngModel)]="CSP" (click)="changedMainValue('CSP')">CSP</sui-radio-button>
                   </div>

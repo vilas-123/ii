@@ -4,9 +4,9 @@
   </div>
 </div>
 <ng-template let-context let-modal="modal" #modalTemplate>
-  <div class="header">Example</div>
+  <div class="header">Ratings & Feedback</div>
   <div class="content">
-      <p>{{ context.data }}</p>
+      <p> Pad</p>
   </div>
   <div class="actions">
       <button class="ui red button" (click)="modal.deny('denied')">Cancel</button>
@@ -53,7 +53,9 @@
                   <div class="thirteen wide column">
                    <div class="header" style="color: white;font-size: 25px;font-weight: 200;padding: 1% 5%;">{{companyDetails['Competitor Name']}} <span style="font-size: 17px;font-weight: 300;margin-left: 3%;"><i class="star icon"></i> 4.5/5 5 Ratings</span></div>
                    <div class="descr" style="color: #fff; text-align: justify;padding: 1% 5%; font-size: 15px; line-height: 20px; font-weight: 400;">
-                    {{companyDetails['Business Description']}} 
+                    {{companyDetails['Business Description']}} <br>
+              <button class="button headCustomBtn" (click)="open()"><i class="comment icon"> </i>View Rate & Feedback</button>
+
               <button class="button headCustomBtn" (click)="open()"><i class="comment icon"> </i> Rate & Feedback</button>
 
                    </div>  

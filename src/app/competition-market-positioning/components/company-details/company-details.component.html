@@ -4,14 +4,66 @@
   </div>
 </div>
 <ng-template let-context let-modal="modal" #modalTemplate>
-  <div class="header">Ratings & Feedback</div>
-  <div class="content">
-      <p> Pad</p>
+  <div class="header" style="font-size:xxx-large">Ratings & Feedback</div>
+  <div class="ui grid" style="background: white;padding: 20px;"> 
+    <div class="row">
+      <div class="two wide column">
+        <div class="company-logo">
+          <img class="w-100" style="border: .5px solid gray;" src ="{{companyDetails.Logo}}"/>
+        </div>
+      </div>
+      <div class="thirteen wide column">
+       <div class="header" style="font-size: x-large;font-weight: 600;padding: 1% 5%;">{{companyDetails['Competitor Name']}}<br> <div style="color: #3b005e;font-size: 20px;margin: 2% 0;font-weight: 300;"><i class="star icon"></i> <i class="star icon"></i> <i class="star icon"></i> <i class="star icon"></i> <i class="star icon"></i>  ({{allRateing.avg_rating}}/5)  {{allRateing.review_count}} Reviews</div></div>
+       
+
+      </div> 
+    </div> 
+    <p>All Reviews</p>
+    <br>
+    <ul style="width: -webkit-fill-available;">
+      <li *ngFor="let datas of commentslist">
+       <div class="header" style="border-top: .5px solid #dbd8d8;font-size: x-large;font-weight: 600;padding: .5% 0%;">{{datas.user_name}}<br> <div style="color: #3b005e;font-size: 20px;margin: .5% 0;font-weight: 300;"><i class="star icon"></i> <i class="star icon"></i> <i class="star icon"></i> <i class="star icon"></i> <i class="star icon"></i>  ({{datas.rating}}/5)</div> <span style="float:right;font-size: initial;color: black;position: relative;right: 0;top: -50px;">{{datas.time_stamp | date:'dd/MM/yyyy'}}</span></div>
+        
+       <div class="descr" style="color: rgb(39, 3, 53); text-align: justify;  font-size: 15px; line-height: 20px; font-weight: 400;">
+        {{datas.comment}}
+
+        </div> 
+        
+      </li>
+    </ul>
   </div>
   <div class="actions">
       <button class="ui red button" (click)="modal.deny('denied')">Cancel</button>
       <button class="ui green button" (click)="modal.approve('approved')" autofocus>OK</button>
   </div>
+</ng-template>
+
+<ng-template let-context let-modal="modal-small" #modalTemplate2>
+  <div class="header" style="font-size:xxx-large">Ratings & Feedback</div>
+  <div class="ui grid" style="background: white;padding: 20px;"> 
+    <div class="row"> 
+      <div class="sixteen wide column">
+       <label>Rate the Company</label>
+         <!-- <span style="color: #3b005e;font-size: 20px;margin: 2% 0;font-weight: 300;">   -->
+          <ul class="list-inline rating-list"  *ngFor="let star of stars" style="display: inline-block" >
+          <li (click)="countStar(star)"  [ngClass]="{'selected': (star <= selectedValue)}">
+            <i class="fa fa-star" style="font-size: x-large;"></i>
+          </li> 
+        </ul>
+     <!-- </span> -->
+     </div>
+    <div class="sixteen wide column">
+      <form class="ui reply form">
+        <div class="field">
+          <textarea placeholder="0/500 words" [value]="comments" (input)="onValueChange($event)" ></textarea>
+        </div> 
+      </form>
+    </div>
+      </div> 
+    </div>   
+    <div class="actions">
+      <button class="ui blue labeled submit icon button" (click)="sendRateingData() || modal.approve('approved')" autofocus>Submit</button>
+    </div>
 </ng-template>
 <div class="container-fluid" *ngIf="!showLoader">
     
@@ -53,10 +105,10 @@
                   <div class="thirteen wide column">
                    <div class="header" style="color: white;font-size: 25px;font-weight: 200;padding: 1% 5%;">{{companyDetails['Competitor Name']}} <span style="font-size: 17px;font-weight: 300;margin-left: 3%;"><i class="star icon"></i> 4.5/5 5 Ratings</span></div>
                    <div class="descr" style="color: #fff; text-align: justify;padding: 1% 5%; font-size: 15px; line-height: 20px; font-weight: 400;">
-                    {{companyDetails['Business Description']}} <br>
-              <button class="button headCustomBtn" (click)="open()"><i class="comment icon"> </i>View Rate & Feedback</button>
+                    {{companyDetails['Business Description']}} <br><br>
+              <button class="button headCustomBtn" (click)="open()"><i class="eye icon"> </i>View Rate & Feedback</button>
 
-              <button class="button headCustomBtn" (click)="open()"><i class="comment icon"> </i> Rate & Feedback</button>
+              <button class="button headCustomBtn" (click)="open1()"><i class="comment icon"> </i> Rate & Feedback</button>
 
                    </div>  
 
@@ -155,7 +207,6 @@
 						</div> 
 						  
 					</div>
-				
 					<div class="tab-pane" id="services"> 
             <div class="">
               <i style="color: white;font-size: 15px;">All Company > <a href="/competition-market-positioning"  [routerLink]= "['/competition-market-positioning']" >Back</a> > {{companyDetails['Competitor Name']}}</i>
@@ -174,7 +225,6 @@
                                            
 						</div> 
 					</div>
-				
 					<div class="tab-pane" id="contact"> 
             <div class="">
               <i style="color: white;font-size: 15px;">All Company > <a href="/competition-market-positioning"  [routerLink]= "['/competition-market-positioning']" >Back</a> > {{companyDetails['Competitor Name']}}</i>
@@ -189,8 +239,6 @@
               </div>                            
 						</div> 
 					</div>
-
-
           <div class="tab-pane" id="custMsg"> 
             <div class="">
               <i style="color: white;font-size: 15px;">All Company > <a href="/competition-market-positioning"  [routerLink]= "['/competition-market-positioning']" >Back</a> > {{companyDetails['Competitor Name']}}</i>
@@ -204,9 +252,6 @@
               </div>                            
 						</div> 
 					</div>
-
-
-
           <div class="tab-pane" id="analReco"> 
             <div class="">
               <i style="color: white;font-size: 15px;">All Company > <a href="/competition-market-positioning"  [routerLink]= "['/competition-market-positioning']" >Back</a> > {{companyDetails['Competitor Name']}}</i>
@@ -219,8 +264,6 @@
               </div>                            
 						</div> 
 					</div>
-
-
           <div class="tab-pane" id="cxoMap"> 
             <div class="">
               <i style="color: white;font-size: 15px;">All Company > <a href="/competition-market-positioning"  [routerLink]= "['/competition-market-positioning']" >Back</a> > {{companyDetails['Competitor Name']}}</i>
@@ -234,7 +277,6 @@
               </div>                            
 						</div> 
 					</div>
-
           <div class="tab-pane" id="customr"> 
             <div class="">
               <i style="color: white;font-size: 15px;">All Company > <a href="/competition-market-positioning"  [routerLink]= "['/competition-market-positioning']" >Back</a> > {{companyDetails['Competitor Name']}}</i>

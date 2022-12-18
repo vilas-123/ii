@@ -13,6 +13,7 @@ export class CompetitorDashboardService {
     this.socket.emit("cmp_rating_ui_dev", query);
   }
   getRatingData(){
+    debugger
     return this.socket
         .fromEvent("cmp_rating_dev_ui")
         .pipe(map( data => { return data; } ));

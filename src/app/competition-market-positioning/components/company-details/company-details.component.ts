@@ -87,7 +87,7 @@ companyDetails:any[] = [];
 name: string = '';
 allNewsData: any;
 allNewsData1: any;
-
+allRateing:any;
 newslist: any = [];
 isSocialList=false;
   isSocialList2=false;
@@ -99,6 +99,10 @@ isSocialList=false;
   isSocialList8=false;
   @ViewChild('modalTemplate')
     public modalTemplate:ModalTemplate<IContext, string, string>
+  @ViewChild('modalTemplate2') 
+    public modalTemplate2:ModalTemplate<IContext, string, string>
+
+  commentslist: any;
  
 constructor(public modalService:SuiModalService,
   private  router: Router,
@@ -156,6 +160,17 @@ getcompanyDetails(){
 open(dynamicContent:string = "Example") {
   this.getRateingData();
   const config = new TemplateModalConfig<IContext, string, string>(this.modalTemplate);
+
+  config.closeResult = "closed!";
+  config.context = { data: dynamicContent };
+
+  this.modalService
+      .open(config)
+      .onApprove(result => { /* approve callback */ })
+      .onDeny(result => { /* deny callback */});
+}
+open1(dynamicContent:string = "Example2") { 
+  const config = new TemplateModalConfig<IContext, string, string>(this.modalTemplate2);
 
   config.closeResult = "closed!";
   config.context = { data: dynamicContent };
@@ -506,7 +521,7 @@ backCmp(){
 }
 getRateingData(){  
   debugger
-  var rateData = {"initial_call": 'True',"write_mode":'False',"company_name": "None"}
+  var rateData = {"initial_call": 'False',"write_mode":'False',"company_name": this.name}
   // {
   //   "company_name": this.name ,  
   //   "timestamp": new Date().getTime(),  
@@ -515,19 +530,57 @@ getRateingData(){
   this.competitorDashboardService.sendRatingRequest(rateData);
    //to get get RecentDevelopment Data
    this.getDataSubscription = this.competitorDashboardService.getRatingData().subscribe((msg:any)  => {  
-    console.log(msg + "rating data")
+    console.log(JSON.stringify(msg) + "rating data")
     if(!this.common.isEmpty(msg)
-      && !this.common.isEmpty(msg.recent_development_data)
-      && !this.common.isEmpty(msg.recent_development_data.company_data)
-      && !this.common.isEmpty(msg.recent_development_data.company_data.widget_data)) {
-        this.allNewsData = msg.recent_development_data.company_data; 
-        this.allNewsData1 = msg.recent_development_data;
-        this.newslist =  msg.recent_development_data.company_data.widget_data;
+      && !this.common.isEmpty(msg.data)) {
+        this.allRateing = msg.data;  
+        this.commentslist =  msg.data.comments;
         this.showNewsBlock = true;
       } else {
         // this.newHasData = true;
         this.showNewsBlock = true;
       }
+console.log(this.allRateing);
+console.log(this.commentslist);
+
+  })
+}
+stars: number[] = [1, 2, 3, 4, 5];
+selectedValue: number;
+countStar(star) {
+  this.selectedValue = star;
+  console.log('Value of star', star);
+}
+comments:any='';
+onValueChange(event: Event): void { 
+  const value = (event.target as any).value;
+  this.comments = value;
+}
+sendRateingData(){  
+  debugger
+  let currentDate=new Date(); // 2020-04-17T17:19:19.831Z
+console.log(currentDate.getTime()) //1587143959831
+  var rateData = {"initial_call": 'False',"write_mode":"True",'company_name': this.name,'user_name': 'anas', 'user_comment': this.comments, 'user_rating': this.selectedValue, 'time_stamp': currentDate.getTime()};
+  // {
+  //   "company_name": this.name ,  
+  //   "timestamp": new Date().getTime(),  
+  //   'flag':true,
+  // };
+  this.competitorDashboardService.sendRatingRequest(rateData);
+   //to get get RecentDevelopment Data
+   this.getDataSubscription = this.competitorDashboardService.getRatingData().subscribe((msg:any)  => {  
+    console.log(JSON.stringify(msg) + "rating data")
+    if(!this.common.isEmpty(msg)
+      && !this.common.isEmpty(msg.data)) {
+        this.allRateing = msg.data;  
+        this.commentslist =  msg.data.comments;
+        this.showNewsBlock = true;
+      } else {
+        // this.newHasData = true;
+        this.showNewsBlock = true;
+      }
+console.log(this.allRateing);
+console.log(this.commentslist);
 
   })
 }

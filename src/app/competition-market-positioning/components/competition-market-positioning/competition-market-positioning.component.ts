@@ -169,12 +169,9 @@ export class CompetitionMarketPositioningComponent implements OnInit {
     }
     return this.baseFilters
 
-  }
-  // myArray = [1, 2, 3, 4, 5];
-   
+  } 
   companyN=[] 
   onSelect(name, index){ 
-    debugger 
     this.​selectedCompnies[index]= !this.​selectedCompnies[index];  
     if (this.CompetitorName!=name && this.​selectedCompnies[index]){ 
     if(this.groupList.length===3){ 
@@ -196,7 +193,7 @@ export class CompetitionMarketPositioningComponent implements OnInit {
         console.error('Unable to fetch data!');
       } 
       this.groupList.push(this.companyDetails);  
-      console.log(JSON.stringify(this.companyN))
+      // console.log(JSON.stringify(this.companyN))
     });   
     
   }
@@ -222,12 +219,11 @@ export class CompetitionMarketPositioningComponent implements OnInit {
     // this.isSelectedV =true;
   }
 
-  getLobTab(){
-    debugger  
+  getLobTab(){ 
     for (let i = 0; i < this.compList.length; i++) { 
       this.getLOB(this.compList[i]);
-      this.groupListLOB=true;
-      this.lobssss = this.lobDatastore2
+      // this.groupListLOB=true;
+      // this.lobssss = this.lobDatastore2
     }
    
     // this.lobssss = this.indDatastore3
@@ -240,8 +236,7 @@ export class CompetitionMarketPositioningComponent implements OnInit {
     } 
     
   }
-  getCustTab(){
-    debugger
+  getCustTab(){ 
     for (let i = 0; i < this.compList.length; i++) { 
       this.getCustmerz(this.compList[i]);
       this.groupListLOB=true; 
@@ -381,7 +376,7 @@ addValuedataa = ['CSP', 'Big Tech','Pure Play','Professional Service Provider/SI
       this.baseFilters = this.companyList;
   } 
   changedMainValue2() { 
-    debugger
+     
     let filterVal = [];
     if(this.filterValueList[0]) {
       filterVal = this.companyList.filter((company) => this.filterValueList[0] == company['Competitor Category']); 
@@ -407,7 +402,7 @@ addValuedataa = ['CSP', 'Big Tech','Pure Play','Professional Service Provider/SI
   indArray = ["Manufacturing","Automotive","Retail","Banking","Financial Services","Energy","Health","Media and entertainment"]
 
   // getLOB(utser) {
-  //   debugger
+  //    
   //   this.companyDetailsService.getTabDetails("LOB Messaging", this.CompetitorName).subscribe((data:any) => {
   //     this.showLoader = false;
   //     if(data.message == 'success') {
@@ -460,10 +455,7 @@ addValuedataa = ['CSP', 'Big Tech','Pure Play','Professional Service Provider/SI
               }
             }
             this.TabularData.push({ data: dataH });
-          }
-        //   console.log(JSON.stringify(this.Headers) + "data stor")
-        // console.log(JSON.stringify(this.lobHeader[0][0]) + "rrrrrrrrrrkkkksss");
-        // console.log(JSON.stringify(this.lobDatastore2) + "teeessssss")
+          } 
         this.lobssss = this.lobDatastore2
         
         }
@@ -486,7 +478,7 @@ addValuedataa = ['CSP', 'Big Tech','Pure Play','Professional Service Provider/SI
       
   }
   getIndustry(name) {
-    debugger
+     
     this.companyDetailsService.getTabDetails("Industry Messaging", this.CompetitorName).subscribe((data:any) => {
       this.showLoader = false;
       if(data.message == 'success') {

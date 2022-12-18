@@ -13,6 +13,23 @@
     display: none;
    
   }
+  .rating-list li {
+    float: right;
+    color: #ddd;
+    border: .5 solid #23053b;
+    padding: 10px 5px;
+  
+  }
+  
+  .rating-list li:hover,
+  .rating-list li:hover ~ li, .rating-list li.selected {
+    color: #23053b;
+  }
+  
+  .rating-list {
+    display: inline-block;
+    list-style: none;
+  }
   /* .ui.card, .ui.cards>.card{
     width: 31.7%!important;
   } */

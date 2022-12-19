@@ -520,7 +520,7 @@ backCmp(){
   this.router.navigate(['/competition-market-positioning']);
 }
 getRateingData(){  
-  debugger
+   
   var rateData = {"initial_call": 'False',"write_mode":'False',"company_name": this.name}
   // {
   //   "company_name": this.name ,  
@@ -557,10 +557,10 @@ onValueChange(event: Event): void {
   this.comments = value;
 }
 sendRateingData(){  
-  debugger
+   
   let currentDate=new Date(); // 2020-04-17T17:19:19.831Z
 console.log(currentDate.getTime()) //1587143959831
-  var rateData = {"initial_call": 'False',"write_mode":"True",'company_name': this.name,'user_name': 'anas', 'user_comment': this.comments, 'user_rating': this.selectedValue, 'time_stamp': currentDate.getTime()};
+  var rateData = {"initial_call": 'False',"write_mode":"True",'company_name': this.name,'user_name': 'Umesh', 'user_comment': this.comments, 'user_rating': this.selectedValue, 'time_stamp': currentDate.getTime()};
   // {
   //   "company_name": this.name ,  
   //   "timestamp": new Date().getTime(),  

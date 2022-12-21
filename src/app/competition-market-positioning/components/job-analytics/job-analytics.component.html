@@ -127,8 +127,8 @@
                       <ng-container>
                         <tr *ngFor="let data of themeData">
                           <td>{{ data["Name"] }}</td>
-                          <td>{{ data["Growth (%)"] }}</td>
-                          <td>{{ data["Current vs Previous month"] }}</td>
+                          <td>{{ data["Growth"] }}</td>
+                          <td>{{ data["CurrentVsPreviousMonth"] }}</td>
                         </tr>
                       </ng-container>
                     </tbody>
@@ -140,8 +140,8 @@
                     <h3 class="growth ">
                     <i class="arrow down icon" style="color:red" *ngIf="data['Growth (%)'] &lt; 0" ></i>
                     <i class="arrow up icon" style="color:rgb(0, 255, 42)" *ngIf="data['Growth (%)'] >= 0" ></i>
-                    {{ data["Growth (%)"] }}%</h3>
-                    <h6 class="current-data">{{ data["Current vs Previous month"] }}</h6>
+                    {{ data["Growth"] }}%</h3>
+                    <h6 class="current-data">{{ data["CurrentVsPreviousMonth"] }}</h6>
                 </div>
 
             
@@ -325,8 +325,8 @@
                       <ng-container>
                         <tr *ngFor="let data of jobOccupationData">
                           <td>{{ data["Name"] }}</td>
-                          <td>{{ data["Growth (%)"] }}</td>
-                          <td>{{ data["Current vs Previous month"] }}</td>
+                          <td>{{ data["Growth"] }}</td>
+                          <td>{{ data["CurrentVsPreviousMonth"] }}</td>
                         </tr>
                       </ng-container>
                     </tbody>
@@ -337,8 +337,8 @@
                     <h5 class="theme-name">{{ data["Name"] }}</h5>
                     <h3 class="growth ">
                     <i class="arrow down icon" style="color:red"></i>
-                    {{ data["Growth (%)"] }}%</h3>
-                    <h6 class="current-data">{{ data["Current vs Previous month"] }}</h6>
+                    {{ data["Growth"] }}%</h3>
+                    <h6 class="current-data">{{ data["CurrentVsPreviousMonth"] }}</h6>
                 </div>
 
                

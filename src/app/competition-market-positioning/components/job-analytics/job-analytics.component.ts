@@ -246,8 +246,8 @@ export class JobAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
     data["Name"].forEach((item, index) => {
       let tempObj = {
         Name: data["Name"][index],
-        "Growth (%)": data["Growth (%)"][index],
-        "Current vs Previous month": data["Current vs Previous month"][index],
+        "Growth": data["Growth"][index],
+        "CurrentVsPreviousMonth": data["CurrentVsPreviousMonth"][index],
       };
 
       this.themeData.push(tempObj);
@@ -330,8 +330,8 @@ export class JobAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
     data["Name"].forEach((item, index) => {
       let tempObj = {
         Name: data["Name"][index],
-        "Growth (%)": data["Growth (%)"][index],
-        "Current vs Previous month": data["Current vs Previous month"][index],
+        "Growth": data["Growth"][index],
+        "CurrentVsPreviousMonth": data["CurrentVsPreviousMonth"][index],
       };
       // index++;
       this.jobOccupationData.push(tempObj);
@@ -401,6 +401,10 @@ export class JobAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
         this.buildOccupationData(this.jobAnalyticsResponse.occupation);
 
        
+        // }
+        // else {
+        //   this.noData = true;
+        //   console.error('Unable to fetch data!');
         // }
       });
   }

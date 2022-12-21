@@ -193,8 +193,12 @@ table td {
   display: none!important;
 } */
 .active{
-  background: rgb(13, 1, 56)!important;
-  color: white!important;
+  background: rgb(187, 183, 202)!important;
+  color: rgb(34, 32, 32)!important;
+}
+.inactive {
+  background:rgb(250, 249, 249)!important;
+  /* color:  rgb(20, 20, 20)!important; */
 }
 .ui.card, .ui.cards>.card {
   max-width: 100%;

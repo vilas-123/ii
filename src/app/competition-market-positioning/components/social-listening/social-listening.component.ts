@@ -278,7 +278,7 @@ export class SocialListeningComponent implements OnInit {
     this.moduleRequest = 'all';
     this.selectedFilters['cmp'] = true;
     this.selectedFilters['company_name']=this.companyName;
-    this.selectedFilters['date_range']=["27-04-2022", "18-11-2022"];
+    // this.selectedFilters['date_range']=["27-04-2022", "18-11-2022"];
     var filterData = {
       'filters': this.selectedFilters, 
       'offset': this.offset,
@@ -445,7 +445,6 @@ export class SocialListeningComponent implements OnInit {
           this.showTwitterAnalysis = false;
         }
         if (!this.common.isEmpty(msg.competition_view_data.date_range)){
-          debugger
           this.showDateRange = true;
           var startDate = moment(new Date()).format("DD-MM-YYYY");//msg.competition_view_data.date_range[0]
           var endDate = moment(new Date()).subtract(1,'years').format("DD-MM-YYYY");//msg.competition_view_data.date_range[1]
@@ -511,21 +510,9 @@ export class SocialListeningComponent implements OnInit {
             this.multiSelectFilter = [];
             this.filterType = msg.competition_view_data.multiselect_filters;
           }
-          console.log("*********** filters is --",msg.competition_view_data.filters )
-          // this.createFilters(msg.competition_view_data.filters.lob);
-          // this.createFilters(msg.competition_view_data.filters.region);
           this.createFilters(msg.competition_view_data.filters);
-          this.competitorsList = msg.competition_view_data.filters.competitor;
-          if(this.competitorsList.includes(this.companyName)) {
-            this.noData = false;
-            console.log("******* company is existed")
-          } else {
-            this.noData = true;
-            console.log("****** company does not exist")
           }
-          console.log("* competitor list--", this.competitorsList)
-          }
-        }
+        } 
         this.disableSlider = false;
       }
     );
@@ -563,7 +550,9 @@ export class SocialListeningComponent implements OnInit {
     this.fitersObj = Object.assign({}, data);
     for(let i=0; i<this.filterList.length; i++){
       this.filterValueList[i] = (this.selectedFilters.hasOwnProperty(this.filterList[i]) && this.selectedFilters[this.filterList[i]]) ? this.selectedFilters[this.filterList[i]] : "";
-      console.log(this.filterValueList[i], "ggtfdfffccx")
+      console.log(this.fitersObj.lob[3], "ggtfdfffccx")
+      console.log(this.filterValueList[0], "ggtfdfffccx")
+
     }
   }
   // createFilters(data){
@@ -1366,6 +1355,17 @@ export class SocialListeningComponent implements OnInit {
     this.showDateRangeSubmitBtn = true;
   }
 
+  // applyDateRangeFilter(){
+  //   this.offset = 0;
+  //   this.offset_blog = 0;
+  //   this.isScroll = false;
+  //   this.isBlogScroll = false;
+  //   var minDate = this.quarterRange[this.minValue];
+  //   var maxDate = this.quarterRange[this.maxValue];
+  //   this.selectedFilters['date_range'] = [minDate,maxDate];
+  //   this.showDateRangeSubmitBtn = false;
+  //   this.getData();
+  // }
   applyDateRangeFilter(){
     this.offset = 0;
     this.offset_blog = 0;

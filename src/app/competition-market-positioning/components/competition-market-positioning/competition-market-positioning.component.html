@@ -5,6 +5,7 @@
       <div class="btn-group pull-left ">
         <h1 class="textd  ">List Of Companies ({{baseFilters.length}})</h1> 
       </div> 
+     
       <div class="btn-group pull-right"> 
          <div class="ui toggle checkbox" style="position: absolute;right: 100%;"> 
           <span style="position: absolute;right: 75px;color: white;font-size: large;">Compare</span> 
@@ -32,29 +33,11 @@
                     [(ngModel)]="filterValueList[i]"
                     (change)="changedMainValue2($event, filters)">
                   </ng-select>
-            </div>
-            <!-- <div class="ui icon input">
-              <div class="custom-search-box d-inline-block" style="margin: 0;padding: 0;"> 
-                  <div class="ui left icon input  search-block d-inline-block w-100 relative search-results" style="width: auto;">
-                    <input type="text" id="search-box" (change)="changedMainValue2($event, filters)" placeholder="Search by company" autocomplete="off" />
-                    <i class="search icon menu-search-icon"></i>
-                    <div class="searchmsg" *ngIf="showmsg"> Company Not Found For "{{ search }}"</div>  
-                  </div> 
-                  
-                </div>
-            </div>  -->
-          <button class="ui trewi button"   (click)="changedMainValue('CSP')" [ngClass]="{'active':   !displayMode2}">CSP</button>  
-          <button class="ui trewi button"   (click)="changedMainValue('Big Tech')" [ngClass]="{'active': !displayMode2}">Big Tech</button>
-          <button class="ui trewi button"   (click)="changedMainValue('Pure Play')" [ngClass]="{'active':   !displayMode2}">Pure Play</button>
-          <button class="ui trewi button"   (click)="changedMainValue('Professional Service Provider/SI')" [ngClass]="{'active':   !displayMode2}">Professional Service Provider/SI</button>
-          <button class="ui trewi  button"  (click)="resetFilter()" [ngClass]="{'active':  !displayMode2}">Reset Filter</button>
-          <!-- <app-news [newsData]="allNewsData" *ngIf="allNewsData"></app-news> -->
-          <!-- [ngClass]="{'trewi active': displayMode2  }" -->
-        </div>
-         
-        
-          <!-- <div class="ui button headCustomBtn pull-right reset-button" (click)="resetFilter()">Reset Filter</div>  -->
+            </div> 
           
+        <button class="ui trewi button"  *ngFor="let companyd of addValuedataa; let i = index;"  (click)="changedMainValue(companyd, i)" [ngClass]="{'active':colors[i]==true}">{{companyd}}</button>  
+        <button class="ui trewi  button"  (click)="resetFilter()" [ngClass]="{'active':  !displayMode2}">Reset Filter</button> 
+        </div> 
         </div>
         <div class="pull-right"  style="position: relative;bottom: 51%;right: -1%;">
           <p style="color: white;margin: 0;font-size: 16px;">Sort By:</p> 
@@ -99,6 +82,7 @@
               <div class="content">
                   <!-- <sui-rating class="star" (click)="popup.close()"></sui-rating> -->
                   <!-- <label>Radio Button Example</label> -->
+                  
                   <div class="field">
                       <sui-radio-button name="example" value="hello" [(ngModel)]="CSP" (click)="changedMainValue('CSP')">CSP</sui-radio-button>
                   </div>
@@ -389,16 +373,15 @@
                   <sui-radio-button name="groupListLOB" value="groupListLOB"   (click)="getLobTab()"    [(ngModel)]="groupListLOB" >By LOB</sui-radio-button>
               </div>
               <div class="field">
-                  <sui-radio-button name="example" value="world" (click)="getIndTab()"  [(ngModel)]="groupListLOB" >By Industry</sui-radio-button>
+                  <sui-radio-button name="groupListLOB" value="By Industry" (click)="getIndTab()"  [(ngModel)]="groupListLOB" >By Industry</sui-radio-button>
               </div>
               <div class="field">
-                  <sui-radio-button name="example" value="example" (click)="getCustTab()"  [(ngModel)]="groupListLOB" >By Customer Segment</sui-radio-button>
+                  <sui-radio-button name="groupListLOB" value="By Customer Segment" (click)="getCustTab()"  [(ngModel)]="groupListLOB" >By Customer Segment</sui-radio-button>
               </div>  
           </div>
        </div>
-        <div class="ui">
-            <div class="ui tabs-ul" style="display: flex;"> 
-              <!-- *ngFor="let w_name1 of lobHeader; let ind = index"  -->
+        <!-- <div class="ui">
+            <div class="ui tabs-ul" style="display: flex;">  
                 <div class="ui tabs-ul" style="width: -webkit-fill-available;padding: 2% 0%;">
                   <ng-container  *ngFor="let w_name of lobArray; let ind = index">
                       <a class="item" style=" background: white;  padding: 1% 2%;  margin: 0% 1%; " [class.active]="selectedWidgetTabIndex == ind"
@@ -408,10 +391,26 @@
                   </ng-container>
                 </div>
             </div> 
-        </div> 
-    </div>
-    </div>
-    <!-- class="well well-sm" --> 
+        </div>  --> 
+            <div class="tabs-des" *ngIf="!noData">
+              <div class="ui grid" style="padding: 0  2% 0 4%;">
+                  <div class="doubling one column row"> 
+                      <div class="column"> 
+                      <div class="ui tabs-ul">
+                          <ng-container *ngFor="let w_name of headersdata; let ind = index">
+                              <a class="item" [class.active]="selectedWidgetTabIndex == ind" style=" background: white;  padding: 1% 1%; " 
+                                  (click)="selectedWidgetTabIndex = ind; selectedUseCaseTabIndex = 0;" [title]="w_name">{{ w_name
+                                  | removeUnderscore | char : 40 }}</a>
+                          </ng-container>
+                      </div>
+                      </div>
+                  </div> 
+                     
+              </div> 
+            </div>   
+            <br><br> 
+          </div>
+    </div> 
     <div class="btn-group pull-right"  style="position: relative;bottom: 100%;">
       
        <div class="ui toggle checkbox" style="position: absolute;right: 100%;"> 
@@ -455,9 +454,9 @@
                         </div>
 
                         <sui-accordion class="styled fluid">
-                          <sui-accordion-panel [isOpen]="true" >
-                            
-                              <div title  class="herseer" >
+                          <sui-accordion-panel [isOpen]="true" >  
+                                <div title style="margin: 0;text-align: left;">
+                                  <i class="chevron down icon"></i>
                                   Business Description
                               </div>
                               <div content style=" margin: 0px 0% 0px 0%;padding: 0px 0px 0px 0px;"  >
@@ -467,15 +466,13 @@
                                       <p style="text-align: left;">{{lisrt['Business Description']}}</p>
                                     </div>
                                   </div>
-                                 </div>
-                                <!-- <div style="width: 100%;padding: 0;text-align: left;height: 9rem;overflow: auto;">
-                                    <p>{{lisrt['Business Description']}}</p>
-                                </div> -->
-                                 
+                                 </div> 
                               </div>
                           </sui-accordion-panel> 
-                            <sui-accordion-panel [isOpen]="true" style="margin: 0;"   > 
-                                <div title  style="margin: 0;text-align: left;"  ><i class="hockey puck icon"></i>  Revenue  </div>
+                            <sui-accordion-panel  style="margin: 0;"   > 
+                              <div title style="margin: 0;text-align: left;">
+                                <i class="chevron down icon"></i>
+                                <i class="hockey puck icon"></i>  Revenue  </div>
                                 <div content style="  margin: 0px 0% 0px 0%;padding: 0px 0px 0px 0px;"  >
                                   
                                   <div class="ui equal width center aligned padded grid" >
@@ -487,9 +484,10 @@
                                    </div>
                                 </div>
                             </sui-accordion-panel>  
-                            <sui-accordion-panel [isOpen]="true"   >
-                      
-                              <div title style="margin: 0;text-align: left;"  ><i class="users icon"></i> Employee
+                            <sui-accordion-panel >
+                              <div title style="margin: 0;text-align: left;">
+                                <i class="chevron down icon"></i>
+                               <i class="users icon"></i> Employee
                               </div>
                               <div content style="  margin: 0px 0% 0px 0%;padding: 0px 0px 0px 0px;"  >
                                 
@@ -502,9 +500,9 @@
                                  </div>
                               </div>
                           </sui-accordion-panel>
-                          <sui-accordion-panel [isOpen]="true" >
-                        
-                            <div title style="margin: 0;text-align: left;">  Revenue Growth
+                          <sui-accordion-panel >
+                            <div title style="margin: 0;text-align: left;">
+                              <i class="chevron down icon"></i> Revenue Growth
                             </div>
                             <div content style=" margin: 0px 0% 0px 0%;padding: 0px 0px 0px 0px;"  >
                              
@@ -517,78 +515,134 @@
                                </div>
                             </div>
                         </sui-accordion-panel>
-
-                         
-                  <!-- <sui-accordion-panel [isOpen]="true" [isOpen]="true" *ngIf="lobssss[selectedWidgetTabIndex]['Ethos'] != 'nan'">
-                        
-                    <div title style="margin: 0;text-align: left;">Ethos
-                    </div>
-                    <div content style="display: flex; margin: 0px 0% 0px 0%;padding: 0px 0px 0px 0px;">
-                      <div style="width: 100%;padding: 0;text-align: left;"> 
-                          <ul>
-                            <li
-                                *ngFor="let list of lobssss[selectedWidgetTabIndex]['Ethos'].split(';')">
-                                {{list}}</li>
-                        </ul>
-                      </div> 
-                    </div>
-                </sui-accordion-panel>  -->
-                  <sui-accordion-panel  [isOpen]="true" *ngIf="lobssss[selectedWidgetTabIndex]['Regional & Other Highlights'] != 'nan'"> 
-                      <div title>
-                           <!-- <i class="chevron down icon " ></i> -->
-                          Regional & Other Highlights
-                      </div> 
-                      <div content style="display: flex; margin: 0px 0% 0px 0%;padding: 0px 0px 0px 0px;"  >
+                        <sui-accordion-panel >       
+                          <div title style="margin: 0;text-align: left;">
+                               <i class="chevron down icon"></i>
+                               Messaging Theme
+                          </div> 
+                          <div content style=" margin: 0px 0% 0px 0%;padding: 0px 0px 0px 0px;"  >
+                            <div class="ui equal width center aligned padded grid" >
+                              <div class="row">
+                                <div class="column"  *ngFor="let daetails of  lobheaderarray; let ind = index">
+                                  <ul  *ngIf="daetails[selectedWidgetTabIndex]['Messaging Theme'] != 'nan'">
+                                    <li style="text-align: left;"
+                                        *ngFor="let list of daetails[selectedWidgetTabIndex]['Messaging Theme'].split(';')">
+                                        {{list}}</li>
+                                </ul>
+                                </div>
+                              </div>
+                             </div> 
                              
+                          </div>
+                      </sui-accordion-panel>
+                      <sui-accordion-panel >       
+                        <div title style="margin: 0;text-align: left;">
+                             <i class="chevron down icon"></i>
+                             Tagline
+                        </div> 
+                        <div content style=" margin: 0px 0% 0px 0%;padding: 0px 0px 0px 0px;"  >
+                          <div class="ui equal width center aligned padded grid" >
+                            <div class="row">
+                              <div class="column"  *ngFor="let daetails of  lobheaderarray; let ind = index">
+                                <ul  *ngIf="daetails[selectedWidgetTabIndex]['Tagline'] != 'nan'">
+                                  <li style="text-align: left;"
+                                      *ngFor="let list of daetails[selectedWidgetTabIndex]['Tagline'].split(';')">
+                                      {{list}}</li>
+                              </ul>
+                              </div>
+                            </div>
+                           </div> 
+                           
+                        </div>
+                    </sui-accordion-panel>
+                        <sui-accordion-panel >       
+                          <div title style="margin: 0;text-align: left;">
+                               <i class="chevron down icon"></i>
+                              Regional & Other Highlights
+                          </div> 
+                          <div content style=" margin: 0px 0% 0px 0%;padding: 0px 0px 0px 0px;"  >
+                            <div class="ui equal width center aligned padded grid" >
+                              <div class="row">
+                                <div class="column"  *ngFor="let daetails of  lobheaderarray; let ind = index">
+                                  <ul  *ngIf="daetails[selectedWidgetTabIndex]['Regional & Other Highlights'] != 'nan'">
+                                    <li style="text-align: left;"
+                                        *ngFor="let list of daetails[selectedWidgetTabIndex]['Regional & Other Highlights'].split(';')">
+                                        {{list}}</li>
+                                </ul>
+                                </div>
+                              </div>
+                             </div> 
+                             
+                          </div>
+                      </sui-accordion-panel>
+                  
+                      <sui-accordion-panel >       
+                        <div title style="margin: 0;text-align: left;">
+                             <i class="chevron down icon"></i>
+                             Products/Solutions
+                        </div> 
+                        <div content style=" margin: 0px 0% 0px 0%;padding: 0px 0px 0px 0px;"  >
+                          <div class="ui equal width center aligned padded grid" >
+                            <div class="row">
+                              <div class="column"  *ngFor="let daetails of  lobheaderarray; let ind = index">
+                                <ul  *ngIf="daetails[selectedWidgetTabIndex]['Products/Solutions'] != 'nan'">
+                                  <li style="text-align: left;"
+                                      *ngFor="let list of daetails[selectedWidgetTabIndex]['Products/Solutions'].split(';')">
+                                      {{list}}</li>
+                              </ul>
+                              </div>
+                            </div>
+                           </div> 
+                           
+                        </div>
+                    </sui-accordion-panel>
+                    <sui-accordion-panel >       
+                      <div title style="margin: 0;text-align: left;">
+                           <i class="chevron down icon"></i>
+                           Value Proposition
+                      </div> 
+                      <div content style=" margin: 0px 0% 0px 0%;padding: 0px 0px 0px 0px;"  >
                         <div class="ui equal width center aligned padded grid" >
                           <div class="row">
-                            <div class="column"  *ngFor="let list of lobssss[selectedWidgetTabIndex]['Regional & Other Highlights'].split(';')">
-                              <p style="text-align: left;">{{list}}</p>
+                            <div class="column"  *ngFor="let daetails of  lobheaderarray; let ind = index">
+                              <ul  *ngIf="daetails[selectedWidgetTabIndex]['Value Proposition'] != 'nan'">
+                                <li style="text-align: left;"
+                                    *ngFor="let list of daetails[selectedWidgetTabIndex]['Value Proposition'].split(';')">
+                                    {{list}}</li>
+                            </ul>
                             </div>
                           </div>
-                         </div>
+                         </div> 
+                         
                       </div>
                   </sui-accordion-panel>
-                  
-                  <sui-accordion-panel [isOpen]="true" *ngIf="lobssss[selectedWidgetTabIndex]['Messaging Theme'] != 'nan'">
-                
-                    <div title>
-                         <!-- <i class="chevron down icon"></i> -->
-                         Messaging Theme
-                    </div>
-                    <div content style="display: flex; margin: 0px 0% 0px 0%;padding: 0px 0px 0px 0px;"  > 
-                      <div class="ui equal width center aligned padded grid" >
-                        <div class="row">
-                          <div class="column"   *ngFor="let list of lobssss[selectedWidgetTabIndex]['Messaging Theme'].split(';')">
-                            <p style="text-align: left;">{{list}}</p>
-                          </div>
-                        </div>
-                       </div>
+                  <sui-accordion-panel >       
+                    <div title style="margin: 0;text-align: left;">
+                         <i class="chevron down icon"></i>
+                         Content Strategy
                     </div> 
-                </sui-accordion-panel>
-                <sui-accordion-panel [isOpen]="true" *ngIf="lobssss[selectedWidgetTabIndex]['Tagline'] != 'nan'">
-                    
-                
-                    <div title>
-                         <!-- <i class="chevron down icon"></i> -->
-                         Tagline
-                    </div>
-                    <div content style="display: flex; margin: 0px 0% 0px 0%;padding: 0px 0px 0px 0px;"  > 
+                    <div content style=" margin: 0px 0% 0px 0%;padding: 0px 0px 0px 0px;"  >
                       <div class="ui equal width center aligned padded grid" >
                         <div class="row">
-                          <div class="column" *ngFor="let list of lobssss[selectedWidgetTabIndex]['Tagline'].split(';')">
-                            <p style="text-align: left;">{{list}}</p>
+                          <div class="column"  *ngFor="let daetails of  lobheaderarray; let ind = index">
+                            <ul  *ngIf="daetails[selectedWidgetTabIndex]['Content Strategy'] != 'nan'">
+                              <li style="text-align: left;"
+                                  *ngFor="let list of daetails[selectedWidgetTabIndex]['Content Strategy'].split(';')">
+                                  {{list}}</li>
+                          </ul>
                           </div>
                         </div>
-                       </div>
-                    </div>  
+                       </div> 
+                       
+                    </div>
                 </sui-accordion-panel>
                         </sui-accordion>
-                    
+                        
  
                   </div> 
                   
                 </div> 
+                
    
       </div>
     </div>

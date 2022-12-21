@@ -8,7 +8,10 @@ import {trigger, transition, animate, style, state, group} from '@angular/animat
 import { CompetitorDashboardService } from '../../../competitor-dashboard/services/competitor-dashboard.service'
 //import { CompetitorDashboardService } from 'src/app/competitor-dashboard/services/competitor-dashboard.service';
 import { Subscription } from 'rxjs';
-
+import {SuiModalService, TemplateModalConfig, ModalTemplate} from 'ng2-semantic-ui';
+export interface IContext {
+  data:string;
+}
 @Component({
   selector: 'app-company-details',
   templateUrl: './company-details.component.html',
@@ -84,7 +87,7 @@ companyDetails:any[] = [];
 name: string = '';
 allNewsData: any;
 allNewsData1: any;
-
+allRateing:any;
 newslist: any = [];
 isSocialList=false;
   isSocialList2=false;
@@ -94,8 +97,14 @@ isSocialList=false;
   isSocialList6=false;
   isSocialList7=false;
   isSocialList8=false;
+  @ViewChild('modalTemplate')
+    public modalTemplate:ModalTemplate<IContext, string, string>
+  @ViewChild('modalTemplate2') 
+    public modalTemplate2:ModalTemplate<IContext, string, string>
 
-constructor(
+  commentslist: any;
+ 
+constructor(public modalService:SuiModalService,
   private  router: Router,
   private competitorDashboardService: CompetitorDashboardService,
   private competitorNameService:CompetitorNameService,
@@ -104,6 +113,7 @@ constructor(
 ) { 
   this.name = this.route.snapshot.params['name'];
 }
+
 
 ngOnInit() {
   this.setAccordianData();
@@ -147,7 +157,29 @@ getcompanyDetails(){
     }
   });
 }
+open(dynamicContent:string = "Example") {
+  this.getRateingData();
+  const config = new TemplateModalConfig<IContext, string, string>(this.modalTemplate);
 
+  config.closeResult = "closed!";
+  config.context = { data: dynamicContent };
+
+  this.modalService
+      .open(config)
+      .onApprove(result => { /* approve callback */ })
+      .onDeny(result => { /* deny callback */});
+}
+open1(dynamicContent:string = "Example2") { 
+  const config = new TemplateModalConfig<IContext, string, string>(this.modalTemplate2);
+
+  config.closeResult = "closed!";
+  config.context = { data: dynamicContent };
+
+  this.modalService
+      .open(config)
+      .onApprove(result => { /* approve callback */ })
+      .onDeny(result => { /* deny callback */});
+}
 setAccordianData(){
   this.companyaccordianData = [
     {
@@ -486,5 +518,70 @@ getData(){
 }
 backCmp(){  
   this.router.navigate(['/competition-market-positioning']);
+}
+getRateingData(){  
+   
+  var rateData = {"initial_call": 'False',"write_mode":'False',"company_name": this.name}
+  // {
+  //   "company_name": this.name ,  
+  //   "timestamp": new Date().getTime(),  
+  //   'flag':true,
+  // };
+  this.competitorDashboardService.sendRatingRequest(rateData);
+   //to get get RecentDevelopment Data
+   this.getDataSubscription = this.competitorDashboardService.getRatingData().subscribe((msg:any)  => {  
+    console.log(JSON.stringify(msg) + "rating data")
+    if(!this.common.isEmpty(msg)
+      && !this.common.isEmpty(msg.data)) {
+        this.allRateing = msg.data;  
+        this.commentslist =  msg.data.comments;
+        this.showNewsBlock = true;
+      } else {
+        // this.newHasData = true;
+        this.showNewsBlock = true;
+      }
+console.log(this.allRateing);
+console.log(this.commentslist);
+
+  })
+}
+stars: number[] = [1, 2, 3, 4, 5];
+selectedValue: number;
+countStar(star) {
+  this.selectedValue = star;
+  console.log('Value of star', star);
+}
+comments:any='';
+onValueChange(event: Event): void { 
+  const value = (event.target as any).value;
+  this.comments = value;
+}
+sendRateingData(){  
+   
+  let currentDate=new Date(); // 2020-04-17T17:19:19.831Z
+console.log(currentDate.getTime()) //1587143959831
+  var rateData = {"initial_call": 'False',"write_mode":"True",'company_name': this.name,'user_name': 'Umesh', 'user_comment': this.comments, 'user_rating': this.selectedValue, 'time_stamp': currentDate.getTime()};
+  // {
+  //   "company_name": this.name ,  
+  //   "timestamp": new Date().getTime(),  
+  //   'flag':true,
+  // };
+  this.competitorDashboardService.sendRatingRequest(rateData);
+   //to get get RecentDevelopment Data
+   this.getDataSubscription = this.competitorDashboardService.getRatingData().subscribe((msg:any)  => {  
+    console.log(JSON.stringify(msg) + "rating data")
+    if(!this.common.isEmpty(msg)
+      && !this.common.isEmpty(msg.data)) {
+        this.allRateing = msg.data;  
+        this.commentslist =  msg.data.comments;
+        this.showNewsBlock = true;
+      } else {
+        // this.newHasData = true;
+        this.showNewsBlock = true;
+      }
+console.log(this.allRateing);
+console.log(this.commentslist);
+
+  })
 }
 }

@@ -8,6 +8,7 @@ import * as $ from "jquery";
 import { CompetitorNameService } from 'src/app/services/competitor-name.service';
 import { CompanyDetailsService } from '../../services/company-details.service';
 import { elementClassProp } from '@angular/core/src/render3/instructions';
+import { CompetitorDashboardService } from 'src/app/competitor-dashboard/services/competitor-dashboard.service';
 declare var $: any;
 interface LinksType{
   name: string,
@@ -74,9 +75,12 @@ export class CompetitionMarketPositioningComponent implements OnInit {
   groupListLOB=false;
   groupListLOB1=false;
   lobssss: any[];
+  allRateing:any;
   constructor(
     public breakpointObserver: BreakpointObserver,
     public common : CommonServiceService,
+    // private  router: Router,
+  private competitorDashboardService: CompetitorDashboardService,
     private companyDetailsService: CompanyDetailsService,
     private competitorNameService:CompetitorNameService,
     private http: HttpClient
@@ -103,6 +107,7 @@ export class CompetitionMarketPositioningComponent implements OnInit {
         } else {
           console.error('Unable to fetch data!');
         }
+       
       });
       this.colors = [];
          for (let i = 0; i < 10; i++) {
@@ -115,10 +120,34 @@ export class CompetitionMarketPositioningComponent implements OnInit {
     this.competitorNameService.sharedData$
     .subscribe(sharedData => this.sharedData = sharedData);
     this.adjustMobileView();
+    this.getInitialRateing();
     // Default sort order on page load
     this.baseFilters = this.baseFilters.sort((low, high) => low['Employees'] - high['Employees']);
+   
   }
-  
+  getInitialRateing(){ 
+    debugger  
+    var rateData = {"initial_call": 'True',"write_mode":'False',"company_name": ""} 
+    this.competitorDashboardService.sendRatingRequest(rateData); 
+     this.getDataSubscription = this.competitorDashboardService.getRatingData().subscribe((msg:any)  => {  
+      console.log(JSON.stringify(msg) + "rating data")
+      if(!this.common.isEmpty(msg)
+        && !this.common.isEmpty(msg.data)) {
+          this.allRateing = msg.data;  
+          // this.commentslist =  msg.data[0].comments;
+          // this.showNewsBlock = true;
+        } else {
+          // this.newHasData = true;
+          // this.showNewsBlock = true;
+        }
+  console.log(this.allRateing);
+  // console.log(this.commentslist);
+  const newArr = this.baseFilters.map((item, index) => ({ ...item, avg_rating: this.allRateing[index].avg_rating})); 
+  console.log(newArr);
+  this.baseFilters = newArr;
+    })
+   
+  }
 
   sort(value: any) { 
     switch (value) {
@@ -207,7 +236,11 @@ export class CompetitionMarketPositioningComponent implements OnInit {
     console.log(JSON.stringify(this.groupList))
    
   }
+
+
 }
+
+
   changed() {
     this.value1 = this.value;
   }
@@ -322,6 +355,7 @@ export class CompetitionMarketPositioningComponent implements OnInit {
     for(let i=0; i<this.filterList.length; i++){
       this.filterValueList[i] = (this.selectedFilters.hasOwnProperty(this.filterList[i]) && this.selectedFilters[this.filterList[i]]) ? this.selectedFilters[this.filterList[i]] : "";
     }
+   
   }
 fiterrsort(name){  
   if(name) {

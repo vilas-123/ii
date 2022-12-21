@@ -8,9 +8,14 @@ import {trigger, transition, animate, style, state, group} from '@angular/animat
 import { CompetitorDashboardService } from '../../../competitor-dashboard/services/competitor-dashboard.service'
 //import { CompetitorDashboardService } from 'src/app/competitor-dashboard/services/competitor-dashboard.service';
 import { Subscription } from 'rxjs';
-import {SuiModalService, TemplateModalConfig, ModalTemplate} from 'ng2-semantic-ui';
+import {SuiModalService,SuiModal, ComponentModalConfig, ModalSize, TemplateModalConfig, ModalTemplate} from 'ng2-semantic-ui';
+// import * as $ from 'jquery';
 export interface IContext {
   data:string;
+}
+interface IConfirmModalContext {
+  title:string;
+  question:string;
 }
 @Component({
   selector: 'app-company-details',
@@ -118,7 +123,10 @@ constructor(public modalService:SuiModalService,
 ngOnInit() {
   this.setAccordianData();
   this.getcompanyDetails();
+  // this.getInitialRateing();
   this.common.companyName.next(this.route.snapshot.params['name']);
+  this.getRateingData();
+
 }
 getDataGet(){
   this.isSocialList=true;
@@ -157,29 +165,34 @@ getcompanyDetails(){
     }
   });
 }
-open(dynamicContent:string = "Example") {
+open(dynamicContent:string = "Example") { 
+  const config = new TemplateModalConfig<IContext, string, string>(this.modalTemplate); 
+  config.closeResult = "closed!";
+  config.context = { data: dynamicContent };  
+  this.modalService  .open(config)
+      .onApprove(result => { /* approve callback */ })
+      .onDeny(result => { /* deny callback */}); 
   this.getRateingData();
-  const config = new TemplateModalConfig<IContext, string, string>(this.modalTemplate);
 
-  config.closeResult = "closed!";
-  config.context = { data: dynamicContent };
+}
+
+open1(dynamicContent1:string = "Example2") { 
+  const config1 = new TemplateModalConfig<IContext, string, string>(this.modalTemplate2);
+
+  config1.closeResult = "closed!";
+  config1.context = { data: dynamicContent1 };
 
   this.modalService
-      .open(config)
-      .onApprove(result => { /* approve callback */ })
-      .onDeny(result => { /* deny callback */});
+  .open(config1) 
+        .onApprove(result => { /* approve callback */ })
+        .onDeny(result => { /* deny callback */});
 }
-open1(dynamicContent:string = "Example2") { 
-  const config = new TemplateModalConfig<IContext, string, string>(this.modalTemplate2);
-
-  config.closeResult = "closed!";
-  config.context = { data: dynamicContent };
-
-  this.modalService
-      .open(config)
-      .onApprove(result => { /* approve callback */ })
-      .onDeny(result => { /* deny callback */});
-}
+// ngAfterViewInit() { 
+//   debugger
+//   $('.ui.basic.modal')
+//   .modal('show')
+// ;
+// }
 setAccordianData(){
   this.companyaccordianData = [
     {
@@ -519,31 +532,31 @@ getData(){
 backCmp(){  
   this.router.navigate(['/competition-market-positioning']);
 }
-getRateingData(){  
-   
-  var rateData = {"initial_call": 'False',"write_mode":'False',"company_name": this.name}
-  // {
-  //   "company_name": this.name ,  
-  //   "timestamp": new Date().getTime(),  
-  //   'flag':true,
-  // };
-  this.competitorDashboardService.sendRatingRequest(rateData);
-   //to get get RecentDevelopment Data
+modal(){
+
+}
+
+isClosable:boolean=false;
+
+getRateingData(){   
+  var rateData = {"initial_call": 'False',"write_mode":'False',"company_name": this.name} 
+  this.competitorDashboardService.sendRatingRequest(rateData); 
    this.getDataSubscription = this.competitorDashboardService.getRatingData().subscribe((msg:any)  => {  
     console.log(JSON.stringify(msg) + "rating data")
     if(!this.common.isEmpty(msg)
       && !this.common.isEmpty(msg.data)) {
         this.allRateing = msg.data;  
-        this.commentslist =  msg.data.comments;
-        this.showNewsBlock = true;
+        this.commentslist =  msg.data[0].comments;
+        // this.isClosable = true;
       } else {
         // this.newHasData = true;
-        this.showNewsBlock = true;
+        // this.isClosable = true;
       }
-console.log(this.allRateing);
+console.log(this.allRateing[0]);
 console.log(this.commentslist);
 
   })
+   
 }
 stars: number[] = [1, 2, 3, 4, 5];
 selectedValue: number;
@@ -555,7 +568,7 @@ comments:any='';
 onValueChange(event: Event): void { 
   const value = (event.target as any).value;
   this.comments = value;
-}
+} 
 sendRateingData(){  
    
   let currentDate=new Date(); // 2020-04-17T17:19:19.831Z
@@ -568,20 +581,34 @@ console.log(currentDate.getTime()) //1587143959831
   // };
   this.competitorDashboardService.sendRatingRequest(rateData);
    //to get get RecentDevelopment Data
-   this.getDataSubscription = this.competitorDashboardService.getRatingData().subscribe((msg:any)  => {  
+   this.getDataSubscription = this.competitorDashboardService.getRatingData().subscribe((msg:any)  => {   
     console.log(JSON.stringify(msg) + "rating data")
     if(!this.common.isEmpty(msg)
       && !this.common.isEmpty(msg.data)) {
         this.allRateing = msg.data;  
         this.commentslist =  msg.data.comments;
-        this.showNewsBlock = true;
+        // this.showNewsBlock = true;
+        this.isClosable = true;
+
       } else {
         // this.newHasData = true;
-        this.showNewsBlock = true;
+        this.isClosable = false; 
       }
 console.log(this.allRateing);
 console.log(this.commentslist);
 
   })
 }
+}
+export class ConfirmModalComponent {
+  constructor(public modal:SuiModal<IConfirmModalContext, void, void>) {}
+}
+export class ConfirmModal extends ComponentModalConfig<IConfirmModalContext, void, void> {
+  constructor(title:string, question:string, size = ModalSize.Small) {
+      super(ConfirmModalComponent, { title, question });
+
+      this.isClosable = false;
+      this.transitionDuration = 200;
+      this.size = size;
+  }
 }

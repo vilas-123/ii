@@ -138,8 +138,8 @@
                 <div class=" three wide coloumn grid-data" *ngFor="let data of themeData">
                     <h5 class="theme-name">{{ data["Name"] }}</h5>
                     <h3 class="growth ">
-                    <i class="arrow down icon" style="color:red" *ngIf="data['Growth (%)'] &lt; 0" ></i>
-                    <i class="arrow up icon" style="color:rgb(0, 255, 42)" *ngIf="data['Growth (%)'] >= 0" ></i>
+                    <i class="arrow down icon" style="color:red" *ngIf="data['Growth'] &lt; 0" ></i>
+                    <i class="arrow up icon" style="color:green" *ngIf="data['Growth'] >= 0" ></i>
                     {{ data["Growth"] }}%</h3>
                     <h6 class="current-data">{{ data["CurrentVsPreviousMonth"] }}</h6>
                 </div>
@@ -336,7 +336,8 @@
                 <div class=" three wide coloumn grid-data" *ngFor="let data of jobOccupationData">
                     <h5 class="theme-name">{{ data["Name"] }}</h5>
                     <h3 class="growth ">
-                    <i class="arrow down icon" style="color:red"></i>
+                      <i class="arrow down icon" style="color:red" *ngIf="data['Growth'] &lt; 0" ></i>
+                      <i class="arrow up icon" style="color:green" *ngIf="data['Growth'] >= 0" ></i>
                     {{ data["Growth"] }}%</h3>
                     <h6 class="current-data">{{ data["CurrentVsPreviousMonth"] }}</h6>
                 </div>

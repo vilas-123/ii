@@ -28,7 +28,7 @@
               <tbody *ngIf="TabularData.length>0">
                   <tr class="heardbold">
                       <td>Geography</td>
-                      <td>Company Name</td> 
+                      <td>Customer Name</td> 
                       <td>Business Challenge</td>
                       <td>Solution</td>
                       <td>Products</td>
@@ -38,7 +38,7 @@
                   <ng-container *ngFor="let data of TabularData">
                       <tr *ngIf="data.LOB == Headers[selectedWidgetTabIndex] && data.Industry == industries[Headers[selectedWidgetTabIndex]][selectedWidgetTabIndusty]">
                         <td [title]="data.Geography">{{data.Geography | char : 30}}</td> 
-                        <td >{{data['Competitor Name']}}</td> 
+                        <td >{{data['Customer']}}</td> 
                           <td>{{data['Business Challenge']}}</td>
                           <td>{{data['Solution'] != 'nan'? data['Solution'] : ''}}</td>
                           <td>{{data['Products'] != 'nan'? data['Products'] : ''}}</td>

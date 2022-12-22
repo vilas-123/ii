@@ -1436,7 +1436,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
  sendQuery(query){
    if(query) {
     
-    console.log('send_query===>',query);
+    // console.log('send_query===>',query);
     this.headerService.setSendInit('searchCall');
     // console.log("headerpath",this.common.tourHeaderWindow);
     // if(this.common.tourHeaderWindow == false){
@@ -1445,7 +1445,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
     //     intro: 'Get it, use it.'
     //   });}
 
-    console.log('initial_call ====>\n');
+    // console.log('initial_call ====>\n');
     this.search = query;
     this.common.changeMsgType(false);
     this.common.changeType(true);
@@ -1494,12 +1494,12 @@ export class HeaderComponent implements OnInit, OnDestroy{
   }
 
   public open(data, flag):void {
-    console.log("dattatatatata", flag);
+    // console.log("dattatatatata", flag);
     data['flag'] =flag;
     this.modalService
         .open(new ConfirmModal(data.html, data.emailer_id, this.size, data.flag))
         .onApprove(result => {
-            console.log("dattatatatata", flag);
+            // console.log("dattatatatata", flag);
 
             if(flag == 'send') {
               if(this.mailComp) {
@@ -1507,7 +1507,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
               }
 
             }
-            console.log("result----------", result);
+            // console.log("result----------", result);
             this.uploadeExcelPopup = false;
         })
         .onDeny(result => console.log("---------deny", result));

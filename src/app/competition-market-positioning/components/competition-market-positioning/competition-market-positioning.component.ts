@@ -115,6 +115,7 @@ export class CompetitionMarketPositioningComponent implements OnInit {
          for (let i = 0; i < 10; i++) {
       this.colors.push(false);
     }
+    this.getInitialRateing();
     }
 
   ngOnInit() {
@@ -122,14 +123,13 @@ export class CompetitionMarketPositioningComponent implements OnInit {
     this.competitorNameService.sharedData$
     .subscribe(sharedData => this.sharedData = sharedData);
     this.adjustMobileView();
-    this.getInitialRateing();
+    
     // Default sort order on page load
     this.baseFilters = this.baseFilters.sort((low, high) => low['Employees'] - high['Employees']);
     
    
   }
-  getInitialRateing(){ 
-    debugger  
+  getInitialRateing(){  
     var rateData = {"initial_call": 'True',"write_mode":'False',"company_name": ""} 
     this.competitorDashboardService.sendRatingRequest(rateData); 
      this.getDataSubscription = this.competitorDashboardService.getRatingData().subscribe((msg:any)  => {  

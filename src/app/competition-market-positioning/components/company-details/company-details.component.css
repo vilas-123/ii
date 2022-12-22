@@ -16,10 +16,13 @@
   #iste .dimmer .active{
     position: fixed!important; background: transparent!important; width: 50%!important; top:5%!important; left: 24%!important;
   }
+  .crop {
+    overflow: hidden!important;
+  }
   .rating-list li {
     float: right;
     color: #ddd;
-    border: .5 solid #23053b;
+    /* border: .5 solid #23053b; */
     padding: 10px 5px;
   
   }

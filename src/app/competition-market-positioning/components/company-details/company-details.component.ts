@@ -543,6 +543,7 @@ modal(){
 isClosable:boolean=false;
 
 getRateingData(){   
+
   var rateData = {"initial_call": 'False',"write_mode":'False',"company_name": this.name} 
   this.competitorDashboardService.sendRatingRequest(rateData); 
    this.getDataSubscription = this.competitorDashboardService.getRatingData().subscribe((msg:any)  => {  
@@ -556,20 +557,21 @@ getRateingData(){
         // this.newHasData = true;
         // this.isClosable = true;
       }
-console.log(this.allRateing[0]);
 console.log(this.commentslist);
+// this.selectedValueView = this.commentslist[0].rating
+for  (let i = 0; i < this.commentslist.length; i++) {
+//  this.selectedValue =this.commentslist[i].rating;
+}
+console.log(this.selectedValue);
 
   })
+  
   this.opService.checkLoginAndUser();
 
-  return this.opService.getLoginAndUser().subscribe((msg1:any)  => {
-          console.log("gggg")
-          console.log("gggg", msg1.username);
-this.userdata = msg1.username;
+  return this.opService.getLoginAndUser().subscribe((msg1:any)  => { 
+     this.userdata = msg1.username;
           if (msg1['login']) {
-                this.common.setLocalData(msg1, 0);
-             
-
+                this.common.setLocalData(msg1, 0); 
               return true;
           } else {
                 this.common.delLocalData(0); 
@@ -578,6 +580,14 @@ this.userdata = msg1.username;
       }
     )
 }
+
+// starsview: number[] = [1, 2, 3, 4, 5];
+// selectedValueView: number;
+// countStar1(stare) {
+//   debugger
+//   this.selectedValueView = stare;
+//   console.log('Value of star', stare);
+// }
 stars: number[] = [1, 2, 3, 4, 5];
 selectedValue: number;
 countStar(star) {

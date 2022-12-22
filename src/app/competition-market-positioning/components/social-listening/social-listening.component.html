@@ -44,10 +44,10 @@
   
           </div>
       <div class="custom-slider competitor-slider" style="width: -webkit-fill-available;float: left;display: flex;margin: 0 5%;" *ngIf = "showDateRange && !mobileView" [ngClass]="{'disable-range-slider': disableSlider}">
-        <div style="width: 100%;float: left;padding-top: 20px;padding-bottom: 10px;">
+        <div style="width: 85%;float: left;padding-top: 20px;padding-bottom: 10px;">
           <ng5-slider [(value)]="minValue" [(highValue)]="maxValue" [options]="rangeOptions" (userChange)="onUserChange();" [ngClass]="{'disable-slider': disablePlay}"></ng5-slider>
         </div>
-        <div style="width: 85%;float: left;" *ngIf = "showDateRangeSubmitBtn">
+        <div style="width: 15%;float: left;" *ngIf = "showDateRangeSubmitBtn">
           <button class="ui button headCustomBtn date-submit" (click)="applyDateRangeFilter()">Submit</button>
         </div>
       </div>

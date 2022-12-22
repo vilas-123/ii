@@ -9,6 +9,7 @@ import { CompetitorDashboardService } from '../../../competitor-dashboard/servic
 //import { CompetitorDashboardService } from 'src/app/competitor-dashboard/services/competitor-dashboard.service';
 import { Subscription } from 'rxjs';
 import {SuiModalService,SuiModal, ComponentModalConfig, ModalSize, TemplateModalConfig, ModalTemplate} from 'ng2-semantic-ui';
+import { OpportunitiesService } from 'src/app/shared/services/opportunities-service/opportunities.service';
 // import * as $ from 'jquery';
 export interface IContext {
   data:string;
@@ -108,9 +109,12 @@ isSocialList=false;
     public modalTemplate2:ModalTemplate<IContext, string, string>
 
   commentslist: any;
+  userdata: any;
  
 constructor(public modalService:SuiModalService,
   private  router: Router,
+  private opService: OpportunitiesService, 
+
   private competitorDashboardService: CompetitorDashboardService,
   private competitorNameService:CompetitorNameService,
   public common: CommonServiceService, 
@@ -556,7 +560,23 @@ console.log(this.allRateing[0]);
 console.log(this.commentslist);
 
   })
-   
+  this.opService.checkLoginAndUser();
+
+  return this.opService.getLoginAndUser().subscribe((msg1:any)  => {
+          console.log("gggg")
+          console.log("gggg", msg1.username);
+this.userdata = msg1.username;
+          if (msg1['login']) {
+                this.common.setLocalData(msg1, 0);
+             
+
+              return true;
+          } else {
+                this.common.delLocalData(0); 
+          }
+          return false;
+      }
+    )
 }
 stars: number[] = [1, 2, 3, 4, 5];
 selectedValue: number;
@@ -573,7 +593,7 @@ sendRateingData(){
    
   let currentDate=new Date(); // 2020-04-17T17:19:19.831Z
 console.log(currentDate.getTime()) //1587143959831
-  var rateData = {"initial_call": 'False',"write_mode":"True",'company_name': this.name,'user_name': 'Umesh', 'user_comment': this.comments, 'user_rating': this.selectedValue, 'time_stamp': currentDate.getTime()};
+  var rateData = {"initial_call": 'False',"write_mode":"True",'company_name': this.name,'user_name': this.userdata, 'user_comment': this.comments, 'user_rating': this.selectedValue, 'time_stamp': currentDate.getTime()};
   // {
   //   "company_name": this.name ,  
   //   "timestamp": new Date().getTime(),  

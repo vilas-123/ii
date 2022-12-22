@@ -2,6 +2,7 @@ import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 import { HttpClient } from '@angular/common/http';
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { Subscription } from 'rxjs';
+import { map, take } from 'rxjs/operators';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
 import { environment } from 'src/environments/environment';
 import * as $ from "jquery";
@@ -9,6 +10,7 @@ import { CompetitorNameService } from 'src/app/services/competitor-name.service'
 import { CompanyDetailsService } from '../../services/company-details.service';
 import { elementClassProp } from '@angular/core/src/render3/instructions';
 import { CompetitorDashboardService } from 'src/app/competitor-dashboard/services/competitor-dashboard.service';
+import { OpportunitiesService } from 'src/app/shared/services/opportunities-service/opportunities.service';
 declare var $: any;
 interface LinksType{
   name: string,
@@ -123,6 +125,7 @@ export class CompetitionMarketPositioningComponent implements OnInit {
     this.getInitialRateing();
     // Default sort order on page load
     this.baseFilters = this.baseFilters.sort((low, high) => low['Employees'] - high['Employees']);
+    
    
   }
   getInitialRateing(){ 
@@ -130,7 +133,7 @@ export class CompetitionMarketPositioningComponent implements OnInit {
     var rateData = {"initial_call": 'True',"write_mode":'False',"company_name": ""} 
     this.competitorDashboardService.sendRatingRequest(rateData); 
      this.getDataSubscription = this.competitorDashboardService.getRatingData().subscribe((msg:any)  => {  
-      console.log(JSON.stringify(msg) + "rating data")
+      // console.log(JSON.stringify(msg) + "rating data")
       if(!this.common.isEmpty(msg)
         && !this.common.isEmpty(msg.data)) {
           this.allRateing = msg.data;  
@@ -140,13 +143,14 @@ export class CompetitionMarketPositioningComponent implements OnInit {
           // this.newHasData = true;
           // this.showNewsBlock = true;
         }
-  console.log(this.allRateing);
+  // console.log(this.allRateing);
   // console.log(this.commentslist);
   const newArr = this.baseFilters.map((item, index) => ({ ...item, avg_rating: this.allRateing[index].avg_rating})); 
-  console.log(newArr);
+  // console.log(newArr);
   this.baseFilters = newArr;
-    })
+    });
    
+     
   }
 
   sort(value: any) { 
@@ -233,7 +237,7 @@ export class CompetitionMarketPositioningComponent implements OnInit {
     // this.groupList.filter((item) => item['Competitor Name'] !== name);
     // this.groupList.filter(word => word.length  !== index);
     // this.groupList.push([]);   
-    console.log(JSON.stringify(this.groupList))
+    // console.log(JSON.stringify(this.groupList))
    
   }
 
@@ -355,7 +359,7 @@ export class CompetitionMarketPositioningComponent implements OnInit {
     for(let i=0; i<this.filterList.length; i++){
       this.filterValueList[i] = (this.selectedFilters.hasOwnProperty(this.filterList[i]) && this.selectedFilters[this.filterList[i]]) ? this.selectedFilters[this.filterList[i]] : "";
     }
-   
+    
   }
 fiterrsort(name){  
   if(name) {
@@ -399,7 +403,7 @@ addValuedataa = ['CSP', 'Big Tech','Pure Play','Professional Service Provider/SI
       this.filterSelectedValue('Competitor Category', 'Competitor Name');  
       filterVal.filter(el => el.finished ==true)['Competitor Category']
       this.addValue.push(...filterVal);  
-      console.log(JSON.stringify(filterVal.filter(el => el.finished ==true)['Competitor Category'])+ "data form filter");   
+      // console.log(JSON.stringify(filterVal.filter(el => el.finished ==true)['Competitor Category'])+ "data form filter");   
     }
     var merged = Object.assign(this.addValue); 
     this.baseFilters = merged;
@@ -598,7 +602,7 @@ headersdata:any[] =[];
       }
 
 
-  console.log(this.headersdata)
+  // console.log(this.headersdata)
     });
   }
 } 

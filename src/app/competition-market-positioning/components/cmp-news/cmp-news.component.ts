@@ -42,25 +42,21 @@ export class CmpNewsComponent implements OnInit {
       }
     }
   }
-selectButton(data){
-  debugger
-  
-  let actb =this.categorySelected.indexOf(data)
-if(data ==1){ 
-  this.categorySelected.splice(actb,1); 
-//  this.categorySelected.push(data);
-  this.selectedWidgetTabIndex=1;
-}if(data ==0){
+selectButton(data, index){
+  // let actb =this.categorySelected.indexOf(data)
+// if(actb ==-1){ 
+  // this.categorySelected.splice(actb,1); 
+ this.categorySelected=[data];
+  this.selectedWidgetTabIndex=index;
+// }if(actb !=-1){
 //  this.isActiveButton=false;
-this.categorySelected.splice(actb,0); 
-
+// this.categorySelected.splice(actb,1); 
 //  this.categorySelected.push(data);
- this.selectedWidgetTabIndex=0;
-}
+//  this.selectedWidgetTabIndex=0;
+// }
 this.createNewsArr()
 }
-  createNewsArr(){ 
-    debugger
+  createNewsArr(){  
     this.tableLoader = true;
     this.KeyArr = [];
     this.ValueArr = [];
@@ -101,8 +97,7 @@ this.createNewsArr()
     this.categoryArr = data;
   }
 
-  ngOnChanges(changes: SimpleChanges){  
-    debugger
+  ngOnChanges(changes: SimpleChanges){   
     if(this.newsData1.selected_filter){
       this.categoryArr = this.newsData1.filters;
       this.categorySelected.push(this.newsData1.selected_filter)

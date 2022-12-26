@@ -63,8 +63,7 @@ export class AnalystRecognitionComponent implements OnInit{
   ngOnInit(): void {
     this.getTabDetails();
   }
-onclicFun(data){
-  debugger
+onclicFun(data){ 
   this.analyst =data;
   this.datas=data
   this.aIsanalyst =true;

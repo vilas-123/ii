@@ -63,7 +63,7 @@
   <div class="ui card-header color-black head-common-padd "> 
     <div class="ui tabs-ul">
       <ng-container *ngFor="let w_name of categoryArr; let ind = index"> 
-        <a class="item btn-default" *ngIf="!common.isEmpty(categoryArr)" [(ngModel)]="categorySelected"   [class.active]="selectedWidgetTabIndex == ind"  (click)="selectButton(ind)" [title]="w_name" >{{ w_name | removeUnderscore | char : 20 }}</a>
+        <a class="item btn-default" *ngIf="!common.isEmpty(categoryArr)" [(ngModel)]="categorySelected"   [class.active]="selectedWidgetTabIndex == ind"  (click)="selectButton(w_name, ind)" [title]="w_name" >{{ w_name | removeUnderscore | char : 20 }}</a>
       </ng-container>
   </div> 
   </div>

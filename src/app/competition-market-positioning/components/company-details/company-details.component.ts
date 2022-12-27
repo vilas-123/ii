@@ -593,17 +593,21 @@ selectedValue: number;
 countStar(star) {
   this.selectedValue = star;
   console.log('Value of star', star);
+  this.isLoad =true;
+
 }
 comments:any='';
+isLoad=false;
 onValueChange(event: Event): void { 
   const value = (event.target as any).value;
   this.comments = value;
+  this.isLoad =true;
 } 
 sendRateingData(){  
    
   let currentDate=new Date(); // 2020-04-17T17:19:19.831Z
 console.log(currentDate.getTime()) //1587143959831
-  var rateData = {"initial_call": 'False',"write_mode":"True",'company_name': this.name,'user_name': this.userdata, 'user_comment': this.comments, 'user_rating': this.selectedValue, 'time_stamp': currentDate.getTime()};
+  var rateData = {"initial_call": 'False',"write_mode":"True",'company_name': this.name, 'user_name': this.userdata, 'user_comment': this.comments, 'user_rating': this.selectedValue, 'time_stamp': currentDate.getTime()};
   // {
   //   "company_name": this.name ,  
   //   "timestamp": new Date().getTime(),  

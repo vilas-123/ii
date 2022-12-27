@@ -95,17 +95,19 @@ export class CompetitionMarketPositioningComponent implements OnInit {
         "account_id": 1
       }
       this.showLoader = true;
+     
       this.http.post<any>(environment.cmp_url +'/api/excel-data?token=8PiDP9jCup5By_oGfFEPF-w0ECntZnmaTtTMuH9ZcsAQ01QIChEbyBOb3QgVG91Y2gpLTE5LWV4Y2VsdXJs&bid=2', payload).subscribe((data:any) => {
         this.showLoader = false;
-        if(data.data) { 
+        if(data.data) {  
           this.companyList = data.data.data;
           this.baseFilters = this.companyList; 
           // this.baseFilters.forEach((item)=>{​this.​selectedCompnies.push(false)}​​) 
           // this.companyList.forEach((item)=>{selectedCompanies.push(false)})
-          // console.log(JSON.stringify(this.baseFilters) + "rfrrfrfrfrfr")
+          console.log(JSON.stringify(this.baseFilters) + "rfrrfrfrfrfr")
           this.filters['competitor category'] = this.filterSelectedValue('Competitor Category');
           this.filters['Companies'] = this.filterSelectedValue('Competitor Name');
           this.adjustMobileView();
+          this.getInitialRateing();
         } else {
           console.error('Unable to fetch data!');
         }
@@ -115,7 +117,7 @@ export class CompetitionMarketPositioningComponent implements OnInit {
          for (let i = 0; i < 10; i++) {
       this.colors.push(false);
     }
-    this.getInitialRateing();
+   
     }
 
   ngOnInit() {

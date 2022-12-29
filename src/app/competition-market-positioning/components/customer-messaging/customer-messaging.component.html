@@ -255,6 +255,7 @@
                               <p>{{Details[selectedWidgetTabIndex][industry.value[selectedUseCaseTabIndex]]}}</p>
                           </div> 
                     </div>
+                    <!-- ---- -->
                       <a style=" margin-left: 10px;" target="_blank" *ngIf="Details[selectedWidgetTabIndex][usecaseLink[selectedUseCaseTabIndex]]" [href]="Details[selectedWidgetTabIndex][usecaseLink[selectedUseCaseTabIndex]]">Link {{selectedUseCaseTabIndex + 1}}</a> 
                   </div> 
                   </div>
@@ -272,8 +273,7 @@
             <table class="ui celled table" style="margin-top: 0; margin-bottom: 20px;">
                 <tbody *ngIf="TabularData.length>0">
                   <tr *ngFor="let customer of TabularData[selectedWidgetTabIndex].data; let i=index;">
-                    <td>
-                        {{customer.name}}
+                    <td>                        {{customer.name}}
                     </td>
                     <td style="white-space: pre-line" *ngIf="customer.name != 'Use Cases'">
                         {{customer.value | semicolonLineBreak }}

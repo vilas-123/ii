@@ -31,8 +31,7 @@ ul {
     width: 1em;
     margin-left: -1em;
   }
-  button.usecase {
-  
+  button.usecase { 
     cursor: pointer;
     padding: 6px 0px;
         margin-right: -1px;

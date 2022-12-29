@@ -11,7 +11,8 @@
             Not Found!
         </div>      
     </div>
-    <div class="tabs-des" *ngIf="!noData"> 
+  <!-- <button class="usecase" [name]="case" [class.active]="selectedUseCaseTabIndex == ind2" (click)="selectedUseCaseTabIndex = ind2" *ngFor="let case of industry; let ind2 = index">{{case}}</button> -->
+    <div class="tabs-des" *ngIf="!noData">  
         <div class="ui equal width grid" style="margin: 0% 0% 0% 4%;">
             <div class="row">
               <div class="column">
@@ -24,9 +25,7 @@
                 </div>
             </div>
             </div> 
-           
-             
-              <!-- ------------trrrrt--------------- -->
+            
               <div class="row">
                 <div class="column">
                     <div class="ui">
@@ -48,7 +47,7 @@
                       </div>
                   </div>
                </div>
-            <div class="row">
+              <div class="row">
                 <div class="column">
                   <div class="ui">
                     <div class="ui floating message" style="margin: 0px 0px 0px 20px;background: white;"> 
@@ -78,12 +77,12 @@
                               </div> 
                             </div> 
                         </div>
-                     </div>   
-                    </div>
+                     </div>  
+                   
+                      </div>
                 </div>
               </div>
-              <!-----teeee-->
-            <div class="row">
+              <div class="row">
                 <div class="column">
                   <div class="ui ">
                     <sui-accordion class="styled fluid">
@@ -143,35 +142,34 @@
                         </div>
                     </sui-accordion-panel>
                   </sui-accordion>
+                  <div class="doubling one column row" *ngIf="TabularData.length>0">
+                    <div class="column" *ngFor="let industry of TabularData[selectedWidgetTabIndex].data; let i=index;"  >
+                        <div style="width: 100%; display: flex;">  
+                          <button  class="usecase" [name]="case" [class.active]="selectedUseCaseTabIndex == ind2" (click)="selectedUseCaseTabIndex = ind2" *ngFor="let case of industry.value; let ind2 = index">{{case}}</button>
+                        </div>
+                          <div class="usecaseDesc" >
+                              <p>{{Details[selectedWidgetTabIndex][industry.value[selectedUseCaseTabIndex]]}}</p>
+                          </div> 
+                    </div>
+                      <a style=" margin-left: 10px;" target="_blank" *ngIf="Details[selectedWidgetTabIndex][usecaseLink[selectedUseCaseTabIndex]]" [href]="Details[selectedWidgetTabIndex][usecaseLink[selectedUseCaseTabIndex]]">Link {{selectedUseCaseTabIndex + 1}}</a> 
+                  </div> 
                   </div>
                 </div>
                  
-              </div>
-              
+              </div> 
         </div>
+        
 
 
 
-
-        <table class="ui celled table" style="margin-top: 0; margin-bottom: 20px; display: none;">
-            <tbody *ngIf="TabularData.length>0">
-              <tr *ngFor="let industry of TabularData[selectedWidgetTabIndex].data; let i=index;">
-                <td>
-                    {{industry.name}}
-                </td>
-                <td style="white-space: pre-line" *ngIf="industry.name != 'Use Cases'">
-                    {{industry.value | semicolonLineBreak }}
-                </td>
-                <td style="white-space: pre-line" *ngIf="industry.name == 'Use Cases'">
-                    <button class="usecase" [name]="case" [class.active]="selectedUseCaseTabIndex == ind2" (click)="selectedUseCaseTabIndex = ind2" *ngFor="let case of industry.value; let ind2 = index">{{case}}</button>
-                    <div class="usecaseDesc">
-                        <p>{{Details[selectedWidgetTabIndex][industry.value[selectedUseCaseTabIndex]]}}</p>
-                        <a target="_blank" *ngIf="Details[selectedWidgetTabIndex][usecaseLink[selectedUseCaseTabIndex]]" [href]="Details[selectedWidgetTabIndex][usecaseLink[selectedUseCaseTabIndex]]">Link {{selectedUseCaseTabIndex + 1}}</a>
-                    </div>
-                </td>
-              </tr>
-            </tbody>
+        <table class="ui celled table" style="margin-top: 0; margin-bottom: 20px; display: block;">
+            
         </table>
     </div>
+  
   </div>
+  <!-- <div class="usecaseDesc">
+      <p>{{Details[selectedWidgetTabIndex][industry.value[selectedUseCaseTabIndex]]}}</p>
+      <a target="_blank" *ngIf="Details[selectedWidgetTabIndex][usecaseLink[selectedUseCaseTabIndex]]" [href]="Details[selectedWidgetTabIndex][usecaseLink[selectedUseCaseTabIndex]]">Link {{selectedUseCaseTabIndex + 1}}</a>
+  </div> -->
   

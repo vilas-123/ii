@@ -17,7 +17,9 @@
     margin-right: 2rem;
     box-sizing: border-box;
 }
-
+/* .ui[class*="two column"].grid>.column:not(.row), .ui[class*="two column"].grid>.row>.column{
+    width: 30%!important;
+} */
 .industry-page-filter, .events-page-filter{
     margin-top: 0px !important;
 }

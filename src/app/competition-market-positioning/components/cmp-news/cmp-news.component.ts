@@ -60,7 +60,7 @@ this.createNewsArr()
     this.tableLoader = true;
     this.KeyArr = [];
     this.ValueArr = [];
-    console.log(JSON.stringify(this.newsData1) + "gsgsdsdsgdsg")
+    // console.log(JSON.stringify(this.newsData1) + "gsgsdsdsgdsg")
     if(!this.categorySelected.length){
       for (let key in this.newsData1.company_data.filter_data) { 
         if(this.newsData1.company_data.filter_data.hasOwnProperty(key) && key != "analyst_recommendations" && key != "opportunity_id" && key != 'filters' && key != 'selected_filter'){

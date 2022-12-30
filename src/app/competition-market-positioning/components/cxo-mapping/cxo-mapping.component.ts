@@ -64,7 +64,7 @@ export class CXOMappingComponent implements OnInit {
     this.companyDetailsService.getTabDetails("CXO Mapping", this.CompetitorName).subscribe((data:any) => {
       this.showLoader = false;
       if(data.data) {
-        console.log(data.data.data);
+        // console.log(data.data.data);
         this.CxoDetails = data.data.data;      
         for (let i = 0; i < this.CxoDetails.length; i++) {
           this.cxoTabularData=data.data.data

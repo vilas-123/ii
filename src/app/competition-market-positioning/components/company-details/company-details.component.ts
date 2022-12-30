@@ -547,7 +547,7 @@ getRateingData(){
   var rateData = {"initial_call": 'False',"write_mode":'False',"company_name": this.name} 
   this.competitorDashboardService.sendRatingRequest(rateData); 
    this.getDataSubscription = this.competitorDashboardService.getRatingData().subscribe((msg:any)  => {  
-    console.log(JSON.stringify(msg) + "rating data")
+    // console.log(JSON.stringify(msg) + "rating data")
     if(!this.common.isEmpty(msg)
       && !this.common.isEmpty(msg.data)) {
         this.allRateing = msg.data;  
@@ -557,12 +557,12 @@ getRateingData(){
         // this.newHasData = true;
         // this.isClosable = true;
       }
-console.log(this.commentslist);
+// console.log(this.commentslist);
 // this.selectedValueView = this.commentslist[0].rating
 for  (let i = 0; i < this.commentslist.length; i++) {
 //  this.selectedValue =this.commentslist[i].rating;
 }
-console.log(this.selectedValue);
+// console.log(this.selectedValue);
 
   })
   
@@ -592,7 +592,7 @@ stars: number[] = [1, 2, 3, 4, 5];
 selectedValue: number;
 countStar(star) {
   this.selectedValue = star;
-  console.log('Value of star', star);
+  // console.log('Value of star', star);
   this.isLoad =true;
 
 }
@@ -606,7 +606,7 @@ onValueChange(event: Event): void {
 sendRateingData(){  
    
   let currentDate=new Date(); // 2020-04-17T17:19:19.831Z
-console.log(currentDate.getTime()) //1587143959831
+// console.log(currentDate.getTime()) //1587143959831
   var rateData = {"initial_call": 'False',"write_mode":"True",'company_name': this.name, 'user_name': this.userdata, 'user_comment': this.comments, 'user_rating': this.selectedValue, 'time_stamp': currentDate.getTime()};
   // {
   //   "company_name": this.name ,  
@@ -616,7 +616,7 @@ console.log(currentDate.getTime()) //1587143959831
   this.competitorDashboardService.sendRatingRequest(rateData);
    //to get get RecentDevelopment Data
    this.getDataSubscription = this.competitorDashboardService.getRatingData().subscribe((msg:any)  => {   
-    console.log(JSON.stringify(msg) + "rating data")
+    // console.log(JSON.stringify(msg) + "rating data")
     if(!this.common.isEmpty(msg)
       && !this.common.isEmpty(msg.data)) {
         this.allRateing = msg.data;  
@@ -628,8 +628,8 @@ console.log(currentDate.getTime()) //1587143959831
         // this.newHasData = true;
         this.isClosable = false; 
       }
-console.log(this.allRateing);
-console.log(this.commentslist);
+// console.log(this.allRateing);
+// console.log(this.commentslist);
 
   })
 }

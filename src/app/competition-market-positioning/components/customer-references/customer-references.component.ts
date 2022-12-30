@@ -71,7 +71,7 @@ export class CustomerReferencesComponent implements OnInit {
     this.companyDetailsService.getTabDetails("Customer References", this.CompetitorName).subscribe((data:any) => {
       this.showLoader = false;
       if(data.message == 'success') {
-        console.log(data);
+        // console.log(data);
         this.noData = false;
         this.TabularData = data.data.data;
         this.Headers = Array.from(new Set(this.TabularData.map(lob => lob.LOB)));

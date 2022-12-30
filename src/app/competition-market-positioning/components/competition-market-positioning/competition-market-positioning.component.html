@@ -3,7 +3,7 @@
     
     <div  style="width: 100%;height: 70px;">
       <div class="btn-group pull-left ">
-        <h1 class="textd  ">List Of Companies ({{baseFilters.length}})</h1> 
+        <h1 class="textd  ">List Of Companies ({{baseFilters.length}})</h1>  
       </div> 
      
       <div class="btn-group pull-right"> 
@@ -44,31 +44,32 @@
             <div class="ui dropdown button headCustomBtn " style="height: 35px;" suiDropdown>
               <div class="text">Filter</div>
               <i class="dropdown icon"></i>
-              <div class="menu" suiDropdownMenu> 
+              <div class="menu" suiDropdownMenu style="width: 150px;"> 
                   <div class="item">
                     <div class="field">
                       <sui-radio-button name="example" style="color: black!important; font-size: 15px;" (click)="fiterrsort('CategoryName')" [(ngModel)]="eRadio">A-Z</sui-radio-button>
                   </div>
                   <div class="field">
-                      <sui-radio-button name="example" style="color: black!important; font-size: 15px;" (click)="fiterrsort('')" value="world" (click)="fiterrsort('CategoryName')" [(ngModel)]="eRadio">Z-A</sui-radio-button>
+                    <!-- (click)="fiterrsort('')"  -->
+                      <sui-radio-button name="example" style="color: black!important; font-size: 15px;" value="world" (click)="fiterrsort('')" [(ngModel)]="eRadio">Z-A</sui-radio-button>
                   </div>  
                       <label style="color: black!important; font-size: 15px;">Ratings</label>
                       <div class="field">
-                        <sui-radio-button name="example"  (click)="sort('High')" [(ngModel)]="eRadio1">Hight</sui-radio-button>
+                        <sui-radio-button name="example"  (click)="sort('High')" [(ngModel)]="eRadio1">High</sui-radio-button>
                     </div>
                     <div class="field">
                         <sui-radio-button name="example" value="world2" (click)="sort('Low')"  [(ngModel)]="eRadio1">Low</sui-radio-button>
                     </div>
                     <label style="color: black; font-size: 15px;">Revenue</label>
                       <div class="field">
-                        <sui-radio-button name="example"  (click)="sort('rHigh')" [(ngModel)]="eRadio1">Hight</sui-radio-button>
+                        <sui-radio-button name="example"  (click)="sort('rHigh')" [(ngModel)]="eRadio1">High</sui-radio-button>
                     </div>
                     <div class="field">
                         <sui-radio-button name="example" value="world2" (click)="sort('rLow')"  [(ngModel)]="eRadio1">Low</sui-radio-button>
                     </div>
                     <label style="color: black; font-size: 15px;">Employees</label>
                       <div class="field">
-                        <sui-radio-button name="example"  (click)="sort('High')" [(ngModel)]="eRadio2">Hight</sui-radio-button>
+                        <sui-radio-button name="example"  (click)="sort('High')" [(ngModel)]="eRadio2">High</sui-radio-button>
                     </div>
                     <div class="field">
                         <sui-radio-button name="example" value="world2" (click)="sort('Low')"  [(ngModel)]="eRadio2">Low</sui-radio-button>
@@ -95,20 +96,22 @@
               <div class="field">
                 <sui-radio-button name="example" value="hello3" [(ngModel)]="eRadio6" (click)="changedMainValue('Professional Service Provider/SI')">Professional Service Provider/SI</sui-radio-button>
             </div>
-                  <div class="field">
+                  <!-- <div class="field">
                       <sui-radio-button name="example" value="example" [(ngModel)]="eRadio">Value: "example"</sui-radio-button>
                   </div>
                   <div class="field">
                       <sui-radio-button name="example" [value]="{ example: 'object' }" [(ngModel)]="eRadio">
                           Value: {{ '{' }} example: "object" }
                       </sui-radio-button>
-                  </div>
+                  </div> -->
               </div>
           </ng-template>
           <button class="ui big button headCustomBtn"   style=" height: 35px;" suiPopup [popupTemplate]="popupTemplate" popupTrigger="outsideClick">
               <i class="filter icon" style="margin: 0;font-size: 18px;"></i>  
           </button> 
+         
         </div>
+        
       </div>
     </div>
     <!----------------------- click(company['Competitor Name'])"  end filters  *ngIf="displayMode === 2" -------------------------->

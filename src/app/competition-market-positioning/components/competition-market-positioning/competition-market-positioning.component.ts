@@ -103,7 +103,7 @@ export class CompetitionMarketPositioningComponent implements OnInit {
           this.baseFilters = this.companyList; 
           // this.baseFilters.forEach((item)=>{​this.​selectedCompnies.push(false)}​​) 
           // this.companyList.forEach((item)=>{selectedCompanies.push(false)})
-          console.log(JSON.stringify(this.baseFilters) + "rfrrfrfrfrfr")
+          // console.log(JSON.stringify(this.baseFilters) + "rfrrfrfrfrfr")
           this.filters['competitor category'] = this.filterSelectedValue('Competitor Category');
           this.filters['Companies'] = this.filterSelectedValue('Competitor Name');
           this.adjustMobileView();
@@ -364,6 +364,7 @@ export class CompetitionMarketPositioningComponent implements OnInit {
     
   }
 fiterrsort(name){  
+  debugger
   if(name) {
     this.baseFilters.sort(function(a, b){
       let x = a["Competitor Name"].toLowerCase();
@@ -373,7 +374,7 @@ fiterrsort(name){
       return 0;
     }); 
   } else {
-    this.baseFilters.sort(function(a, b){
+    this.baseFilters.sort(function(b, a){
       let y = a["Competitor Name"].toUpperCase();
       let x = b["Competitor Name"].toUpperCase();
       if (x > y) {return -1;}
@@ -437,6 +438,7 @@ addValuedataa = ['CSP', 'Big Tech','Pure Play','Professional Service Provider/SI
   
   resetFilter() {
     this.filterValueList = []; 
+    this.colors=[];
     this.addValue= [];  
     setTimeout(() => {
       this.filterValueList = ['', ''];

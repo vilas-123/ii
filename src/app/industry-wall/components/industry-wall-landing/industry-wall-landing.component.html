@@ -41,7 +41,7 @@
                             </td>
                             <td style="padding-right: 2rem;">
                                 <div class="header">{{industry_summery.industry}}</div>
-                                <div class="description" style="color: #fff; text-align: justify;">
+                                <div class="description" style="color: #fff!important; margin: 0 0 0 0!important; text-align: justify;">
                                     {{industry_summery.industry_summary}}
                                     <div class="" style="color: white; display: flex;justify-content: space-between; font-size: 1rem;margin-top: 0.5rem;">
                                         <b>Email: <a href="mailto:{{industry_summery.analyst_email_id}}" target="_blank" style="color: #fff;">{{industry_summery.analyst_email_id}}</a> </b>
@@ -114,9 +114,9 @@
                             <div class="industry-events">
                                 <h2 class="sec-title">Industry Events</h2>
                                 <div class="industry_event_filter_div" *ngIf="eventWidgetFilter.length">                                    
-                                    <div class="ui grid two column doubling stackable row" *ngIf="eventWidgetFilter.length">
+                                    <div class="ui grid two column doubling stackable" *ngIf="eventWidgetFilter.length">
                                         <ng-container  *ngFor="let event_wideget_filter_v of eventWidgetFilter; let event_f_i = index">
-                                            <div class="column chart-select relative select-box-section field" *ngIf="event_wideget_filter_v.filter_name != 'Industry'">
+                                            <div class="column chart-select relative select-box-section field" *ngIf="event_wideget_filter_v.filter_name != 'Industry'" style="width: 28%!important; ">
                                                         
                                                 <ng-select class="color-fff-imp marketing-view-select"
                                                     [items]="event_wideget_filter_v.filter_values"
@@ -218,9 +218,9 @@
                                 </div> -->
                             </div>
                             <div class="industry_news_filter_div">                                    
-                                <div class="ui grid two column doubling stackable row" *ngIf="industryNewsFilters.length" >
+                                <div class="ui grid two column doubling stackable" *ngIf="industryNewsFilters.length" >
                                     <ng-container  *ngFor="let news_wideget_filter_v of industryNewsFilters; let news_f_i = index">
-                                        <div class="column chart-select relative select-box-section field" *ngIf="news_wideget_filter_v.filter_name != 'Industry'">
+                                        <div class="column chart-select relative select-box-section field" *ngIf="news_wideget_filter_v.filter_name != 'Industry'" style="width: 47%!important; ">
                                                     
                                             <ng-select class="marketing-view-select custom"
                                                 [items]="news_wideget_filter_v.filter_values"
@@ -238,7 +238,7 @@
                                         </div>
                                     </ng-container>
                                 </div>
-                                <div class="ui grid two column doubling stackable row">
+                                <div class="ui grid two column doubling stackable">
                                     <div class="column relative field news-searchbar">
                                         <form class="h-100" action="#">
                                             <mat-form-field class="w-100 example-full-width news-search-field">

@@ -142,7 +142,7 @@ export class JobAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
 
   drawRegionsMap() {
     let mapData = JSON.parse(sessionStorage.getItem("mapData"));
-    console.log("** map Data in draw--", mapData);
+    // console.log("** map Data in draw--", mapData);
     if (google) {
       var data = google.visualization.arrayToDataTable(mapData);
 
@@ -222,7 +222,7 @@ export class JobAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
         },
       },
     });
-    console.log("******* chart object is --", chartObject);
+    // console.log("******* chart object is --", chartObject);
     this.chart = chartObject;
   }
 
@@ -241,7 +241,7 @@ export class JobAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   buildThemeData(data) {
-    console.log("** theme raw data is --", data);
+    // console.log("** theme raw data is --", data);
     // let index = 0;
     data["Name"].forEach((item, index) => {
       let tempObj = {
@@ -256,7 +256,7 @@ export class JobAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   buildJobStatData(data) {
-    console.log("** job stat data --", data);
+    // console.log("** job stat data --", data);
     // let index = 0;
     data["Active"].forEach((item, index) => {
       let tempObj = {
@@ -273,7 +273,7 @@ export class JobAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // }
 
-    console.log("**** theme data --", this.themeData);
+    // console.log("**** theme data --", this.themeData);
   }
   buildGeoLocationData(data) {
     // [
@@ -304,7 +304,7 @@ export class JobAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
     this.jobGeoLocationData.unshift(headerData);
     this.common.setGeoMapData(this.jobGeoLocationData);
     sessionStorage.setItem("mapData", JSON.stringify(this.jobGeoLocationData));
-    console.log("*** jobGeoMap data-", JSON.stringify(this.jobGeoLocationData));
+    // console.log("*** jobGeoMap data-", JSON.stringify(this.jobGeoLocationData));
 
     google.charts.load("current", {
       packages: ["geochart"],
@@ -312,7 +312,7 @@ export class JobAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
     google.charts.setOnLoadCallback(this.drawRegionsMap);
   }
   buildJobLocationData(data) {
-    console.log("** job Location data --", data);
+    // console.log("** job Location data --", data);
     // let index = 0;
     data["Region"].forEach((item, index) => {
       let tempObj = {
@@ -325,7 +325,7 @@ export class JobAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
     this.flag = false;
   }
   buildOccupationData(data) {
-    console.log("** Occupation data --", data);
+    // console.log("** Occupation data --", data);
     // let index = 0;
     data["Name"].forEach((item, index) => {
       let tempObj = {
@@ -390,7 +390,7 @@ export class JobAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
         this.jobAnalyticsResponse = msg;
         this.createChart(this.jobAnalyticsResponse.jobstat);
         // this.drawRegionsMap();
-        console.log("jobAnalytics response", msg.jobstat);
+        // console.log("jobAnalytics response", msg.jobstat);
         this.buildThemeData(this.jobAnalyticsResponse.themes);
         this.buildJobStatData(this.jobAnalyticsResponse.jobstat);
         this.buildJobLocationData(this.jobAnalyticsResponse.joblocation);

@@ -202,7 +202,7 @@ export class SocialListeningComponent implements OnInit {
     this.common.companyName.subscribe((res)=>{
       this.companyName = res;
       this.getData();
-      console.log("****** company name is --", this.companyName)
+      // console.log("****** company name is --", this.companyName)
     })
     this.filtericon = 'assets/images/filter-icon.svg';
     this.emptyData();
@@ -227,7 +227,7 @@ export class SocialListeningComponent implements OnInit {
     }
     this.getTwitterDataSubscription = this.competitorDashboardService.getTwitterData().subscribe(
       (msg: any)  => {
-        console.log('tweet RES ===================>',msg);
+        // console.log('tweet RES ===================>',msg);
         this.showTwitterLoader = false;
         if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.competition_view_data)){
           //get recent tweets
@@ -254,7 +254,7 @@ export class SocialListeningComponent implements OnInit {
     }
     this.getBlogDataSubscription = this.competitorDashboardService.getBlogsData().subscribe(
       (msg: any)  => {
-        console.log('Blogs RES ===================>',msg);
+        // console.log('Blogs RES ===================>',msg);
         this.showBlogsLoader = false;
         if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.competition_view_data)){
           //get recent tweets
@@ -295,7 +295,7 @@ export class SocialListeningComponent implements OnInit {
     this.emptyData();
     this.getDataSubscription = this.competitorDashboardService.getDashboardData().subscribe(
       (msg: any)  => {
-        console.log("jkdsssssssssssss", msg);
+        // console.log("jkdsssssssssssss", msg);
         this.showLoader = false;
         this.showTwitterLoader = false;
         this.showBlogsLoader = false;
@@ -497,7 +497,7 @@ export class SocialListeningComponent implements OnInit {
             //set default selected menu
             if(!this.common.isEmpty(msg.competition_view_data.selected_filters)){
               this.selectedFilters = msg.competition_view_data.selected_filters;
-              console.log(this.selectedFilters, "yytytfdddu")
+              // console.log(this.selectedFilters, "yytytfdddu")
               if(!this.common.isEmpty(msg.competition_view_data.selected_filters.theme))
               {
                 let index = this.menuArr.indexOf(msg.competition_view_data.selected_filters.theme);
@@ -534,8 +534,7 @@ export class SocialListeningComponent implements OnInit {
     }
   }
   //create filters
-  createFilters(data){
-    debugger
+  createFilters(data){ 
     let filters = [];
     if(!this.common.isEmpty(data)){
       let cnt = 0;
@@ -550,8 +549,8 @@ export class SocialListeningComponent implements OnInit {
     this.fitersObj = Object.assign({}, data);
     for(let i=0; i<this.filterList.length; i++){
       this.filterValueList[i] = (this.selectedFilters.hasOwnProperty(this.filterList[i]) && this.selectedFilters[this.filterList[i]]) ? this.selectedFilters[this.filterList[i]] : "";
-      console.log(this.fitersObj.lob[3], "ggtfdfffccx")
-      console.log(this.filterValueList[0], "ggtfdfffccx")
+      // console.log(this.fitersObj.lob[3], "ggtfdfffccx")
+      // console.log(this.filterValueList[0], "ggtfdfffccx")
 
     }
   }
@@ -1287,15 +1286,14 @@ export class SocialListeningComponent implements OnInit {
     this.showDateRangeSubmitBtn = true;
   }
 
-  setFilterValues(){
-    debugger
+  setFilterValues(){ 
     if(!this.common.isEmpty(this.dashboardData['filters'])) {
       let allFilters = {};
       for(let key in this.dashboardData['filters']){
         if(key != "theme"){
           allFilters[key] = this.dashboardData['filters'][key];
 
-          console.log(allFilters[key] ,"kgiuygyuguyguyguygiugi22")
+          // console.log(allFilters[key] ,"kgiuygyuguyguyguygiugi22")
 
         }
       }
@@ -1316,7 +1314,7 @@ export class SocialListeningComponent implements OnInit {
             // this.selectedFilters[key] = "";
         }
       }
-      console.log( this.selectedFilters ,"kgiuygyuguyguyguygiugi")
+      // console.log( this.selectedFilters ,"kgiuygyuguyguyguygiugi")
     }
     let totalFilters = this.filterValueList.length;
     let filetrsNotSet = 0;
@@ -1414,7 +1412,7 @@ export class SocialListeningComponent implements OnInit {
     }, 100);
   }
   selectionChangedThemeCategory(item) {
-    console.log('item cat ====================>',item);
+    // console.log('item cat ====================>',item);
     if(!item.source.checked){
       if(this.selectedValueThemeCategory.length){
         this.themesSubFilter['themes'] = this.selectedValueThemeCategory;
@@ -1437,7 +1435,7 @@ export class SocialListeningComponent implements OnInit {
       this.themesSubFilter['themes'] = this.selectedValueThemeCategory;
       this.themesSubFilter['objectives'] = this.selectedValueThemeObjective;
     }
-    console.log('this.themesSubFilter====================>',this.themesSubFilter);
+    // console.log('this.themesSubFilter====================>',this.themesSubFilter);
     //this.moduleRequest = 'themes';
     this.setExpand = false;
     this.getThemesData(); 
@@ -1558,7 +1556,7 @@ export class SocialListeningComponent implements OnInit {
     this.getTwitterAnalysisDataSubscription = this.competitorDashboardService.getThemesData().subscribe((msg: any)  => {
         this.showTwitterAnalysisLoader = false;
         if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.competition_view_data)){
-            console.log('only Twitter analysis data -----> ', msg.competition_view_data.themes);
+            // console.log('only Twitter analysis data -----> ', msg.competition_view_data.themes);
         }
     });
   }
@@ -1610,7 +1608,7 @@ export class SocialListeningComponent implements OnInit {
     }
   }
   twitterAnalysisDataInit(twitterAnalysisData){
-    console.log("inside twitter analysis........",twitterAnalysisData)
+    // console.log("inside twitter analysis........",twitterAnalysisData)
     if(!this.common.isEmpty(twitterAnalysisData)){
       let data1 = [];
       let dataLbl = [];
@@ -1717,7 +1715,7 @@ export class SocialListeningComponent implements OnInit {
         }]
       });
     }else{
-      console.log('twitterAnalysisDataInit ====> data not found');
+      // console.log('twitterAnalysisDataInit ====> data not found');
       if (this.twitterAnalysisChart) {
         this.twitterAnalysisChart.destroy();
       }
@@ -1727,11 +1725,11 @@ export class SocialListeningComponent implements OnInit {
   }
   
   chartClicked(e:any):void {
-    console.log(e);
+    // console.log(e);
   }
  
   chartHovered(e:any):void {
-    console.log(e);
+    // console.log(e);
   }  
   @HostListener('window:resize', ['$event'])
   onResize(event) {

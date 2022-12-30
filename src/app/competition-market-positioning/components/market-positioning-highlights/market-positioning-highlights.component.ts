@@ -77,7 +77,7 @@ export class MarketPositioningHighlightsComponent implements OnInit {
     this.companyDetailsService.getTabDetails("Market Positioning Highlights", this.CompetitorName).subscribe((data:any) => {
       this.showLoader = false;
       if(data.data) {
-        console.log(data.data.data);
+        // console.log(data.data.data);
         this.MarketDetails = data.data.data;
         for (let i = 0; i < this.MarketDetails.length; i++) {
           this.MarketTabularData=data.data.data

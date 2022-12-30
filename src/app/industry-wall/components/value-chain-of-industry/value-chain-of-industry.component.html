@@ -56,21 +56,21 @@
                             <ng-container *ngIf="overview_data.length">
                                 <div class="ui grid {{englishIntegers[overview_data.length]}}column row doubling stackable md-col-responsible">
                                     <ng-container  *ngFor="let overview_val of overview_data; let o_index = index;let o_last = last;">
-                                        <div class="column">
-                                            <div class="media steps-content" (click)="toggle('sub_stages_1', w_name, overview_val.stage_name)" >
+                                        <div class="column" style="width: 23%!important;">
+                                            <div class="media steps-content"  (click)="toggle('sub_stages_1', w_name, overview_val.stage_name)" >
                                                 <div class="steps-stage">
                                                     <img [src]="get_stage_img(overview_val.stage_name)" class="steps-stage-img">
                                                     <!-- <span>stage <h5>{{ overview_val.stage_number | number:'2.0'}}</h5></span> -->                                                    
                                                 </div>
                                                 <div class="media-body w-100">
-                                                    <h6 class="pointer center aligned" suiPopup [popupTemplate]="popupTemplate" popupTrigger="hover" (mouseenter)="setUserTracking('ReadMore',{ stage_name:overview_val.stage_name, text:overview_val.description},'hover')">{{ overview_val.stage_name }}</h6>
+                                                    <h6 class="pointer aligned" suiPopup [popupTemplate]="popupTemplate" popupTrigger="hover" (mouseenter)="setUserTracking('ReadMore',{ stage_name:overview_val.stage_name, text:overview_val.description},'hover')">{{ overview_val.stage_name }}</h6>
                                                     <ng-template let-popup #popupTemplate>
                                                         <div class="content">
                                                             <p class="stage_desc" style="max-width: 30rem; height: auto;">{{ overview_val.description }}</p>
                                                         </div>
                                                     </ng-template>
                                                 </div>
-                                                <div class="stage-arrow" *ngIf="!o_last">
+                                                <div class="stage-arrow" style="right: 5%!important;" *ngIf="!o_last">
                                                     <div class="arrow"></div>
                                                 </div>
                                             </div>
@@ -110,9 +110,9 @@
                                 </div>
                             </div>
                             <ng-container *ngIf="overview_data.length">                                
-                                <div class="ui grid {{englishIntegers[overview_data.length]}}column row doubling stackable collapsible" [@collapse]="collapsed_key_external">
+                                <div class="ui grid {{englishIntegers[overview_data.length]}} column  doubling stackable collapsible" [@collapse]="collapsed_key_external">
                                     <ng-container  *ngFor="let overview_val of overview_data; let o_index = index; let o_last = last; let ext_odd = odd; let ext_even = even;">
-                                        <div class="column">
+                                        <div class="column" style="width:23%!important">
                                             <ng-container *ngFor="let ext_val of overview_val.external_stakeholders; let ext_index = index; let key_ext_even = even; let key_ext_odd = odd;">                                            
                                                 <div class="key-external-content pointer" [class.theme]="ext_odd">
                                                     <h4 suiPopup #popup="suiPopup" [popupTemplate]="popupTemplateExaternalStakeholder" popupTrigger="hover" (mouseenter) ="setUserTracking('ReadMore',{sheet_name: 'Key External Stakeholders', heading:ext_val.external_stakeholders, text:ext_val.nature_of_collaboration},'hover')">{{ext_val.external_stakeholders}}</h4>
@@ -236,21 +236,21 @@
                             <ng-container *ngIf="key_objective_data.length">
                                 <div class="ui grid {{englishIntegers[key_objective_data.length]}}column row doubling stackable md-col-responsible">
                                     <ng-container  *ngFor="let key_obj_val of key_objective_data; let o_index = index;let o_last = last;">
-                                        <div class="column">
+                                        <div class="column" style="width: 23%!important;" >
                                             <div class="media steps-content" (click)="toggle('sub_stages_2', w_name, key_obj_val.stage_name )">
                                                 <div class="steps-stage">
                                                     <img [src]="get_stage_img(key_obj_val.stage_name)" class="steps-stage-img">
                                                     <!-- <span>stage <h5>{{ key_obj_val.stage_number | number:'2.0'}}</h5></span> -->
                                                 </div>
                                                 <div class="media-body w-100">
-                                                    <h6 class="pointer center aligned" suiPopup [popupTemplate]="popupTemplate" popupTrigger="outsideClick" (mouseenter)="setUserTracking('ReadMore',{ stage_name:key_obj_val.stage_name, text:key_obj_val.description},'hover')">{{ key_obj_val.stage_name }}</h6>
+                                                    <h6 class="pointer   aligned" suiPopup [popupTemplate]="popupTemplate" popupTrigger="outsideClick" (mouseenter)="setUserTracking('ReadMore',{ stage_name:key_obj_val.stage_name, text:key_obj_val.description},'hover')">{{ key_obj_val.stage_name }}</h6>
                                                     <ng-template let-popup #popupTemplate>
                                                         <div class="content">
                                                             <p class="stage_desc" style="max-width: 30rem; height: auto;">{{ key_obj_val.description }}</p>
                                                         </div>
                                                     </ng-template>
                                                 </div>
-                                                <div class="stage-arrow" *ngIf="!o_last">
+                                                <div class="stage-arrow" style="right: 5%!important;" *ngIf="!o_last">
                                                     <div class="arrow"></div>
                                                 </div>
                                             </div>
@@ -450,21 +450,21 @@
                             <ng-container *ngIf="key_technology_data.length">
                                 <div class="ui grid {{englishIntegers[key_technology_data.length]}}column row doubling stackable md-col-responsible">
                                     <ng-container  *ngFor="let key_tech_val of key_technology_data; let o_index = index;let o_last = last;">
-                                        <div class="column">
-                                            <div class="media steps-content" (click)="toggle('sub_stages_3', w_name, key_tech_val.stage_name)">
+                                        <div class="column" style="width: 23%!important;" >
+                                            <div class="media steps-content"  (click)="toggle('sub_stages_3', w_name, key_tech_val.stage_name)">
                                                 <div class="steps-stage">
                                                     <img [src]="get_stage_img(key_tech_val.stage_name)" class="steps-stage-img">
                                                     <!-- <span>stage <h5>{{ key_tech_val.stage_number | number:'2.0'}}</h5></span> -->
                                                 </div>
                                                 <div class="media-body w-100">
-                                                    <h6 class="pointer center aligned" suiPopup [popupTemplate]="popupTemplate" popupTrigger="outsideClick" (mouseenter)="setUserTracking('ReadMore',{ stage_name:key_tech_val.stage_name, text:key_tech_val.description},'hover')">{{ key_tech_val.stage_name }}</h6>
+                                                    <h6 class="pointer   aligned" suiPopup [popupTemplate]="popupTemplate" popupTrigger="outsideClick" (mouseenter)="setUserTracking('ReadMore',{ stage_name:key_tech_val.stage_name, text:key_tech_val.description},'hover')">{{ key_tech_val.stage_name }}</h6>
                                                     <ng-template let-popup #popupTemplate>
                                                         <div class="content">
                                                             <p class="stage_desc" style="max-width: 30rem; height: auto;">{{ key_tech_val.description }}</p>
                                                         </div>
                                                     </ng-template>
                                                 </div>
-                                                <div class="stage-arrow" *ngIf="!o_last">
+                                                <div class="stage-arrow" style="right: 5%!important;" *ngIf="!o_last">
                                                     <div class="arrow"></div>
                                                 </div>
                                             </div>
@@ -618,21 +618,21 @@
                             <ng-container *ngIf="industry_initiative_data.length">
                                 <div class="ui grid {{englishIntegers[industry_initiative_data.length]}}column row doubling stackable md-col-responsible">
                                     <ng-container  *ngFor="let initiative_val of industry_initiative_data; let o_index = index;let o_last = last;">
-                                        <div class="column">
+                                        <div class="column"  style="width: 23%!important;" >
                                             <div class="media steps-content" (click)="toggle('sub_stages_4', w_name, initiative_val.stage_name)">
                                                 <div class="steps-stage">
                                                     <img [src]="get_stage_img(initiative_val.stage_name)" class="steps-stage-img">
                                                     <!-- <span>stage <h5>{{ initiative_val.stage_number | number:'2.0'}}</h5></span> -->
                                                 </div>
                                                 <div class="media-body w-100">
-                                                    <h6 class="pointer center aligned" suiPopup [popupTemplate]="popupTemplate" popupTrigger="outsideClick" (mouseenter)="setUserTracking('ReadMore',{ stage_name:initiative_val.stage_name, text:initiative_val.description},'hover')">{{ initiative_val.stage_name }}</h6>
+                                                    <h6 class="pointer   aligned" suiPopup [popupTemplate]="popupTemplate" popupTrigger="outsideClick" (mouseenter)="setUserTracking('ReadMore',{ stage_name:initiative_val.stage_name, text:initiative_val.description},'hover')">{{ initiative_val.stage_name }}</h6>
                                                     <ng-template let-popup #popupTemplate>
                                                         <div class="content">
                                                             <p class="stage_desc" style="max-width: 30rem; height: auto;">{{ initiative_val.description }}</p>
                                                         </div>
                                                     </ng-template>
                                                 </div>
-                                                <div class="stage-arrow" *ngIf="!o_last">
+                                                <div class="stage-arrow" style="right: 5%!important;" *ngIf="!o_last">
                                                     <div class="arrow"></div>
                                                 </div>
                                             </div>

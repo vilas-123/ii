@@ -47,6 +47,7 @@ export class CXOMappingComponent implements OnInit {
   CxoDetails: any[] = [];
   cxoTabularData: any[] = [];
   Linkedinimage: any;
+  // Imagelink:any;
   Highlightsimage: any;
   Contentimage: any;
   public isReadMore:boolean = true; 
@@ -68,6 +69,7 @@ export class CXOMappingComponent implements OnInit {
         this.CxoDetails = data.data.data;      
         for (let i = 0; i < this.CxoDetails.length; i++) {
           this.cxoTabularData=data.data.data
+          // this.Imagelink =
           this.Linkedinimage= require('../../../../assets/images/Linkedin.png')
           this.Highlightsimage= require('../../../../assets/images/Highlights.png')
           

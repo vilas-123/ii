@@ -9,17 +9,16 @@ export class CompetitorDashboardService {
 
   constructor(private socket: Socket) { }
   sendRatingRequest(query){
-    console.log("query............. ",query);
+    // console.log("query............. ",query);
     this.socket.emit("cmp_rating_ui_dev", query);
   }
-  getRatingData(){
-    debugger
+  getRatingData(){ 
     return this.socket
         .fromEvent("cmp_rating_dev_ui")
         .pipe(map( data => { return data; } ));
   }
   sendNewsRequest(query){
-    console.log("query............. ",query);
+    // console.log("query............. ",query);
     this.socket.emit("cmp_news", query);
   }
   getNewsData(){
@@ -28,12 +27,12 @@ export class CompetitorDashboardService {
         .pipe(map( data => { return data; } ));
   }
   sendRequest(query){
-    console.log("query............. ",query);
+    // console.log("query............. ",query);
     this.socket.emit("get_competition_view_dashboard_data", query);
   }
 
   sendTwitterRequest(query){
-    console.log("Query.....",query);
+    // console.log("Query.....",query);
     this.socket.emit("get_twitter_view_dashboard_data", query);
   }
 

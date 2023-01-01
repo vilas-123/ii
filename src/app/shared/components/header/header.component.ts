@@ -354,7 +354,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
     // console.log(this.showcampainDashboard, "hvgugugjknkj")
 
     this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe((event) => {
-        console.log("OnInit router events", event);
+        // console.log("OnInit router events", event);
         let userData: any = this.common.getLocalData(0);
         // console.log("events11",userData);
         if(!this.common.isEmpty(userData)) {

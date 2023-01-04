@@ -169,6 +169,7 @@ getcompanyDetails(){
     }
   });
 }
+
 open(dynamicContent:string = "Example") { 
   const config = new TemplateModalConfig<IContext, string, string>(this.modalTemplate); 
   config.closeResult = "closed!";
@@ -559,9 +560,9 @@ getRateingData(){
       }
 // console.log(this.commentslist);
 // this.selectedValueView = this.commentslist[0].rating
-for  (let i = 0; i < this.commentslist.length; i++) {
+// for  (let i = 0; i < this.commentslist.length; i++) {
 //  this.selectedValue =this.commentslist[i].rating;
-}
+// }
 // console.log(this.selectedValue);
 
   })

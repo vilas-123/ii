@@ -322,7 +322,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
     this.topAccountsViewArr = this.accessEmailArray;  
     
     
-    console.log('hederflag',this.hideVal)
+    // console.log('hederflag',this.hideVal)
     if (this.hideVal == true ){
       this.hide= 'hidden';
     }
@@ -334,7 +334,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.AccessReqData = this.common.getAccesReqData();
       if(this.AccessReqData !== undefined && this.AccessReqData.length !== 0){
         clearInterval(this.AccessReqInterval);
-        console.log('AccessReqData==========>\n',this.AccessReqData);
+        // console.log('AccessReqData==========>\n',this.AccessReqData);
         this.setReqCount(this.AccessReqData);
         if(this.AccessReqData.length > 0){
           this.AccessReqDatatype = true;
@@ -418,7 +418,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
                         this.mailComp.mainLoader = false;
 
                       }
-                      console.log("fhh jfhg fjhgkjfd gdfhggf", this.prviewReqFlag);
+                      // console.log("fhh jfhg fjhgkjfd gdfhggf", this.prviewReqFlag);
                       let flag = "";
                       if(this.prviewReqFlag) {
                           flag = "preview";
@@ -533,7 +533,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
     this.common.setHiddenValue(true);
     this.common.setNextIntroValue(true);
     localStorage.setItem('enableTour','true');
-    console.log(localStorage.setItem('enableTour','true'),"stdfhhggnnn")
+    // console.log(localStorage.setItem('enableTour','true'),"stdfhhggnnn")
     localStorage.setItem('showHelpTour', 'true');
     if(window.location.href.indexOf("company-info") == -1){
       let headerClass = document.getElementsByClassName('header-section')[0];
@@ -720,7 +720,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
 
         let intr1 = setInterval(() => {
             if(this.checkWeekly){
-              console.log("rrrrrrrrrrrrrrrrrrrr"+e, this.ictChartCount, this.chectIctInPdf)
+              // console.log("rrrrrrrrrrrrrrrrrrrr"+e, this.ictChartCount, this.chectIctInPdf)
               clearInterval(intr1);
               this.addPdfPages(e, pdf, true);
             }
@@ -831,7 +831,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
         propensityRelationshipSummeryChartEle.style.visibility = 'visible';
         propensityRelationshipSummeryChartEle.style.display = 'block';
         htmlToImage.toPng(document.querySelector("#propensityRelationshipSummeryChart")).then((dataUrl) => {
-          console.log('P-Relationship-Summery-Chart created---->');
+          // console.log('P-Relationship-Summery-Chart created---->');
             this.propensityRelationshipSummeryChartBase64 = dataUrl;
             propensityRelationshipSummeryChartEle.style.display = 'none';
           }).catch(function (error) {
@@ -1121,7 +1121,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
     let data = [];
     let keys = Object.keys(this.common.compOverviewData);
     keys.splice(keys.indexOf('description'), 1);
-    console.log("qqqq1111", keys)
+    // console.log("qqqq1111", keys)
     keys.forEach((e) => {
       let obj = {};
       let newKey = e.replace(/_/g, " ");
@@ -1290,7 +1290,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
     this.opService.uploadExcel({"request_type": "status", "upload_sheet": "", "uploaded_file_name":"", "unique_id": this.uniqueId, "user_specific": "yes", "timestamp": new Date().getTime()});
     this.opSubscription = this.opService.getUploadedExcelData().subscribe(
       (data: any) => {
-        console.log("hhhh",data)
+        // console.log("hhhh",data)
         this.mainLoader = false;
 
         this.uniqueId = (data.unique_id) ? data.unique_id : "";
@@ -1530,7 +1530,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.campaignListSubscription = this.opService.getCampaignMenuList().subscribe((msg: any)  => {
           if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.marketing_view_data) && !this.common.isEmpty(msg.marketing_view_data.flow_questions)){
             this.campaignsMenu = msg.marketing_view_data.flow_questions;
-            console.log(this.campaignsMenu, "yyytrdfdfgfg")
+            // console.log(this.campaignsMenu, "yyytrdfdfgfg")
           }
           // let menuobj1 = {'flow_key': 'campaign_builder', 'question': 'History'};
           // this.campaignsMenu.push(menuobj1);
@@ -1789,7 +1789,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
       });
 
       dialogRef.afterClosed().subscribe(result => {
-        console.log('The dialog was closed');
+        // console.log('The dialog was closed');
         // this.animal = result;
       });
     }
@@ -1819,7 +1819,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
     //generate menu for report generation
     generatePdfReportPopup(){
       this.common.reportForWidgets = this.getUniqueReportWidgets(this.common.reportForWidgets, ['key', 'value']);
-      console.log('report Widget@@@@@@@@@@@@@@@@@@@@@@@@@>',this.common.reportForWidgets);
+      // console.log('report Widget@@@@@@@@@@@@@@@@@@@@@@@@@>',this.common.reportForWidgets);
       this.widgetsValue = Object.assign([], this.common.reportForWidgets);
     }
 
@@ -2020,12 +2020,12 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.collapseSidebar();
       let link = document.createElement("a");
       link.href = 'https://myapps.microsoft.com/signin/d2282e44-a620-451e-9f3d-607d42b84330?tenantId=20210462-2c5e-4ec8-b3e2-0be950f292ca'; //'https://bit.ly/AsmiCompete';
-      console.log('link.href====>',link.href);
+      // console.log('link.href====>',link.href);
       link.target = '_blank';
       link.click();
     }
     pptGeneration(){
-      console.log('PPT Generation Started');
+      // console.log('PPT Generation Started');
       var setFontStyle = 'Trebuchet MS';
       var tblGrayBg = '404040';
       var slideHeaderTitleClr = '002db3';//pptx.SchemeColor.accent1

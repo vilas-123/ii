@@ -121,7 +121,7 @@ export class CompetitionMarketPositioningComponent implements OnInit {
     }
 
   ngOnInit() {
-    
+   
     this.competitorNameService.sharedData$
     .subscribe(sharedData => this.sharedData = sharedData);
     this.adjustMobileView();
@@ -131,6 +131,7 @@ export class CompetitionMarketPositioningComponent implements OnInit {
     
    
   }
+  
   getInitialRateing(){  
     var rateData = {"initial_call": 'True',"write_mode":'False',"company_name": ""} 
     this.competitorDashboardService.sendRatingRequest(rateData); 
@@ -139,6 +140,13 @@ export class CompetitionMarketPositioningComponent implements OnInit {
       if(!this.common.isEmpty(msg)
         && !this.common.isEmpty(msg.data)) {
           this.allRateing = msg.data;  
+          // const newArr = this.baseFilters.map((item, index) => ({ ...item, avg_rating: this.allRateing[index].avg_rating})); 
+          const newData = this.baseFilters.map((item, row) => {
+            const found = this.allRateing.find((element) => item['Competitor Name'] == element.company_name);
+            return { ...item, ...found };
+         });
+  console.log(newData);
+  this.baseFilters = newData;
           // this.commentslist =  msg.data[0].comments;
           // this.showNewsBlock = true;
         } else {
@@ -147,9 +155,7 @@ export class CompetitionMarketPositioningComponent implements OnInit {
         }
   // console.log(this.allRateing);
   // console.log(this.commentslist);
-  const newArr = this.baseFilters.map((item, index) => ({ ...item, avg_rating: this.allRateing[index].avg_rating})); 
-  // console.log(newArr);
-  this.baseFilters = newArr;
+  
     });
    
      
@@ -364,7 +370,6 @@ export class CompetitionMarketPositioningComponent implements OnInit {
     
   }
 fiterrsort(name){  
-  debugger
   if(name) {
     this.baseFilters.sort(function(a, b){
       let x = a["Competitor Name"].toLowerCase();
@@ -410,7 +415,7 @@ addValuedataa = ['CSP', 'Big Tech','Pure Play','Professional Service Provider/SI
     }
     var merged = Object.assign(this.addValue); 
     this.baseFilters = merged;
-   
+   console.log(this.baseFilters + "gghddfdfghgg")
   }
   serchAds(value, i){ 
       const index: number = this.baseFilters.indexOf(value);

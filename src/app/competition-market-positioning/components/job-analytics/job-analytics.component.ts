@@ -233,11 +233,11 @@ export class JobAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
       : this.formatContent(this.content);
   }
 
-  formatContent(content: string) {
+  formatContent(content :string) {
     if (this.completeWords) {
       this.limit = content.substr(0, this.limit).lastIndexOf(" ");
     }
-    return `${content.substr(0, this.limit)}...`;
+    return `${content.substr (0, this.limit)}...`;
   }
 
   buildThemeData(data) {

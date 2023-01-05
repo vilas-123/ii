@@ -188,13 +188,13 @@ export class CompetitionMarketPositioningComponent implements OnInit {
           this.baseFilters = this.baseFilters.sort((low, high) => high['Employees'] - low['Employees']);
           break;
         }
-        case "Low":
+        case "mrLow":
           {
             this.baseFilters = this.baseFilters.sort((low, high) => low['avg_rating'] - high['avg_rating']);
             break;
           }
   
-        case "High":
+        case "mrHigh":
           {
             this.baseFilters = this.baseFilters.sort((low, high) => high['avg_rating'] - low['avg_rating']);
             break;
@@ -428,8 +428,12 @@ addValuedataa = ['CSP', 'Big Tech','Pure Play','Professional Service Provider/SI
       // console.log(JSON.stringify(filterVal.filter(el => el.finished ==true)['Competitor Category'])+ "data form filter");   
     }
     var merged = Object.assign(this.addValue); 
-    this.baseFilters = merged;
-   console.log(this.baseFilters + "gghddfdfghgg")
+    const newData = merged.map((item, row) => {
+      const found = this.allRateing.find((element) => item['Competitor Name'] == element.company_name);
+      return { ...item, ...found };
+   });
+    this.baseFilters = newData;
+   console.log(JSON.stringify(this.baseFilters )+ "gghddfdfghgg")
   }
   serchAds(value, i){ 
       const index: number = this.baseFilters.indexOf(value);
@@ -452,7 +456,11 @@ addValuedataa = ['CSP', 'Big Tech','Pure Play','Professional Service Provider/SI
       let companyList = (filterVal.length>0)? filterVal : this.companyList;
       filterVal = companyList.filter((company) => this.filterValueList[1] == company['Competitor Name']);
     }
-    this.baseFilters = filterVal;
+    const newData = filterVal.map((item, row) => {
+      const found = this.allRateing.find((element) => item['Competitor Name'] == element.company_name);
+      return { ...item, ...found };
+   });
+    this.baseFilters = newData;
   }
   
   resetFilter() {
@@ -462,7 +470,12 @@ addValuedataa = ['CSP', 'Big Tech','Pure Play','Professional Service Provider/SI
     setTimeout(() => {
       this.filterValueList = ['', ''];
     }, 100);
-    this.baseFilters = this.companyList;
+    const newData = this.companyList.map((item, row) => {
+      const found = this.allRateing.find((element) => item['Competitor Name'] == element.company_name);
+      return { ...item, ...found };
+   });
+    this.baseFilters = newData;
+    // this.baseFilters = 
   }
   lobArray = []
  

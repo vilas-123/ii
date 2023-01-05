@@ -64,8 +64,7 @@ this.createNewsArr()
     if(!this.categorySelected.length){
       for (let key in this.newsData1.company_data.filter_data) { 
         if(this.newsData1.company_data.filter_data.hasOwnProperty(key) && key != "analyst_recommendations" && key != "opportunity_id" && key != 'filters' && key != 'selected_filter'){
-          for (let subKey in this.newsData1.company_data.filter_data[key]) {
-           
+          for (let subKey in this.newsData1.company_data.filter_data[key]) { 
               this.KeyArr.push(subKey);
               this.ValueArr.push(this.newsData1.company_data.filter_data[key][subKey]);
           }

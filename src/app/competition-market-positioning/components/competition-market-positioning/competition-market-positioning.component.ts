@@ -100,14 +100,16 @@ export class CompetitionMarketPositioningComponent implements OnInit {
         this.showLoader = false;
         if(data.data) {  
           this.companyList = data.data.data;
-          this.baseFilters = this.companyList; 
+          this.getInitialRateing();
+
           // this.baseFilters.forEach((item)=>{​this.​selectedCompnies.push(false)}​​) 
           // this.companyList.forEach((item)=>{selectedCompanies.push(false)})
           // console.log(JSON.stringify(this.baseFilters) + "rfrrfrfrfrfr")
           this.filters['competitor category'] = this.filterSelectedValue('Competitor Category');
           this.filters['Companies'] = this.filterSelectedValue('Competitor Name');
+          this.baseFilters = this.companyList; 
+
           this.adjustMobileView();
-          this.getInitialRateing();
         } else {
           console.error('Unable to fetch data!');
         }
@@ -120,8 +122,7 @@ export class CompetitionMarketPositioningComponent implements OnInit {
    
     }
 
-  ngOnInit() {
-   
+  ngOnInit() { 
     this.competitorNameService.sharedData$
     .subscribe(sharedData => this.sharedData = sharedData);
     this.adjustMobileView();
@@ -132,6 +133,7 @@ export class CompetitionMarketPositioningComponent implements OnInit {
    
   }
   
+  olladad=[];
   getInitialRateing(){  
     var rateData = {"initial_call": 'True',"write_mode":'False',"company_name": ""} 
     this.competitorDashboardService.sendRatingRequest(rateData); 
@@ -145,7 +147,8 @@ export class CompetitionMarketPositioningComponent implements OnInit {
             const found = this.allRateing.find((element) => item['Competitor Name'] == element.company_name);
             return { ...item, ...found };
          });
-  console.log(newData);
+        //  this.olladad.push(newData)
+  // console.log(this.olladad);
   this.baseFilters = newData;
           // this.commentslist =  msg.data[0].comments;
           // this.showNewsBlock = true;
@@ -162,6 +165,7 @@ export class CompetitionMarketPositioningComponent implements OnInit {
   }
 
   sort(value: any) { 
+    debugger
     switch (value) {
       case "rLow":
         {
@@ -184,7 +188,17 @@ export class CompetitionMarketPositioningComponent implements OnInit {
           this.baseFilters = this.baseFilters.sort((low, high) => high['Employees'] - low['Employees']);
           break;
         }
-
+        case "Low":
+          {
+            this.baseFilters = this.baseFilters.sort((low, high) => low['avg_rating'] - high['avg_rating']);
+            break;
+          }
+  
+        case "High":
+          {
+            this.baseFilters = this.baseFilters.sort((low, high) => high['avg_rating'] - low['avg_rating']);
+            break;
+          }
       case "Name":
         {
           this.baseFilters = this.baseFilters.sort(function (low, high) {

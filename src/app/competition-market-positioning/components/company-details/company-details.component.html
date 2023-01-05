@@ -342,8 +342,11 @@
             <div class="">
               <i style="color: white;font-size: 15px;">All Company > <a href="/competition-market-positioning"  [routerLink]= "['/competition-market-positioning']" >Back</a> > {{companyDetails['Competitor Name']}}</i>
 							<h1 style="color: white;font-size: 40px;">News</h1>
+
               <div class="ui grid" style="width: 100%;background: rgba(255, 255, 255, 0);border: none;margin: 5px; "> 
- 
+ <div class="ui active inverted dimmer" style="height:600px; background-color: rgba(255, 255, 255, 0.966) !important;" *ngIf="!allNewsData">
+    <div class="ui text loader" style="top: 110px !important; color: #333 !important;">Loading News, this might take a minute</div>
+  </div>
                 <div class="row" *ngIf="allNewsData">
                   <!-- <app-cmp-news  [CompetitorName]="companyDetails['Competitor Name']"></app-cmp-news> -->
                   <app-cmp-news [newsData1]="allNewsData1" style="width: -webkit-fill-available;" ></app-cmp-news>

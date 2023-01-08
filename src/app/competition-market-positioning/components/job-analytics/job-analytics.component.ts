@@ -130,6 +130,7 @@ export class JobAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
+    debugger
     this.getJobAnalyticsData();
   }
 
@@ -138,6 +139,7 @@ export class JobAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.nonEditedContent = this.content;
     this.content = this.formatContent(this.content);
+    this.onDisplayModeChange2;
   }
 
   drawRegionsMap() {

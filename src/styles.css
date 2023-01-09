@@ -1195,7 +1195,9 @@ td h5 {
 .tooltip-container {
   position: fixed;
 }
-
+#iste .ui.modal{
+  width: 50%!important;  
+}
 .clear-both {
   clear: both;
 }
@@ -5735,3 +5737,5 @@ modal .modal-background {
 .indusrty-recom-container>*{
   flex: 1 1 28rem;
 }
+html, body { height: 100%; }
+body { margin: 0; font-family: 'Roboto', sans-serif; }

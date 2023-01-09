@@ -13,9 +13,7 @@
     display: none;
    
   } 
-  #iste .dimmer .active{
-    position: fixed!important; background: transparent!important; width: 50%!important; top:5%!important; left: 24%!important;
-  }
+ 
   .crop {
     overflow: hidden!important;
   }

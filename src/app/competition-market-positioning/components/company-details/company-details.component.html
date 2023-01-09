@@ -3,16 +3,18 @@
     <div class="ui text loader">Loading Competition Market Positioning data. This may take a minute...</div>
   </div>
 </div> 
-<!-- <sui-modal id="iste"  *ngIf="isClosable"   (dismissed)="alert($event)" #modal >
-  <div class="header">Example</div>
-  <div class="content">
-      <p>Modal content</p>
+<sui-modal id="iste"  *ngIf="isClosable"   (dismissed)="alert($event)" #modal >
+  <!-- <div class="header">Example</div> -->
+  <div class="content" style="background: #fff!important;padding: 7% 37%;">
+      <h1 style="text-align: center;color: #24025c;font-size: 20px;">Feedback Sent!</h1> 
+      <img class="w-50"  src ="assets/images/ppt_img/logoOk.jpeg"/>
+
   </div>
   <div class="actions">
-      <button class="ui red button" (click)="modal.deny()">Cancel</button>
-      <button class="ui green button" (click)="modal.approve('done')" autofocus>OK</button>
+      <button class="ui  button" (click)="modal.deny()">Ok</button>
+      <!-- <button class="ui green button" (click)="modal.approve('done')" autofocus>OK</button> -->
   </div>
-</sui-modal> -->
+</sui-modal>
 <ng-template let-context let-modal="modal" #modalTemplate>
   <div class="header" style="font-size:xx-large">Ratings & Feedback</div>
   <div class="ui grid" style="background: white;padding: 20px;"> 
@@ -66,8 +68,9 @@
   </div>
 </ng-template>
 
-<ng-template let-context let-modal="modal" #modalTemplate2>
-  <div class="header" style="font-size:xx-large">Ratings & Feedback</div>
+<ng-template  let-context let-modal="modal" #modalTemplate2>
+      <!-- -->
+  <div class="header" style="font-size:xx-large">Ratings & Feedback <span  style="float: right;" (click)="modal.deny('denied')">X</span> </div>
   <div class="ui grid" style="background: white;padding: 20px;"> 
     <div class="row"> 
       <div class="sixteen wide column">
@@ -93,10 +96,10 @@
       </div> 
     </div>   
     <div class="actions">
-      <button class="ui red button" (click)="modal.deny('denied')">Cancel</button>
+      <!-- <button class="ui red button" (click)="modal.deny('denied')">Cancel</button> -->
       <!-- <button class="ui blue  button"  (click)="modal.approve('approved') || sendRateingData()" [disabled]="isLoad" autofocus>Submit</button> -->
 
-      <button class="ui blue  button"  (click)="modal.approve('approved') || sendRateingData()" [disabled]="!isLoad" autofocus>Submit</button>
+      <button class="ui blue  button" style="background-color: #24025c!important; font-size: x-large!important;" (click)="modal.approve('approved') || sendRateingData()" [disabled]="!isLoad" autofocus>Submit</button>
     </div>
 </ng-template>
 <div class="container-fluid" *ngIf="!showLoader">

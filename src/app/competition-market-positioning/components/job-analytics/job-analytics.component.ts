@@ -129,9 +129,9 @@ export class JobAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
     // Chart.register(...registerables);
   }
 
-  ngAfterViewInit(): void {
-    debugger
-    this.getJobAnalyticsData();
+  ngAfterViewInit(): void { 
+    this.getJobAnalyticsData();  
+    this.onDisplayModeChange2('map');
   }
 
   ngOnInit(): void {
@@ -139,10 +139,11 @@ export class JobAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.nonEditedContent = this.content;
     this.content = this.formatContent(this.content);
-    this.onDisplayModeChange2;
+    this.getJobAnalyticsData();  
+
   }
 
-  drawRegionsMap() {
+  drawRegionsMap() { 
     let mapData = JSON.parse(sessionStorage.getItem("mapData"));
     // console.log("** map Data in draw--", mapData);
     if (google) {
@@ -278,29 +279,14 @@ export class JobAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
     // console.log("**** theme data --", this.themeData);
   }
   buildGeoLocationData(data) {
-    // [
-    //   ['Region', 'Count','Percentage'],
-    //   ['Germany', 200,10],
-    //   ['United States', 300,15],
-    //   ['Brazil', 400,20],
-    //   ['Canada', 500,30],
-    //   ['France', 600,45],
-    //   ['RU', 700,60],
-    //   ['India', 900,80]
-    // ] =
+     
     this.displayMode2 = "map";
     let headerData = ["Region", "Count", "Percentage"];
     data["Region"].forEach((item, index) => {
       let tempArr = [];
       tempArr.push(data["Region"][index]);
       tempArr.push(data["Count"][index]);
-      tempArr.push(data["Percentage"][index]);
-      // let tempObj = {
-      //   'Region': data['Region'][index],
-      //   'Count' : data['Count'][index],
-      //   'Percentage':data['Percentage'][index],
-
-      // }
+      tempArr.push(data["Percentage"][index]); 
       this.jobGeoLocationData.push(tempArr);
     });
     this.jobGeoLocationData.unshift(headerData);
@@ -358,7 +344,7 @@ export class JobAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
       });
     }
   }
-  onDisplayModeChange2(mode) {
+  onDisplayModeChange2(mode) { 
     this.displayMode2 = mode;
     if (this.displayMode2 == "map") {
       this.jobGeoLocationData = [];
@@ -376,7 +362,7 @@ export class JobAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  getJobAnalyticsData() {
+  getJobAnalyticsData() { 
 
     var analyticsData = {
       company_name: this.CompetitorName,
@@ -392,7 +378,8 @@ export class JobAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
         this.jobAnalyticsResponse = msg;
         this.createChart(this.jobAnalyticsResponse.jobstat);
         // this.drawRegionsMap();
-        // console.log("jobAnalytics response", msg.jobstat);
+         
+        // console.log("jobAnalytics response", msg.joblocation);
         this.buildThemeData(this.jobAnalyticsResponse.themes);
         this.buildJobStatData(this.jobAnalyticsResponse.jobstat);
         this.buildJobLocationData(this.jobAnalyticsResponse.joblocation);

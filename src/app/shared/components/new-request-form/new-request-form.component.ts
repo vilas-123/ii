@@ -1,7 +1,7 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Component, ElementRef, Inject, OnInit, SimpleChanges, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, NgForm, Validators } from '@angular/forms';
-import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material';
+import { MatDialogRef, MatFormFieldControl, MAT_DIALOG_DATA } from '@angular/material';
 import { Subscription } from 'rxjs';
 import { CommonServiceService } from 'src/app/shared/services/common/common-service.service';
 import { environment } from 'src/environments/environment';
@@ -110,9 +110,9 @@ export class NewRequestFormComponent implements OnInit {
       account_name: [this.account_name, Validators.required],
       requester_name: [this.requester_name, [Validators.required]],
       exp_delivery_date: [null, Validators.required],
-      requester_region: [null, [Validators.required]],
-      desc: [null, [Validators.required]],
-      usage:[null, [Validators.required]],
+      requester_region: ['', [Validators.required]],
+      desc: ['', [Validators.required]],
+      usage:['', [Validators.required]],
       potential_meeting_date:[null],
       review_date:[null],
       meeting_date:[null],
@@ -126,7 +126,7 @@ export class NewRequestFormComponent implements OnInit {
     setTimeout(() => {
       this.RequestForm.patchValue({
         account_name: this.account_name,
-        requester_name: this.requester_name
+        requester_name: this.requester_name, 
       });
     }, 0);   
   }

@@ -242,9 +242,9 @@ export class JobAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
     }
     return `${content.substr (0, this.limit)}...`;
   }
-
+ddss:boolean=true;
   buildThemeData(data) {
-    // console.log("** theme raw data is --", data);
+    // console.log("** theme raw data is --", tempObj);
     // let index = 0;
     data["Name"].forEach((item, index) => {
       let tempObj = {
@@ -252,12 +252,19 @@ export class JobAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
         "Growth": data["Growth"][index],
         "CurrentVsPreviousMonth": data["CurrentVsPreviousMonth"][index],
       };
+      console.log("** theme raw data is --", tempObj.CurrentVsPreviousMonth.length);
+     if(tempObj.CurrentVsPreviousMonth.length!=0){
 
+this.ddss=false; 
       this.themeData.push(tempObj);
+
+     }else{
+      this.ddss=true; 
+     }
     });
     this.flag = false;
   }
-
+tttttr:boolean=true;
   buildJobStatData(data) {
     // console.log("** job stat data --", data);
     // let index = 0;
@@ -269,7 +276,12 @@ export class JobAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
         Date: data["Date"][index],
       };
       // index++;
+      if(tempObj.Active.length!=0){
+        this.tttttr=false;
       this.jobStatTableData.push(tempObj);
+      }else{
+        this.tttttr=true;
+      }
     });
 
     // for(let obj in data) {
@@ -307,6 +319,7 @@ export class JobAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
    
     
   }
+  ddeess:boolean=true;
   buildJobLocationData(data) {
     // console.log("** job Location data --", data);
     // let index = 0;
@@ -316,10 +329,16 @@ export class JobAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
         Count: data["Count"][index],
         Percentage: data["Percentage"][index],
       };
+      if(tempObj.Count.length!=0){
+        this.ddeess=false;
       this.jobLocationData.push(tempObj);
+      }else{
+        this.ddeess=true;
+      }
     });
     this.flag = false;
   }
+  eses:boolean=true;
   buildOccupationData(data) {
     // console.log("** Occupation data --", data);
     // let index = 0;
@@ -330,7 +349,12 @@ export class JobAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
         "CurrentVsPreviousMonth": data["CurrentVsPreviousMonth"][index],
       };
       // index++;
+      if(tempObj.CurrentVsPreviousMonth.length!=0){
+        this.eses=false;
       this.jobOccupationData.push(tempObj);
+      }else{
+        this.eses=true;
+      }
     });
     this.flag = false;
   }
@@ -356,9 +380,11 @@ export class JobAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
     this.displayMode2 = mode;
     if (this.displayMode2 == "map") {
       this.jobGeoLocationData = [];
+     if (this.jobAnalyticsResponse.joblocation.length!=0){
       setTimeout(() => {
         this.buildGeoLocationData(this.jobAnalyticsResponse.joblocation);
       });
+    }
     }
   }
   onDisplayModeChange3(mode) {

@@ -47,6 +47,9 @@
             </div>
           </div>
           <div  *ngIf="displayMode == 'chart'" style="width:100%;" class="container">
+            <span style="background: #fff; width:100%; margin: 0 35%;"  *ngIf="tttttr">
+              No Data Available!
+            </span>
             <canvas
            
             style="width: 100%"
@@ -56,6 +59,9 @@
           </div>
           
           <div *ngIf="displayMode == 'table'">
+            <span style="background: #fff; width:100%; margin: 0 35%;"  *ngIf="tttttr">
+              No Data Available!
+            </span>
             <div class="ui container">
                 <table class="ui celled table">
                   <thead>
@@ -115,6 +121,9 @@
                 </div>
               </div>
               <div *ngIf="displayMode1 == 'table1'">
+                 <span style="background: #fff; width:100%; margin: 36%;" *ngIf="ddss">
+                  No Data Available!
+                </span>
                 <table class="ui celled table">
                     <thead>
                       <tr>
@@ -135,6 +144,9 @@
                   </table>
               </div>
               <div class="ui grid" style="margin:10px;" *ngIf="displayMode1 == 'grid'">
+                <span style="background: #fff; width:100%; margin: 0 35%;"  *ngIf="ddss">
+                  No Data Available!
+                </span>
                 <div class=" three wide coloumn grid-data" *ngFor="let data of themeData">
                     <h5 class="theme-name">{{ data["Name"] }}</h5>
                     <h3 class="growth ">
@@ -189,6 +201,9 @@
           
           <div *ngIf="displayMode2 == 'table2'">
             <div class="ui container">
+              <span style="background: #fff; width:100%; margin: 0 35%;"  *ngIf="ddeess">
+                No Data Available!
+              </span>
                 <table class="ui celled table">
                           <thead>
                             <tr>
@@ -311,6 +326,9 @@
                 </div>
               </div>
               <div *ngIf="displayMode3 == 'table3'">
+                <span style="background: #fff; width:100%; margin: 0 35%;"  *ngIf="eses">
+                  No Data Available!
+                </span>
                 <table class="ui celled table">
                     <thead>
                       <tr>
@@ -331,6 +349,9 @@
                   </table>
               </div>
               <div class="ui grid" style="margin:10px;" *ngIf="displayMode3 == 'grid1'">
+                <span style="background: #fff; width:100%; margin: 0 35%;"  *ngIf="eses">
+                  No Data Available!
+                </span>
                 <div class=" three wide coloumn grid-data" *ngFor="let data of jobOccupationData">
                     <h5 class="theme-name">{{ data["Name"] }}</h5>
                     <h3 class="growth ">

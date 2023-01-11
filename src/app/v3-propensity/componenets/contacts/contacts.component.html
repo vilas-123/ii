@@ -4,7 +4,7 @@
     <div class="contactSubtxt"> 
       <span><svg width="13" height="20" viewBox="0 0 13 20" fill="none" xmlns="http://www.w3.org/2000/svg">
       <path d="M0 0H13V20L6.5 15.2842L0 20V0Z" fill="#272727"/>
-      </svg></span> Currently Engaged with TCL 
+      </svg></span> Currently Engaged with TCL
     </div>
     <div class="mobile-view contact-popup" *ngIf="contactPopupStatus" >
       <div class="close pointer color-fff absolute top-right-0" style="right: 15px !important;color: #000;top: 5px!important;" (click)="toggleContactsDetailsMobile()">&times;</div>
@@ -46,7 +46,7 @@
         <div style="width:100%;padding: 0px 10px 10px 10px !important;" *ngIf="currentContactList.phone_num">
           <p style="font-size: 12px;font-weight: 600;color: #b5aeae;margin-bottom: 5px;" class="hdTxt" for="">Phone Number</p>
           <p style="font-size: 12px;margin-bottom: 5px;" class="hdTxtValue">
-            {{currentContactList.phone_num}}
+            <i class="phone icon"></i> {{currentContactList.phone_num}}
           </p>    
         </div>
         <div style="width:100%;padding: 0px 10px 10px 10px !important;">
@@ -126,7 +126,7 @@
               <div style="width:100%;padding: 0px 10px 10px 10px !important;" *ngIf="conLst.phone_num">
                 <p style="font-size: 12px;font-weight: 600;color: #b5aeae;margin-bottom: 5px;" class="hdTxt" for="">Phone Number</p>
                 <p style="font-size: 12px;margin-bottom: 5px;" class="hdTxtValue">
-                  {{conLst.phone_num}}
+                  <i class="phone icon"></i> {{conLst.phone_num}}
                 </p>    
               </div>
               <div style="width:100%;padding: 0px 10px 10px 10px !important;">

@@ -139,7 +139,7 @@ export class JobAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.nonEditedContent = this.content;
     this.content = this.formatContent(this.content);
-    this.getJobAnalyticsData();  
+    // this.getJobAnalyticsData();  
 
   }
 
@@ -278,9 +278,11 @@ export class JobAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // console.log("**** theme data --", this.themeData);
   }
+  mapsData:boolean=true;
   buildGeoLocationData(data) {
-     
+    // console.log("*** jobGeoMap xdata-", JSON.stringify(data));
     this.displayMode2 = "map";
+
     let headerData = ["Region", "Count", "Percentage"];
     data["Region"].forEach((item, index) => {
       let tempArr = [];
@@ -289,15 +291,21 @@ export class JobAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
       tempArr.push(data["Percentage"][index]); 
       this.jobGeoLocationData.push(tempArr);
     });
-    this.jobGeoLocationData.unshift(headerData);
-    this.common.setGeoMapData(this.jobGeoLocationData);
-    sessionStorage.setItem("mapData", JSON.stringify(this.jobGeoLocationData));
-    // console.log("*** jobGeoMap data-", JSON.stringify(this.jobGeoLocationData));
-
-    google.charts.load("current", {
-      packages: ["geochart"],
-    });
-    google.charts.setOnLoadCallback(this.drawRegionsMap);
+     console.log("*** jobGeoMap data-", JSON.stringify(this.jobGeoLocationData));
+      this.jobGeoLocationData.unshift(headerData);
+      this.common.setGeoMapData(this.jobGeoLocationData);
+      sessionStorage.setItem("mapData", JSON.stringify(this.jobGeoLocationData)); 
+      google.charts.load("current", {
+        packages: ["geochart"],
+      });
+      if(this.jobAnalyticsResponse.joblocation.Count.length!=0){ 
+        this.mapsData=false;
+        google.charts.setOnLoadCallback(this.drawRegionsMap);
+      }else{
+        this.mapsData=true;
+      }
+   
+    
   }
   buildJobLocationData(data) {
     // console.log("** job Location data --", data);
@@ -363,6 +371,7 @@ export class JobAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   getJobAnalyticsData() { 
+   
 
     var analyticsData = {
       company_name: this.CompetitorName,
@@ -379,7 +388,7 @@ export class JobAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
         this.createChart(this.jobAnalyticsResponse.jobstat);
         // this.drawRegionsMap();
          
-        // console.log("jobAnalytics response", msg.joblocation);
+        console.log(this.jobAnalyticsResponse.joblocation.Count.length);
         this.buildThemeData(this.jobAnalyticsResponse.themes);
         this.buildJobStatData(this.jobAnalyticsResponse.jobstat);
         this.buildJobLocationData(this.jobAnalyticsResponse.joblocation);

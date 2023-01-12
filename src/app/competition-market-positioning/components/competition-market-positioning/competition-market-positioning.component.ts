@@ -73,7 +73,7 @@ export class CompetitionMarketPositioningComponent implements OnInit {
   lobHeader = [];
   indHeader = [];
   custHeader = [];
-
+ flag: any;
   groupListLOB=false;
   groupListLOB1=false;
   lobssss: any[];
@@ -119,7 +119,7 @@ export class CompetitionMarketPositioningComponent implements OnInit {
          for (let i = 0; i < 10; i++) {
       this.colors.push(false);
     }
-   
+    this.flag = 0;
     }
 
   ngOnInit() { 

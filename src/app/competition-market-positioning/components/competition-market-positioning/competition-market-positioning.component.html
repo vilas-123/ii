@@ -332,7 +332,7 @@
       <div class="modal-body"> 
         <div class="ui form">
           <div class="grouped fields" style="display:inline-flex; margin:0px 9px 2em 9px"> 
-              
+            
             <div class="field" style="margin: 8px 11px;">
                   <sui-radio-button name="example" value="hello" (click)="getLOB()"  [(ngModel)]="eRadio">By LOB</sui-radio-button>
               </div>
@@ -416,14 +416,15 @@
         
         <div class="ui form">
           <div class="grouped fields" style="display:inline-flex; margin:0px 9px 2em 9px">   
-               <div class="field" style="margin: 8px 11px;">
-                  <sui-radio-button name="groupListLOB" value="groupListLOB"   (click)="getLobTab()"    [(ngModel)]="groupListLOB" >By LOB</sui-radio-button>
+            
+            <div class="field" style="margin: 8px 11px;">
+                  <sui-radio-button name="1" [value]="0"   (click)="getLobTab()"    [(ngModel)]="flag" >By LOB</sui-radio-button>
               </div>
               <div class="field">
-                  <sui-radio-button name="groupListLOB" value="By Industry" (click)="getIndTab()"  [(ngModel)]="groupListLOB" >By Industry</sui-radio-button>
+                  <sui-radio-button name="2" [value]="1"   (click)="getIndTab()"  [(ngModel)]="flag" >By Industry</sui-radio-button>
               </div>
               <div class="field">
-                  <sui-radio-button name="groupListLOB" value="By Customer Segment" (click)="getCustTab()"  [(ngModel)]="groupListLOB" >By Customer Segment</sui-radio-button>
+                  <sui-radio-button name="3" [value]="2"   (click)="getCustTab()"  [(ngModel)]="flag" >By Customer Segment</sui-radio-button>
               </div>  
           </div>
        </div>

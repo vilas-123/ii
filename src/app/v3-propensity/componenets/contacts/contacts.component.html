@@ -63,12 +63,16 @@
     <div class="desktop-view contactListMainWrap">
       <ul *ngIf="!common.isEmpty(contactListData)">
         <li *ngFor="let conLst of contactListData; let i = index">
+          
           <a class="contactListWrapper"suiPopup #popup="suiPopup" [popupTemplate]="contactDetailsPopup" popupTrigger="outsideClick" popupPlacement="right" (click)="loadContactsDetails(popup, conLst)">
             <span class="relbadget" *ngIf="conLst.existing_relationship == 'Yes'">
               <svg width="13" height="20" viewBox="0 0 13 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M0 0H13V20L6.5 15.2842L0 20V0Z" fill="#272727"/>
               </svg>
+              <!-- <i class="phone icon" style="position: relative; right: -122px;"
+              *ngIf="conLst.phone_num === '-' && conLst.phone_num"></i>  -->
             </span>
+            <i class="phone icon" style="position: absolute;right: 2px;color: #556080;"            *ngIf="conLst.phone_num != '-' && conLst.phone_num"></i> 
             <div class="contactListImg">
               <img *ngIf="conLst.profile_img != '' && conLst.profile_img; else defaultImgTag" [src]="conLst.profile_img" alt="{{conLst.name}} image">
               <ng-template #defaultImgTag>

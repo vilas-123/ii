@@ -140,7 +140,7 @@
             <span *ngIf="company['Revenue'] === 'nan'">---</span> 
             <span *ngIf="company['Revenue'] != 'nan'"> {{company['Revenue']}} </span> 
             <span *ngIf="company['Mn or Bn'] === 'nan'"> </span>
-            <span *ngIf="company['Mn or Bn'] != 'nan'"> {{companyDetails['Mn or Bn']}} </span>
+            <span *ngIf="company['Mn or Bn'] != 'nan'"> {{company['Mn or Bn']}} </span>
 
           <!-- </span> -->
           </span>
@@ -177,7 +177,7 @@
           <span *ngIf="company['Revenue'] === 'nan'">---</span> 
           <span *ngIf="company['Revenue'] != 'nan'"> {{company['Revenue']}} </span> 
           <span *ngIf="company['Mn or Bn'] === 'nan'"> </span>
-          <span *ngIf="company['Mn or Bn'] != 'nan'"> {{companyDetails['Mn or Bn']}} </span>
+          <span *ngIf="company['Mn or Bn'] != 'nan'"> {{company['Mn or Bn']}} </span>
           </span>
           
           <i class="users icon"></i>
@@ -207,9 +207,22 @@
         <tr [routerLink]= "['/company-details/' + company['Competitor Name']]"  *ngFor="let company of baseFilters;" style="cursor: pointer; background: white; position: relative !important;bottom: 9px!important;font-size: 18px;">
           <td><b>{{company['Competitor Name']}}</b></td>
           <td style="color: #240266;">{{company['Competitor Category']}}</td>
-          <td style="color: #240266;"> {{company['Currency']}} {{company['Revenue']}} {{company['Mn or Bn']}}</td>
-          <td style="color: #240266;"> {{company['Employees']}}</td>
-          <td style="color: #240266;">*4.5/5</td>
+          <td style="color: #240266;"> 
+            <!-- <span *ngIf="company['Currency'] === 'nan'"> INR </span>  -->
+            <span *ngIf="company['Currency'] != 'nan'"> {{company['Currency']}} </span> 
+            <span *ngIf="company['Revenue'] === 'nan'">---</span> 
+            <span *ngIf="company['Revenue'] != 'nan'"> {{company['Revenue']}} </span> 
+            <span *ngIf="company['Mn or Bn'] === 'nan'"> </span>
+            <span *ngIf="company['Mn or Bn'] != 'nan'"> {{company['Mn or Bn']}} </span>
+             <!-- {{company['Currency']}} {{company['Revenue']}} {{company['Mn or Bn']}} -->
+            </td>
+          <td style="color: #240266;"> 
+            <span *ngIf="company['Employees'] === 'nan'">---</span> 
+            <span *ngIf="company['Employees'] != 'nan'"> 
+            {{company['Employees']}}
+          </span>
+        </td>
+          <td style="color: #240266;">*{{company['avg_rating']}}/5</td>
         </tr>
          
       </tbody>

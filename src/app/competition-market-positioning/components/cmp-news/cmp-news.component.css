@@ -13,7 +13,7 @@ table td {
     margin-left: 5px;
 } */
 table tr:first-child td {
-    background:  rgb(212, 228, 227);
+    /* background:  rgb(212, 228, 227); */
     color: rgb(55, 54, 54);
     min-width: 120px;
     text-align: left;

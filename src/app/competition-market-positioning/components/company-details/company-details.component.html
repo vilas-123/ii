@@ -215,7 +215,8 @@
                     <br>
                     <div   style="font-size: 26px; font-weight: 700;  color: rgb(27, 0, 77);">
                       <span *ngIf="companyDetails['Revenue Change (YoY)'] === 'nan'">--</span> 
-                      <span *ngIf="companyDetails['Revenue Change (YoY)'] != 'nan'">{{companyDetails['Revenue Change (YoY)']}} %</span> 
+                      <span *ngIf="companyDetails['Revenue Change (YoY)'] != 'nan'">
+                        <i class="sort up icon" *ngIf="companyDetails['Revenue Change (YoY)'] > 0.0"></i>  <i class="sort down icon" *ngIf="companyDetails['Revenue Change (YoY)'] < 0.0"></i>  {{companyDetails['Revenue Change (YoY)']}} %</span> 
                     </div>
                   </div>
                   </div>

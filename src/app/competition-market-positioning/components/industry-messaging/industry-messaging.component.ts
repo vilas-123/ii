@@ -67,6 +67,7 @@ export class IndustryMessagingComponent implements OnInit {
       if(data.message == 'success') {
         this.noData = false;
         this.Details = data.data.data;
+        // console.log("hhhhj" + JSON.stringify(this.Details))
         this.Headers = this.Details.map(val => val.Industry);
         let columnA = [
           'Tagline',

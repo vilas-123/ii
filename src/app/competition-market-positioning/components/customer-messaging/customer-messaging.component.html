@@ -246,7 +246,7 @@
                         </div>
                     </sui-accordion-panel>
                   </sui-accordion>
-                  <div class="doubling one column row" *ngIf="TabularData.length>0">
+                  <div class="doubling one column row" *ngIf="TabularData.length>0" style="margin: 0 0%;">
                     <div class="column" *ngFor="let industry of TabularData[selectedWidgetTabIndex].data; let i=index;" >
                         <div style="width: 100%; display: flex;">  
                           <button  class="usecase" [name]="case" [class.active]="selectedUseCaseTabIndex == ind2" (click)="selectedUseCaseTabIndex = ind2" *ngFor="let case of industry.value; let ind2 = index">{{case}}</button>

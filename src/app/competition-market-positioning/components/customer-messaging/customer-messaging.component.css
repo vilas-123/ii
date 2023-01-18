@@ -33,22 +33,22 @@ ul {
   }
   button.usecase { 
     cursor: pointer;
-    padding: 6px 0px;
-        margin-right: -1px;
-        border: 2px solid #9557f9;
-        height: 53px;
-        width: 10%;
-        min-height: 46px;
-        text-align: center;
-        font-size: 18px;
-        line-height: 18px;
-        font-weight: 400;
-        background-color: #353b8200;
-        color: #765ba1;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: .4s ease-in-out;
+    padding: 6px 3px;
+    margin-right: -1px;
+    border: 2px solid #9557f9;
+    height: 53px;
+    width: 11%;
+    min-height: 46px;
+    text-align: center;
+    font-size: larger;
+    line-height: 18px;
+    font-weight: 400;
+    background-color: #353b8200;
+    color: #765ba1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: .4s ease-in-out;
 }
 button.usecase.active {
     color: #fff;

@@ -48,14 +48,12 @@
                                 </div>
 
                                 <div class="twelve wide column">
-                                    <div class="description" style="text-align: justify;color: #585b66;margin: 0px 0%  0 8%;"  [ngClass]="{'limitTextHeight': isReadMore}" >
+                                    <div class="description" style="text-align: justify;color: #585b66;margin: 0px 0%  0 8%;"  [ngClass]="{'limitTextHeight': !data.showLess}" >
                                         {{data['Content Type'] }}
                                     </div> 
-                                    <a href="#" style="
-                                    position: absolute;
-                                    right: 0;
-                                " *ngIf="!isContentToggled" (click)="isReadMore=!isReadMore">
-                                        {{ isReadMore ? 'Read More': 'Read Less' }} </a>   
+                                    <a   style=" cursor: pointer;  position: absolute;  right: 0; " *ngIf="data['Content Type'].length> 50"(click)="data.showLess = !data.showLess">Read
+                                        <span>{{data.showLess ? 'Less' : 'More'}}</span>
+                                        </a>   
                                 </div>
                             </div>
                             <div class="ui grid">
@@ -66,15 +64,21 @@
                                 </div>
 
                                 <div class="twelve wide column"> 
-                                    <div class="description" style="text-align: justify;color: #585b66; "  [ngClass]="{'limitTextHeight': isReadMore}" >
-                                        {{data['Highlights'] }}
+                                    <!-- [ngClass]="{'limitTextHeight': isReadMore}"  -->
+                                    <div class="description" style="text-align: justify;color: #585b66; "  [ngClass]="{'limitTextHeight': !data.showMore}" > 
+                                        {{data['Highlights']}}
                                        
                                     </div>
-                                    <a href="#" style="
+                                    <a style="  cursor: pointer;
+                                    position: absolute;
+                                    right: 0; " *ngIf="data['Highlights'].length> 50" (click)="data.showMore = !data.showMore">Read
+                                        <span>{{data.showMore ? 'Less' : 'More'}}</span>
+                                </a>
+                                    <!-- <a style="  cursor: pointer;
                                     position: absolute;
                                     right: 0;
                                 " *ngIf="!isContentToggled" (click)="isReadMore=!isReadMore">
-                                        {{ isReadMore ? 'Read More': 'Read Less' }} </a>    
+                                        {{ isReadMore ? 'Read More': 'Read Less' }} </a>     -->
                                 </div>
                             </div>
 

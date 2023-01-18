@@ -50,11 +50,18 @@ export class CXOMappingComponent implements OnInit {
   // Imagelink:any;
   Highlightsimage: any;
   Contentimage: any;
-  public isReadMore:boolean = true; 
+  public showMore:boolean = false; 
+  public showLess:boolean = false; 
+
   constructor(
     public common: CommonServiceService,
     private companyDetailsService: CompanyDetailsService,
   ) {
+    this.cxoTabularData = this.cxoTabularData.map(item => ({
+      ...item,
+      showMore:true,
+      showLess:true,
+    }));
   }
   
   ngOnInit(): void {

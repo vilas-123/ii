@@ -55,7 +55,7 @@
                         </div>
                         <div class="textboxss">
                           <div class="header" style="font-size: 22px;font-weight: 200;padding: 2% 8%; color: #0f0f13;">Messaging Theme</div>
-                          <div class="description" style="text-align: justify;color: #585b66;margin: 0px 0%  0 8%;"  *ngIf="Details[selectedWidgetTabIndex]">{{Details[selectedWidgetTabIndex]['Messaging Theme']}}
+                          <div class="description" style="text-align: left;color: #585b66;margin: 0px 0%  0 8%;"  *ngIf="Details[selectedWidgetTabIndex]">{{Details[selectedWidgetTabIndex]['Messaging Theme']}}
                           </div> 
                       </div>
                       </div>
@@ -70,7 +70,7 @@
                           </div>
                           <div class="textboxss">
                             <div class="header" style="font-size: 22px;font-weight: 200;padding: 2% 8%; color: #0f0f13;">Messaging Tone</div>
-                            <div class="description" style="text-align: justify;color: #585b66;margin: 0px 0%  0 8%;"> {{Details[selectedWidgetTabIndex]['Messaging Tone 1']}}, {{Details[selectedWidgetTabIndex]['Messaging Tone 2']}}
+                            <div class="description" style="text-align: left;color: #585b66;margin: 0px 0%  0 8%;"> {{Details[selectedWidgetTabIndex]['Messaging Tone 1']}}, {{Details[selectedWidgetTabIndex]['Messaging Tone 2']}}
                             </div> 
                          </div> 
                         </div>
@@ -140,7 +140,7 @@
                 </div>
             </div>
               
-            <div class="doubling one column row">
+            <div class="doubling one column row" >
                 <div class="column">
                     <div style="width: 100%; display: flex;">
                         <button class="usecase" [name]="case" [class.active]="selectedUseCaseTabIndex == ind2"

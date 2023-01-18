@@ -93,7 +93,7 @@
                               Regional & Other Highlights
                           </div>
                           <div content>
-                            <ul>
+                            <ul *ngIf="Details[selectedWidgetTabIndex]['Regional & Other Highlights'] != 'nan' && Details[selectedWidgetTabIndex]['Regional & Other Highlights'] != ''">
                                 <li
                                     *ngFor="let list of Details[selectedWidgetTabIndex]['Regional & Other Highlights'].split(';')">
                                     {{list}}</li>
@@ -142,7 +142,7 @@
                         </div>
                     </sui-accordion-panel>
                   </sui-accordion>
-                  <div class="doubling one column row" *ngIf="TabularData.length>0">
+                  <div class="doubling one column row" *ngIf="TabularData.length>0" style="margin: 0 0%;">
                     <div class="column" *ngFor="let industry of TabularData[selectedWidgetTabIndex].data; let i=index;"  >
                         <div style="width: 100%; display: flex;">  
                           <button  class="usecase" [name]="case" [class.active]="selectedUseCaseTabIndex == ind2" (click)="selectedUseCaseTabIndex = ind2" *ngFor="let case of industry.value; let ind2 = index">{{case}}</button>

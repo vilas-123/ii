@@ -30,6 +30,7 @@ import { SwitchComponent } from './components/switch/switch.component';
 import { CompareComponent } from './components/compare/compare.component'; 
 import { CmpNewsComponent } from './components/cmp-news/cmp-news.component';
 import { JobAnalyticsComponent } from './components/job-analytics/job-analytics.component';
+import { ReadMoreComponent } from './components/read-more/read-more.component';
 @NgModule({
   imports: [
     CommonModule,
@@ -71,7 +72,8 @@ import { JobAnalyticsComponent } from './components/job-analytics/job-analytics.
     SwitchComponent,
     CompareComponent, 
     CmpNewsComponent,
-    JobAnalyticsComponent
+    JobAnalyticsComponent,
+    ReadMoreComponent
   ]
 })
 export class CompetitionMarketPositioningModule { }

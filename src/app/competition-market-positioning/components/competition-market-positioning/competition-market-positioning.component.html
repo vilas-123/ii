@@ -568,7 +568,11 @@
                                     <div class="row">
                                       <div class="column" *ngFor="let lisrt of groupList">
                                         <ul>
-                                          <li style="text-align: left;">{{lisrt['Currency']}} {{lisrt['Revenue']}} {{lisrt['Mn or Bn']}}</li>
+                                          <li style="text-align: left;">
+                                            <span *ngIf="lisrt['Revenue']=== 'nan'">No Data</span>
+
+                                            <span *ngIf="lisrt['Revenue']!= 'nan'"> {{lisrt['Currency']}} {{lisrt['Revenue']}} {{lisrt['Mn or Bn']}}</span>
+                                           </li>
                                           </ul>
                                       </div>
                                     </div>
@@ -586,7 +590,11 @@
                                   <div class="row">
                                     <div class="column" *ngFor="let lisrt of groupList">
                                       <ul>
-                                        <li style="text-align: left;">{{lisrt['Employees']}}</li>
+                                        <li style="text-align: left;">
+                                          <span *ngIf="lisrt['Employees']=== 'nan'">No Data</span>
+
+                                          <span *ngIf="lisrt['Employees']!= 'nan'">{{lisrt['Employees']}}</span>
+                                          </li>
                                         </ul>
                                     </div>
                                   </div>
@@ -603,7 +611,11 @@
                                 <div class="row">
                                   <div class="column" *ngFor="let lisrt of groupList">
                                     <ul>
-                                      <li style="text-align: left;">{{lisrt['Revenue Change (YoY)']}} %</li>
+                                      <li style="text-align: left;">
+                                        <span *ngIf="lisrt['Revenue Change (YoY)']=== 'nan'">No Data</span>
+
+                                          <span *ngIf="lisrt['Revenue Change (YoY)']!= 'nan'">{{lisrt['Revenue Change (YoY)']}} %</span>
+                                        </li>
                                       </ul>
                                   </div>
                                 </div>

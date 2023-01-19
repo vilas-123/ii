@@ -176,8 +176,12 @@
                   <div class="card"> 
                   <div class="content">
                     <div class="header"><b>Total No. of Employees </b> </div>
-                    <p style="font-size: 16px;   color: rgb(27, 0, 77);">{{companyDetails['Employees Comment']}}</p>
-                    <div class="e" style="font-size: 26px; font-weight: 700;  color: rgb(27, 0, 77);">{{companyDetails['Employees']}}</div> 
+                    <p style="font-size: 16px;   color: rgb(27, 0, 77);">
+                      <span *ngIf="companyDetails['Employees Comment']=== 'nan'">No Data</span>
+
+                        <span *ngIf="companyDetails['Employees Comment']!= 'nan'">{{companyDetails['Employees Comment']}}</span>
+                        </p>
+                    <div class="e" style="font-size: 26px; font-weight: 700;  color: rgb(27, 0, 77);"  *ngIf="companyDetails['Employees']!= 'nan'">{{companyDetails['Employees']}}</div> 
                   </div>
                 </div></div>
                 <div class="five wide column" style="background: white; margin: 0;">
@@ -194,7 +198,7 @@
                       text-overflow: ellipsis;
                       max-width: 100%;height: 49px;font-weight: 700; color: rgb(27, 0, 77);"> 
                       
-                      <span *ngIf="companyDetails['Currency'] === 'nan'"> INR </span> 
+                      <!-- <span *ngIf="companyDetails['Currency'] === 'nan'"> INR </span>  -->
                       <span *ngIf="companyDetails['Currency'] != 'nan'"> {{companyDetails['Currency']}} </span> 
                       <span *ngIf="companyDetails['Revenue'] === 'nan'">---</span> 
                       <span *ngIf="companyDetails['Revenue'] != 'nan'"> {{companyDetails['Revenue']}} </span> 

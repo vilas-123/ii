@@ -455,11 +455,37 @@
         </div>  --> 
             <div class="tabs-des" *ngIf="!noData">
               <div class="ui grid" style="padding: 0  2% 0 4%;">
+                <!-- <div class="row">
+                  <div class="column">
+                    <div class="ui" style="
+                    overflow-y: hidden;
+                    overflow-x: scroll;
+                ">
+                        <div class="ui tabs-ul" style="
+                        display: inline-flex;
+                        overflow: scroll;
+                        text-align: center;
+                    ">
+                            <ng-container *ngFor="let w_name of headersdata; let ind = index">
+                                <a style="
+                                width: max-content;
+                                padding: .5%;
+                                background: white;
+                            " class="item" [class.active]="selectedWidgetTabIndex == ind" (click)="selectedWidgetTabIndex = ind; selectedUseCaseTabIndex = 0;" [title]="w_name">{{ w_name | removeUnderscore | char : 30 }}</a>
+                            </ng-container>
+                        </div>
+                    </div>
+                </div>
+                </div> -->
                   <div class="doubling one column row"> 
-                      <div class="column"> 
-                      <div class="ui tabs-ul">
+                      <div class="column"  > 
+                      <div class="ui tabs-ul" style="
+                      display: inline-flex;
+                      overflow-y: hidden;
+                      text-align: center;
+                      overflow-x: overlay;" >
                           <ng-container *ngFor="let w_name of headersdata; let ind = index">
-                              <a class="item" [class.active]="selectedWidgetTabIndex == ind" style=" background: white;  padding: 1% 1%; " 
+                              <a class="item" [class.active]="selectedWidgetTabIndex == ind" style="cursor: pointer; background: white;  padding: 1% 1%; " 
                                   (click)="selectedWidgetTabIndex = ind; selectedUseCaseTabIndex = 0;" [title]="w_name">{{ w_name
                                   | removeUnderscore | char : 40 }}</a>
                           </ng-container>
@@ -524,7 +550,9 @@
                                 <div class="ui equal width center aligned padded grid" >
                                   <div class="row">
                                     <div class="column" *ngFor="let lisrt of groupList">
-                                      <p style="text-align: left;">{{lisrt['Business Description']}}</p>
+                                      <ul>
+                                      <li style="text-align: left;">{{lisrt['Business Description']}}</li>
+                                    </ul>
                                     </div>
                                   </div>
                                  </div> 
@@ -539,7 +567,9 @@
                                   <div class="ui equal width center aligned padded grid" >
                                     <div class="row">
                                       <div class="column" *ngFor="let lisrt of groupList">
-                                        <p style="text-align: left;">{{lisrt['Currency']}} {{lisrt['Revenue']}} {{lisrt['Mn or Bn']}}</p>
+                                        <ul>
+                                          <li style="text-align: left;">{{lisrt['Currency']}} {{lisrt['Revenue']}} {{lisrt['Mn or Bn']}}</li>
+                                          </ul>
                                       </div>
                                     </div>
                                    </div>
@@ -555,7 +585,9 @@
                                 <div class="ui equal width center aligned padded grid" >
                                   <div class="row">
                                     <div class="column" *ngFor="let lisrt of groupList">
-                                      <p style="text-align: left;">{{lisrt['Employees']}}</p>
+                                      <ul>
+                                        <li style="text-align: left;">{{lisrt['Employees']}}</li>
+                                        </ul>
                                     </div>
                                   </div>
                                  </div>
@@ -570,7 +602,9 @@
                               <div class="ui equal width center aligned padded grid" >
                                 <div class="row">
                                   <div class="column" *ngFor="let lisrt of groupList">
-                                    <p style="text-align: left;">{{lisrt['Revenue Change (YoY)']}} %</p>
+                                    <ul>
+                                      <li style="text-align: left;">{{lisrt['Revenue Change (YoY)']}} %</li>
+                                      </ul>
                                   </div>
                                 </div>
                                </div>
@@ -585,7 +619,7 @@
                             <div class="ui equal width center aligned padded grid" >
                               <div class="row">
                                 <div class="column"  *ngFor="let daetails of  lobheaderarray; let ind = index">
-                                  <ul  *ngIf="daetails[selectedWidgetTabIndex]['Messaging Theme'] != 'nan'">
+                                  <ul  *ngIf="daetails[selectedWidgetTabIndex] && daetails[selectedWidgetTabIndex]['Messaging Theme'] != 'nan'">
                                     <li style="text-align: left;"
                                         *ngFor="let list of daetails[selectedWidgetTabIndex]['Messaging Theme'].split(';')">
                                         {{list}}</li>
@@ -605,7 +639,7 @@
                           <div class="ui equal width center aligned padded grid" >
                             <div class="row">
                               <div class="column"  *ngFor="let daetails of  lobheaderarray; let ind = index">
-                                <ul  *ngIf="daetails[selectedWidgetTabIndex]['Tagline'] != 'nan'">
+                                <ul  *ngIf="daetails[selectedWidgetTabIndex] && daetails[selectedWidgetTabIndex]['Tagline'] != 'nan'">
                                   <li style="text-align: left;"
                                       *ngFor="let list of daetails[selectedWidgetTabIndex]['Tagline'].split(';')">
                                       {{list}}</li>
@@ -625,7 +659,7 @@
                             <div class="ui equal width center aligned padded grid" >
                               <div class="row">
                                 <div class="column"  *ngFor="let daetails of  lobheaderarray; let ind = index">
-                                  <ul  *ngIf="daetails[selectedWidgetTabIndex]['Regional & Other Highlights'] != 'nan'">
+                                  <ul  *ngIf="daetails[selectedWidgetTabIndex] && daetails[selectedWidgetTabIndex]['Regional & Other Highlights'] != 'nan'">
                                     <li style="text-align: left;"
                                         *ngFor="let list of daetails[selectedWidgetTabIndex]['Regional & Other Highlights'].split(';')">
                                         {{list}}</li>
@@ -646,7 +680,7 @@
                           <div class="ui equal width center aligned padded grid" >
                             <div class="row">
                               <div class="column"  *ngFor="let daetails of  lobheaderarray; let ind = index">
-                                <ul  *ngIf="daetails[selectedWidgetTabIndex]['Products/Solutions'] != 'nan'">
+                                <ul  *ngIf="daetails[selectedWidgetTabIndex] && daetails[selectedWidgetTabIndex]['Products/Solutions'] != 'nan'">
                                   <li style="text-align: left;"
                                       *ngFor="let list of daetails[selectedWidgetTabIndex]['Products/Solutions'].split(';')">
                                       {{list}}</li>
@@ -666,7 +700,7 @@
                         <div class="ui equal width center aligned padded grid" >
                           <div class="row">
                             <div class="column"  *ngFor="let daetails of  lobheaderarray; let ind = index">
-                              <ul  *ngIf="daetails[selectedWidgetTabIndex]['Value Proposition'] != 'nan'">
+                              <ul  *ngIf="daetails[selectedWidgetTabIndex] && daetails[selectedWidgetTabIndex]['Value Proposition'] != 'nan'">
                                 <li style="text-align: left;"
                                     *ngFor="let list of daetails[selectedWidgetTabIndex]['Value Proposition'].split(';')">
                                     {{list}}</li>
@@ -686,13 +720,13 @@
                       <div class="ui equal width center aligned padded grid" >
                         <div class="row">
                           <div class="column"  *ngFor="let daetails of  lobheaderarray; let ind = index">
-                            <ul  *ngIf="daetails[selectedWidgetTabIndex]['Content Strategy'] != 'nan'">
+                            <ul  *ngIf="daetails[selectedWidgetTabIndex] && daetails[selectedWidgetTabIndex]['Content Strategy'] != 'nan'">
                               <li style="text-align: left;"
                                   *ngFor="let list of daetails[selectedWidgetTabIndex]['Content Strategy'].split(';')">
                                   {{list}}</li>
                           </ul>
                           </div>
-                        </div>
+                        </div> 
                        </div> 
                        
                     </div>

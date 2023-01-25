@@ -64,6 +64,7 @@ export class AnalystRecognitionComponent implements OnInit{
     this.getTabDetails();
   }
 onclicFun(data){ 
+  debugger
   this.analyst =data;
   this.datas=data
   this.aIsanalyst =true;

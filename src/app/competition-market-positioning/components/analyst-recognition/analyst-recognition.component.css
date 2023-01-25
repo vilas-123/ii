@@ -125,6 +125,10 @@ ng-select>div>div.single>div.toggle {
     display: flex;
     margin: 7px 2%;
 }
+.ui .pointing.menu .active.item{
+    background: #353c82!important;
+    color: white!important;
+}
 .cmn-tabs .tabs-ul .item.active, .oyster .cmn-tabs .tabs-ul .item:hover {
     color: #fff;
     background-color: #353c82;

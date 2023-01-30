@@ -565,7 +565,7 @@ export class CustomerInterfaceComponent implements OnInit {
     console.log("Empty Data function");
   }
 
-  expandView(){
+  expandView(){ 
     this.openModal('custom-modal-1');
   }
   openModal(id: string) {

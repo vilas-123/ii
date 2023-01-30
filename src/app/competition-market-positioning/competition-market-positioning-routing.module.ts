@@ -5,6 +5,7 @@ import { CompetitionMarketPositioningComponent } from './components/competition-
 import { AuthGuard } from '../home/auth.gaurd';
 import { CompanyDetailsComponent } from './components/company-details/company-details.component';
 import { CompareComponent } from './components/compare/compare.component';
+import { WebTrackingComponent } from './components/web-tracking/web-tracking.component';
 
 const routes: Routes = [ 
   { path:"competition-market-positioning", 
@@ -17,6 +18,10 @@ const routes: Routes = [
   },
   { path:"compare/:name", 
     component: CompareComponent,
+    //canActivate: [AuthGuard]
+  },
+  { path:"web-tracking", 
+    component: WebTrackingComponent,
     //canActivate: [AuthGuard]
   },
 ];

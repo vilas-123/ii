@@ -31,6 +31,7 @@ import { CompareComponent } from './components/compare/compare.component';
 import { CmpNewsComponent } from './components/cmp-news/cmp-news.component';
 import { JobAnalyticsComponent } from './components/job-analytics/job-analytics.component';
 import { ReadMoreComponent } from './components/read-more/read-more.component';
+import { WebTrackingComponent } from './components/web-tracking/web-tracking.component';
 @NgModule({
   imports: [
     CommonModule,
@@ -73,7 +74,8 @@ import { ReadMoreComponent } from './components/read-more/read-more.component';
     CompareComponent, 
     CmpNewsComponent,
     JobAnalyticsComponent,
-    ReadMoreComponent
+    ReadMoreComponent,
+    WebTrackingComponent
   ]
 })
 export class CompetitionMarketPositioningModule { }

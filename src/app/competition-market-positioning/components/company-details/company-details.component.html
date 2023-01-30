@@ -45,13 +45,7 @@
         </ul>
         <!-- <div class="crop"
      [style.width.px]="starWidth">
-  <div style="width: 75px">
-    <span class="fa fa-star"></span>
-    <span class="fa fa-star"></span>
-    <span class="fa fa-star"></span>
-    <span class="fa fa-star"></span>
-    <span class="fa fa-star"></span>
-  </div>
+  
 </div> -->
         ({{datas.rating}}/5)</div> <span style="float:right;font-size: initial;color: black;position: relative;right: 0;top: -50px;">{{datas.time_stamp | date:'dd/MM/yyyy'}}</span></div>
         
@@ -206,9 +200,7 @@
                       <span *ngIf="companyDetails['Revenue'] != 'nan'"> {{companyDetails['Revenue']}} </span> 
                       <span *ngIf="companyDetails['Mn or Bn'] === 'nan'"> </span>
                       <span *ngIf="companyDetails['Mn or Bn'] != 'nan'"> {{companyDetails['Mn or Bn']}} </span>
-
-                      
-                        
+ 
                       </div>
                     </div>
                   </div>
@@ -222,7 +214,7 @@
                     <div   style="font-size: 26px; font-weight: 700;  color: rgb(27, 0, 77);">
                       <span *ngIf="companyDetails['Revenue Change (YoY)'] === 'nan'">--</span> 
                       <span *ngIf="companyDetails['Revenue Change (YoY)'] != 'nan'">
-                        <i class="sort up icon" *ngIf="companyDetails['Revenue Change (YoY)'] > 0.0"></i>  <i class="sort down icon" *ngIf="companyDetails['Revenue Change (YoY)'] < 0.0"></i>  {{companyDetails['Revenue Change (YoY)']}} %</span> 
+                        <i class="sort up icon" *ngIf="companyDetails['Revenue Change (YoY)'] > 0.0"></i>  <i class="sort down icon" *ngIf="companyDetails['Revenue Change (YoY)'] < '0'"></i>  {{companyDetails['Revenue Change (YoY)']}} %</span> 
                     </div>
                   </div>
                   </div>
@@ -363,7 +355,7 @@
                 <div class="row" *ngIf="allNewsData">
                   <!-- <app-cmp-news  [CompetitorName]="companyDetails['Competitor Name']"></app-cmp-news> -->
                   <app-cmp-news [newsData1]="allNewsData1" style="width: -webkit-fill-available;" ></app-cmp-news>
-
+                  <app-web-tracking style="width: -webkit-fill-available;"></app-web-tracking>
                 </div> 
               </div>                            
 						</div> 

@@ -3,9 +3,15 @@
 <div style="position:relative;" class="downloadUsageReportMainWrapper">
   <h2 style="text-align: center; color: white; margin-top: 5%;">Web Tracking</h2>
   <div class="ui header" style="display: flex; padding: 20px; color: white;" >
-    Upload Excal file only : <input type="file" (change)="onFileChange($event)" multiple="false" /> 
-    Download Excal file only : <button type="button" style="color: #000" (click)="export()">Export!</button>
-  </div>
+   <div>Upload Excal file only :  <input type="file" (change)="upload($event.target.files)" />
+    <ng-container *ngIf="uploadSuccess">
+      Upload Successful
+    </ng-container>
+  </div> 
+    <!-- <input type="file" (change)="onFileChange($event)" multiple="false" />  -->
+    <div> Download Excal file only : <button type="button" style="color: #000" (click)="export()">Export!</button>
+    </div>
+    </div>
   <div class="clear"></div>
   <!-- <div *ngIf="formLoader" #formLoaderDiv>Loading Download Usage Report Form...!</div> -->
   <div mat-dialog-content class="downloadUsageReportFormWrapper">

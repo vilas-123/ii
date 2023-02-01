@@ -126,23 +126,26 @@
             <img src="{{company.Logo}}" alt="{{company['Competitor Name']}}" suiPopup popupText="{{company['Competitor Name']}}" class="w-100 d-inline-block"> 
           </div>
          <div class="cardss">{{company['Competitor Name']}}</div> 
-          <div class="left floated cordrate"><i class="star icon"></i>  {{company['avg_rating']}}/5</div>
+          <div class="left floated cordrate">
+            <i class="star icon"></i>  {{company['avg_rating']}}/5
+          </div>
         </div>
         
         <div class="content">
           <span class="right floated" >
             <i class="hockey puck icon"></i>
-            <!-- <span *ngIf="company['Revenue'] != 'nan'"> 
+            <span *ngIf="company['Revenue'] === 'nan'"> --- </span> 
+            <!-- 
             {{company['Currency']}} {{company['Revenue']}} {{company['Mn or Bn']}} -->
-             
-            <span *ngIf="company['Currency'] === 'nan'"> INR </span> 
+            <span *ngIf="company['Revenue'] != 'nan'"> 
+            
             <span *ngIf="company['Currency'] != 'nan'"> {{company['Currency']}} </span> 
-            <span *ngIf="company['Revenue'] === 'nan'">---</span> 
-            <span *ngIf="company['Revenue'] != 'nan'"> {{company['Revenue']}} </span> 
-            <span *ngIf="company['Mn or Bn'] === 'nan'"> </span>
+            <span *ngIf="company['Mn or Bn'] === 'nan' || company['Currency'] === 'nan'">---</span> 
+
+            <span *ngIf="company['Revenue'] != 'nan'"> {{company['Revenue']}} </span>  
             <span *ngIf="company['Mn or Bn'] != 'nan'"> {{company['Mn or Bn']}} </span>
 
-          <!-- </span> -->
+          </span>
           </span>
           
           <i class="users icon"></i>
@@ -169,17 +172,18 @@
         <div class="content">
           <span class="right floated" >
             <i class="hockey puck icon"></i>
-            <!-- <span *ngIf="company['Revenue'] != 'nan'"> 
+            <span *ngIf="company['Revenue'] === 'nan'"> --- </span>
+            <!-- 
             {{company['Currency']}} {{company['Revenue']}} {{company['Mn or Bn']}}
           </span> -->
-          <span *ngIf="company['Currency'] === 'nan'"> INR </span> 
+          <!-- <span *ngIf="company['Currency'] === 'nan'"> INR </span>  -->
+          <span *ngIf="company['Revenue'] != 'nan'"> 
           <span *ngIf="company['Currency'] != 'nan'"> {{company['Currency']}} </span> 
-          <span *ngIf="company['Revenue'] === 'nan'">---</span> 
-          <span *ngIf="company['Revenue'] != 'nan'"> {{company['Revenue']}} </span> 
-          <span *ngIf="company['Mn or Bn'] === 'nan'"> </span>
+          <span *ngIf="company['Revenue'] === 'nan' || company['Mn or Bn'] === 'nan' || company['Currency'] === 'nan'">---</span> 
+          <span *ngIf="company['Revenue'] != 'nan'"> {{company['Revenue']}} </span>  
           <span *ngIf="company['Mn or Bn'] != 'nan'"> {{company['Mn or Bn']}} </span>
           </span>
-          
+          </span>
           <i class="users icon"></i>
           <span *ngIf="company['Employees'] != 'nan'"> 
           {{company['Employees']}}
@@ -209,11 +213,14 @@
           <td style="color: #240266;">{{company['Competitor Category']}}</td>
           <td style="color: #240266;"> 
             <!-- <span *ngIf="company['Currency'] === 'nan'"> INR </span>  -->
+            <span *ngIf="company['Revenue'] === 'nan'"> --- </span>
+            <span *ngIf="company['Revenue'] != 'nan'"> 
             <span *ngIf="company['Currency'] != 'nan'"> {{company['Currency']}} </span> 
-            <span *ngIf="company['Revenue'] === 'nan'">---</span> 
-            <span *ngIf="company['Revenue'] != 'nan'"> {{company['Revenue']}} </span> 
-            <span *ngIf="company['Mn or Bn'] === 'nan'"> </span>
+            <span *ngIf="company['Revenue'] === 'nan' || company['Mn or Bn'] === 'nan' || company['Currency'] === 'nan'">---</span> 
+
+            <span *ngIf="company['Revenue'] != 'nan'"> {{company['Revenue']}} </span>  
             <span *ngIf="company['Mn or Bn'] != 'nan'"> {{company['Mn or Bn']}} </span>
+            </span>
              <!-- {{company['Currency']}} {{company['Revenue']}} {{company['Mn or Bn']}} -->
             </td>
           <td style="color: #240266;"> 

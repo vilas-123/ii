@@ -7,7 +7,7 @@
                 </div>
             </div>
         </div>   
-        <div *ngIf="noData" class="not-found">
+        <div *ngIf="noData" class="not-found" style="color: #000;">
             Not Found!
         </div>      
     </div>
@@ -142,14 +142,14 @@
                   </sui-accordion>
                   <div class="doubling one column row" *ngIf="TabularData.length>0" style="margin: 0 0%;">
                     <div class="column" *ngFor="let industry of TabularData[selectedWidgetTabIndex].data; let i=index;"  >
-                        <div style="width: 100%; display: flex;">  
+                        <div style="width: 100%; display: flex;" *ngIf="industry.value">  
                           <button  class="usecase" [name]="case" [class.active]="selectedUseCaseTabIndex == ind2" (click)="selectedUseCaseTabIndex = ind2" *ngFor="let case of industry.value; let ind2 = index">{{case}}</button>
                         </div>
                           <div class="usecaseDesc" >
                               <p>{{Details[selectedWidgetTabIndex][industry.value[selectedUseCaseTabIndex]]}}</p>
                           </div> 
                     </div>
-                      <a style=" margin-left: 10px;" target="_blank" *ngIf="Details[selectedWidgetTabIndex] && Details[selectedWidgetTabIndex][usecaseLink[selectedUseCaseTabIndex]]" [href]="Details[selectedWidgetTabIndex][usecaseLink[selectedUseCaseTabIndex]]">Link {{selectedUseCaseTabIndex + 1}}</a> 
+                      <a style=" margin-left: 10px;" target="_blank" *ngIf="Details[selectedWidgetTabIndex] && Details[selectedWidgetTabIndex][usecaseLink[selectedUseCaseTabIndex]] && Details[selectedWidgetTabIndex][usecaseLink[selectedUseCaseTabIndex]] != 'nan'" [href]="Details[selectedWidgetTabIndex][usecaseLink[selectedUseCaseTabIndex]]">Link {{selectedUseCaseTabIndex + 1}}</a> 
                   </div> 
                   </div>
                 </div>

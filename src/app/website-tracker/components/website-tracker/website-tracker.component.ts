@@ -3,6 +3,9 @@ import { WebsiteTrackerService } from "../../services/website-tracker.service";
 import { Subscription } from "rxjs";
 import { environment } from "src/environments/environment";
 import { MarketingService } from "src/app/marketing-view/services/marketingService/marketing.service";
+import { CommonServiceService } from "src/app/shared/services/common/common-service.service";
+import { MatDialog } from "@angular/material";
+import { WebTrackingComponent } from "src/app/competition-market-positioning/components/web-tracking/web-tracking.component";
 
 @Component({
   selector: "app-website-tracker",
@@ -20,19 +23,59 @@ export class WebsiteTrackerComponent implements OnInit {
   selectedTab;
   imgPath;
   newGifIconImg;
+  DownloadReportAndUpdateAsmiEmailIds:any = [];
   companyLogo = require('../../../../assets/images/company-icon.png');
   flag: boolean= true;
   mobileView: boolean = false;
   showLoader = true;
-  constructor(private webTrackerService: WebsiteTrackerService) {}
+  showwebtrakBtn:boolean = true;
+  showDownloadReportAndUpdateAsmiBtn: boolean = false;
+  showUpdateAsmiBtn: boolean = false;
+  constructor(private webTrackerService: WebsiteTrackerService,public dialog: MatDialog,  private common : CommonServiceService,) {}
 
   ngOnInit() {
     this.newGifIconImg ='assets/images/new_icon.png';
-    //   this.webTrackerService.companyName.subscribe((res)=>{
-    //     this.companyName = res;
-
-    // });
+    let userData: any = this.common.getLocalData(0);
+    if(!this.common.isEmpty(userData)){
+      this.DownloadReportAndUpdateAsmiEmailIds = this.common.getDownloadReportAndUploadDataEmailIds();
+      if(this.DownloadReportAndUpdateAsmiEmailIds.hasOwnProperty('download_access')){
+        if(this.DownloadReportAndUpdateAsmiEmailIds.download_access){
+          this.showDownloadReportAndUpdateAsmiBtn = (this.DownloadReportAndUpdateAsmiEmailIds.download_access.indexOf(userData.email.toLowerCase()) != -1) ? true : false;
+        }
+      }
+      if(this.DownloadReportAndUpdateAsmiEmailIds.hasOwnProperty('upload_access')){
+        if(this.DownloadReportAndUpdateAsmiEmailIds.upload_access){
+          this.showwebtrakBtn = (this.DownloadReportAndUpdateAsmiEmailIds.upload_access.indexOf(userData.email.toLowerCase()) != -1) ? true : false;
+          this.showUpdateAsmiBtn = (this.DownloadReportAndUpdateAsmiEmailIds.upload_access.indexOf(userData.email.toLowerCase()) != -1) ? true : false;
+        }
+      }
+      //console.log('---------------->'+this.showDownloadReportAndUpdateAsmiBtn,this.DownloadReportAndUpdateAsmiEmailIds);
+    }
     this.getData();
+  }
+  upwebtrackData($event){
+    // console.log('updateAsmiData===>',$event);
+    var userEmailId:any = '';
+    let userData: any = this.common.getLocalData(0);
+    if(!this.common.isEmpty(userData)){
+      userEmailId = userData.email;
+    }
+    const dialogRef = this.dialog.open(WebTrackingComponent, {
+      width: '75%',
+      height: 'auto',
+      disableClose: true,
+      data: {
+        accountId: '',
+        accountName: '',
+        reuesterEmailId: userEmailId,
+        section: "Home",
+        subsection: "Home",
+        widget: "Home",
+        zone: "landing page",
+        DownloadReportAndUpdateAsmiEmailIds: this.DownloadReportAndUpdateAsmiEmailIds,
+        showwebtrakBtn: this.showwebtrakBtn
+      }
+    });
   }
   getData() {
     //this.webTrackerService.getWebsiteTrackerData().subscribe((data)=>{

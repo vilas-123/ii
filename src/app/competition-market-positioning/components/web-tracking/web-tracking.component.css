@@ -1,8 +1,8 @@
-.downloadUsageReportFormWrapper{
+.updateAsmiDataFormWrapper{
     position: relative;
     height: 100%;
 }
-.downloadUsageReportFormWrapper .ui.segment {	
+.updateAsmiDataFormWrapper .ui.segment {	
 	transform: none;
 	opacity: 1;
     border: none;
@@ -11,18 +11,18 @@
     /* background: transparent;*/
     box-shadow: none; 
 }
-.downloadUsageReportFormWrapper .ui.segment.loading{
+.updateAsmiDataFormWrapper .ui.segment.loading{
     width: 100%;
     height: auto;
 }
-.downloadUsageReportFormWrapper .mat-form-field{
+.updateAsmiDataFormWrapper .mat-form-field{
     width: 100%;
 }
 
-.downloadUsageReportFormWrapper .form-group {
+.updateAsmiDataFormWrapper .form-group {
     margin-bottom: 30px;
 }
-.downloadUsageReportFormWrapper .invalid-error{
+.updateAsmiDataFormWrapper .invalid-error{
     color: red;
     font-size: 12px;
 }

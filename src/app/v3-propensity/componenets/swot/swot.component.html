@@ -6,8 +6,13 @@
         <p class="swot_heading">{{ widgets.name | titlecase }}</p>
         <div class="swot_desc">
           <ul >
-            <li *ngFor="let inneritem of widgets.data;index as i" >
-            <ng-container *ngIf="inneritem.source == 'kable'" > {{inneritem.Description}}</ng-container> </li>            
+            <ng-container *ngFor="let inneritem of widgets.data;index as i"> 
+            <li  *ngIf="inneritem.source === 'kable'" >
+                
+                  {{inneritem.Description}} 
+          </li>        
+        </ng-container> 
+
           </ul>
         </div>
       </div>

@@ -8,6 +8,19 @@ import { map, take } from 'rxjs/operators';
 export class CompetitorDashboardService {
 
   constructor(private socket: Socket) { }
+  // sendWebTrackRequest(query){
+  //   // console.log("query............. ",query);
+  //   this.socket.emit("new_data", query);
+  // }
+  sendWebTrackRequest(query){
+    this.socket.emit("website_ui_to_dev", query);
+  }
+  getWebsiteTrackerData(){
+    return this.socket
+        .fromEvent("website_dev_to_ui")
+        .pipe(map( data => { return data; } ));
+  }
+
   sendRatingRequest(query){
     // console.log("query............. ",query);
     this.socket.emit("cmp_rating_ui_dev", query);

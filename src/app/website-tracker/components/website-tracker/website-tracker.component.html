@@ -1,7 +1,10 @@
 <div class="comanyinfo-section w-100 main-dashboard-div" id="marketing-d">
   <div style="display: flex; justify-content: center;" class="title-section">
     <h2 class="websiteTrackerTitle" style="color:white;">Webite <span>Tracking</span></h2>
-</div>
+    <span class="pointer" style="position: absolute;right: 4%;" *ngIf="showwebtrakBtn"> 
+      <button class="ui button headCustomBtn " (click)="upwebtrackData($event)">Web track </button>
+     </span>
+  </div>
   <div
     
     class="sixteen wide computer four wide tablet sixteen wide mobile column"

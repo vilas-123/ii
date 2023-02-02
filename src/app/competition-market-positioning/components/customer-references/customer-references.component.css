@@ -81,6 +81,7 @@ button.usecase.active {
         border: 2px solid #9557f9;
         height: 40px!important;
         width: 17%!important;
+        cursor: pointer;
         min-height: 40px;
         text-align: center;
         font-size: 14px!important;
@@ -97,8 +98,9 @@ button.usecase.active {
     .cmn-tabs .tabs-ul .item {
         padding: 6px 3px;
         border: 2px solid #9557f9; 
-        width: -webkit-fill-available!important;
+        width: fit-content!important;
         text-align: center;
+        cursor: pointer;
         font-size: 10.5px!important;
         line-height: 12px!important;
         font-weight: 400;
@@ -115,6 +117,7 @@ button.usecase.active {
     background-color: #353c82;
     box-shadow: 2px 2px 4px 1px rgb(0 0 0 / 30%);
     border-color: transparent;
+    cursor: pointer;
 }
 .tabs-ul .item a {
     cursor: pointer;

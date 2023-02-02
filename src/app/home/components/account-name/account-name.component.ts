@@ -13,6 +13,7 @@ import { LocalStorageService } from 'src/app/v3-propensity/services/local-storag
 import { DownloadUsageReportFormComponent } from 'src/app/shared/components/download-usage-report-form/download-usage-report-form.component';
 import { UploadAsmiDataComponent } from 'src/app/shared/components/upload-asmi-data/upload-asmi-data.component';
 import { UploadglobaldataComponent } from 'src/app/shared/components/uploadglobaldata/uploadglobaldata.component';
+import { WebTrackingComponent } from 'src/app/competition-market-positioning/components/web-tracking/web-tracking.component';
 @Component({
   selector: 'app-account-name',
   templateUrl: './account-name.component.html',
@@ -46,6 +47,7 @@ export class AccountNameComponent implements OnInit {
   showDownloadReportAndUpdateAsmiBtn:boolean = false;
   DownloadReportAndUpdateAsmiEmailIds:any = [];
   showUpdateAsmiBtn:boolean = false;
+  showwebtrakBtn:boolean = false;
   constructor(private router: Router,
     private common : CommonServiceService,
     private oppservice:OpportunitiesService,
@@ -79,6 +81,7 @@ export class AccountNameComponent implements OnInit {
       }
       if(this.DownloadReportAndUpdateAsmiEmailIds.hasOwnProperty('upload_access')){
         if(this.DownloadReportAndUpdateAsmiEmailIds.upload_access){
+          this.showwebtrakBtn = (this.DownloadReportAndUpdateAsmiEmailIds.upload_access.indexOf(userData.email.toLowerCase()) != -1) ? true : false;
           this.showUpdateAsmiBtn = (this.DownloadReportAndUpdateAsmiEmailIds.upload_access.indexOf(userData.email.toLowerCase()) != -1) ? true : false;
         }
       }
@@ -378,6 +381,30 @@ export class AccountNameComponent implements OnInit {
         zone: "landing page",
         DownloadReportAndUpdateAsmiEmailIds: this.DownloadReportAndUpdateAsmiEmailIds,
         showUpdateAsmiBtn: this.showUpdateAsmiBtn
+      }
+    });
+  }
+  upwebtrackData($event){
+    // console.log('updateAsmiData===>',$event);
+    var userEmailId:any = '';
+    let userData: any = this.common.getLocalData(0);
+    if(!this.common.isEmpty(userData)){
+      userEmailId = userData.email;
+    }
+    const dialogRef = this.dialog.open(WebTrackingComponent, {
+      width: '75%',
+      height: 'auto',
+      disableClose: true,
+      data: {
+        accountId: '',
+        accountName: '',
+        reuesterEmailId: userEmailId,
+        section: "Home",
+        subsection: "Home",
+        widget: "Home",
+        zone: "landing page",
+        DownloadReportAndUpdateAsmiEmailIds: this.DownloadReportAndUpdateAsmiEmailIds,
+        showwebtrakBtn: this.showwebtrakBtn
       }
     });
   }

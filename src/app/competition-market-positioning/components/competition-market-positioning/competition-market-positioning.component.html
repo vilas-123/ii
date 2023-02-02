@@ -117,7 +117,7 @@
 
     <div id="products" class="row list-group" style="margin: 0 auto;" *ngIf="displayMode === 2 && value"  >
      
-      <div class="ui card" style="background: #ffffff9e;" (click)="onSelect(company['Competitor Name'], i) " *ngFor="let company of baseFilters; let i = index;" >
+      <div class="ui card" style="background: #ffffff9e; cursor: pointer;" (click)="onSelect(company['Competitor Name'], i) " *ngFor="let company of baseFilters; let i = index;" >
         <span class="fddddd" style="border-radius: 50%!important;" *ngIf="selectedCompnies[i]">
           <i class="check icon" style="color:#464681; font-size: 40px; margin: 20px 15px;"></i>
         </span>
@@ -160,7 +160,7 @@
     
     <div id="products" class="row list-group" style="margin: 0 auto;" *ngIf="displayMode === 2 && value===false">
     <div class="ui three stackable cards" style="width: -webkit-fill-available;">
-      <div class="card" [routerLink]= "['/company-details/' + company['Competitor Name']]" *ngFor="let company of baseFilters;">
+      <div class="card" style=" cursor: pointer;" [routerLink]= "['/company-details/' + company['Competitor Name']]" *ngFor="let company of baseFilters;">
         <div class="content">
           <div class="pull-left search-company-logo">
             <img src="{{company.Logo}}" alt="{{company['Competitor Name']}}" suiPopup popupText="{{company['Competitor Name']}}" class="w-100 d-inline-block"> 

@@ -115,7 +115,7 @@
     </div>
     <!----------------------- click(company['Competitor Name'])"  end filters  *ngIf="displayMode === 2" -------------------------->
 
-    <div id="products" class="row list-group" style="margin: 0 auto;" *ngIf="displayMode === 2 && value"  >
+    <div id="products" class="row list-group" style="margin: 0 auto; padding-bottom: 12%;" *ngIf="displayMode === 2 && value"  >
      
       <div class="ui card" style="background: #ffffff9e; cursor: pointer;" (click)="onSelect(company['Competitor Name'], i) " *ngFor="let company of baseFilters; let i = index;" >
         <span class="fddddd" style="border-radius: 50%!important;" *ngIf="selectedCompnies[i]">

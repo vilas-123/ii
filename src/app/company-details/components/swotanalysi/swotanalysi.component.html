@@ -3,10 +3,10 @@
 <div class="ui grid desktop ">
   <div class="row">
     <div class="eight wide column" *ngFor="let item of DataArrr;index as i">
-        <div class="ui card swotdata-section w-100">
+        <div class="ui card swotdata-section w-100" style="width: 100%!important;">
           <div class="content">
             <div class="header">{{item.key}}</div>
-            <div class="description Strategy-list">
+            <div class="description Strategy-list" style="margin: 0px 0% 0 0%!important;">
                 <ul class="ui list black-dots" >
                     <li *ngFor="let inneritem of item.value;index as i">{{inneritem.Description}}</li>
                   </ul>
@@ -26,10 +26,10 @@
     <span (click)="showTab('threats')" [ngClass]="{'active-circle': step === 'threats'}" class="circle">T</span>
   </div>
     <div class="swot-data"  [ngClass]="{'active-tab': step === item.key}" *ngFor="let item of DataArrr;index as i">
-        <div class="ui card swotdata-section w-100">
+        <div class="ui card swotdata-section w-100" style="width: 100%!important;">
           <div class="content">
             <div class="header">{{item.key}}</div>
-            <div class="description Strategy-list">
+            <div class="description Strategy-list" style="margin: 0px 0% 0 0%!important;">
                 <ul class="ui list black-dots" >
                     <li *ngFor="let inneritem of item.value;index as i">{{inneritem.Description}}</li>
                   </ul>

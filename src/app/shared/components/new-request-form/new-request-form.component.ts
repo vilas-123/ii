@@ -59,7 +59,7 @@ export class NewRequestFormComponent implements OnInit {
     private dialogRef: MatDialogRef<NewRequestFormComponent>,
     @Inject(MAT_DIALOG_DATA) data
     ) { 
-      console.log(data);
+      // console.log(data);
       if(data){
         this.account_id = data.accountId;
         this.account_name = data.accountName;
@@ -86,7 +86,8 @@ export class NewRequestFormComponent implements OnInit {
     ]
     this.v3PropensityService.getAllregion().subscribe(
       (data:any) => {
-        this.regionData = data;
+        this.regionData = data; 
+
       }
     );
     this.v3PropensityService.getAlllob().subscribe(
@@ -180,12 +181,12 @@ export class NewRequestFormComponent implements OnInit {
       usage: this.f.usage.value,
       extra_data_json: extra_data_json
     }
-    console.log('formData', sendData);
+    // console.log('formData', sendData);
     //alert('form submitted');
     this.http.post(AccountUrl+'/scratchpad/save_new_request',formData,options)
     .subscribe(
       (reqData1: any) => {
-        console.log(reqData1);          
+        // console.log(reqData1);          
         if(reqData1.status == 200){
           //alert('form submitted');
           this.toastr.success('', 'New Request sent to regional analysts!');
@@ -196,7 +197,7 @@ export class NewRequestFormComponent implements OnInit {
         }          
       },
       (error:any) => {
-        console.log('error',error);
+        // console.log('error',error);
         this.toastr.error('', error.message+', Please try again later !');
         this.closeDialog();
       }
@@ -216,11 +217,11 @@ export class NewRequestFormComponent implements OnInit {
     this.launch_date_flag = false;
     this.opp_id_flag = false;
     this.new_opp_id_flag = false;
-    console.log('Usage ==============',value);
+    // console.log('Usage ==============',value);
     if(value){
       if(value.id == 1){  // Existnig Opportunity
         this.opp_id_flag = true;
-        console.log('Usage ==============',value.name);
+        // console.log('Usage ==============',value.name);
         this.RequestForm.get('opportunity_id').setValidators([Validators.required]);
         this.RequestForm.get('opportunity_id').updateValueAndValidity();
         this.RequestForm.get('potential_meeting_date').clearValidators();
@@ -235,7 +236,7 @@ export class NewRequestFormComponent implements OnInit {
         this.RequestForm.get('new_opportunity_id').updateValueAndValidity();
       }else if(value.id == 2){  // New Opportunity
         this.new_opp_id_flag = true;
-        console.log('Usage ==============',value.name);
+        // console.log('Usage ==============',value.name);
         this.RequestForm.get('new_opportunity_id').setValidators([Validators.required]);
         this.RequestForm.get('new_opportunity_id').updateValueAndValidity();
         this.RequestForm.get('potential_meeting_date').clearValidators();
@@ -249,7 +250,7 @@ export class NewRequestFormComponent implements OnInit {
         this.RequestForm.get('opportunity_id').clearValidators();
         this.RequestForm.get('opportunity_id').updateValueAndValidity();
       }else if(value.id == 3){  // Account Discovery
-        console.log('Usage ==============',value.name);
+        // console.log('Usage ==============',value.name);
         this.potential_meeting_date_flag = true;
         this.RequestForm.get('potential_meeting_date').setValidators([Validators.required]);
         this.RequestForm.get('potential_meeting_date').updateValueAndValidity();
@@ -264,7 +265,7 @@ export class NewRequestFormComponent implements OnInit {
         this.RequestForm.get('new_opportunity_id').clearValidators();
         this.RequestForm.get('new_opportunity_id').updateValueAndValidity();
       }else if(value.id == 4){  // Account Review/Leadership Review
-        console.log('Usage ==============',value.name);
+        // console.log('Usage ==============',value.name);
         this.review_date_flag = true;
         this.RequestForm.get('review_date').setValidators([Validators.required]);
         this.RequestForm.get('review_date').updateValueAndValidity();
@@ -279,7 +280,7 @@ export class NewRequestFormComponent implements OnInit {
         this.RequestForm.get('new_opportunity_id').clearValidators();
         this.RequestForm.get('new_opportunity_id').updateValueAndValidity();
       }else if(value.id == 5){ // Customer Meeting
-        console.log('Usage ==============',value.name);  
+        // console.log('Usage ==============',value.name);  
         this.meeting_date_flag = true;
         this.RequestForm.get('meeting_date').setValidators([Validators.required]);
         this.RequestForm.get('meeting_date').updateValueAndValidity();
@@ -295,7 +296,7 @@ export class NewRequestFormComponent implements OnInit {
         this.RequestForm.get('new_opportunity_id').updateValueAndValidity();
       }else if(value.id == 6){  // ABM 
         this.launch_date_flag = true;
-        console.log('Usage ==============',value.name);
+        // console.log('Usage ==============',value.name);
         this.RequestForm.get('launch_date').setValidators([Validators.required]);
         this.RequestForm.get('launch_date').updateValueAndValidity();
         this.RequestForm.get('potential_meeting_date').clearValidators();

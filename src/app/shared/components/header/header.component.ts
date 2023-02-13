@@ -103,9 +103,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
   'mohit.negi@contractor.tatacommunications.com',
   'sahil.kalia@contractor.tatacommunications.com',
   'Saptarshi.Mitra@contractor.tatacommunications.com',
-  'Shitij.Kakkar@contractor.tatacommunications.com',
+  'Shitij.Kakkar@contractor.tatacommunications.com',"sanjeev.menon@contractor.tatacommunications.com", "joseph.davis@tatacommunications.com", "divya.raghu@contractor.tatacommunications.com", "murali.a1@tatacommunications.com", 
   'Swati.Kumar@contractor.tatacommunications.com'];
-  topAccountsViewArr = ['Sashi.Mohanty@tatacommunications.com', 'Drishti.Bhattarai@tatacommunications.com', 'shilpi.thakur@tatacommunications.com'];
+  topAccountsViewArr = ['Sashi.Mohanty@tatacommunications.com', 'Drishti.Bhattarai@tatacommunications.com', 'shilpi.thakur@tatacommunications.com',  "joseph.davis@tatacommunications.com", "sanjeev.menon@contractor.tatacommunications.com", "divya.raghu@contractor.tatacommunications.com", "murali.a1@tatacommunications.com",];
   campaincenteraccess = ["pritesh.saparia@contractor.tatacommunications.com","Yukti.Kalra@tatacommunications.com", "girish.shukla@contractor.tatacommunications.com",
    "pallavi.chauhan@contractor.tatacommunications.com", "swati.kumar@contractor.tatacommunications.com", "Kapil.Baghel@tatacommunications.com",
    "neeraj.jain@contractor.tatacommunications.com", "Pushkal.Gupta@evalueserve.com", "Sourav.Mitra@tatacommunications.com",

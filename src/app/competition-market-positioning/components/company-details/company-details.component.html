@@ -136,10 +136,7 @@
                   </div>
                   <div class="thirteen wide column">
                    <div class="header" style="color: white;font-size: 25px;font-weight: 200;padding: 1% 5%;">{{companyDetails['Competitor Name']}} 
-                    <span style="font-size: 17px;font-weight: 300;margin-left: 3%;" *ngIf="allRateing"><i class="star icon"></i> ({{allRateing[0].avg_rating}}/5 )  {{allRateing[0].review_count}} Ratings</span>
-                      <button class="button headCustomBtn"  style="margin: 0% 2%;" (click)="open1()"><i class="comment icon"> </i> Rate & Feedback</button>
-                      <button class="button headCustomBtn" style="margin: 0% 2%;" (click)="open()"><i class="eye icon"> </i>View Rate & Feedback</button>
-            
+                   
                     </div>
                    <div class="descr" style="color: #fff; text-align: justify;padding: 1% 5%; font-size: 15px; line-height: 20px; font-weight: 400;">
                     {{companyDetails['Business Description']}} <br><br>
@@ -219,7 +216,10 @@
                   </div>
                   </div>
                 </div>
-               
+                <span style="font-size: 17px;font-weight: 300;margin-left: 3%;" *ngIf="allRateing"><i class="star icon"></i> ({{allRateing[0].avg_rating}}/5 )  {{allRateing[0].review_count}} Ratings</span>
+                      <button class="button headCustomBtn"  style="margin: 0% 2%;" (click)="open1()"><i class="comment icon"> </i> Rate & Feedback</button>
+                      <button class="button headCustomBtn" style="margin: 0% 2%;" (click)="open()"><i class="eye icon"> </i>View Rate & Feedback</button>
+            
               </div>
               <!-- <div class="row">
 

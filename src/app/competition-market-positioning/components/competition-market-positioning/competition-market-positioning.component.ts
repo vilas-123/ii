@@ -333,7 +333,9 @@ export class CompetitionMarketPositioningComponent implements OnInit {
     this.groupList=[];
     this.value=false; 
     this.isgroupList =false;
-    this.groupListmo=false;
+    this.groupListmo=false; 
+    this.addValue= [];
+    this.​selectedCompnies=[false];
   }
   onDisplayModeChange(mode: number): void {
     this.displayMode = mode;

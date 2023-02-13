@@ -45,7 +45,7 @@ export class IndustryMessagingComponent implements OnInit {
   showLoader: boolean = true;
   Details: any[] = [];
   Headers: any[] = [];
-  TabularData: any[] = [];
+  TabularData: any[] = []; 
   usecaseLink: any[] = [];
   selectedWidgetTabIndex: number = 0;
   selectedUseCaseTabIndex: number = 0;
@@ -67,7 +67,7 @@ export class IndustryMessagingComponent implements OnInit {
       if(data.message == 'success') {
         this.noData = false;
         this.Details = data.data.data;
-        // console.log("hhhhj" + JSON.stringify(this.Details))
+        console.log("hhhhj" + JSON.stringify(this.Details))
         this.Headers = this.Details.map(val => val.Industry);
         let columnA = [
           'Tagline',
@@ -81,6 +81,7 @@ export class IndustryMessagingComponent implements OnInit {
         for (let i = 0; i < this.Details.length; i++) {
           let dataH = [];
           for(let key of Object.keys(this.Details[i])) {
+            // debugger
             if(columnA.indexOf(key) != -1 && this.Details[i][key] != 'nan') {
               dataH.push({ name: key, value: this.Details[i][key] });
             } else if (key.indexOf('Use Case 1') != -1 && this.Details[i][key] != 'nan') {
@@ -90,6 +91,7 @@ export class IndustryMessagingComponent implements OnInit {
           }
           this.TabularData.push({ data: dataH });
         }
+        console.log(this.usecaseLink + "ddddd");
       } else {
         this.noData = true;
         console.error('Unable to fetch data!');

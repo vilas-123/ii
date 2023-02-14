@@ -53,6 +53,8 @@ export class AnalystRecognitionComponent implements OnInit{
   analyst: string = '';
   noData: boolean = false;
   datas: any;
+  aass: any = '';
+  analyst2: string;
 
   constructor(
     public common: CommonServiceService,
@@ -63,8 +65,12 @@ export class AnalystRecognitionComponent implements OnInit{
   ngOnInit(): void {
     this.getTabDetails();
   }
-onclicFun(data){ 
-  debugger
+onclicFun(data){
+  if(data != ''){
+    this.aass = data;
+  }else{
+    this.aass = '';
+  }    
   this.analyst =data;
   this.datas=data
   this.aIsanalyst =true;

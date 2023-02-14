@@ -76,10 +76,11 @@
                                Business Challenge
                           </div>
                           <div content>
-                            <ul>
+                           <ul>
                                 <li >
-                                    {{data['Business Challenge']}}</li>
-                            </ul>
+                                    {{data['Business Challenge'] | semicolonLineBreak }}
+                               </li>
+                             </ul> 
                           </div>
                       </sui-accordion-panel>
                       <sui-accordion-panel  >
@@ -90,7 +91,7 @@
                           </div>
                           <div content>
                             <ul>
-                                <li>{{data['Solution'] != 'nan'? data['Solution'] : ''}}</li>
+                                <li>{{data['Solution'] != 'nan'? data['Solution'] : ''  | semicolonLineBreak }}</li>
                             </ul>
                           </div>
                       </sui-accordion-panel>
@@ -102,7 +103,7 @@
                         </div>
                         <div content>
                             <ul>
-                                <li >{{data['Products'] != 'nan'? data['Products'] : ''}}</li>
+                                <li >{{data['Products'] != 'nan'? data['Products'] : ''  | semicolonLineBreak }}</li>
                             </ul>
                         </div>
                     </sui-accordion-panel>
@@ -113,7 +114,7 @@
                         </div>
                         <div content> 
                                 <ul>
-                                    <li >{{data['Benefits'] != 'nan'? data['Benefits'] : ''}}</li>
+                                    <li >{{data['Benefits'] != 'nan'? data['Benefits'] : ''  | semicolonLineBreak }}</li>
                                 </ul> 
                         </div>
                     </sui-accordion-panel>

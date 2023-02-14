@@ -60,6 +60,7 @@ export class CustomerReferencesComponent implements OnInit {
   constructor(
     public common: CommonServiceService,
     private companyDetailsService: CompanyDetailsService,
+    
   ) {
   }
   

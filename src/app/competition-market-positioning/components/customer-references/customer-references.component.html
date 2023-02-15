@@ -76,9 +76,9 @@
                                Business Challenge
                           </div>
                           <div content>
-                           <ul>
-                                <li >
-                                    {{data['Business Challenge'] | semicolonLineBreak }}
+                           <ul *ngIf="data['Business Challenge'] != 'nan'? data['Business Challenge'] : ''">
+                                <li *ngFor="let list of data['Business Challenge'].split(';')">
+                                    {{ list }}
                                </li>
                              </ul> 
                           </div>
@@ -90,8 +90,8 @@
                                Solution
                           </div>
                           <div content>
-                            <ul>
-                                <li>{{data['Solution'] != 'nan'? data['Solution'] : ''  | semicolonLineBreak }}</li>
+                            <ul *ngIf="data['Solution'] != 'nan'? data['Solution'] : ''">
+                                <li *ngFor="let list of data['Solution'].split(';')">{{list}}</li>
                             </ul>
                           </div>
                       </sui-accordion-panel>
@@ -102,8 +102,8 @@
                              Products
                         </div>
                         <div content>
-                            <ul>
-                                <li >{{data['Products'] != 'nan'? data['Products'] : ''  | semicolonLineBreak }}</li>
+                            <ul *ngIf="data['Products'] != 'nan'? data['Products'] : ''">
+                                <li *ngFor="let list of data['Products'].split(';')">{{ list}}</li>
                             </ul>
                         </div>
                     </sui-accordion-panel>
@@ -113,8 +113,8 @@
                              Benefits
                         </div>
                         <div content> 
-                                <ul>
-                                    <li >{{data['Benefits'] != 'nan'? data['Benefits'] : ''  | semicolonLineBreak }}</li>
+                                <ul *ngIf="data['Benefits'] != 'nan'? data['Benefits'] : '' ">
+                                    <li *ngFor="let list of data['Benefits'].split(';')">{{ list }}</li>
                                 </ul> 
                         </div>
                     </sui-accordion-panel>

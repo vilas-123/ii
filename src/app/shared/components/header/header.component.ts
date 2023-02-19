@@ -103,8 +103,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
   'mohit.negi@contractor.tatacommunications.com',
   'sahil.kalia@contractor.tatacommunications.com',
   'Saptarshi.Mitra@contractor.tatacommunications.com',
-  'Shitij.Kakkar@contractor.tatacommunications.com',"sanjeev.menon@contractor.tatacommunications.com", "joseph.davis@tatacommunications.com", "divya.raghu@contractor.tatacommunications.com", "murali.a1@tatacommunications.com", 
-  'Swati.Kumar@contractor.tatacommunications.com'];
+  'Shitij.Kakkar@contractor.tatacommunications.com',"sanjeev.menon@contractor.tatacommunications.com", "joseph.davis@tatacommunications.com", "divya.raghu@contractor.tatacommunications.com", "murali.a1@tatacommunications.com", "sumeet.khanna@contractor.tatacommunications.com"
+ , 'Swati.Kumar@contractor.tatacommunications.com'];
   topAccountsViewArr = ['Sashi.Mohanty@tatacommunications.com', 'Drishti.Bhattarai@tatacommunications.com', 'shilpi.thakur@tatacommunications.com',  "joseph.davis@tatacommunications.com", "sanjeev.menon@contractor.tatacommunications.com", "divya.raghu@contractor.tatacommunications.com", "murali.a1@tatacommunications.com",];
   campaincenteraccess = ["pritesh.saparia@contractor.tatacommunications.com","Yukti.Kalra@tatacommunications.com", "girish.shukla@contractor.tatacommunications.com",
    "pallavi.chauhan@contractor.tatacommunications.com", "swati.kumar@contractor.tatacommunications.com", "Kapil.Baghel@tatacommunications.com",
@@ -170,8 +170,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
          "Satish.Mishra@tatacommunications.com", "saugata.bagchi@tatacommunications.com", "shilpi.thakur@tatacommunications.com", 
          "Shishir.Saxena@tatacommunications.com", "Sonali.Pathak@contractor.tatacommunications.com", "suvajit.de@tatacommunications.com", 
          "tanuj.gidwani@tatacommunications.com", "vasudev.kamath@tatacommunications.com", "Vijayendra.Singh@tatacommunications.com", 
-         "vishal.tripathi@tatacommunications.com", "yuvesh.naik@tatacommunications.com","Sanjeev.Menon@contractor.tatacommunications.com",
-         "arpit.sharma@contractor.tatacommunications.com", 
+         "vishal.tripathi@tatacommunications.com", "yuvesh.naik@tatacommunications.com","sanjeev.menon@contractor.tatacommunications.com",
+         "arpit.sharma@contractor.tatacommunications.com", "divya.raghu@contractor.tatacommunications.com", "murali.a1@tatacommunications.com", "sumeet.khanna@contractor.tatacommunications.com",
   "joseph.davis@tatacommunications.com","yogesh.shivale@contractor.tatacommunications.com","sumeet.khanna@contractor.tatacommunications.com","sanjeev.nair2@contractor.tatacommunications.com"];
 
 
@@ -1530,7 +1530,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.campaignListSubscription = this.opService.getCampaignMenuList().subscribe((msg: any)  => {
           if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.marketing_view_data) && !this.common.isEmpty(msg.marketing_view_data.flow_questions)){
             this.campaignsMenu = msg.marketing_view_data.flow_questions;
-            // console.log(this.campaignsMenu, "yyytrdfdfgfg")
+            console.log(JSON.stringify(this.campaignsMenu) , "yyytrdfdfgfg")
           }
           // let menuobj1 = {'flow_key': 'campaign_builder', 'question': 'History'};
           // this.campaignsMenu.push(menuobj1);

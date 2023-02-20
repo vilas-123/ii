@@ -62,6 +62,7 @@ export class IndustryMessagingComponent implements OnInit {
   }
 
   getTabDetails() {
+    // debugger
     this.companyDetailsService.getTabDetails("Industry Messaging", this.CompetitorName).subscribe((data:any) => {
       this.showLoader = false;
       if(data.message == 'success') {
@@ -78,19 +79,19 @@ export class IndustryMessagingComponent implements OnInit {
           'Products/Solutions',
           'Value Proposition',
           'Content Strategy'];
-        for (let i = 0; i < this.Details.length; i++) {
-          let dataH = [];
-          for(let key of Object.keys(this.Details[i])) {
-            // debugger
-            if(columnA.indexOf(key) != -1 && this.Details[i][key] != 'nan') {
-              dataH.push({ name: key, value: this.Details[i][key] });
-            } else if (key.indexOf('Use Case 1') != -1 && this.Details[i][key] != 'nan') {
-              this.usecaseLink = Object.keys(this.Details[i]).filter((val) => val.indexOf('Link ') != -1 && this.Details[i][val] != 'nan');
-              dataH.push({ name: 'Use Cases', value: Object.keys(this.Details[i]).filter((val) => val.indexOf('Use Case') != -1 && this.Details[i][val] != 'nan')});
+          for (let i = 0; i < this.Details.length; i++) {
+            let dataH = [];
+            for(let key of Object.keys(this.Details[i])) {
+              if (key.indexOf('Use Case 1') != -1 && this.Details[i][key] != 'nan') {
+                this.usecaseLink = Object.keys(this.Details[i]).filter((val) => val.indexOf('Link ') != -1 && this.Details[i][val] != 'nan');
+                dataH.push({ 
+                  cases: Object.keys(this.Details[i]).filter((val) => val.indexOf('Use Case') != -1 && this.Details[i][val] != 'nan'),
+                  links: Object.keys(this.Details[i]).filter((val) => val.indexOf('Link ') != -1 && this.Details[i][val] != 'nan')
+                });
+              }
             }
+            this.TabularData.push({ data: dataH });
           }
-          this.TabularData.push({ data: dataH });
-        }
         console.log(this.usecaseLink + "ddddd");
       } else {
         this.noData = true;

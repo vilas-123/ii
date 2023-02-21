@@ -231,9 +231,9 @@
                       </div>
                       </div>
                     </ng-template>
-                    <!---------------end popup for history-------------------------->
+                    <!---------------end popup for history-userType === 'analyst' && ------------------------->
 
-                    <span suiPopup #popup="suiPopup" (click)="getList(popup);" [popupTemplate]="popupTemplate1" popupTrigger="manual" popupPlacement="bottom right" *ngIf="userType === 'analyst' && item.flow_key == 'account_enrichment'">{{item.question}}</span>
+                    <span suiPopup #popup="suiPopup" (click)="getList(popup);" [popupTemplate]="popupTemplate1" popupTrigger="manual" popupPlacement="bottom right" *ngIf="item.flow_key == 'account_enrichment'">{{item.question}}</span>
 
                     <!----------------start popup for account enrichment---------------------->
                     <ng-template let-popup #popupTemplate1>
@@ -443,13 +443,13 @@
               <li>Build campaign TML from scratch</li>
             </a>
             <a (click)="redirectToCampaignAnalyzer()" >
-              <li>Find the best TML for an upcoming marketing tatic1</li>
+              <li>Find the best TML for an upcoming marketing tatic</li>
             </a>            
             <!-- <a (click) = 'collapseSidebar()' suiPopup #popup="suiPopup" (click) = "getList(popup);"[popupTemplate]="enrichmentPopup" popupTrigger="manual" popupPlacement="left">
               <li>Enrich and analyze a list of uploaded account</li>
             </a> -->
             <a (click) = "redirectToEncrichmentSection()">
-              <li>Enrich and analyze a list of uploaded account1</li>
+              <li>Enrich and analyze a list of uploaded account</li>
             </a>
             <!----------------start popup for account enrichment---------------------->
             <!-- <ng-template let-popup #enrichmentPopup>

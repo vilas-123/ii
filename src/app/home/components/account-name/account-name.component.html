@@ -6,7 +6,20 @@
 
       <div class="header-btn-menu">
         <span class="pointer" style="float: right; padding-right: 0px;" > 
-          <button class="ui button headCustomBtn " (click)="onclick()">{{readMore?"Top 50 Accounts View":"Back to Home Page"}}</button>
+          <!-- <button class="ui button headCustomBtn " (click)="onclick()">{{readMore?"Top 50 Accounts View":"Back to Home Page"}}</button> -->
+          <a class="relative" class="ui button headCustomBtn" (click)="showCompetitionAnalysisData1(popup)"  #popup="suiPopup" suiPopup [popupTemplate]="competitionAnalysisTemplate1" popupTrigger="manual" popupPlacement="bottom right">{{readMore?"Accounts View":"Back to Home Page"}}</a>
+          <ng-template let-popup #competitionAnalysisTemplate1>
+              <div class="close pointer absolute top-right" style="font-size: 26px;top: 3px;right: 10px;" (click)="popup.close()">&times;</div>
+              <div class="content" style="margin-right:35px;"> 
+                <div class="item menu-item" >
+                  <span (click)="showCompetitionIntelligenceHubLink()">Top 50 Accounts Grid View</span>
+                </div>
+                <div class="item menu-item" >
+                  <span (click)="showCompetitorDashboard()">Top 50 Accounts Table View</span>
+                </div>     
+              </div>
+          </ng-template>
+
          </span>
       <span class="pointer" style="float: right;"> <!--*ngIf="newRequestBtn"-->
         <button class="ui button headCustomBtn " (click)="openNewRequestForm($event)">Ask an Analyst</button>
@@ -38,7 +51,7 @@
         </sui-pagination>
       </div>
     </div>
-    <ng-container *ngIf="visible"> 
+    <ng-container *ngIf="visible1"> 
       <div class="doubling stackable four column ui grid mx-0" data-tooltipClass="step2" data-step="2" data-intro="<h4>Searched accounts</h4> Select account to view more information" >
         <div  class="column card-anm" #columnAnim1 id="custom-padd" *ngFor="let accountData of newCompaniersData1;index as i" style="width: 23%!important;">
           <!-- Desktop Search Cards -->
@@ -139,7 +152,413 @@
         </div>
       </div>
     </ng-container>
+<ng-container *ngIf="visible">
+   
+      <div class="ui one column grid">
+        <div class="text-center">
+          <h1 class="account-title pull-left" *ngIf="visible">Top 50 Accounts</h1>
+        </div>
+        <input class="form-control" type="text" name="search"  [(ngModel)]="searchText"  autocomplete="off" placeholder="&#61442;  Start searching for a account by name">
+    
+        <div class="customeTbleWithFixHeader w-100"> 
+               
+              <table class="table" border="1" width="100%" *ngIf="(users | sort: searchText).length > 0; else noResults">
+               
+                <thead>
+            <tr>
+              <!-- <th class="sticky-col first-col">S.No.</th> -->
+              <th class="sticky-col second-col">Account Name</th>
+              <th >Revenue Geo Split Score 
+              <div class="ui dropdown button headCustomBtn "style="height: 26px;border: none!important;position: absolute;top: 39px;right: -5%;" suiDropdown> 
+                <i class="dropdown icon"></i>
+                <div class="menu" suiDropdownMenu style="width: 150px;"> 
+                    <div class="item"> 
+                       
+                      <label style="color: black; font-size: 15px;">Sort</label>
+                        <div class="field">
+                          <sui-radio-button name="example"  (click)="sort('rHigh')" [(ngModel)]="eRadio1">High-Low</sui-radio-button>
+                      </div>
+                      <div class="field">
+                          <sui-radio-button name="example" value="world2" (click)="sort('rLow')"  [(ngModel)]="eRadio1">Low-High</sui-radio-button>
+                      </div>
+                      
+                    </div>
+                     
+                </div>
+               </div> </th>
+              <th>Revenue Score
+                <div class="ui dropdown button headCustomBtn "style="height: 26px;border: none!important;position: absolute;top: 39px;right: -5%;" suiDropdown> 
+                  <i class="dropdown icon"></i>
+                  <div class="menu" suiDropdownMenu style="width: 150px;"> 
+                      <div class="item"> 
+                         
+                        <label style="color: black; font-size: 15px;">Sort</label>
+                          <div class="field">
+                            <sui-radio-button name="example"  (click)="sort('rHigh1')" [(ngModel)]="eRadio2">High-Low</sui-radio-button>
+                        </div>
+                        <div class="field">
+                            <sui-radio-button name="example" value="world2" (click)="sort('rLow1')"  [(ngModel)]="eRadio2">Low-High</sui-radio-button>
+                        </div>
+                        
+                      </div>
+                       
+                  </div>
+                 </div> 
+              </th>
+              <th>Final Revenue Score (10% weighted average) <div class="ui dropdown button headCustomBtn "style="height: 26px;border: none!important;position: absolute;top: 39px;right: -5%;" suiDropdown> 
+                <i class="dropdown icon"></i>
+                <div class="menu" suiDropdownMenu style="width: 150px;"> 
+                    <div class="item"> 
+                       
+                      <label style="color: black; font-size: 15px;">Sort</label>
+                        <div class="field">
+                          <sui-radio-button name="example"  (click)="sort('rHigh3')" [(ngModel)]="eRadio1">High-Low</sui-radio-button>
+                      </div>
+                      <div class="field">
+                          <sui-radio-button name="example" value="world2" (click)="sort('rLow3')"  [(ngModel)]="eRadio1">Low-High</sui-radio-button>
+                      </div>
+                      
+                    </div>
+                     
+                </div>
+               </div> 
+              </th>
+              <th>Employees Score (5% weighted average) 
+                <div class="ui dropdown button headCustomBtn "style="height: 26px;border: none!important;position: absolute;top: 39px;right: -5%;" suiDropdown> 
+                  <i class="dropdown icon"></i>
+                  <div class="menu" suiDropdownMenu style="width: 150px;"> 
+                      <div class="item"> 
+                         
+                        <label style="color: black; font-size: 15px;">Sort</label>
+                          <div class="field">
+                            <sui-radio-button name="example"  (click)="sort('rHigh4')" [(ngModel)]="eRadio1">High-Low</sui-radio-button>
+                        </div>
+                        <div class="field">
+                            <sui-radio-button name="example" value="world2" (click)="sort('rLow4')"  [(ngModel)]="eRadio1">Low</sui-radio-button>
+                        </div>
+                        
+                      </div>
+                       
+                  </div>
+                 </div> 
+              </th>
+              <th>Countries Score 
+                <div class="ui dropdown button headCustomBtn "style="height: 26px;border: none!important;position: absolute;top: 39px;right: -5%;" suiDropdown> 
+                  <i class="dropdown icon"></i>
+                  <div class="menu" suiDropdownMenu style="width: 150px;"> 
+                      <div class="item"> 
+                         
+                        <label style="color: black; font-size: 15px;">Sort</label>
+                        
+                        <!-- <div class="field">
+                          <sui-radio-button name="example"  (click)="resetFilter()" [(ngModel)]="eRadio1">Normal</sui-radio-button>
+                      </div> -->
+                          <div class="field">
+                            <sui-radio-button name="example"  (click)="sort('rHigh5')" [(ngModel)]="eRadio1">High-Low</sui-radio-button>
+                        </div>
+                        <div class="field">
+                            <sui-radio-button name="example" value="world2" (click)="sort('rLow5')"  [(ngModel)]="eRadio1">Low-High</sui-radio-button>
+                        </div>
+                        
+                      </div>
+                       
+                  </div>
+                 </div> 
+              </th> 
+              <th> Geo Split Score
+                <div class="ui dropdown button headCustomBtn "style="height: 26px;border: none!important;position: absolute;top: 39px;right: -5%;" suiDropdown> 
+                  <i class="dropdown icon"></i>
+                  <div class="menu" suiDropdownMenu style="width: 150px;"> 
+                      <div class="item"> 
+                         
+                        <label style="color: black; font-size: 15px;">Sort</label>
+                          <div class="field">
+                            <sui-radio-button name="example"  (click)="sort('rHigh6')" [(ngModel)]="eRadio1">High-Low</sui-radio-button>
+                        </div>
+                        <div class="field">
+                            <sui-radio-button name="example" value="world2" (click)="sort('rLow6')"  [(ngModel)]="eRadio1">Low</sui-radio-button>
+                        </div>
+                        
+                      </div>
+                       
+                  </div>
+                 </div> 
+              </th>
+                <th>Total Geo Spread Score (10% weighted average)
+                  <div class="ui dropdown button headCustomBtn "style="height: 26px;border: none!important;position: absolute;top: 39px;right: -5%;" suiDropdown> 
+                    <i class="dropdown icon"></i>
+                    <div class="menu" suiDropdownMenu style="width: 150px;"> 
+                        <div class="item"> 
+                           
+                          <label style="color: black; font-size: 15px;">Sort</label>
+                          
+                          <!-- <div class="field">
+                            <sui-radio-button name="example"  (click)="resetFilter()" [(ngModel)]="eRadio1">Normal</sui-radio-button>
+                        </div> -->
+                            <div class="field">
+                              <sui-radio-button name="example"  (click)="sort('rHigh7')" [(ngModel)]="eRadio1">High-Low</sui-radio-button>
+                          </div>
+                          <div class="field">
+                              <sui-radio-button name="example" value="world2" (click)="sort('rLow7')"  [(ngModel)]="eRadio1">Low-High</sui-radio-button>
+                          </div>
+                          
+                        </div>
+                         
+                    </div>
+                   </div> 
+                </th>
+                  <th>Relevant ICT Spend Score (10% weighted average)
+                    <div class="ui dropdown button headCustomBtn "style="height: 26px;border: none!important;position: absolute;top: 39px;right: -5%;" suiDropdown> 
+                      <i class="dropdown icon"></i>
+                      <div class="menu" suiDropdownMenu style="width: 150px;"> 
+                          <div class="item"> 
+                             
+                            <label style="color: black; font-size: 15px;">Sort</label>
+                            
+                            <!-- <div class="field">
+                              <sui-radio-button name="example"  (click)="resetFilter()" [(ngModel)]="eRadio1">Normal</sui-radio-button>
+                          </div> -->
+                              <div class="field">
+                                <sui-radio-button name="example"  (click)="sort('rHigh8')" [(ngModel)]="eRadio1">High-Low</sui-radio-button>
+                            </div>
+                            <div class="field">
+                                <sui-radio-button name="example" value="world2" (click)="sort('rLow8')"  [(ngModel)]="eRadio1">Low-High</sui-radio-button>
+                            </div>
+                            
+                          </div>
+                           
+                      </div>
+                     </div> 
+                  </th>
+                    <th> Referential Wallet Share Score  (10% weighted average)
+                      <div class="ui dropdown button headCustomBtn "style="height: 26px;border: none!important;position: absolute;top: 39px;right: -5%;" suiDropdown> 
+                        <i class="dropdown icon"></i>
+                        <div class="menu" suiDropdownMenu style="width: 150px;"> 
+                            <div class="item"> 
+                               
+                              <label style="color: black; font-size: 15px;">Sort</label>
+                              
+                              <!-- <div class="field">
+                                <sui-radio-button name="example"  (click)="resetFilter()" [(ngModel)]="eRadio1">Normal</sui-radio-button>
+                            </div> -->
+                                <div class="field">
+                                  <sui-radio-button name="example"  (click)="sort('rHigh9')" [(ngModel)]="eRadio1">High-Low</sui-radio-button>
+                              </div>
+                              <div class="field">
+                                  <sui-radio-button name="example" value="world2" (click)="sort('rLow9')"  [(ngModel)]="eRadio1">Low-High</sui-radio-button>
+                              </div>
+                              
+                            </div>
+                             
+                        </div>
+                       </div> 
+                    </th>
+                      <th> Industry CAGR Score (5% weighted average)
+                        <div class="ui dropdown button headCustomBtn "style="height: 26px;border: none!important;position: absolute;top: 39px;right: -5%;" suiDropdown> 
+                          <i class="dropdown icon"></i>
+                          <div class="menu" suiDropdownMenu style="width: 150px;"> 
+                              <div class="item"> 
+                                 
+                                <label style="color: black; font-size: 15px;">Sort</label>
+                                
+                                <!-- <div class="field">
+                                  <sui-radio-button name="example"  (click)="resetFilter()" [(ngModel)]="eRadio1">Normal</sui-radio-button>
+                              </div> -->
+                                  <div class="field">
+                                    <sui-radio-button name="example"  (click)="sort('rHigh10')" [(ngModel)]="eRadio1">High-Low</sui-radio-button>
+                                </div>
+                                <div class="field">
+                                    <sui-radio-button name="example" value="world2" (click)="sort('rLow10')"  [(ngModel)]="eRadio1">Low-High</sui-radio-button>
+                                </div>
+                                
+                              </div>
+                               
+                          </div>
+                         </div> 
+                      </th>
+                        <th>Historic Revenue Score (5% weighted average)
+                          <div class="ui dropdown button headCustomBtn "style="height: 26px;border: none!important;position: absolute;top: 39px;right: -5%;" suiDropdown> 
+                            <i class="dropdown icon"></i>
+                            <div class="menu" suiDropdownMenu style="width: 150px;"> 
+                                <div class="item"> 
+                                   
+                                  <label style="color: black; font-size: 15px;">Sort</label>
+                                  
+                                  <!-- <div class="field">
+                                    <sui-radio-button name="example"  (click)="resetFilter()" [(ngModel)]="eRadio1">Normal</sui-radio-button>
+                                </div> -->
+                                    <div class="field">
+                                      <sui-radio-button name="example"  (click)="sort('rHigh11')" [(ngModel)]="eRadio1">High-Low</sui-radio-button>
+                                  </div>
+                                  <div class="field">
+                                      <sui-radio-button name="example" value="world2" (click)="sort('rLow11')"  [(ngModel)]="eRadio1">Low-High</sui-radio-button>
+                                  </div>
+                                  
+                                </div>
+                                 
+                            </div>
+                           </div> 
+                        </th>
+                          <th>Portfolio Sold Score (5% Weighted Average)
+                            <div class="ui dropdown button headCustomBtn "style="height: 26px;border: none!important;position: absolute;top: 39px;right: -5%;" suiDropdown> 
+                              <i class="dropdown icon"></i>
+                              <div class="menu" suiDropdownMenu style="width: 150px;"> 
+                                  <div class="item"> 
+                                     
+                                    <label style="color: black; font-size: 15px;">Sort</label>
+                                    
+                                    <!-- <div class="field">
+                                      <sui-radio-button name="example"  (click)="resetFilter()" [(ngModel)]="eRadio1">Normal</sui-radio-button>
+                                  </div> -->
+                                      <div class="field">
+                                        <sui-radio-button name="example"  (click)="sort('rHigh12')" [(ngModel)]="eRadio1">High-Low</sui-radio-button>
+                                    </div>
+                                    <div class="field">
+                                        <sui-radio-button name="example" value="world2" (click)="sort('rLow12')"  [(ngModel)]="eRadio1">Low-High</sui-radio-button>
+                                    </div>
+                                    
+                                  </div>
+                                   
+                              </div>
+                             </div> 
+                          </th>
+                            <th>Products Sold Score (10% weighted average)
+                              <div class="ui dropdown button headCustomBtn "style="height: 26px;border: none!important;position: absolute;top: 39px;right: -5%;" suiDropdown> 
+                                <i class="dropdown icon"></i>
+                                <div class="menu" suiDropdownMenu style="width: 150px;"> 
+                                    <div class="item"> 
+                                       
+                                      <label style="color: black; font-size: 15px;">Sort</label>
+                                      
+                                      <!-- <div class="field">
+                                        <sui-radio-button name="example"  (click)="resetFilter()" [(ngModel)]="eRadio1">Normal</sui-radio-button>
+                                    </div> -->
+                                        <div class="field">
+                                          <sui-radio-button name="example"  (click)="sort('rHigh13')" [(ngModel)]="eRadio1">High-Low</sui-radio-button>
+                                      </div>
+                                      <div class="field">
+                                          <sui-radio-button name="example" value="world2" (click)="sort('rLow13')"  [(ngModel)]="eRadio1">Low-High</sui-radio-button>
+                                      </div>
+                                      
+                                    </div>
+                                     
+                                </div>
+                               </div> 
+                            </th>
+                              <th>Age Score (5% weighted average)
+                                <div class="ui dropdown button headCustomBtn "style="height: 26px;border: none!important;position: absolute;top: 39px;right: -5%;" suiDropdown> 
+                                  <i class="dropdown icon"></i>
+                                  <div class="menu" suiDropdownMenu style="width: 150px;"> 
+                                      <div class="item"> 
+                                         
+                                        <label style="color: black; font-size: 15px;">Sort</label>
+                                        
+                                        <!-- <div class="field">
+                                          <sui-radio-button name="example"  (click)="resetFilter()" [(ngModel)]="eRadio1">Normal</sui-radio-button>
+                                      </div> -->
+                                          <div class="field">
+                                            <sui-radio-button name="example"  (click)="sort('rHigh15')" [(ngModel)]="eRadio1">High-Low</sui-radio-button>
+                                        </div>
+                                        <div class="field">
+                                            <sui-radio-button name="example" value="world2" (click)="sort('rLow15')"  [(ngModel)]="eRadio1">Low-High</sui-radio-button>
+                                        </div>
+                                        
+                                      </div>
+                                       
+                                  </div>
+                                 </div> 
+                              </th>
+                                <th>intentScore Score (5% weighted average)
+                                  <div class="ui dropdown button headCustomBtn "style="height: 26px;border: none!important;position: absolute;top: 39px;right: -5%;" suiDropdown> 
+                                    <i class="dropdown icon"></i>
+                                    <div class="menu" suiDropdownMenu style="width: 150px;"> 
+                                        <div class="item"> 
+                                           
+                                          <label style="color: black; font-size: 15px;">Sort</label>
+                                          
+                                          <!-- <div class="field">
+                                            <sui-radio-button name="example"  (click)="resetFilter()" [(ngModel)]="eRadio1">Normal</sui-radio-button>
+                                        </div> -->
+                                            <div class="field">
+                                              <sui-radio-button name="example"  (click)="sort('rHigh16')" [(ngModel)]="eRadio1">High-Low</sui-radio-button>
+                                          </div>
+                                          <div class="field">
+                                              <sui-radio-button name="example" value="world2" (click)="sort('rLow16')"  [(ngModel)]="eRadio1">Low-High</sui-radio-button>
+                                          </div>
+                                          
+                                        </div>
+                                         
+                                    </div>
+                                   </div> 
+                                </th>
+                                  <th> POV Score (20% weighted average)
+                                    <div class="ui dropdown button headCustomBtn "style="height: 26px;border: none!important;position: absolute;top: 39px;right: -5%;" suiDropdown> 
+                                      <i class="dropdown icon"></i>
+                                      <div class="menu" suiDropdownMenu style="width: 150px;"> 
+                                          <div class="item"> 
+                                             
+                                            <label style="color: black; font-size: 15px;">Sort</label>
+                                            
+                                            <!-- <div class="field">
+                                              <sui-radio-button name="example"  (click)="resetFilter()" [(ngModel)]="eRadio1">Normal</sui-radio-button>
+                                          </div> -->
+                                              <div class="field">
+                                                <sui-radio-button name="example"  (click)="sort('rHigh17')" [(ngModel)]="eRadio1">High-Low</sui-radio-button>
+                                            </div>
+                                            <div class="field">
+                                                <sui-radio-button name="example" value="world2" (click)="sort('rLow17')"  [(ngModel)]="eRadio1">Low-High</sui-radio-button>
+                                            </div>
+                                            
+                                          </div>
+                                           
+                                      </div>
+                                     </div> 
+                                  </th>
+          
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let customer of users | sort:searchText;let i = index">
+              <!-- <th class="sticky-col first-col" scope="row">{{i+1}}</th> -->
+              <td class="sticky-col second-col">{{customer.accountName}}</td>
+              <td>{{customer.revenueSplit_Score}}</td>
+              <td>{{customer.revenueScore}}</td>
+          
+              <td>{{customer.finalRevenueScore}}</td>
+          
+              <td>{{customer.employeesScore}}</td>
+          
+              <td>{{customer.countriesScore}}</td>
+          
+              <td>{{customer.geoSplitScore}}</td>
+          
+              <td>{{customer.totalgeoSplitScore}}</td>
+          
+              <td>{{customer.ictSpend}}</td>
+              <td>{{customer.referentialScore}}</td>
+          
+              <td>{{customer.industryScore}}</td>
+          
+              <td>{{customer.historic}}</td>
+          
+              <td>{{customer.portfolioScore}}</td>
+          
+              <td>{{customer.productsScore}}</td>
+              <td>{{customer.age}}</td> 
 
+              <td>{{customer.intentScore}}</td>
+              <td>{{customer.povScore}}</td>
+          
+          
+            </tr>
+           </tbody>
+          </table>
+          <ng-template #noResults>
+            <p>No results found for "{{searchText}}".</p>
+          </ng-template>
+        </div>
+        </div>  
+</ng-container>
 
 
 

@@ -1,0 +1,70 @@
+
+<div class="container">
+  <div class="text-center">
+    <h1>{{title}}</h1>
+  </div>
+  <div class="row">
+    <div class="search-hero">
+      <input class="form-control" type="text" name="search" [(ngModel)]="searchText" autocomplete="off" placeholder="&#61442;  Start searching for a account by name">
+    </div>
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>S.No.</th>
+          <th>Account Name</th>
+          <th>Revenue Geo Split Score</th>
+          <th>Revenue Score</th>
+          <th>Final Revenue Score (10% weighted average)</th>
+          <th>Employees Score (5% weighted average)</th>
+          <th>Countries Score</th> 
+          <th> Geo Split Score</th>
+          <th>Total Geo Spread Score (10% weighted average)</th>
+          <th>Relevant ICT Spend Score (10% weighted average)</th>
+          <th> Referential Wallet Share Score  (10% weighted average)</th>
+          <th> Industry CAGR Score (5% weighted average)</th>
+          <th>Historic Revenue Score (5% weighted average)</th>
+          <th>Portfolio Sold Score (5% Weighted Average)</th>
+          <th>Products Sold Score (10% weighted average)</th>
+          <th>Age Score (5% weighted average)</th>
+          <th>intentScore Score (5% weighted average)</th>
+          <th> POV Score (20% weighted average)</th> 
+        </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let customer of heroes | filter:searchText,let i = index">
+        <th scope="row">{{i+1}}</th>
+        <td>{{customer.accountName}}</td>
+        <td>{{customer.revenueSplit_Score}}</td>
+        <td>{{customer.revenueScore}}</td>
+    
+        <td>{{customer.finalRevenueScore}}</td>
+    
+        <td>{{customer.employeesScore}}</td>
+    
+        <td>{{customer.countriesScore}}</td>
+    
+        <td>{{customer.geoSplitScore}}</td>
+    
+        <td>{{customer.totalgeoSplitScore}}</td>
+    
+        <td>{{customer.ictSpend}}</td>
+        <td>{{customer.referentialScore}}</td>
+    
+        <td>{{customer.industryScore}}</td>
+    
+        <td>{{customer.historic}}</td>
+    
+        <td>{{customer.portfolioScore}}</td>
+        <td>{{customer.age}}</td>
+        <td>{{customer.age}}</td>
+    
+        <td>{{customer.productsScore}}</td>
+        <td>{{customer.intentScore}}</td>
+    
+    
+    
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

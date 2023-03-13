@@ -1,12 +1,14 @@
 import { Component, OnInit,SimpleChanges } from '@angular/core';
 import { Router } from '@angular/router';
 import { Input } from '@angular/core';
+import { ViewChild, ElementRef } from '@angular/core';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
 import { OpportunitiesService } from 'src/app/shared/services/opportunities-service/opportunities.service';
 import { RecommendationService } from 'src/app/shared/services/recommendation/recommendation.service';
 import * as introJs from 'intro.js/intro.js';
 import { ToastrService } from 'ngx-toastr';
 import { MatDialog } from '@angular/material';
+import { IPopup, SuiPopupConfig } from 'ng2-semantic-ui';
 import { V3PropensityService } from 'src/app/v3-propensity/services/v3-propensity.service';
 import { NewRequestFormComponent } from 'src/app/shared/components/new-request-form/new-request-form.component';
 import { LocalStorageService } from 'src/app/v3-propensity/services/local-storage.service';
@@ -26,8 +28,967 @@ export class AccountNameComponent implements OnInit {
   @Input() headingText:any;
   @Input() newRequestBtn:boolean;
   @Input() checkV3ShareAccountLink:any;
+   @ViewChild('hamburgerIcon') hamburgerIcon: ElementRef;
   title:string;
+  // title = 'Top 50 Accounts';
+  accountName="";
+  aa:boolean=false;
 
+  showcompetitionAnalysisTemplate1 = false;
+  searchText;
+  showCompetitionAnalysisDataPopup1:IPopup;
+  users = [
+    {
+      accountName: 'JP Morgan',
+      revenueSplit_Score: 1,
+      revenueScore: 3,
+      finalRevenueScore: 2,
+      employeesScore: 4,
+      countriesScore: 3,
+      geoSplitScore: 1,
+      totalgeoSplitScore: 2,
+      ictSpend: 4,
+      referentialScore: 4,
+      industryScore: 3,
+      historic: 4,
+      portfolioScore: 3,
+      productsScore: 3,
+      age: null,
+      intentScore: 2,
+      povScore: 3.5,
+    },
+    {
+      accountName: 'Wells Fargo & Company',
+      revenueSplit_Score: 4,
+      revenueScore: 3,
+      finalRevenueScore: 3.5,
+      employeesScore: 3,
+      countriesScore: 1,
+      geoSplitScore: 4,
+      totalgeoSplitScore: 2.5,
+      ictSpend: 2,
+      referentialScore: 2,
+      industryScore: 4,
+      historic: 4,
+      portfolioScore: 2,
+      productsScore: 3,
+      age: null,
+      intentScore: 3,
+      povScore: null,
+    },
+    {
+      accountName: 'APPLE',
+      revenueSplit_Score: 4,
+      revenueScore: 4,
+      finalRevenueScore: 4,
+      employeesScore: 3,
+      countriesScore: 1,
+      geoSplitScore: 4,
+      totalgeoSplitScore: 2.5,
+      ictSpend: 4,
+      referentialScore: 4,
+      industryScore: 3,
+      historic: 4,
+      portfolioScore: 2,
+      productsScore: 3,
+      age: null,
+      intentScore: 3,
+      povScore: 3.5,
+    },
+    {
+      accountName: 'Morgan Stanley',
+      revenueSplit_Score: 2,
+      revenueScore: 3,
+      finalRevenueScore: 2.5,
+      employeesScore: 2,
+      countriesScore: 2,
+      geoSplitScore: 4,
+      totalgeoSplitScore: 3,
+      ictSpend: 3,
+      referentialScore: 3,
+      industryScore: 3,
+      historic: 4,
+      portfolioScore: 2,
+      productsScore: 3,
+      age: null,
+      intentScore: 1,
+      povScore: null,
+    },
+    {
+      accountName: 'Boeing Company',
+      revenueSplit_Score: 1,
+      revenueScore: 3,
+      finalRevenueScore: 2,
+      employeesScore: 3,
+      countriesScore: 2,
+      geoSplitScore: 2,
+      totalgeoSplitScore: 2,
+      ictSpend: 4,
+      referentialScore: 4,
+      industryScore: 1,
+      historic: 4,
+      portfolioScore: 3,
+      productsScore: 2,
+      age: null,
+      intentScore: 2,
+      povScore: 3,
+    },
+    {
+      accountName: 'VISA INTERNATIONAL SERVICE ASSOCIATION',
+      revenueSplit_Score: 1,
+      revenueScore: 2,
+      finalRevenueScore: 1.5,
+      employeesScore: 1,
+      countriesScore: 2,
+      geoSplitScore: 4,
+      totalgeoSplitScore: 3,
+      ictSpend: 2,
+      referentialScore: 2,
+      industryScore: 4,
+      historic: 4,
+      portfolioScore: 3,
+      productsScore: 4,
+      age: null,
+      intentScore: 2,
+      povScore: null,
+    },
+    {
+      accountName: 'BARCLAYS',
+      revenueSplit_Score: 1,
+      revenueScore: 2,
+      finalRevenueScore: 1.5,
+      employeesScore: 2,
+      countriesScore: 3,
+      geoSplitScore: 2,
+      totalgeoSplitScore: 2.5,
+      ictSpend: 2,
+      referentialScore: 2,
+      industryScore: 3,
+      historic: 4,
+      portfolioScore: 1,
+      productsScore: 3,
+      age: null,
+      intentScore: 1,
+      povScore: null,
+    },
+    {
+      accountName: 'STANDARD CHARTERED',
+      revenueSplit_Score: 2,
+      revenueScore: 1,
+      finalRevenueScore: 1.5,
+      employeesScore: 2,
+      countriesScore: 3,
+      geoSplitScore: 2,
+      totalgeoSplitScore: 2.5,
+      ictSpend: 2,
+      referentialScore: 2,
+      industryScore: 4,
+      historic: 3,
+      portfolioScore: 3,
+      productsScore: 4,
+      age: null,
+      intentScore: 1,
+      povScore: null,
+    },
+    {
+      accountName: 'Accenture',
+      revenueSplit_Score: 2,
+      revenueScore: 3,
+      finalRevenueScore: 2.5,
+      employeesScore: 4,
+      countriesScore: 3,
+      geoSplitScore: 4,
+      totalgeoSplitScore: 3.5,
+      ictSpend: 2,
+      referentialScore: 2,
+      industryScore: 3,
+      historic: 4,
+      portfolioScore: 4,
+      productsScore: 3,
+      age: null,
+      intentScore: 3,
+      povScore: null,
+    },
+    {
+      accountName: 'BANK OF AMERICA',
+      revenueSplit_Score: 2,
+      revenueScore: 4,
+      finalRevenueScore: 3,
+      employeesScore: 3,
+      countriesScore: 2,
+      geoSplitScore: 4,
+      totalgeoSplitScore: 3,
+      ictSpend: 4,
+      referentialScore: 4,
+      industryScore: 4,
+      historic: 3,
+      portfolioScore: 2,
+      productsScore: 2,
+      age: null,
+      intentScore: 1,
+      povScore: 3.5,
+    },
+    {
+      accountName: 'DELL - EMC',
+      revenueSplit_Score: 1,
+      revenueScore: 4,
+      finalRevenueScore: 2.5,
+      employeesScore: 3,
+      countriesScore: 4,
+      geoSplitScore: 4,
+      totalgeoSplitScore: 4,
+      ictSpend: 3,
+      referentialScore: 3,
+      industryScore: 3,
+      historic: 3,
+      portfolioScore: 2,
+      productsScore: 4,
+      age: null,
+      intentScore: 1,
+      povScore: 2.5,
+    },
+    {
+      accountName: 'MasterCard India Services Pvt Ltd',
+      revenueSplit_Score: 3,
+      revenueScore: 1,
+      finalRevenueScore: 2,
+      employeesScore: 1,
+      countriesScore: 3,
+      geoSplitScore: 4,
+      totalgeoSplitScore: 3.5,
+      ictSpend: 2,
+      referentialScore: 2,
+      industryScore: 4,
+      historic: 3,
+      portfolioScore: 2,
+      productsScore: 4,
+      age: null,
+      intentScore: 1,
+      povScore: null,
+    },
+    {
+      accountName: 'Goldman Sachs',
+      revenueSplit_Score: 2,
+      revenueScore: 3,
+      finalRevenueScore: 2.5,
+      employeesScore: 1,
+      countriesScore: 2,
+      geoSplitScore: 4,
+      totalgeoSplitScore: 3,
+      ictSpend: 2,
+      referentialScore: 1,
+      industryScore: 3,
+      historic: 3,
+      portfolioScore: 3,
+      productsScore: 3,
+      age: null,
+      intentScore: 2,
+      povScore: 3.5,
+    },
+    {
+      accountName: 'PepsiCo Incorporated',
+      revenueSplit_Score: 2,
+      revenueScore: 3,
+      finalRevenueScore: 2.5,
+      employeesScore: 4,
+      countriesScore: 2,
+      geoSplitScore: 1,
+      totalgeoSplitScore: 1.5,
+      ictSpend: 1,
+      referentialScore: 1,
+      industryScore: 1,
+      historic: 3,
+      portfolioScore: 2,
+      productsScore: 4,
+      age: null,
+      intentScore: 3,
+      povScore: 3.5,
+    },
+    {
+      accountName: 'Deloitte Consulting',
+      revenueSplit_Score: 2,
+      revenueScore: 2,
+      finalRevenueScore: 2,
+      employeesScore: 4,
+      countriesScore: 4,
+      geoSplitScore: 4,
+      totalgeoSplitScore: 4,
+      ictSpend: 1,
+      referentialScore: 1,
+      industryScore: 3,
+      historic: 3,
+      portfolioScore: 1,
+      productsScore: 2,
+      age: null,
+      intentScore: 1,
+      povScore: 2.5,
+    },
+    {
+      accountName: 'Bosch Group',
+      revenueSplit_Score: 2,
+      revenueScore: 3,
+      finalRevenueScore: 2.5,
+      employeesScore: 4,
+      countriesScore: 4,
+      geoSplitScore: 4,
+      totalgeoSplitScore: 4,
+      ictSpend: 3,
+      referentialScore: 3,
+      industryScore: 1,
+      historic: 3,
+      portfolioScore: 4,
+      productsScore: 3,
+      age: null,
+      intentScore: 3,
+      povScore: null,
+    },
+    {
+      accountName: 'BNP PARIBAS',
+      revenueSplit_Score: 1,
+      revenueScore: 3,
+      finalRevenueScore: 2,
+      employeesScore: 3,
+      countriesScore: 3,
+      geoSplitScore: 1,
+      totalgeoSplitScore: 2,
+      ictSpend: 4,
+      referentialScore: 4,
+      industryScore: 4,
+      historic: 3,
+      portfolioScore: 3,
+      productsScore: 4,
+      age: null,
+      intentScore: 3,
+      povScore: 3.5,
+    },
+    {
+      accountName: 'CITI BANK',
+      revenueSplit_Score: 2,
+      revenueScore: 3,
+      finalRevenueScore: 2.5,
+      employeesScore: 3,
+      countriesScore: 3,
+      geoSplitScore: 4,
+      totalgeoSplitScore: 3.5,
+      ictSpend: 4,
+      referentialScore: 4,
+      industryScore: 4,
+      historic: 3,
+      portfolioScore: 3,
+      productsScore: 3,
+      age: null,
+      intentScore: 1,
+      povScore: 4,
+    },
+    {
+      accountName: 'HSBC',
+      revenueSplit_Score: 1,
+      revenueScore: 2,
+      finalRevenueScore: 1.5,
+      employeesScore: 3,
+      countriesScore: 3,
+      geoSplitScore: 4,
+      totalgeoSplitScore: 3.5,
+      ictSpend: 4,
+      referentialScore: 4,
+      industryScore: 4,
+      historic: 2,
+      portfolioScore: 2,
+      productsScore: 2,
+      age: null,
+      intentScore: 2,
+      povScore: null,
+    },
+    {
+      accountName: 'Johnson & Johnson Limited',
+      revenueSplit_Score: 2,
+      revenueScore: 3,
+      finalRevenueScore: 2.5,
+      employeesScore: 3,
+      countriesScore: 3,
+      geoSplitScore: 2,
+      totalgeoSplitScore: 2.5,
+      ictSpend: 2,
+      referentialScore: 2,
+      industryScore: 2,
+      historic: 2,
+      portfolioScore: 3,
+      productsScore: 3, 
+      age: null,
+      intentScore: 1,
+      povScore: 4,
+    },
+    {
+      accountName: 'KPMG',
+      revenueSplit_Score: 2,
+      revenueScore: 2,
+      finalRevenueScore: 2,
+      employeesScore: 4,
+      countriesScore: 4,
+      geoSplitScore: 4,
+      totalgeoSplitScore: 4,
+      ictSpend: 2,
+      referentialScore: 2,
+      industryScore: 3,
+      historic: 2,
+      portfolioScore: 2,
+      productsScore: 3, 
+      age: null,
+      intentScore: 1,
+      povScore: null,
+    },
+    {
+      accountName: 'CARGILL INDIA PVT LTD',
+      revenueSplit_Score: 3,
+      revenueScore: 4,
+      finalRevenueScore: 3.5,
+      employeesScore: 3,
+      countriesScore: 3,
+      geoSplitScore: 4,
+      totalgeoSplitScore: 3.5,
+      ictSpend: 3,
+      referentialScore: 3,
+      industryScore: 3,
+      historic: 2,
+      portfolioScore: 2,
+      productsScore: 2, 
+      age: null,
+      intentScore: 1,
+      povScore: null,
+    },
+    {
+      accountName: 'Samsung',
+      revenueSplit_Score: 1,
+      revenueScore: 4,
+      finalRevenueScore: 2.5,
+      employeesScore: 2,
+      countriesScore: 3,
+      geoSplitScore: 4,
+      totalgeoSplitScore: 3.5,
+      ictSpend: 4,
+      referentialScore: 4,
+      industryScore: 3,
+      historic: 2,
+      portfolioScore: 2,
+      productsScore: 4,
+      age: null, 
+      intentScore: 3,
+      povScore:null,
+    },
+    {
+      accountName: 'DEUTSCHE BANK',
+      revenueSplit_Score: 2,
+      revenueScore: 2,
+      finalRevenueScore: 2,
+      employeesScore: 2,
+      countriesScore: 3,
+      geoSplitScore: 2,
+      totalgeoSplitScore: 2.5,
+      ictSpend: 4,
+      referentialScore: 3,
+      industryScore: 4,
+      historic: 2,
+      portfolioScore: 2,
+      productsScore: 3,
+      age: null,
+      intentScore: 1,
+      povScore: null,
+    },
+    {
+      accountName: 'Hitachi Group',
+      revenueSplit_Score: 1,
+      revenueScore: 3,
+      finalRevenueScore: 2,
+      employeesScore: 4,
+      countriesScore: 2,
+      geoSplitScore: 4,
+      totalgeoSplitScore: 3,
+      ictSpend: 3,
+      referentialScore: 3,
+      industryScore: 3,
+      historic: 1,
+      portfolioScore: 3,
+      productsScore: 4,
+      age: null,
+      intentScore: 1,
+      povScore: 3,
+    },
+    {
+      accountName: 'UBS',
+      revenueSplit_Score: 3,
+      revenueScore: 2,
+      finalRevenueScore: 2.5,
+      employeesScore: 2,
+      countriesScore: 2,
+      geoSplitScore: 2,
+      totalgeoSplitScore: 2,
+      ictSpend: 3,
+      referentialScore: 3,
+      industryScore: 3,
+      historic: 1,
+      portfolioScore: 1,
+      productsScore: 2,
+      age: null,
+      intentScore: 3,
+      povScore: null,
+    },
+    {
+      accountName: 'Stellantis',
+      revenueSplit_Score: 2,
+      revenueScore: 4,
+      finalRevenueScore: 3,
+      employeesScore: 4,
+      countriesScore: 1,
+      geoSplitScore: 2,
+      totalgeoSplitScore: 1.5,
+      ictSpend: 4,
+      referentialScore: 4,
+      industryScore: 1,
+      historic: 1,
+      portfolioScore: 3,
+      productsScore: 2,
+      age: null,
+      intentScore: 1,
+      povScore: null,
+    },
+    {
+      accountName: 'General Electric Company',
+      revenueSplit_Score: 2,
+      revenueScore: 3,
+      finalRevenueScore: 2.5,
+      employeesScore: 3,
+      countriesScore: 4,
+      geoSplitScore: 4,
+      totalgeoSplitScore: 4,
+      ictSpend: 3,
+      referentialScore: 3,
+      industryScore: 1,
+      historic: 1,
+      portfolioScore: 2,
+      productsScore: 3,
+      age: null,
+      intentScore: 1,
+      povScore: null,
+    },
+    {
+      accountName: 'Unilever',
+      revenueSplit_Score: 2,
+      revenueScore: 3,
+      finalRevenueScore: 2.5,
+      employeesScore: 3,
+      countriesScore: 3,
+      geoSplitScore: 2,
+      totalgeoSplitScore: 2.5,
+      ictSpend: 1,
+      referentialScore: 1,
+      industryScore: 1,
+      historic: 1,
+      portfolioScore: 2,
+      productsScore: 3,
+      age: null,
+      intentScore: 3,
+      povScore: 3,
+    },
+    {
+      accountName: 'AXA',
+      revenueSplit_Score: 2,
+      revenueScore: 4,
+      finalRevenueScore: 3,
+      employeesScore: 2,
+      countriesScore: 3,
+      geoSplitScore: 2,
+      totalgeoSplitScore: 2.5,
+      ictSpend: 4,
+      referentialScore: 3,
+      industryScore: 1,
+      historic: 1,
+      portfolioScore: 3,
+      productsScore: 4,
+      age: null,
+      intentScore: 1,
+      povScore: null,
+    },
+    {
+      accountName: 'Ernst & Young Pvt.Ltd.',
+      revenueSplit_Score: 2,
+      revenueScore: 4,
+      finalRevenueScore: 3,
+      employeesScore: 4,
+      countriesScore: 4,
+      geoSplitScore: 4,
+      totalgeoSplitScore: 4,
+      ictSpend: 2,
+      referentialScore: 2,
+      industryScore: 3,
+      historic: 1,
+      portfolioScore: 2,
+      productsScore: 2,
+      age: null,
+      intentScore: 1,
+      povScore: null,
+    },
+    {
+      accountName: 'American Express',
+      revenueSplit_Score: 1,
+      revenueScore: 2,
+      finalRevenueScore: 1.5,
+      employeesScore: 4,
+      countriesScore: 2,
+      geoSplitScore: 4,
+      totalgeoSplitScore: 3,
+      ictSpend: 4,
+      referentialScore: 4,
+      industryScore: 4,
+      historic: 1,
+      portfolioScore: 1,
+      productsScore: 2,
+      age: null,
+      intentScore: 2,
+      povScore: null,
+    },
+    {
+      accountName: 'Toyota',
+      revenueSplit_Score: 2,
+      revenueScore: 4,
+      finalRevenueScore: 3,
+      employeesScore: 4,
+      countriesScore: 2,
+      geoSplitScore: 2,
+      totalgeoSplitScore: 2,
+      ictSpend: 4,
+      referentialScore: 4,
+      industryScore: 1,
+      historic: 1,
+      portfolioScore: 1,
+      productsScore: 2,
+      age: null,
+      intentScore: 1,
+      povScore: 3.5,
+    },
+    {
+      accountName: 'SOCIETE GENERALE',
+      revenueSplit_Score: 1,
+      revenueScore: 3,
+      finalRevenueScore: 2,
+      employeesScore: 3,
+      countriesScore: 3,
+      geoSplitScore: 2,
+      totalgeoSplitScore: 2.5,
+      ictSpend: 3,
+      referentialScore: 3,
+      industryScore: 4,
+      historic: 1,
+      portfolioScore: 1,
+      productsScore: 2,
+      age: null,
+      intentScore: 2,
+      povScore: 3,
+    },
+    {
+      accountName: 'VOLKSWAGEN Aktiengesellschaft',
+      revenueSplit_Score: 2,
+      revenueScore: 4,
+      finalRevenueScore: 3,
+      employeesScore: 4,
+      countriesScore: 4,
+      geoSplitScore: 2,
+      totalgeoSplitScore: 3,
+      ictSpend: 4,
+      referentialScore: 4,
+      industryScore: 1,
+      historic: 1,
+      portfolioScore: 1,
+      productsScore: 2,
+      age: null,
+      intentScore: 1,
+      povScore: 4,
+    },
+    {
+      accountName: 'Siemens',
+      revenueSplit_Score: 3,
+      revenueScore: 3,
+      finalRevenueScore: 3,
+      employeesScore: 4,
+      countriesScore: 3,
+      geoSplitScore: 4,
+      totalgeoSplitScore: 3.5,
+      ictSpend: 3,
+      referentialScore: 3,
+      industryScore: 2,
+      historic: 1,
+      portfolioScore: 4,
+      productsScore: 4,
+      age: null,
+      intentScore: 1,
+      povScore: 3,
+    },
+    {
+      accountName: 'Trafigura Global Services Pvt Ltd',
+      revenueSplit_Score: 4,
+      revenueScore: 4,
+      finalRevenueScore: 4,
+      employeesScore: 1,
+      countriesScore: 2,
+      geoSplitScore: 4,
+      totalgeoSplitScore: 3,
+      ictSpend: 3,
+      referentialScore: 3,
+      industryScore: 3,
+      historic: 1,
+      portfolioScore: 1,
+      productsScore: 1,
+      age: null,
+      intentScore: 1,
+      povScore: 2.5,
+    },
+    {
+      accountName: 'BLOOMBERG',
+      revenueSplit_Score: 2,
+      revenueScore: 1,
+      finalRevenueScore: 1.5,
+      employeesScore: 1,
+      countriesScore: 1,
+      geoSplitScore: 2,
+      totalgeoSplitScore: 1.5,
+      ictSpend: 1,
+      referentialScore: 1,
+      industryScore: 2,
+      historic: 3,
+      portfolioScore: 2,
+      productsScore: 2,
+      age: null,
+      intentScore: 1,
+      povScore: null,
+    },
+    {
+      accountName: 'Intel Corporation',
+      revenueSplit_Score: 2,
+      revenueScore: 3,
+      finalRevenueScore: 2.5,
+      employeesScore: 4,
+      countriesScore: 3,
+      geoSplitScore: 4,
+      totalgeoSplitScore: 3.5,
+      ictSpend: 2,
+      referentialScore: 2,
+      industryScore: 3,
+      historic: 2,
+      portfolioScore: 1,
+      productsScore: 2,
+      age: null,
+      intentScore: 2,
+      povScore: null,
+    },
+    {
+      accountName: 'Schneider Electric',
+      revenueSplit_Score: 4,
+      revenueScore: 2,
+      finalRevenueScore: 3,
+      employeesScore: 3,
+      countriesScore: 4,
+      geoSplitScore: 4,
+      totalgeoSplitScore: 4,
+      ictSpend: 2,
+      referentialScore: 2,
+      industryScore: 2,
+      historic: 2,
+      portfolioScore: 2,
+      productsScore: 4,
+      age: null,
+      intentScore: 1,
+      povScore: null,
+    },
+    {
+      accountName: 'Capgemini',
+      revenueSplit_Score: 2,
+      revenueScore: 2,
+      finalRevenueScore: 2,
+      employeesScore: 4,
+      countriesScore: 2,
+      geoSplitScore: 1,
+      totalgeoSplitScore: 1.5,
+      ictSpend: 1,
+      referentialScore: 1,
+      industryScore: 3,
+      historic: 3,
+      portfolioScore: 2,
+      productsScore: 4,
+      age: null,
+      intentScore: 1,
+      povScore: null,
+    },
+    {
+      accountName: 'Smith&Nephew',
+      revenueSplit_Score: 2,
+      revenueScore: 1,
+      finalRevenueScore: 1.5,
+      employeesScore: 1,
+      countriesScore: 3,
+      geoSplitScore: 4,
+      totalgeoSplitScore: 3.5,
+      ictSpend: 1,
+      referentialScore: 1,
+      industryScore: 2,
+      historic: 4,
+      portfolioScore: 3,
+      productsScore: 4,
+      age: null,
+      intentScore: 2,
+      povScore: null,
+    },
+    {
+      accountName: 'Maersk',
+      revenueSplit_Score: 2,
+      revenueScore: 3,
+      finalRevenueScore: 2.5,
+      employeesScore: 2,
+      countriesScore: 4,
+      geoSplitScore: 2,
+      totalgeoSplitScore: 3,
+      ictSpend: 3,
+      referentialScore: 3,
+      industryScore: 4,
+      historic: 4,
+      portfolioScore: 2,
+      productsScore: 3,
+      age: null,
+      intentScore: 1,
+      povScore: null,
+    },
+    {
+      accountName: 'Avis Budget Group',
+      revenueSplit_Score: 1,
+      revenueScore: 1,
+      finalRevenueScore: 1,
+      employeesScore: 1,
+      countriesScore: 4,
+      geoSplitScore: 4,
+      totalgeoSplitScore: 4,
+      ictSpend: 1,
+      referentialScore: 1,
+      industryScore: 3,
+      historic: 1,
+      portfolioScore: 1,
+      productsScore: 1,
+      age: null,
+      intentScore: 1,
+      povScore: null,
+    },
+    {
+      accountName: 'SYNNEX Corporation',
+      revenueSplit_Score: 2,
+      revenueScore: 3,
+      finalRevenueScore: 2.5,
+      employeesScore: 1,
+      countriesScore: 2,
+      geoSplitScore: 1,
+      totalgeoSplitScore: 1.5,
+      ictSpend: 2,
+      referentialScore: 2,
+      industryScore: 3,
+      historic: 2,
+      portfolioScore: 3,
+      productsScore: 3,
+      age: null,
+      intentScore: 1,
+      povScore: 2,
+    },
+    {
+      accountName: 'Lafarge Holcim',
+      revenueSplit_Score: 4,
+      revenueScore: 2,
+      finalRevenueScore: 3,
+      employeesScore: 2,
+      countriesScore: 4,
+      geoSplitScore: 2,
+      totalgeoSplitScore: 3,
+      ictSpend: 1,
+      referentialScore: 1,
+      industryScore: 3,
+      historic: 1,
+      portfolioScore: 3,
+      productsScore: 4,
+      age: null,
+      intentScore: 2,
+      povScore: 2.5,
+    },
+    {
+      accountName: 'HC & EComm. Olx India Private Limited',
+      revenueSplit_Score: 1,
+      revenueScore: 1,
+      finalRevenueScore: 1,
+      employeesScore: 1,
+      countriesScore: 1,
+      geoSplitScore: 2,
+      totalgeoSplitScore: 1.5,
+      ictSpend: 1,
+      referentialScore: 1,
+      industryScore: 1,
+      historic: 1,
+      portfolioScore: 1,
+      productsScore: 1,
+      age: null,
+      intentScore: 1,
+      povScore: 2,
+    },
+    {
+      accountName: 'TJX Europe Limited',
+      revenueSplit_Score: 1,
+      revenueScore: 2,
+      finalRevenueScore: 1.5,
+      employeesScore: 4,
+      countriesScore: 2,
+      geoSplitScore: 1,
+      totalgeoSplitScore: 1.5,
+      ictSpend: 1,
+      referentialScore: 1,
+      industryScore: 2,
+      historic: 1,
+      portfolioScore: 1,
+      productsScore: 1,
+      age: null,
+      intentScore: 1,
+      povScore: null,
+    },
+    {
+      accountName: 'Johnson Controls Inc',
+      revenueSplit_Score: 1,
+      revenueScore: 2,
+      finalRevenueScore: 1.5,
+      employeesScore: 3,
+      countriesScore: 4,
+      geoSplitScore: 2,
+      totalgeoSplitScore: 3,
+      ictSpend: 1,
+      referentialScore: 1,
+      industryScore: 1,
+      historic: 2,
+      portfolioScore: 2,
+      productsScore: 4,
+      age: null,
+      intentScore: 1,
+      povScore: 2.5,
+    },
+    {
+      accountName: 'Citadel Investment Group',
+      revenueSplit_Score: 1,
+      revenueScore: 1,
+      finalRevenueScore: 1,
+      employeesScore: 1,
+      countriesScore: 1,
+      geoSplitScore: 1,
+      totalgeoSplitScore: 1,
+      ictSpend: 1,
+      referentialScore: 1,
+      industryScore: 3,
+      historic: 1,
+      portfolioScore: 2,
+      productsScore: 3,
+      age: null,
+      intentScore: 2,
+      povScore: 2.5,
+    },
+  ];
   pageIsOpen = false;
   windowWidth;
   windowHeight;
@@ -109,7 +1070,7 @@ export class AccountNameComponent implements OnInit {
     private localStorageService:LocalStorageService,
     private v3propensityService : V3PropensityService) { }
     readMore:boolean = true
-
+    visible1:boolean = false
     //hiding info box
     visible:boolean = false  
     //onclick toggling both
@@ -149,6 +1110,208 @@ export class AccountNameComponent implements OnInit {
       //console.log('---------------->'+this.showDownloadReportAndUpdateAsmiBtn,this.DownloadReportAndUpdateAsmiEmailIds);
     }
   }
+  showCompetitionAnalysisData1(popup:IPopup){
+    this.onclick()
+    this.showcompetitionAnalysisTemplate1 = true;
+    this.showCompetitionAnalysisDataPopup1 = popup;
+    this.showCompetitionAnalysisDataPopup1.open();      
+ }
+ showCompetitionIntelligenceHubLink(){
+  this.collapseSidebar();
+  let link = document.createElement("a");
+  this.readMore = !this.readMore; //not equal to condition 
+  this.visible = !this.visible
+  link.click();
+}
+showCompetitorDashboard(){
+  this.showCompetitionAnalysisDataPopup1.close(); 
+  this.visible1 = !this.visible1
+}
+collapseSidebar(){
+  this.hamburgerIcon.nativeElement.click();
+}
+  resetFilter() {
+    return this.users 
+  }
+  sort(value: any) { 
+    debugger
+    switch (value) {
+      case "rLow":
+        {
+          this.users = this.users.sort((low, high) => low.revenueSplit_Score - high.revenueSplit_Score);
+          break;
+        }
+        case "rHigh":
+        {
+          this.users = this.users.sort((low, high) => high.revenueSplit_Score - low.revenueSplit_Score);
+          break;
+        }  
+        case "rLow1":
+          {
+            this.users = this.users.sort((low, high) => low.revenueScore - high.revenueScore);
+            break;
+          }
+          case "rHigh1":
+          {
+            this.users = this.users.sort((low, high) => high.revenueScore - low.revenueScore);
+            break;
+          } 
+          case "rLow3":
+            {
+              this.users = this.users.sort((low, high) => low.finalRevenueScore - high.finalRevenueScore);
+              break;
+            }
+            case "rHigh3":
+            {
+              this.users = this.users.sort((low, high) => high.finalRevenueScore - low.finalRevenueScore);
+              break;
+            } 
+            case "rLow4":
+            {
+              this.users = this.users.sort((low, high) => low.employeesScore - high.employeesScore);
+              break;
+            }
+            case "rHigh4":
+            {
+              this.users = this.users.sort((low, high) => high.employeesScore - low.employeesScore);
+              break;
+            } 
+            case "rLow5":
+              {
+                this.users = this.users.sort((low, high) => low.countriesScore - high.countriesScore);
+                break;
+              }
+              case "rHigh5":
+              {
+                this.users = this.users.sort((low, high) => high.countriesScore - low.countriesScore);
+                break;
+              } 
+              case "rLow6":
+              {
+                this.users = this.users.sort((low, high) => low.geoSplitScore - high.geoSplitScore);
+                break;
+              }
+              case "rHigh6":
+              {
+                this.users = this.users.sort((low, high) => high.geoSplitScore - low.geoSplitScore);
+                break;
+              } 
+              case "rLow7":
+              {
+                this.users = this.users.sort((low, high) => low.totalgeoSplitScore - high.totalgeoSplitScore);
+                break;
+              }
+              case "rHigh7":
+              {
+                this.users = this.users.sort((low, high) => high.totalgeoSplitScore - low.totalgeoSplitScore);
+                break;
+              } 
+              case "rLow8":
+              {
+                this.users = this.users.sort((low, high) => low.ictSpend - high.ictSpend);
+                break;
+              }
+              case "rHigh8":
+              {
+                this.users = this.users.sort((low, high) => high.ictSpend - low.ictSpend);
+                break;
+              }   
+              case "rLow9":
+                {
+                  this.users = this.users.sort((low, high) => low.referentialScore - high.referentialScore);
+                  break;
+                }
+                case "rHigh9":
+                {
+                  this.users = this.users.sort((low, high) => high.referentialScore - low.referentialScore);
+                  break;
+                } 
+                case "rLow10":
+                {
+                  this.users = this.users.sort((low, high) => low.industryScore - high.industryScore);
+                  break;
+                }
+                case "rHigh10":
+                {
+                  this.users = this.users.sort((low, high) => high.industryScore - low.industryScore);
+                  break;
+                }  
+                case "rLow11":
+                {
+                  this.users = this.users.sort((low, high) => low.historic - high.historic);
+                  break;
+                }
+                case "rHigh11":
+                {
+                  this.users = this.users.sort((low, high) => high.historic - low.historic);
+                  break;
+                }   
+                case "rLow12":
+                  {
+                    this.users = this.users.sort((low, high) => low.portfolioScore - high.portfolioScore);
+                    break;
+                  }
+                  case "rHigh12":
+                  {
+                    this.users = this.users.sort((low, high) => high.portfolioScore - low.portfolioScore);
+                    break;
+                  } 
+                  case "rLow13":
+                  {
+                    this.users = this.users.sort((low, high) => low.productsScore - high.productsScore);
+                    break;
+                  }
+                  case "rHigh13":
+                  {
+                    this.users = this.users.sort((low, high) => high.productsScore - low.productsScore);
+                    break;
+                  } 
+                  // case "rLow14":
+                  // {
+                  //   this.users = this.users.sort((low, high) => low.productsScore - high.productsScore);
+                  //   break;
+                  // }
+                  // case "rHigh14":
+                  // {
+                  //   this.users = this.users.sort((low, high) => high.productsScore - low.productsScore);
+                  //   break;
+                  // } 
+                  case "rLow15":
+                    {
+                      this.users = this.users.sort((low, high) => low.age - high.age);
+                      break;
+                    }
+                    case "rHigh15":
+                    {
+                      this.users = this.users.sort((low, high) => high.age - low.age);
+                      break;
+                    } 
+                    case "rLow16":
+                      {
+                        this.users = this.users.sort((low, high) => low.intentScore - high.intentScore);
+                        break;
+                      }
+                      case "rHigh16":
+                      {
+                        this.users = this.users.sort((low, high) => high.intentScore - low.intentScore);
+                        break;
+                      } 
+                      case "rLow17":
+                        {
+                          this.users = this.users.sort((low, high) => low.povScore - high.povScore);
+                          break;
+                        }
+                        case "rHigh17":
+                        {
+                          this.users = this.users.sort((low, high) => high.povScore - low.povScore);
+                          break;
+                        } 
+      
+
+    }
+    return this.users
+
+  } 
   ngOnChanges(changes: SimpleChanges) {
     this.title = this.headingText;
     // console.log('collectionnum aaouut===>',this.collectionnum);
@@ -292,7 +1455,10 @@ export class AccountNameComponent implements OnInit {
     }, 500);
 
   }
-
+  setIndex(ii){
+    this.aa=ii;
+    console.log
+  }
   public animateCoverUp(card) {
     var cardPosition = card.getBoundingClientRect();
     var cardStyle = getComputedStyle(card);

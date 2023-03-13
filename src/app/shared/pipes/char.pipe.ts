@@ -11,3 +11,9 @@ export class CharPipe implements PipeTransform {
     }
   }
 }
+@Pipe({name: 'breakOnStar'})
+export class BreakOnStar implements PipeTransform {
+  transform(value: string): string {
+    return value.replace(/(?=\;)/g, '<br/>');
+  }
+}

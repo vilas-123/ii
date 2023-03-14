@@ -420,14 +420,14 @@
  }
  
  body ::-webkit-scrollbar-track {
-     background: rgba(0, 0, 0, .1);
+     background: #ffffff;
      border-radius: 0
  }
  
  body ::-webkit-scrollbar-thumb {
      cursor: pointer;
      border-radius: 5px;
-     background: rgba(0, 0, 0, .25);
+     background: rgba(84, 33, 167, 0.952);
      -webkit-transition: color .2s ease;
      transition: color .2s ease
  }

@@ -714,14 +714,14 @@ body ::-webkit-scrollbar {
 }
 
 body ::-webkit-scrollbar-track {
-  background: rgba(0, 0, 0, 0.1);
+  background: rgb(236, 236, 236);
   border-radius: 0px;
 }
 
 body ::-webkit-scrollbar-thumb {
   cursor: pointer;
   border-radius: 5px;
-  background: rgba(0, 0, 0, 0.25);
+  bbackground: rgba(84, 33, 167, 0.952);
   -webkit-transition: color 0.2s ease;
   transition: color 0.2s ease;
 }
@@ -741,7 +741,7 @@ body .ui.inverted::-webkit-scrollbar-track {
 }
 
 body .ui.inverted::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.25);
+  background: rgba(27, 28, 95, 0.836);
 }
 
 body .ui.inverted::-webkit-scrollbar-thumb:window-inactive {

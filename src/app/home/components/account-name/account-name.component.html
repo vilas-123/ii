@@ -3,23 +3,13 @@
     <div class="ui one column grid mx-0" style="width: 100%;display:inline-block;margin-bottom: 4px;margin-top: 22px;" class="mobile-display">
       <h1 class="account-title pull-left" *ngIf="readMore">{{title}}</h1>
       <h1 class="account-title pull-left" *ngIf="visible">Top 50 Accounts</h1>
+      <h1 class="account-title pull-left" *ngIf="visible1">Top 50 Accounts</h1>
 
       <div class="header-btn-menu">
-        <span class="pointer" style="float: right; padding-right: 0px;" > 
+        <span class="pointer" style="float: right; padding-right: 0px;" *ngIf="!readMore" > 
           <!-- <button class="ui button headCustomBtn " (click)="onclick()">{{readMore?"Top 50 Accounts View":"Back to Home Page"}}</button> -->
-          <a class="relative" class="ui button headCustomBtn" (click)="showCompetitionAnalysisData1(popup)"  #popup="suiPopup" suiPopup [popupTemplate]="competitionAnalysisTemplate1" popupTrigger="manual" popupPlacement="bottom right">{{readMore?"Accounts View":"Back to Home Page"}}</a>
-          <ng-template let-popup #competitionAnalysisTemplate1>
-              <div class="close pointer absolute top-right" style="font-size: 26px;top: 3px;right: 10px;" (click)="popup.close()">&times;</div>
-              <div class="content" style="margin-right:35px;"> 
-                <div class="item menu-item" >
-                  <span (click)="showCompetitionIntelligenceHubLink()">Top 50 Accounts Grid View</span>
-                </div>
-                <div class="item menu-item" >
-                  <span (click)="showCompetitorDashboard()">Top 50 Accounts Table View</span>
-                </div>     
-              </div>
-          </ng-template>
-
+          <a class="relative" class="ui button headCustomBtn" (click)="clicked()"   popupTrigger="manual" popupPlacement="bottom right">Back to Home Page</a>
+            
          </span>
       <span class="pointer" style="float: right;"> <!--*ngIf="newRequestBtn"-->
         <button class="ui button headCustomBtn " (click)="openNewRequestForm($event)">Ask an Analyst</button>
@@ -168,6 +158,41 @@
                 <tr>
                   <!-- <th class="sticky-col first-col">S.No.</th> -->
                   <th class="sticky-col second-col">Account Name</th>
+                  <th  >HQ</th>
+                  <th  >Industry</th>
+                  <th  >Industry (as per GD)</th>
+                  <th  >Latest Revenue ($Mn)
+                    <div class="ui dropdown button headCustomBtn "style="height: 26px;border: none!important;position: absolute;top: 39px;right: -5%;" suiDropdown> 
+                      <i class="dropdown icon"></i>
+                      <div class="menu" suiDropdownMenu style="width: 150px;"> 
+                          <div class="item"> 
+                            
+                            <label style="color: black; font-size: 15px;">Sort</label>
+                              <div class="field">
+                                <sui-radio-button name="example"  (click)="sort('rHigh0')" [(ngModel)]="eRadio1">High-Low</sui-radio-button>
+                            </div>
+                            <div class="field">
+                                <sui-radio-button name="example" value="world2" (click)="sort('rLow0')"  [(ngModel)]="eRadio1">Low-High</sui-radio-button>
+                            </div>
+                            
+                          </div>
+                          
+                      </div>
+                    </div>
+                  </th>
+                  <th  >Americas Revenue</th>
+                  <th  >Americas Revenue Score</th>
+                  <th  >EMEA Revenue</th>
+                  <th  >EMEA Revenue Score</th>
+
+                  <th  >APAC (Includes India) Revenue</th>
+
+                  <th  >APAC Revenue Score</th>
+
+                  <th  >International Revenue</th>
+                  <th  >Sum of Revenue split </th> 
+
+
                   <th >Revenue Geo Split Score 
                   <div class="ui dropdown button headCustomBtn "style="height: 26px;border: none!important;position: absolute;top: 39px;right: -5%;" suiDropdown> 
                     <i class="dropdown icon"></i>
@@ -223,6 +248,8 @@
                     </div>
                   </div> 
                   </th>
+                  <th  >Employees Size</th> 
+
                   <th>Employees Score (5% weighted average) 
                     <div class="ui dropdown button headCustomBtn "style="height: 26px;border: none!important;position: absolute;top: 39px;right: -5%;" suiDropdown> 
                       <i class="dropdown icon"></i>
@@ -242,6 +269,8 @@
                       </div>
                     </div> 
                   </th>
+                  <th  >No. Of Countries Presence</th> 
+                  
                   <th>Countries Score 
                     <div class="ui dropdown button headCustomBtn "style="height: 26px;border: none!important;position: absolute;top: 39px;right: -5%;" suiDropdown> 
                       <i class="dropdown icon"></i>
@@ -265,6 +294,24 @@
                       </div>
                     </div> 
                   </th> 
+                  <th  >Americas Presence%/ Total Presence</th> 
+                  <th  >Americas Score</th> 
+                  <th  >Europe Presence%/ Total Presence</th> 
+                  <th  >Europe Score</th> 
+
+                  <th  >APAC Presence%/ Total Presence</th> 
+
+                  <th  >APAC Score</th> 
+
+                  <th  > MECAA Presence%/ Total Presence</th> 
+
+                  <th  >MECAA Score</th> 
+                  <th  >India Presence%/ Total Presence</th> 
+
+                  <th  >India Score</th> 
+
+                  <th  >Sum of Geo Split </th>  
+                  
                   <th> Geo Split Score
                     <div class="ui dropdown button headCustomBtn "style="height: 26px;border: none!important;position: absolute;top: 39px;right: -5%;" suiDropdown> 
                       <i class="dropdown icon"></i>
@@ -307,7 +354,7 @@
                         </div>
                       </div> 
                     </th>
-                      <th>Relevant ICT Spend Score (10% weighted average)
+                      <th>Relevant ICT Spend 2022 (In $Mn)
                         <div class="ui dropdown button headCustomBtn "style="height: 26px;border: none!important;position: absolute;top: 39px;right: -5%;" suiDropdown> 
                           <i class="dropdown icon"></i>
                           <div class="menu" suiDropdownMenu style="width: 150px;"> 
@@ -330,7 +377,7 @@
                           </div>
                         </div> 
                       </th>
-                        <th> Referential Wallet Share Score  (10% weighted average)
+                        <th> Relevant ICT Spend 2023 (Forecasted) (In $Mn)
                           <div class="ui dropdown button headCustomBtn "style="height: 26px;border: none!important;position: absolute;top: 39px;right: -5%;" suiDropdown> 
                             <i class="dropdown icon"></i>
                             <div class="menu" suiDropdownMenu style="width: 150px;"> 
@@ -353,7 +400,59 @@
                             </div>
                           </div> 
                         </th>
-                          <th> Industry CAGR Score (5% weighted average)
+
+                        <th> Relevant ICT Spend 2024 (Forecasted) (In $Mn)</th>
+                          <th> Relevant ICT Spend 2025 (Forecasted) (In $Mn)	</th>
+                            <th> Relevant ICT Spend 2026 (Forecasted) (In $Mn)	</th>
+                              <th> Average of Relevant ICT Spend (2024-2026) (In $Mn)	</th>
+                                <th>  Americas Portion of ICT Spend 	</th>
+                                  <th>  Americas Portion of ICT Spend Score	</th>
+                                    <th> EMEA Portion of ICT Spend 	</th>
+                                      <th> EMEA Portion of ICT Spend Score	</th>
+                                        <th> APAC (Includes India) Portion of ICT Spend 	</th>
+                                          <th>  APAC (Includes India) Portion of ICT Spend Score	</th>
+                                            <th>  International Portion of ICT Spend 	</th>
+                                              <th>  Sum of ICT split	</th>
+                                                <th>  ICT Split Region Wise Score (5% weighted average)	</th>
+                                                  <th>  Cumulative Relevant ICT Spending (2024-2026) Forecasted	</th>
+                                                    <th> Relevant ICT Percentile FY24	</th>
+                                                      <th> Relevant ICT Percentile Ranking FY25	</th>
+                                                        <th>  Relevant ICT Percentile Ranking FY26	</th>
+                                                          <th> Average Relevant ICT Percentile Ranking	</th>
+                        
+                                                            <th> Strength of ICT Spend Score (5% weighted average)	</th>
+                                                              <th>  Referential Wallet Share ($5Mn potential) </th>	
+                                                                <th> Referential Wallet Percentile Ranking</th>	
+                                                                  <th> Referential Wallet Share Score (10% weighted average)	</th>
+                                                                    <th> Industry CAGR (2022-2026)	</th>
+                                                                      <th> Industry CAGR Score (5% weighted average)	</th>
+                                                                        <th> Revenue (Apr'20-Dec'22)  (In $Mn) 	</th>
+                                                                          <th> Historic Revenue Score (5% weighted average)	</th>
+                                                                            <th> No. of Portfolio's Sold	</th>
+                                                                              <th> Portfolio Sold Score (5% Weighted Average)	</th>
+                                                                                <th> Portfolio Sold Details	</th>
+                                                                                  <th> No. of Products sold	</th>
+                                                                                    <th> Products Sold Details 	</th>
+                                                                                      <th> Products Sold Score (10% weighted average)	</th>
+                                                                                        <th> Age of the relationship (In Years)</th>
+                                                                                          <th> Age Score (5% weighted average)</th>	
+                                                                                            <th> Intent Score (5% weighted average)	</th>
+                                                                                              <th>  Borderless Growth	</th>
+                                                                                                <th>  Enhance Productivity & Efficiency	</th>
+                                                                                                  <th>  Deliver Customer Experience & Product Innovation </th>
+                                                                                                    <th>  Managing Risks	</th>
+                                                                                                      <th>  Build Agility 	</th>
+                                                                                                        <th>  POV Score (20% weighted average)	</th>
+                                                                                                          <th>  Firmographics Score 25%	</th>
+                        
+                        
+                        
+                        
+                        	
+                        	
+                         
+
+                          <th> ICT Spend 25%	
                             <div class="ui dropdown button headCustomBtn "style="height: 26px;border: none!important;position: absolute;top: 39px;right: -5%;" suiDropdown> 
                               <i class="dropdown icon"></i>
                               <div class="menu" suiDropdownMenu style="width: 150px;"> 
@@ -376,7 +475,7 @@
                               </div>
                             </div> 
                           </th>
-                            <th>Historic Revenue Score (5% weighted average)
+                            <th>Billing Relationship (25%)	
                               <div class="ui dropdown button headCustomBtn "style="height: 26px;border: none!important;position: absolute;top: 39px;right: -5%;" suiDropdown> 
                                 <i class="dropdown icon"></i>
                                 <div class="menu" suiDropdownMenu style="width: 150px;"> 
@@ -399,7 +498,7 @@
                                 </div>
                               </div> 
                             </th>
-                              <th>Portfolio Sold Score (5% Weighted Average)
+                              <th>Intent (5%)	
                                 <div class="ui dropdown button headCustomBtn "style="height: 26px;border: none!important;position: absolute;top: 39px;right: -5%;" suiDropdown> 
                                   <i class="dropdown icon"></i>
                                   <div class="menu" suiDropdownMenu style="width: 150px;"> 
@@ -422,7 +521,7 @@
                                   </div>
                                 </div> 
                               </th>
-                                <th>Products Sold Score (10% weighted average)
+                                <th>Past Performance	
                                   <div class="ui dropdown button headCustomBtn "style="height: 26px;border: none!important;position: absolute;top: 39px;right: -5%;" suiDropdown> 
                                     <i class="dropdown icon"></i>
                                     <div class="menu" suiDropdownMenu style="width: 150px;"> 
@@ -445,7 +544,7 @@
                                     </div>
                                   </div> 
                                 </th>
-                                  <th>Age Score (5% weighted average)
+                                  <th>Future Potential
                                     <div class="ui dropdown button headCustomBtn "style="height: 26px;border: none!important;position: absolute;top: 39px;right: -5%;" suiDropdown> 
                                       <i class="dropdown icon"></i>
                                       <div class="menu" suiDropdownMenu style="width: 150px;"> 
@@ -468,7 +567,7 @@
                                       </div>
                                     </div> 
                                   </th>
-                                    <th>intentScore Score (5% weighted average)
+                                    <th>Account Potentiality Score
                                       <div class="ui dropdown button headCustomBtn "style="height: 26px;border: none!important;position: absolute;top: 39px;right: -5%;" suiDropdown> 
                                         <i class="dropdown icon"></i>
                                         <div class="menu" suiDropdownMenu style="width: 150px;"> 
@@ -491,7 +590,7 @@
                                         </div>
                                       </div> 
                                     </th>
-                                      <th> POV Score (20% weighted average)
+                                      <th> Business Potentiality of $5 Mn
                                         <div class="ui dropdown button headCustomBtn "style="height: 26px;border: none!important;position: absolute;top: 39px;right: -5%;" suiDropdown> 
                                           <i class="dropdown icon"></i>
                                           <div class="menu" suiDropdownMenu style="width: 150px;"> 
@@ -520,35 +619,98 @@
                 <tbody>
                 <tr *ngFor="let customer of users | sort:searchText;let i = index">
                   <!-- <th class="sticky-col first-col" scope="row">{{i+1}}</th> -->
-                  <td class="sticky-col second-col">{{customer.accountName}}</td>
-                  <td>{{customer.revenueSplit_Score}}</td>
-                  <td>{{customer.revenueScore}}</td>
-              
-                  <td>{{customer.finalRevenueScore}}</td>
-              
-                  <td>{{customer.employeesScore}}</td>
-              
-                  <td>{{customer.countriesScore}}</td>
-              
-                  <td>{{customer.geoSplitScore}}</td>
-              
-                  <td>{{customer.totalgeoSplitScore}}</td>
-              
-                  <td>{{customer.ictSpend}}</td>
-                  <td>{{customer.referentialScore}}</td>
-              
-                  <td>{{customer.industryScore}}</td>
-              
-                  <td>{{customer.historic}}</td>
-              
-                  <td>{{customer.portfolioScore}}</td>
-              
-                  <td>{{customer.productsScore}}</td>
-                  <td>{{customer.age}}</td> 
+                  <td>{{customer.accountName}}</td>
+                  <td>{{customer.hQ}}</td>
+                  <td class="tooltipss">{{customer.industry}} <span class="tooltiptext">{{customer.industry}}</span></td> 
+                  <td class="tooltipss">{{customer.industryGD}} <span class="tooltiptext">{{customer.industryGD}}</span></td>  
 
-                  <td>{{customer.intentScore}}</td>
-                  <td>{{customer.povScore}}</td>
+                  <td>{{customer.latestRevenue}}</td>              
+                  <td>{{customer.americasRevenue}}</td>              
+                  <td>{{customer.americasRevenueScore}}</td>              
+                  <td>{{customer.eMEARevenue}}</td>              
+                  <td>{{customer.eMEARevenueScore}}</td>
+                  <td>{{customer.aPACRevenue}}</td>              
+                  <td>{{customer.aPACRevenueScore}}</td>  
+                  <td>{{customer.internationalRevenue}}</td>            
+                  <td>{{customer.sumofRevenuesplit}}</td>              
+                  <td>{{customer.revenueGeoSplitScore}}</td>
               
+                  <td>{{customer.revenueScore}}</td>
+                  <td>{{customer.finalRevenueScore}}</td> 
+                  <td>{{customer.employeesSize}}</td>
+                  <td>{{customer.employeesScore}}</td>
+                  <td>{{customer.noCountriesPresence}}</td>
+                  <td>{{customer.countriesScore}}</td>
+                  <td>{{customer.americaspresenceTotalPresence}}</td>
+                  <td>{{customer.americasScore}}</td>
+                  <td>{{customer.europePresenceTotalPresence}}</td>
+                  <td>{{customer.europeScore}}</td>
+
+                  <td>{{customer.aPACPresenceTotalPresence}}</td>
+                  <td>{{customer.aPACScore}}</td>
+                  <td>{{customer.mECAAPresenceTotalPresence}}</td>
+                  <td>{{customer.mECAAScore}}</td>
+                  <td>{{customer.indiaPresenceTotalPresence}}</td>
+                  <td>{{customer.indiaScore}}</td>
+                  <td>{{customer.sumGeoSplit }}</td>
+                  <td>{{customer.geoSplitScore }}</td>
+                  <td>{{customer.totalGeoSpreadScore}}</td>
+                  <td>{{customer.relevantICTSpend2022}}</td>
+
+                  <td>{{customer.relevantICTSpend2023}}</td>
+                  <td>{{customer.relevantICTSpend2024}}</td>
+                  <td>{{customer.relevantICTSpend2025}}</td>
+                  <td>{{customer.relevantICTSpend2026}}</td>
+                  <td>{{customer.averageRelevantICTSpend}}</td>
+                  <td>{{customer.americasPortionICTSpend}}</td>
+                  <td>{{customer.americasPortionICTSpendScore}}</td>
+                  <td>{{customer.eMEAPortionICTSpend}}</td>
+                  <td>{{customer.eMEAPortionICTSpendScore}}</td>
+                  <td>{{customer.aPACPortionICTSpend}}</td>
+
+                  <td>{{customer.aPACPortionICTSpendScore}}</td>
+                  <td>{{customer.internationalPortionICTSpend}}</td>
+                  <td>{{customer.sumICTsplit}}</td>
+                  <td>{{customer.iCTSplitRegionWiseScore}}</td>
+                  <td>{{customer.cumulativeRelevantICTSpending}}</td>
+                  <td>{{customer.relevantICTPercentileFY24}}</td>
+                  <td>{{customer.relevantICTPercentileRankingFY25}}</td>
+                  <td>{{customer.relevantICTPercentileRankingFY26}}</td>
+                  <td>{{customer.averageRelevantICTPercentileRanking}}</td>
+                  <td>{{customer.strengthICTSpendScore}}</td>
+
+                  <td>{{customer.referentialWalletShare}}</td>
+                  <td>{{customer.referentialWalletPercentileRanking}}</td>
+                  <td>{{customer.referentialWalletShareScore}}</td>
+                  <td>{{customer.industryCAGR}}</td>
+                  <td>{{customer.industryCAGRScore}}</td>
+                  <td>{{customer.revenue}}</td>
+                  <td>{{customer.historicRevenueScore}}</td>
+                  <td>{{customer.noPortfolioSold}}</td>
+                  <td>{{customer.portfolioSoldScore}}</td>
+                  <td>{{customer.portfolioSoldDetails}}</td>
+
+                  <td>{{customer.noProductssold}}</td>
+                  <td class="tooltipss">{{customer.productsSoldDetails}} <span class="tooltiptext">{{customer.productsSoldDetails}}</span></td>
+                  <td>{{customer.productsSoldScore}}</td>
+                  <td>{{customer.ageRelationship}}</td>
+                  <td>{{customer.ageScore}}</td>
+                  <td>{{customer.intentScore}}</td>
+                  <td class="tooltipss">{{customer.borderlessGrowth}} <span class="tooltiptext">{{customer.borderlessGrowth}}</span></td>
+                  <td class="tooltipss">{{customer.enhanceProductivityEfficiency}} <span class="tooltiptext">{{customer.enhanceProductivityEfficiency}}</span></td>
+                  <td class="tooltipss">{{customer.deliverCustomerExperienceProductInnovation}} <span class="tooltiptext">{{customer.deliverCustomerExperienceProductInnovation}}</span></td>
+                  <td class="tooltipss">{{customer.managingRisks}} <span class="tooltiptext">{{customer.managingRisks}}</span></td>
+                  
+                  <td class="tooltipss">{{customer.buildAgility}} <span class="tooltiptext">{{customer.buildAgility}}</span></td>              
+                  <td>{{customer.pOVScore}}</td>
+                  <td>{{customer.firmographicsScore}}</td>
+                  <td>{{customer.iCTSpend}}</td>
+                  <td>{{customer.billingRelationship}}</td>
+                  <td>{{customer.intent}}</td>
+                  <td>{{customer.pastPerformance}}</td>
+                  <td>{{customer.futurePotential}}</td>
+                  <td>{{customer.accountPotentialityScore}}</td>
+                  <td>{{customer.businessPotentiality}}</td> 
               
                 </tr>
               </tbody>

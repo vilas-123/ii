@@ -199,7 +199,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   @ViewChild('query') queryInput: ElementRef;
   @ViewChild('hamburgerIcon') hamburgerIcon: ElementRef;
 
-  CommonServiceService: boolean;
+  // CommonServiceService: boolean;
   feedbackPopup: boolean;
   helpInfo: any;
   sampleImg: string;
@@ -299,6 +299,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
     }
 
   ngOnInit() {
+    // this.common.sharedData$
+    //   .subscribe(sharedData => this.sharedData = sharedData);
     this.pdfElementsUrlArr = [];
     this.sampleImg = 'assets/images/helpIcon.png';
     this.settingIconImg = 'assets/images/gearIcon.png';
@@ -490,7 +492,15 @@ export class HeaderComponent implements OnInit, OnDestroy{
         }
       });
   }
-
+  terrr:boolean=true;
+  datas:boolean=false;
+  // sharedData: string;
+  showAccountTemplates(){  
+    this.common.sendClickEvent(this.terrr); 
+  }
+  showaccountGridTemplate(){
+    this.common.sendClickEvent(this.datas); 
+  }
   ngAfterViewInit(){
     
     setTimeout(() => {

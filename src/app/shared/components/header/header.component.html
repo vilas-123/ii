@@ -23,11 +23,7 @@
                 [taDebounce]="'20'"
                 (taSelected)="sendQuery($event)">
                 <i class="search icon menu-search-icon"></i>
-                <div class="searchmsg" *ngIf="showmsg"> Company Not Found For "{{ search }}"</div>
-
-
-
-
+                <div class="searchmsg" *ngIf="showmsg"> Company Not Found For "{{ search }}"</div> 
               </div>
 
               <!--start search for horrizontal query-->
@@ -140,7 +136,21 @@
                 </ng-template>
 
 
-            
+                <a class="relative" class="ui button headCustomBtn" (click)="showCompetitionAnalysisData(popup)" *ngIf="showcompetitionAnalysisTemplate" #popup="suiPopup" suiPopup [popupTemplate]="accountTemplate" popupTrigger="manual" popupPlacement="bottom right">Account View</a>
+                <ng-template let-popup #accountTemplate>
+                    <div class="close pointer absolute top-right" style="font-size: 26px;top: 3px;right: 10px;" (click)="popup.close()">&times;</div>
+                    <div class="content" style="margin-right:35px;"> 
+                      <div class="item menu-item" >
+                        <span (click)="showAccountTemplates() || popup.close()">Top Accounts Summary View</span>
+                      </div>
+                      <div class="item menu-item" >
+                        <span (click)="showaccountGridTemplate(false) || popup.close()">Top Account Deep Dive</span>
+                      </div>   
+                      <div class="item menu-item" >
+                        <span (click)="popup.close()">Top Accounts Matrix</span>
+                      </div> 
+                    </div>
+                </ng-template>
               <!-- <a class="ui button headCustomBtn" href="https://forms.office.com/Pages/ResponsePage.aspx?id=YgQhIF4syE6z4gvpUPKSymyVlUBYWd1NuDHhVeVN7spUNkJLODhCSVROOEtDSzI3QTVZWDJNU005QS4u" target="blank">UAT Feedback Link</a> -->
               <a class="relative" class="ui button headCustomBtn" (click)="showCompetitionAnalysisData(popup)" *ngIf="showcompetitionAnalysisTemplate" #popup="suiPopup" suiPopup [popupTemplate]="competitionAnalysisTemplate" popupTrigger="manual" popupPlacement="bottom right">ASMI.Compete</a>
               <ng-template let-popup #competitionAnalysisTemplate>

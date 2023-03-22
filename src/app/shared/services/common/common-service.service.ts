@@ -53,11 +53,15 @@ export class CommonServiceService {
   reportForWidgets = <any>[];
   marketingEmailIds:any = [];
   accountId: any;
+  public subject = new Subject<any>();
   geoMapData: any[];
   DownloadReportAndUploadDataEmailIds:any = [];
   companyName: BehaviorSubject<any> = new BehaviorSubject<any>('');
+  // sharedDataadd: Subject<any> = new Subject<any>();
+  // sharedDataadd$: Observable<any> = this.sharedDataadd.asObservable();
   // public IndustryWallDefaultValueListener = new BehaviorSubject('');
   public IndustryWallDefaultValue:any = null;
+  // sharedData$: any;
   constructor() {
     this.opportunityPageDataStatus = [];
     this.opportunityId = "";
@@ -113,7 +117,15 @@ export class CommonServiceService {
 
 
   }
-
+  // setDataadd(updatedData) { 
+  //   this.sharedDataadd.next(updatedData); 
+  // }
+  sendClickEvent(data: any) {
+    this.subject.next(data);
+  }
+  getClickEvent(): Observable<any> {
+    return this.subject.asObservable();
+  }
   // changing value for loader
   type = new BehaviorSubject(false);
   currentType = this.type.asObservable();
@@ -297,5 +309,8 @@ getNextIntroValue(){ console.log("next2",this.setNextIntro)
   }
   // changeIndustryWallDefaultValue(industryValue: string){
   //   this.IndustryWallDefaultValueListener.next(industryValue);
+  // }
+  // setData(updatedData) {
+  //   this.updateRelationSummary.next(updatedData);
   // }
 }

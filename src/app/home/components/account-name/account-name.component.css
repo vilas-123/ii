@@ -57,6 +57,27 @@
     overflow-y: auto;
     max-height: 500px;
     padding: 0;
+    
+  }
+  .tooltipss {
+    /* position: relative!important;  */
+    border-bottom: 1px dotted black!important;
+  }
+  
+  .tooltipss .tooltiptext {
+    visibility: hidden; 
+    background-color: black!important;
+    color: #fff;
+    text-align: center!important;
+    border-radius: 6px;
+    padding: 5px 0;
+    left: 58%;
+    position: fixed!important;
+    z-index: 999999;
+  }
+  
+  .tooltipss:hover .tooltiptext {
+    visibility: visible!important;
   }
   .customeTbleWithFixHeader thead th {
     position: sticky;
@@ -76,8 +97,17 @@
   }
   
   .customeTbleWithFixHeader td {
-    color: #fff; 
+    /* color: #fff; 
     background: #4c3489; 
+    border: 1px solid #9785b9!important; */
+    color: #fff;
+    white-space: nowrap;
+    width: 100%;
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border: 1px solid #000000;
+    background: #4c3489;
     border: 1px solid #9785b9!important;
   }
 

@@ -71,7 +71,8 @@
     text-align: center!important;
     border-radius: 6px;
     padding: 5px 0;
-    left: 58%;
+    left: 33%;
+    top: 12%;
     position: fixed!important;
     z-index: 999999;
   }

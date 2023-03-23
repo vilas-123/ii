@@ -7,7 +7,7 @@ html {
   line-height: 24px;
   font-size: 14px;
   /* height: auto; */
-  overflow: initial !important;
+  /* overflow: initial !important; */
   font-weight: normal;
   font-family: regular-font !important;
   background: #262d7d;

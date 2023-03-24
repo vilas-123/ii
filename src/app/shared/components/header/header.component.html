@@ -706,17 +706,5 @@
   <!-------------------end error modal for invalid file------------------------->
 
 
-  <modal id="helpModal" *ngIf="this.questions" style="display: none!important;">
-      <div class="modal show help-modal" style="background-color: #fff;max-width: 700px;height:350px;top: 20%; left: 25%;">
-          <!-- <div class="comanyinfo-section w-100"> -->
-            <div class="doubling stackable container"  id="container" style="height: 90%;">
-              <!-- <div suiPopup popupText="close" popupPlacement="left" class="close pointer color-fff absolute top-right" style="color:#2121219c;top: 22px;margin-right: 30px !important;padding: 5px;" (click)="closeModal('helpModal'); closeSecondTour();">&times;</div> -->
-              <app-help (slideNumber)="openHelpPopup($event);"></app-help>
-            <!-- </div> -->
-          </div>
-
-      </div>
-      <div class="modal-background"></div>
-  </modal>
 
 <!-- <app-upload-excel *ngIf="uploadeExcelPopup" [emailer]="allEmailerData" (valueChange)='hideMailerPopup($event)'></app-upload-excel> -->

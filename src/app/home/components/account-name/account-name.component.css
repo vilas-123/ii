@@ -65,15 +65,15 @@
   }
   
   .tooltipss .tooltiptext {
-    visibility: hidden; 
-    background-color: black!important;
-    color: #fff;
+    visibility: hidden;
+    background-color: #eeeeee!important;
+    color: #443d3d;
     text-align: center!important;
     border-radius: 6px;
     padding: 5px 0;
-    left: 33%;
-    top: 12%;
-    position: fixed!important;
+    position: absolute;
+    top: 23.5%;
+    left: 3.8%;
     z-index: 999999;
   }
   

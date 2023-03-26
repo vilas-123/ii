@@ -2,7 +2,8 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Routes } from '@angular/router';
 import { AccountNameComponent } from './components/account-name/account-name.component';
-import { HomeComponent } from './components/home/home.component';
+import { HomeComponent } from './components/home/home.component'; 
+import {MatrixComponent} from './components/matrix/matrix.component'
 import { OpportunitiespageComponent } from './components/opportunitiespage/opportunitiespage.component';
 import { AuthGuardHome, AuthGuard } from './auth.gaurd';
 

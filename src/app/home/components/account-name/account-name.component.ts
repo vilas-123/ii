@@ -6,7 +6,7 @@ import { ViewChild, ElementRef } from '@angular/core';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
 import { OpportunitiesService } from 'src/app/shared/services/opportunities-service/opportunities.service';
 import { RecommendationService } from 'src/app/shared/services/recommendation/recommendation.service';
-import * as introJs from 'intro.js/intro.js';
+import * as introJs from 'intro.js/intro.js'; 
 import { ToastrService } from 'ngx-toastr';
 import { MatDialog } from '@angular/material';
 import { IPopup, SuiPopupConfig } from 'ng2-semantic-ui';
@@ -17,12 +17,106 @@ import { DownloadUsageReportFormComponent } from 'src/app/shared/components/down
 import { UploadAsmiDataComponent } from 'src/app/shared/components/upload-asmi-data/upload-asmi-data.component';
 import { UploadglobaldataComponent } from 'src/app/shared/components/uploadglobaldata/uploadglobaldata.component';
 import { WebTrackingComponent } from 'src/app/competition-market-positioning/components/web-tracking/web-tracking.component';
+
+
+declare var require: any;
+
+
 @Component({
   selector: 'app-account-name',
   templateUrl: './account-name.component.html',
   styleUrls: ['./account-name.component.css'],
 })
 export class AccountNameComponent implements OnInit {
+  public options: any = {
+    chart: {
+      type: 'bubble',
+      plotBorderWidth: 1,
+      zoomType: 'xy',
+    },
+    legend: {
+      enabled:false
+        },
+    title: {
+      text: 'Sugar and fat intake per country',
+    },
+    accessibility: {
+      point: {
+        valueDescriptionFormat:
+          '{index}. {point.name}, fat: {point.x}g, sugar: {point.y}g, obesity: {point.z}%.',
+      },
+    },
+    xAxis: {
+      gridLineWidth: 1,
+      title: {
+        text: 'Future Potential',
+      },
+      labels: {
+        format: '{value}',
+      },
+      
+      accessibility: {
+        rangeDescription: 'Range: 60 to 100 grams.',
+      },
+    },
+
+    yAxis: {
+      startOnTick: false,
+      endOnTick: false,
+      title: {
+        text: 'Past Performance',
+      },
+      labels: {
+        format: '{value}',
+      },
+      maxPadding: 0.5,
+       
+      accessibility: {
+        rangeDescription: 'Range: 0 to 160 grams.',
+      },
+    },
+
+    tooltip: {
+      useHTML: true,
+      headerFormat: '<table>',
+      pointFormat:
+     ' <img src="https://asmiuat.com/logo_images/jpmorganchase.com.png" alt="{point.country}">'+
+        // '<tr><th colspan="2"><h3>{point.country}</h3></th></tr>' +
+        '<tr><th>Past Performance:</th><td>{point.x}</td></tr>' +
+        '<tr><th>Future Potential:</th><td>{point.y}g</td></tr>' +
+        '<tr><th><a href="https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000BSoiIAAT">Link</a></th></tr>',
+      footerFormat: '</table>',
+      followPointer: true,
+    },
+
+    plotOptions: {
+      series: {
+        dataLabels: {
+          enabled: true,
+          format: '{point.name}',
+        },
+      },
+    },
+
+    series: [
+      {
+        data: [
+          { x: 2.9, y: 3.1, name: 'JP Morgan',   country: 'JP Morgan'},
+          { x: 3.1, y: 3.1, name: 'Wells Fargo & Company', country: 'Wells Fargo & Company' },
+          { x: 3.1, y: 3.4,   name: 'APPLE', country: 'APPLE' },
+          { x: 3, y: 2.3,   name: 'Morgan Stanley',   country: 'Morgan Stanley',   },
+          { x: 2.5, y: 2.6,   name: 'Boeing Company', country: 'Boeing Company' },
+          { x: 2.9, y: 3.1,   name: 'VISA INTERNATIONAL SERVICE ASSOCIATION', country: 'VISA INTERNATIONAL SERVICE ASSOCIATION' },
+          { x: 3.1, y: 3.1,   name: 'BARCLAYS',   country: 'BARCLAYS',   },
+          { x: 3.1, y: 3.4,   name: 'STANDARD CHARTERED', country: 'STANDARD CHARTERED' },
+          { x: 3, y: 2.3,   name: 'Accenture', country: 'Accenture' },
+          { x: 2.5, y: 2.6,   name: 'BANK OF AMERICA',   country: 'BANK OF AMERICA',   },
+          { x: 3.1, y: 3.1,   name: 'Wells Fargo & Company', country: 'Wells Fargo & Company' },
+          { x: 3.1, y: 3.4,   name: 'FI', country: 'Finland' },
+        ],
+      },
+    ],
+  };
   @Input() companies:any;
   @Input() propensity_page:boolean;
   @Input() collectionnum:any;
@@ -100,7 +194,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 3,
     "revenue": 28.74,
     "historicRevenueScore": 4,
-    "noPortfolio'sSold": 3,
+    "noPortfoliosSold": 3,
     "portfolioSoldScore": 3,
     "portfolioSoldDetails":"Cloud, Network, UCC",
     "noProductssold": 8,
@@ -185,7 +279,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 4,
     "revenue": 23.02,
     "historicRevenueScore": 4,
-    "noPortfolio'sSold": 2,
+    "noPortfoliosSold": 2,
     "portfolioSoldScore": 2,
     "portfolioSoldDetails":"Network, UCC",
     "noProductssold": 7,
@@ -271,7 +365,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 3,
     "revenue": 19.87,
     "historicRevenueScore": 4,
-    "noPortfolio'sSold": 3,
+    "noPortfoliosSold": 3,
     "portfolioSoldScore": 3,
     "portfolioSoldDetails":"Cloud, Network, UCC",
     "noProductssold": 8,
@@ -357,7 +451,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 3,
     "revenue": 19.79,
     "historicRevenueScore": 4,
-    "noPortfolio'sSold": 3,
+    "noPortfoliosSold": 3,
     "portfolioSoldScore": 3,
     "portfolioSoldDetails":"Cloud, Network, UCC",
     "noProductssold": 8,
@@ -443,7 +537,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 1,
     "revenue": 16.90,
     "historicRevenueScore": 4,
-    "noPortfolio'sSold": 3,
+    "noPortfoliosSold": 3,
     "portfolioSoldScore": 3,
     "portfolioSoldDetails":"Cloud, Network, UCC",
     "noProductssold": 5,
@@ -529,7 +623,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 4,
     "revenue": 16.54,
     "historicRevenueScore": 4,
-    "noPortfolio'sSold": 3,
+    "noPortfoliosSold": 3,
     "portfolioSoldScore": 3,
     "portfolioSoldDetails":"Cloud, Network, UCC",
     "noProductssold": 9,
@@ -615,7 +709,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 3,
     "revenue": 10.17,
     "historicRevenueScore": 4,
-    "noPortfolio'sSold": 2,
+    "noPortfoliosSold": 2,
     "portfolioSoldScore": 2,
     "portfolioSoldDetails":"Cloud, Network",
     "noProductssold": 8,
@@ -701,7 +795,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 4,
     "revenue": 7.21,
     "historicRevenueScore": 3,
-    "noPortfolio'sSold": 3,
+    "noPortfoliosSold": 3,
     "portfolioSoldScore": 3,
     "portfolioSoldDetails":"Cloud, Network, UCC",
     "noProductssold": 10,
@@ -787,7 +881,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 3,
     "revenue": 12.41,
     "historicRevenueScore": 4,
-    "noPortfolio'sSold": 3,
+    "noPortfoliosSold": 3,
     "portfolioSoldScore": 3,
     "portfolioSoldDetails":"Cloud, Network, UCC",
     "noProductssold": 7,
@@ -873,7 +967,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 4,
     "revenue": 9.47,
     "historicRevenueScore": 3,
-    "noPortfolio'sSold": 2,
+    "noPortfoliosSold": 2,
     "portfolioSoldScore": 2,
     "portfolioSoldDetails":"Network, UCC",
     "noProductssold": 6,
@@ -959,7 +1053,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 3,
     "revenue": 9.03,
     "historicRevenueScore": 3,
-    "noPortfolio'sSold": 3,
+    "noPortfoliosSold": 3,
     "portfolioSoldScore": 3,
     "portfolioSoldDetails":"Cloud, Network, UCC",
     "noProductssold": 11,
@@ -1045,7 +1139,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 4,
     "revenue": 7.60,
     "historicRevenueScore": 3,
-    "noPortfolio'sSold": 3,
+    "noPortfoliosSold": 3,
     "portfolioSoldScore": 3,
     "portfolioSoldDetails":"Cloud, Network, UCC",
     "noProductssold": 10,
@@ -1131,7 +1225,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 3,
     "revenue": 6.61,
     "historicRevenueScore": 3,
-    "noPortfolio'sSold": 3,
+    "noPortfoliosSold": 3,
     "portfolioSoldScore": 3,
     "portfolioSoldDetails":"Cloud, Network, UCC",
     "noProductssold": 9,
@@ -1217,7 +1311,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 1,
     "revenue": 6.65,
     "historicRevenueScore": 3,
-    "noPortfolio'sSold": 2,
+    "noPortfoliosSold": 2,
     "portfolioSoldScore": 2,
     "portfolioSoldDetails":"Network, UCC",
     "noProductssold": 9,
@@ -1303,7 +1397,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 3,
     "revenue": 7.06,
     "historicRevenueScore": 3,
-    "noPortfolio'sSold": 2,
+    "noPortfoliosSold": 2,
     "portfolioSoldScore": 2,
     "portfolioSoldDetails":"Network, UCC",
     "noProductssold": 4,
@@ -1389,7 +1483,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 1,
     "revenue": 6.26,
     "historicRevenueScore": 3,
-    "noPortfolio'sSold": 4,
+    "noPortfoliosSold": 4,
     "portfolioSoldScore": 4,
     "portfolioSoldDetails":"Cloud, Network, UCC, Mobility & IoT",
     "noProductssold": 8,
@@ -1475,7 +1569,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 4,
     "revenue": 6.11,
     "historicRevenueScore": 3,
-    "noPortfolio'sSold": 3,
+    "noPortfoliosSold": 3,
     "portfolioSoldScore": 3,
     "portfolioSoldDetails":"Cloud, Network, UCC",
     "noProductssold": 12,
@@ -1561,7 +1655,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 4,
     "revenue": 9.35,
     "historicRevenueScore": 3,
-    "noPortfolio'sSold": 3,
+    "noPortfoliosSold": 3,
     "portfolioSoldScore": 3,
     "portfolioSoldDetails":"Cloud, Network, UCC",
     "noProductssold": 8,
@@ -1647,7 +1741,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 4,
     "revenue": 4.63,
     "historicRevenueScore": 2,
-    "noPortfolio'sSold": 2,
+    "noPortfoliosSold": 2,
     "portfolioSoldScore": 2,
     "portfolioSoldDetails":"Network, UCC",
     "noProductssold": 6,
@@ -1733,7 +1827,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 2,
     "revenue": 3.83,
     "historicRevenueScore": 2,
-    "noPortfolio'sSold": 3,
+    "noPortfoliosSold": 3,
     "portfolioSoldScore": 3,
     "portfolioSoldDetails":"Network, UCC, Mobility & IoT",
     "noProductssold": 8,
@@ -1819,7 +1913,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 3,
     "revenue": 3.96,
     "historicRevenueScore": 2,
-    "noPortfolio'sSold": 2,
+    "noPortfoliosSold": 2,
     "portfolioSoldScore": 2,
     "portfolioSoldDetails":"Network, UCC",
     "noProductssold": 7,
@@ -1905,7 +1999,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 3,
     "revenue": 3.68,
     "historicRevenueScore": 2,
-    "noPortfolio'sSold": 2,
+    "noPortfoliosSold": 2,
     "portfolioSoldScore": 2,
     "portfolioSoldDetails":"Network, UCC",
     "noProductssold": 6,
@@ -1991,7 +2085,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 3,
     "revenue": 3.69,
     "historicRevenueScore": 2,
-    "noPortfolio'sSold": 3,
+    "noPortfoliosSold": 3,
     "portfolioSoldScore": 3,
     "portfolioSoldDetails":"Cloud, Network, UCC",
     "noProductssold": 10,
@@ -2077,7 +2171,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 4,
     "revenue": 4.56,
     "historicRevenueScore": 2,
-    "noPortfolio'sSold": 3,
+    "noPortfoliosSold": 3,
     "portfolioSoldScore": 3,
     "portfolioSoldDetails":"Cloud, Network, UCC",
     "noProductssold": 9,
@@ -2163,7 +2257,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 3,
     "revenue": 2.18,
     "historicRevenueScore": 1,
-    "noPortfolio'sSold": 3,
+    "noPortfoliosSold": 3,
     "portfolioSoldScore": 3,
     "portfolioSoldDetails":"Cloud, Network, UCC",
     "noProductssold": 9,
@@ -2249,7 +2343,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 3,
     "revenue": 2.86,
     "historicRevenueScore": 1,
-    "noPortfolio'sSold": 1,
+    "noPortfoliosSold": 1,
     "portfolioSoldScore": 1,
     "portfolioSoldDetails":"Network",
     "noProductssold": 4,
@@ -2335,7 +2429,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 1,
     "revenue": 1.51,
     "historicRevenueScore": 1,
-    "noPortfolio'sSold": 3,
+    "noPortfoliosSold": 3,
     "portfolioSoldScore": 3,
     "portfolioSoldDetails":"Cloud, Network, UCC",
     "noProductssold": 5,
@@ -2421,7 +2515,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 1,
     "revenue": 2.35,
     "historicRevenueScore": 1,
-    "noPortfolio'sSold": 3,
+    "noPortfoliosSold": 3,
     "portfolioSoldScore": 3,
     "portfolioSoldDetails":"Cloud, Network, UCC",
     "noProductssold": 7,
@@ -2507,7 +2601,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 1,
     "revenue": 2.34,
     "historicRevenueScore": 1,
-    "noPortfolio'sSold": 3,
+    "noPortfoliosSold": 3,
     "portfolioSoldScore": 3,
     "portfolioSoldDetails":"Network, UCC, Mobility & IoT",
     "noProductssold": 7,
@@ -2593,7 +2687,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 1,
     "revenue": 2.75,
     "historicRevenueScore": 1,
-    "noPortfolio'sSold": 3,
+    "noPortfoliosSold": 3,
     "portfolioSoldScore": 3,
     "portfolioSoldDetails":"Cloud, Network, UCC",
     "noProductssold": 12,
@@ -2679,7 +2773,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 3,
     "revenue": 1.74,
     "historicRevenueScore": 1,
-    "noPortfolio'sSold": 3,
+    "noPortfoliosSold": 3,
     "portfolioSoldScore": 3,
     "portfolioSoldDetails":"Cloud, Network, UCC",
     "noProductssold": 7,
@@ -2765,7 +2859,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 4,
     "revenue": 2.03,
     "historicRevenueScore": 1,
-    "noPortfolio'sSold": 2,
+    "noPortfoliosSold": 2,
     "portfolioSoldScore": 2,
     "portfolioSoldDetails":"Network, UCC",
     "noProductssold": 8,
@@ -2851,7 +2945,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 3,
     "revenue": 0.42,
     "historicRevenueScore": 1,
-    "noPortfolio'sSold": 2,
+    "noPortfoliosSold": 2,
     "portfolioSoldScore": 2,
     "portfolioSoldDetails":"Network, UCC",
     "noProductssold": 6,
@@ -2937,7 +3031,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 4,
     "revenue": 1.5180563142215746,
     "historicRevenueScore": 1,
-    "noPortfolio'sSold": 2,
+    "noPortfoliosSold": 2,
     "portfolioSoldScore": 2,
     "portfolioSoldDetails":"Network, UCC",
     "noProductssold": 4,
@@ -3023,7 +3117,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 1,
     "revenue": 0.38,
     "historicRevenueScore": 1,
-    "noPortfolio'sSold": 2,
+    "noPortfoliosSold": 2,
     "portfolioSoldScore": 2,
     "portfolioSoldDetails":"Network, UCC",
     "noProductssold": 4,
@@ -3109,7 +3203,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 2,
     "revenue": 1.82,
     "historicRevenueScore": 1,
-    "noPortfolio'sSold": 4,
+    "noPortfoliosSold": 4,
     "portfolioSoldScore": 4,
     "portfolioSoldDetails":"Cloud, Network, UCC, Mobility & IoT",
     "noProductssold": 11,
@@ -3195,7 +3289,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 1,
     "revenue": 0.08,
     "historicRevenueScore": 1,
-    "noPortfolio'sSold": 3,
+    "noPortfoliosSold": 3,
     "portfolioSoldScore": 3,
     "portfolioSoldDetails":"Cloud, Network, UCC",
     "noProductssold": 5,
@@ -3281,7 +3375,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 2,
     "revenue": 8.24,
     "historicRevenueScore": 3,
-    "noPortfolio'sSold": 2,
+    "noPortfoliosSold": 2,
     "portfolioSoldScore": 2,
     "portfolioSoldDetails":"Network, UCC",
     "noProductssold": 6,
@@ -3367,7 +3461,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 3,
     "revenue": 5.62,
     "historicRevenueScore": 2,
-    "noPortfolio'sSold": 2,
+    "noPortfoliosSold": 2,
     "portfolioSoldScore": 2,
     "portfolioSoldDetails":"Network, UCC",
     "noProductssold": 5,
@@ -3453,7 +3547,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 2,
     "revenue": 3.22,
     "historicRevenueScore": 2,
-    "noPortfolio'sSold": 3,
+    "noPortfoliosSold": 3,
     "portfolioSoldScore": 3,
     "portfolioSoldDetails":"Cloud, Network, UCC",
     "noProductssold": 11,
@@ -3539,7 +3633,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 3,
     "revenue": 8.57,
     "historicRevenueScore": 3,
-    "noPortfolio'sSold": 2,
+    "noPortfoliosSold": 2,
     "portfolioSoldScore": 2,
     "portfolioSoldDetails":"Network, UCC",
     "noProductssold": 12,
@@ -3625,7 +3719,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 2,
     "revenue": 14.52,
     "historicRevenueScore": 4,
-    "noPortfolio'sSold": 3,
+    "noPortfoliosSold": 3,
     "portfolioSoldScore": 3,
     "portfolioSoldDetails":"Cloud, Network, UCC",
     "noProductssold": 10,
@@ -3711,7 +3805,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 4,
     "revenue": 10.05,
     "historicRevenueScore": 4,
-    "noPortfolio'sSold": 2,
+    "noPortfoliosSold": 2,
     "portfolioSoldScore": 2,
     "portfolioSoldDetails":"Network, UCC",
     "noProductssold": 7,
@@ -3797,7 +3891,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 3,
     "revenue": 0,
     "historicRevenueScore": 1,
-    "noPortfolio'sSold": 0,
+    "noPortfoliosSold": 0,
     "portfolioSoldScore": 1,
     "portfolioSoldDetails":null,
     "noProductssold": 0,
@@ -3883,7 +3977,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 3,
     "revenue": 4.07,
     "historicRevenueScore": 2,
-    "noPortfolio'sSold": 3,
+    "noPortfoliosSold": 3,
     "portfolioSoldScore": 3,
     "portfolioSoldDetails":"Cloud, Network, UCC",
     "noProductssold": 8,
@@ -3969,7 +4063,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 1,
     "revenue": 0.37,
     "historicRevenueScore": 1,
-    "noPortfolio'sSold": 3,
+    "noPortfoliosSold": 3,
     "portfolioSoldScore": 3,
     "portfolioSoldDetails":"Cloud, Network, UCC",
     "noProductssold": 10,
@@ -4055,7 +4149,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 2,
     "revenue": 2.22,
     "historicRevenueScore": 1,
-    "noPortfolio'sSold": 1,
+    "noPortfoliosSold": 1,
     "portfolioSoldScore": 1,
     "portfolioSoldDetails":"UCC",
     "noProductssold": 2,
@@ -4141,7 +4235,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 1,
     "revenue": 4.44,
     "historicRevenueScore": 2,
-    "noPortfolio'sSold": 3,
+    "noPortfoliosSold": 3,
     "portfolioSoldScore": 3,
     "portfolioSoldDetails":"Cloud, Network, UCC",
     "noProductssold": 9,
@@ -4227,7 +4321,7 @@ export class AccountNameComponent implements OnInit {
     "industryCAGRScore": 3,
     "revenue": 1.49,
     "historicRevenueScore": 1,
-    "noPortfolio'sSold": 3,
+    "noPortfoliosSold": 3,
     "portfolioSoldScore": 3,
     "portfolioSoldDetails":"Cloud, Network, UCC",
     "noProductssold": 7,
@@ -4327,6 +4421,7 @@ export class AccountNameComponent implements OnInit {
   showwebtrakBtn:boolean = false;
   dates:boolean;
   clickEventSubscription: Subscription;
+  dated:string;
   constructor(private router: Router,
     private common : CommonServiceService,
     private oppservice:OpportunitiesService,
@@ -4340,7 +4435,10 @@ export class AccountNameComponent implements OnInit {
       this.clickEventSubscription = this.common
       .getClickEvent()
       .subscribe((data) => { 
-        if (data===true) {
+        if (data==='matrx') {
+          this.dated =data,
+          this.onclick(); 
+        }else if (data===true) {
           this.dates =data,
           this.onclick(); 
         }else{
@@ -4352,12 +4450,15 @@ export class AccountNameComponent implements OnInit {
     readMore:boolean = true
     visible1:boolean = false
     //hiding info box
+    visible2:boolean = false
     visible:boolean = false  
     //onclick toggling both
     clicked(){
       this.readMore = true; 
         this.visible = false;
         this.visible1 = false;
+        this.visible2 = false;
+
     }
     onclick() { 
       // this.common.sharedData$
@@ -4366,13 +4467,17 @@ export class AccountNameComponent implements OnInit {
         this.visible = true;
         this.visible1 = false;
         this.readMore = false; 
+        this.visible2 = false;
         
       }else if(this.dates===false){
         this.visible1 = true;
         this.readMore = false; 
         this.visible = false;
-      }else{
-        this.readMore = !this.readMore; 
+        this.visible2 = false;
+
+      }else if(this.dated==='matrx'){
+        this.visible2 = true;
+        this.readMore = false; 
         this.visible = false;
         this.visible1 = false;
 
@@ -4382,7 +4487,7 @@ export class AccountNameComponent implements OnInit {
       
     }
   ngOnInit() {  
-    
+    chart('container', this.options);
     this.windowWidth = window.innerWidth;
     this.windowHeight = window.innerHeight;
     this.cover = document.getElementById('cover');
@@ -4748,6 +4853,418 @@ collapseSidebar(){
                           this.users = this.users.sort((low, high) => high.relevantICTSpend2023 - low.relevantICTSpend2023);
                           break;
                         } 
+                        case"rLow31":
+                        {
+                          this.users = this.users.sort((low, high) => low.relevantICTSpend2024 - high.relevantICTSpend2024);
+                          break;
+                        }
+                        case"rHigh31":
+                        {
+                          this.users = this.users.sort((low, high) => high.relevantICTSpend2024 - low.relevantICTSpend2024);
+                          break;
+                        } 
+                        case"rLow32":
+                        {
+                          this.users = this.users.sort((low, high) => low.relevantICTSpend2025 - high.relevantICTSpend2025);
+                          break;
+                        }
+                        case"rHigh32":
+                        {
+                          this.users = this.users.sort((low, high) => high.relevantICTSpend2025 - low.relevantICTSpend2025);
+                          break;
+                        } 
+                        case"rLow33":
+                        {
+                          this.users = this.users.sort((low, high) => low.relevantICTSpend2026 - high.relevantICTSpend2026);
+                          break;
+                        }
+                        case"rHigh33":
+                        {
+                          this.users = this.users.sort((low, high) => high.relevantICTSpend2026 - low.relevantICTSpend2026);
+                          break;
+                        } 
+                        case"rLow34":
+                        {
+                          this.users = this.users.sort((low, high) => low.averageRelevantICTSpend - high.averageRelevantICTSpend);
+                          break;
+                        }
+                        case"rHigh34":
+                        {
+                          this.users = this.users.sort((low, high) => high.averageRelevantICTSpend - low.averageRelevantICTSpend);
+                          break;
+                        } 
+                        case"rLow35":
+                        {
+                          this.users = this.users.sort((low, high) => low.americasPortionICTSpend - high.americasPortionICTSpend);
+                          break;
+                        }
+                        case"rHigh35":
+                        {
+                          this.users = this.users.sort((low, high) => high.americasPortionICTSpend - low.americasPortionICTSpend);
+                          break;
+                        } 
+                        case"rLow36":
+                        {
+                          this.users = this.users.sort((low, high) => low.americasPortionICTSpendScore - high.americasPortionICTSpendScore);
+                          break;
+                        }
+                        case"rHigh36":
+                        {
+                          this.users = this.users.sort((low, high) => high.americasPortionICTSpendScore - low.americasPortionICTSpendScore);
+                          break;
+                        } 
+                        case"rLow37":
+                        {
+                          this.users = this.users.sort((low, high) => low.eMEAPortionICTSpend - high.eMEAPortionICTSpend);
+                          break;
+                        }
+                        case"rHigh37":
+                        {
+                          this.users = this.users.sort((low, high) => high.eMEAPortionICTSpend - low.eMEAPortionICTSpend);
+                          break;
+                        } 
+                        case"rLow38":
+                        {
+                          this.users = this.users.sort((low, high) => low.eMEAPortionICTSpendScore - high.eMEAPortionICTSpendScore);
+                          break;
+                        }
+                        case"rHigh38":
+                        {
+                          this.users = this.users.sort((low, high) => high.eMEAPortionICTSpendScore - low.eMEAPortionICTSpendScore);
+                          break;
+                        } 
+                        case"rLow39":
+                        {
+                          this.users = this.users.sort((low, high) => low.aPACPortionICTSpend - high.aPACPortionICTSpend);
+                          break;
+                        }
+                        case"rHigh39":
+                        {
+                          this.users = this.users.sort((low, high) => high.aPACPortionICTSpend - low.aPACPortionICTSpend);
+                          break;
+                        } 
+                        case"rLow40":
+                        {
+                          this.users = this.users.sort((low, high) => low.aPACPortionICTSpendScore - high.aPACPortionICTSpendScore);
+                          break;
+                        }
+                        case"rHigh40":
+                        {
+                          this.users = this.users.sort((low, high) => high.aPACPortionICTSpendScore - low.aPACPortionICTSpendScore);
+                          break;
+                        } 
+                        case"rLow41":
+                        {
+                          this.users = this.users.sort((low, high) => low.internationalPortionICTSpend - high.internationalPortionICTSpend);
+                          break;
+                        }
+                        case"rHigh41":
+                        {
+                          this.users = this.users.sort((low, high) => high.internationalPortionICTSpend - low.internationalPortionICTSpend);
+                          break;
+                        } 
+                        case"rLow42":
+                        {
+                          this.users = this.users.sort((low, high) => low.sumICTsplit - high.sumICTsplit);
+                          break;
+                        }
+                        case"rHigh42":
+                        {
+                          this.users = this.users.sort((low, high) => high.sumICTsplit - low.sumICTsplit);
+                          break;
+                        } 
+                        case"rLow43":
+                        {
+                          this.users = this.users.sort((low, high) => low.iCTSplitRegionWiseScore - high.iCTSplitRegionWiseScore);
+                          break;
+                        }
+                        case"rHigh43":
+                        {
+                          this.users = this.users.sort((low, high) => high.iCTSplitRegionWiseScore - low.iCTSplitRegionWiseScore);
+                          break;
+                        } 
+                        case"rLow44":
+                        {
+                          this.users = this.users.sort((low, high) => low.cumulativeRelevantICTSpending - high.cumulativeRelevantICTSpending);
+                          break;
+                        }
+                        case"rHigh44":
+                        {
+                          this.users = this.users.sort((low, high) => high.cumulativeRelevantICTSpending - low.cumulativeRelevantICTSpending);
+                          break;
+                        } 
+                        case"rLow45":
+                        {
+                          this.users = this.users.sort((low, high) => low.relevantICTPercentileFY24 - high.relevantICTPercentileFY24);
+                          break;
+                        }
+                        case"rHigh45":
+                        {
+                          this.users = this.users.sort((low, high) => high.relevantICTPercentileFY24 - low.relevantICTPercentileFY24);
+                          break;
+                        } 
+                        case"rLow46":
+                        {
+                          this.users = this.users.sort((low, high) => low.relevantICTPercentileRankingFY25 - high.relevantICTPercentileRankingFY25);
+                          break;
+                        }
+                        case"rHigh46":
+                        {
+                          this.users = this.users.sort((low, high) => high.relevantICTPercentileRankingFY25 - low.relevantICTPercentileRankingFY25);
+                          break;
+                        } 
+                        case"rLow47":
+                        {
+                          this.users = this.users.sort((low, high) => low.relevantICTPercentileRankingFY26 - high.relevantICTPercentileRankingFY26);
+                          break;
+                        }
+                        case"rHigh47":
+                        {
+                          this.users = this.users.sort((low, high) => high.relevantICTPercentileRankingFY26 - low.relevantICTPercentileRankingFY26);
+                          break;
+                        } 
+                        case"rLow48":
+                        {
+                          this.users = this.users.sort((low, high) => low.averageRelevantICTPercentileRanking - high.averageRelevantICTPercentileRanking);
+                          break;
+                        }
+                        case"rHigh48":
+                        {
+                          this.users = this.users.sort((low, high) => high.averageRelevantICTPercentileRanking - low.averageRelevantICTPercentileRanking);
+                          break;
+                        } 
+                        case"rLow49":
+                        {
+                          this.users = this.users.sort((low, high) => low.strengthICTSpendScore - high.strengthICTSpendScore);
+                          break;
+                        }
+                        case"rHigh49":
+                        {
+                          this.users = this.users.sort((low, high) => high.strengthICTSpendScore - low.strengthICTSpendScore);
+                          break;
+                        } 
+                        case"rLow50":
+                        {
+                          this.users = this.users.sort((low, high) => low.referentialWalletShare - high.referentialWalletShare);
+                          break;
+                        }
+                        case"rHigh50":
+                        {
+                          this.users = this.users.sort((low, high) => high.referentialWalletShare - low.referentialWalletShare);
+                          break;
+                        } 
+                        case"rLow51":
+                        {
+                          this.users = this.users.sort((low, high) => low.referentialWalletPercentileRanking - high.referentialWalletPercentileRanking);
+                          break;
+                        }
+                        case"rHigh51":
+                        {
+                          this.users = this.users.sort((low, high) => high.referentialWalletPercentileRanking - low.referentialWalletPercentileRanking);
+                          break;
+                        }
+                        case"rLow52":
+                        {
+                          this.users = this.users.sort((low, high) => low.referentialWalletShareScore - high.referentialWalletShareScore);
+                          break;
+                        }
+                        case"rHigh52":
+                        {
+                          this.users = this.users.sort((low, high) => high.referentialWalletShareScore - low.referentialWalletShareScore);
+                          break;
+                        }
+                        case"rLow53":
+                        {
+                          this.users = this.users.sort((low, high) => low.industryCAGR - high.industryCAGR);
+                          break;
+                        }
+                        case"rHigh53":
+                        {
+                          this.users = this.users.sort((low, high) => high.industryCAGR - low.industryCAGR);
+                          break;
+                        }
+                        case"rLow54":
+                        {
+                          this.users = this.users.sort((low, high) => low.industryCAGRScore - high.industryCAGRScore);
+                          break;
+                        }
+                        case"rHigh54":
+                        {
+                          this.users = this.users.sort((low, high) => high.industryCAGRScore - low.industryCAGRScore);
+                          break;
+                        }
+                        case"rLow55":
+                        {
+                          this.users = this.users.sort((low, high) => low.revenue - high.revenue);
+                          break;
+                        }
+                        case"rHigh55":
+                        {
+                          this.users = this.users.sort((low, high) => high.revenue - low.revenue);
+                          break;
+                        }
+                        case"rLow56":
+                        {
+                          this.users = this.users.sort((low, high) => low.historicRevenueScore - high.historicRevenueScore);
+                          break;
+                        }
+                        case"rHigh56":
+                        {
+                          this.users = this.users.sort((low, high) => high.historicRevenueScore - low.historicRevenueScore);
+                          break;
+                        }
+                        case"rLow57":
+                        {
+                          this.users = this.users.sort((low, high) => low.noPortfoliosSold - high.noPortfoliosSold);
+                          break;
+                        }
+                        case"rHigh57":
+                        {
+                          this.users = this.users.sort((low, high) => high.noPortfoliosSold - low.noPortfoliosSold);
+                          break;
+                        }
+                        case"rLow58":
+                        {
+                          this.users = this.users.sort((low, high) => low.portfolioSoldScore - high.portfolioSoldScore);
+                          break;
+                        }
+                        case"rHigh58":
+                        {
+                          this.users = this.users.sort((low, high) => high.portfolioSoldScore - low.portfolioSoldScore);
+                          break;
+                        }
+                        case"rLow60":
+                        {
+                          this.users = this.users.sort((low, high) => low.noProductssold - high.noProductssold);
+                          break;
+                        }
+                        case"rHigh60":
+                        {
+                          this.users = this.users.sort((low, high) => high.noProductssold - low.noProductssold);
+                          break;
+                        }
+                        case"rLow72":
+                        {
+                          this.users = this.users.sort((low, high) => low.productsSoldScore - high.productsSoldScore);
+                          break;
+                        }
+                        case"rHigh72":
+                        {
+                          this.users = this.users.sort((low, high) => high.productsSoldScore - low.productsSoldScore);
+                          break;
+                        }
+                        case"rLow73":
+                        {
+                          this.users = this.users.sort((low, high) => low.ageRelationship - high.ageRelationship);
+                          break;
+                        }
+                        case"rHigh73":
+                        {
+                          this.users = this.users.sort((low, high) => high.ageRelationship - low.ageRelationship);
+                          break;
+                        }
+                        case"rLow74":
+                        {
+                          this.users = this.users.sort((low, high) => low.ageScore - high.ageScore);
+                          break;
+                        }
+                        case"rHigh74":
+                        {
+                          this.users = this.users.sort((low, high) => high.ageScore - low.ageScore);
+                          break;
+                        }
+                        case"rLow75":
+                        {
+                          this.users = this.users.sort((low, high) => low.intentScore - high.intentScore);
+                          break;
+                        }
+                        case"rHigh75":
+                        {
+                          this.users = this.users.sort((low, high) => high.intentScore - low.intentScore);
+                          break;
+                        }
+                        case"rLow76":
+                        {
+                          this.users = this.users.sort((low, high) => low.pOVScore - high.pOVScore);
+                          break;
+                        }
+                        case"rHigh76":
+                        {
+                          this.users = this.users.sort((low, high) => high.pOVScore - low.pOVScore);
+                          break;
+                        }
+                        case"rLow77":
+                        {
+                          this.users = this.users.sort((low, high) => low.firmographicsScore - high.firmographicsScore);
+                          break;
+                        }
+                        case"rHigh77":
+                        {
+                          this.users = this.users.sort((low, high) => high.firmographicsScore - low.firmographicsScore);
+                          break;
+                        }
+                        case"rLow78":
+                        {
+                          this.users = this.users.sort((low, high) => low.iCTSpend - high.iCTSpend);
+                          break;
+                        }
+                        case"rHigh78":
+                        {
+                          this.users = this.users.sort((low, high) => high.iCTSpend - low.iCTSpend);
+                          break;
+                        }
+                        case"rLow79":
+                        {
+                          this.users = this.users.sort((low, high) => low.billingRelationship - high.billingRelationship);
+                          break;
+                        }
+                        case"rHigh79":
+                        {
+                          this.users = this.users.sort((low, high) => high.billingRelationship - low.billingRelationship);
+                          break;
+                        }
+                        case"rLow80":
+                        {
+                          this.users = this.users.sort((low, high) => low.intent - high.intent);
+                          break;
+                        }
+                        case"rHigh80":
+                        {
+                          this.users = this.users.sort((low, high) => high.intent - low.intent);
+                          break;
+                        }
+                        case"rLow81":
+                        {
+                          this.users = this.users.sort((low, high) => low.pastPerformance - high.pastPerformance);
+                          break;
+                        }
+                        case"rHigh81":
+                        {
+                          this.users = this.users.sort((low, high) => high.pastPerformance - low.pastPerformance);
+                          break;
+                        }
+                        case"rLow82":
+                        {
+                          this.users = this.users.sort((low, high) => low.futurePotential - high.futurePotential);
+                          break;
+                        }
+                        case"rHigh82":
+                        {
+                          this.users = this.users.sort((low, high) => high.futurePotential - low.futurePotential);
+                          break;
+                        }
+                        case"rLow83":
+                        {
+                          this.users = this.users.sort((low, high) => low.accountPotentialityScore - high.accountPotentialityScore);
+                          break;
+                        }
+                        case"rHigh83":
+                        {
+                          this.users = this.users.sort((low, high) => high.accountPotentialityScore - low.accountPotentialityScore);
+                          break;
+                        }
+
+
       
 
     }
@@ -4844,7 +5361,7 @@ collapseSidebar(){
     // console.dir(tag.classList);
      //introJs().clear();
   }
-
+  
   sendReq(e,data,i){
     e.stopPropagation();
     // console.log('data',{"account_request": true,"account_id": data.account_id, 'page': 'propensity' });
@@ -5101,4 +5618,12 @@ collapseSidebar(){
       }
     });
   }
+  
+
+
 }
+
+function chart(arg0: string, options: any) {
+  throw new Error('Function not implemented.');
+}
+

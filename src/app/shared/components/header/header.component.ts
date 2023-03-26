@@ -494,12 +494,16 @@ export class HeaderComponent implements OnInit, OnDestroy{
   }
   terrr:boolean=true;
   datas:boolean=false;
+  matrix:string="matrx"
   // sharedData: string;
   showAccountTemplates(){  
     this.common.sendClickEvent(this.terrr); 
   }
   showaccountGridTemplate(){
     this.common.sendClickEvent(this.datas); 
+  }
+  showAccountMatrix(){
+    this.common.sendClickEvent(this.matrix); 
   }
   ngAfterViewInit(){
     

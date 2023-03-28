@@ -4541,7 +4541,9 @@ collapseSidebar(){
   resetFilter() {
     return this.users 
   }
-  sort(value: any) {  
+  sort(value: any) { 
+    debugger 
+    this.resetFilter() ;
     switch (value) {
       case"rLow":
         {

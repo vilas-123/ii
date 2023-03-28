@@ -68,12 +68,13 @@
     visibility: hidden;
     background-color: #eeeeee!important;
     color: #443d3d;
-    text-align: center!important;
+    width: 96%;
+    text-align: left!important;
     border-radius: 6px;
     padding: 5px 0;
     position: absolute;
-    top: 23.5%;
-    left: 3.8%;
+    top: 23.7%;
+    left: 3.9%;
     z-index: 999999;
   }
   

@@ -416,14 +416,14 @@ export class MatrixComponent implements OnInit {
           xAxes: [{
             type: 'linear',
             position: 'bottom',
-            ticks: {
-              userCallback: function (tick) {
-                if (tick >= 1000) {
-                  return (tick / 1000).toString() + 'km';
-                }
-                return tick.toString() + 'm';
-              }
-            },
+            // ticks: {
+            //   userCallback: function (tick) {
+            //     if (tick >= 1000) {
+            //       return (tick / 1000).toString() + 'km';
+            //     }
+            //     return tick.toString() + 'm';
+            //   }
+            // },
             scaleLabel: {
               labelString: 'Past Performance',
               display: true,
@@ -431,11 +431,11 @@ export class MatrixComponent implements OnInit {
           }],
           yAxes: [{
             type: 'linear',
-            ticks: {
-              userCallback: function (tick) {
-                return tick.toString() + 'm';
-              }
-            },
+            // ticks: {
+            //   userCallback: function (tick) {
+            //     return tick.toString() + 'm';
+            //   }
+            // },
             scaleLabel: {
               labelString: 'Future Potential',
               display: true

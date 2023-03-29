@@ -18,8 +18,10 @@ export class WebsiteTrackerComponent implements OnInit {
   selectedImageFilters = {};
   companyName: any[] = [];
   companyList: any[] = [];
+  companyList1: any = ["1", "2", "3","4","5","6"];
   websiteTableData: any[] = [];
   selectedCompany;
+  month;
   selectedTab;
   imgPath;
   newGifIconImg;
@@ -109,7 +111,14 @@ export class WebsiteTrackerComponent implements OnInit {
     this.selectedCompany = company;
     console.log("*** company is --", company);
   }
-
+  onCompanyChange1(companyMonth) {
+    debugger
+    this.selectedCompany
+   
+   this.month = companyMonth
+    console.log(this.selectedCompany
+       + "*** company is --", this.month);
+  }
   buildWebsiteTableData(data) {
     //this.websiteTableData= [];
     console.log(data, "dataaa")

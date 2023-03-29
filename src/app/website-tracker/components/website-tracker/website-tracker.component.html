@@ -1,6 +1,22 @@
 <div class="comanyinfo-section w-100 main-dashboard-div" id="marketing-d">
   <div style="display: flex; justify-content: center;" class="title-section">
     <h2 class="websiteTrackerTitle" style="color:white;">Website <span>Tracking</span></h2>
+    <span class="pointer" style="position: absolute;right: 16%;"  > 
+      <div  style="width: 100%" class="chart-select desktop-left relative select-box-section" >
+      <div  class="W-100 CustomlabelField color-fff-imp"  style="top: -2px !important" >
+        Date Of Range
+      </div>
+
+      <ng-select style="width: 209px;" class="W-100 color-fff-imp marketing-view-select"
+        [items]="companyList1" 
+        [virtualScroll]="true" 
+        (change)="onCompanyChange1($event)"
+      >
+      </ng-select>
+
+      <!-- </div> -->
+    </div>
+     </span>
     <span class="pointer" style="position: absolute;right: 4%;" *ngIf="showwebtrakBtn"> 
       <button class="ui trewi button tabButton" (click)="upwebtrackData($event)">Track New Webpage</button>
      </span>
@@ -82,12 +98,20 @@
               <tr>
                 <th>Dates</th>
                 <th>Images</th>
-                <th>keyword</th>
+                <th>Changed Text</th>
                 <th>Relevant</th>
                 <!-- <th>Link</th> -->
               </tr>
             </thead>
             <tbody>
+              <ng-container *ngIf="websiteTableData.length == 0"><span style="
+                position: absolute;
+                background: white;
+                top: 93%;
+                left: 46%;
+                padding: 1%;
+            ">No Data </span> </ng-container>
+
               <ng-container>
                 <tr *ngFor="let data of websiteTableData; let i = index">
                   <td>
@@ -101,7 +125,7 @@
                           width="200px"
                           height="90px" 
                         /></a></td>
-                  <td>{{ data["keyword"] }}</td>
+                  <td><li style="color:#000 ; font-size: 12px;">{{ data["keyword"] }}</li></td>
                   <td style="display: flex;
                   align-items: center;">
                   

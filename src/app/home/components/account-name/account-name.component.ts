@@ -4435,15 +4435,22 @@ export class AccountNameComponent implements OnInit {
       this.clickEventSubscription = this.common
       .getClickEvent()
       .subscribe((data) => { 
-        if (data==='matrx') {
-          this.dated =data,
-          this.onclick(); 
-        }else if (data===true) {
-          this.dates =data,
-          this.onclick(); 
-        }else{
-          this.dates =data, 
-          this.onclick(); 
+        debugger
+         if (data===true) {  
+        this.visible = true;
+        this.visible1 = false;
+        this.readMore = false; 
+        this.visible2 = false;
+        }else if (data===false){
+          this.visible1 = true;
+          this.readMore = false; 
+          this.visible = false;
+          this.visible2 = false;
+        }if (data==='matrx') {
+          this.visible2 = true;
+          this.readMore = false; 
+          this.visible = false;
+          this.visible1 = false;
         }
       });
     }
@@ -4460,34 +4467,9 @@ export class AccountNameComponent implements OnInit {
         this.visible2 = false;
 
     }
-    onclick() { 
-      // this.common.sharedData$
-      // .subscribe(sharedData => this.sharedData = sharedData);
-      if(this.dates===true){
-        this.visible = true;
-        this.visible1 = false;
-        this.readMore = false; 
-        this.visible2 = false;
-        
-      }else if(this.dates===false){
-        this.visible1 = true;
-        this.readMore = false; 
-        this.visible = false;
-        this.visible2 = false;
-
-      }else if(this.dated==='matrx'){
-        this.visible2 = true;
-        this.readMore = false; 
-        this.visible = false;
-        this.visible1 = false;
-
-      }
-      
-      //not equal to condition
-      
-    }
+  
   ngOnInit() {  
-    chart('container', this.options);
+    // chart('container', this.options);
     this.windowWidth = window.innerWidth;
     this.windowHeight = window.innerHeight;
     this.cover = document.getElementById('cover');
@@ -4518,8 +4500,7 @@ export class AccountNameComponent implements OnInit {
       //console.log('---------------->'+this.showDownloadReportAndUpdateAsmiBtn,this.DownloadReportAndUpdateAsmiEmailIds);
     }
   }
-  showCompetitionAnalysisData1(popup:IPopup){
-    this.onclick()
+  showCompetitionAnalysisData1(popup:IPopup){ 
     this.showcompetitionAnalysisTemplate1 = true;
     this.showCompetitionAnalysisDataPopup1 = popup;
     this.showCompetitionAnalysisDataPopup1.open();      

@@ -19,5 +19,12 @@ export class WebsiteTrackerService {
         .fromEvent("website_dev_to_ui")
         .pipe(map( data => { return data; } ));
   }
-
+  sendDateRang(query){
+    this.socket.emit("website_date_ui_to_dev", query);
+  }
+  getDateRang(){
+    return this.socket
+        .fromEvent("website_date_return_to_ui")
+        .pipe(map( data => { return data; } ));
+  }
 }

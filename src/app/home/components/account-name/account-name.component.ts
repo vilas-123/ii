@@ -4434,8 +4434,7 @@ export class AccountNameComponent implements OnInit {
       // alert(this.sharedDataadd)
       this.clickEventSubscription = this.common
       .getClickEvent()
-      .subscribe((data) => { 
-        debugger
+      .subscribe((data) => {  
          if (data===true) {  
         this.visible = true;
         this.visible1 = false;
@@ -4523,7 +4522,7 @@ collapseSidebar(){
     return this.users 
   }
   sort(value: any) { 
-    debugger 
+    // debugger 
     this.resetFilter() ;
     switch (value) {
       case"rLow":

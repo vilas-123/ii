@@ -33,6 +33,7 @@ export class WebsiteTrackerComponent implements OnInit {
   showwebtrakBtn:boolean = true;
   showDownloadReportAndUpdateAsmiBtn: boolean = false;
   showUpdateAsmiBtn: boolean = false;
+  DateCall: { company: string; section: string; dt_filter: string; };
   constructor(private webTrackerService: WebsiteTrackerService,public dialog: MatDialog,  private common : CommonServiceService,) {}
 
   ngOnInit() {
@@ -111,13 +112,34 @@ export class WebsiteTrackerComponent implements OnInit {
     this.selectedCompany = company;
     console.log("*** company is --", company);
   }
-  onCompanyChange1(companyMonth) {
-    debugger
-    this.selectedCompany
-   
-   this.month = companyMonth
-    console.log(this.selectedCompany
-       + "*** company is --", this.month);
+  onCompanyChange1(companyMonth) { 
+    if(this.selectedCompany){
+      this.selectedCompany 
+    }else{
+      alert("Select Company Name")
+    }
+    if(this.selectedTab){
+      this.selectedTab
+    }else{
+      alert("Select Tab")
+    }
+    this.DateCall ={company:this.selectedCompany ,section:this.selectedTab,dt_filter:companyMonth}
+    this.webTrackerService.sendDateRang(this.DateCall);
+    if (this.getDataSubscription) {
+      this.getDataSubscription.unsubscribe();
+    }
+    this.getDataSubscription = this.webTrackerService
+    .getDateRang()
+    .subscribe((msg: any) => {
+      // this.websiteTableData = [];
+      this.companyList = msg.data.companies_list;
+      console.log("company List is ----", this.companyList);
+      // this.buildWebsiteTableData(msg.data);
+      // this.imgPath =   msg.data.image;
+    });
+  //  this.month = 
+  //  alert(JSON.stringify(this.DateCall )
+  //      + "*** company is --", );
   }
   buildWebsiteTableData(data) {
     //this.websiteTableData= [];

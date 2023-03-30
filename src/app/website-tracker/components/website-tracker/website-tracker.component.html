@@ -1,22 +1,7 @@
 <div class="comanyinfo-section w-100 main-dashboard-div" id="marketing-d">
   <div style="display: flex; justify-content: center;" class="title-section">
     <h2 class="websiteTrackerTitle" style="color:white;">Website <span>Tracking</span></h2>
-    <span class="pointer" style="position: absolute;right: 16%;"  > 
-      <div  style="width: 100%" class="chart-select desktop-left relative select-box-section" >
-      <div  class="W-100 CustomlabelField color-fff-imp"  style="top: -2px !important" >
-        Date Of Range
-      </div>
-
-      <ng-select style="width: 209px;" class="W-100 color-fff-imp marketing-view-select"
-        [items]="companyList1" 
-        [virtualScroll]="true" 
-        (change)="onCompanyChange1($event)"
-      >
-      </ng-select>
-
-      <!-- </div> -->
-    </div>
-     </span>
+    
     <span class="pointer" style="position: absolute;right: 4%;" *ngIf="showwebtrakBtn"> 
       <button class="ui trewi button tabButton" (click)="upwebtrackData($event)">Track New Webpage</button>
      </span>
@@ -35,7 +20,7 @@
         <div class="ui category search">
           <div class="ui grid" style="margin-left: 10px">
             <div class="row">
-              <div class="four wide column">
+              <div class="three wide column">
                 <!-- <div> -->
                 <div
                   style="width: 100%"
@@ -60,7 +45,7 @@
                   <!-- </div> -->
                 </div>
               </div>
-              <div class="twelve wide column">
+              <div class="ten wide column">
                 <div class="ui grid" style="margin-left: 10px">
                   <div class="row">
                     <div class="four wide column">
@@ -81,6 +66,27 @@
                     </div>
                   </div>
                 </div>
+              </div>
+              <div class="three wide column">
+                <span class="pointer" style="position: absolute;right: 20%;"  > 
+                  <div  style="width: 100%" class="chart-select desktop-left relative select-box-section" >
+                  <div  class="W-100 CustomlabelField color-fff-imp"  style="top: -2px !important" >
+                    Date Of Range
+                  </div>
+            
+                  <ng-select class="W-100 color-fff-imp marketing-view-select"
+                    [items]="companyList1" 
+                    [virtualScroll]="true" 
+                    (change)="onCompanyChange1($event)"
+                  >
+                  </ng-select>
+            
+                  <!-- </div> -->
+                </div>
+                 </span>
+                 <!-- <span class="pointer" style="position: absolute;right: 16%;" > 
+                  <button class="ui trewi button tabButton" (click)="dateSubmit()"> Range Submit</button>
+                 </span> -->
               </div>
             </div>
 

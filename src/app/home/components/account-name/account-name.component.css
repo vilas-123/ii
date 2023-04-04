@@ -59,11 +59,15 @@
     padding: 0;
     
   }
-  .tooltipss {
-    /* position: relative!important;  */
+  /* .tooltipss {
+    position: relative!important;  
     border-bottom: 1px dotted black!important;
+  } */
+  .tooltipss{
+    position: relative;
+    /* display: inline-block; */
+    border-bottom: 1px dotted black;
   }
-  
   .tooltipss .tooltiptext {
     visibility: hidden;
     background-color: #eeeeee!important;
@@ -72,7 +76,8 @@
     text-align: left!important;
     border-radius: 6px;
     padding: 5px 0;
-    position: absolute;
+    position: fixed; 
+    white-space: normal!important;
     top: 23.7%;
     left: 1%;
     z-index: 999999;

@@ -22,22 +22,24 @@ export class MatrixComponent implements OnInit {
   date1=[{
     "Past Performance": 2.6,
     "Future Potential": 2.4,
-    "Account Name": "SOCIETE GENERALE",
+    accountName: "SOCIETE GENERALE",
+    // logoImages:"/assets/images/metrix/sccieteG.png",
     logoImages: "https://asmiuat.com/logo_images/societegenerale.com.png",
     asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000BSoulAAD"
    },
    {
     "Past Performance": 2.9,
     "Future Potential": 2.2,
-    "Account Name": "UBS",
-    logoImages: "https://asmiuat.com/logo_images/ubs.com.png",
+    accountName: "UBS",
+    logoImages:"/assets/images/metrix/UBS.png",
+    // logoImages: "https://asmiuat.com/logo_images/ubs.com.png",
     asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000BSoqiAAD"
    }]
   daar4=[
     {
       "Past Performance": 3.1,
       "Future Potential": 3.4,
-      "Account Name": "General Electric Company",
+      accountName: "General Electric Company",
       logoImages: "https://asmiuat.com/logo_images/ge.com.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000BSooyAAD"
      },
@@ -46,7 +48,7 @@ export class MatrixComponent implements OnInit {
      {
       "Past Performance": 2,
       "Future Potential": 3,
-      "Account Name": "Ernst & Young Pvt.Ltd.",
+      accountName: "Ernst & Young Pvt.Ltd.",
       logoImages: "https://asmiuat.com/logo_images/ey.com.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000GrRepAAF"
      },
@@ -54,28 +56,28 @@ export class MatrixComponent implements OnInit {
      {
       "Past Performance": 3,
       "Future Potential": 2.1,
-      "Account Name": "ASM International",
+      accountName: "ASM International",
       logoImages: "https://asmiuat.com/logo_images/asm.com.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000001OhxwWAAR"
      },
      {
       "Past Performance": 3.1,
       "Future Potential": 3.4,
-      "Account Name": "STANDARD CHARTERED",
+      accountName: "STANDARD CHARTERED",
       logoImages: "https://asmiuat.com/logo_images/sc.com.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000EUqpZAAT"
      },
      {
       "Past Performance": 2.8,
       "Future Potential": 2.5,
-      "Account Name": "DELL - EMC",
+      accountName: "DELL - EMC",
       logoImages: "https://asmiuat.com/logo_images/dell.com.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/company-info/0012000000E1WMyAAN"
      },
      {
       "Past Performance": 2.9,
       "Future Potential": 3.1,
-      "Account Name": "VISA INTERNATIONAL SERVICE ASSOCIATION",
+      accountName: "VISA INTERNATIONAL SERVICE ASSOCIATION",
       logoImages: "https://asmiuat.com/logo_images/visa.com.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/00120000006rKrnAAE"
      },
@@ -83,42 +85,42 @@ export class MatrixComponent implements OnInit {
      {
       "Past Performance": 3.2,
       "Future Potential": 1.7,
-      "Account Name": "Siemens",
+      accountName: "Siemens",
       logoImages: "https://asmiuat.com/logo_images/siemens.com.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000PqOYSAA3"
      },
-     {
-      "Past Performance": 2.6,
-      "Future Potential": 3,
-      "Account Name": "Hitachi ABB Power Grids, Energy  Ltd",
-      logoImages: "https://asmiuat.com/logo_images/hitachi.com.png",
-      asmiLink: "https://asmiuat.com/ui/propensity/#/company-info/0016700005MupYnAAJ"
-     },
+    //  {
+    //   "Past Performance": 2.6,
+    //   "Future Potential": 3,
+    //   accountName: "Hitachi ABB Power Grids, Energy  Ltd",
+    //   logoImages: "https://asmiuat.com/logo_images/hitachi.com.png",
+    //   asmiLink: "https://asmiuat.com/ui/propensity/#/company-info/0016700005MupYnAAJ"
+    //  },
      {
       "Past Performance": 1.6,
       "Future Potential": 1.7,
-      "Account Name": "BLOOMBERG",
+      accountName: "BLOOMBERG",
       logoImages: "https://asmiuat.com/logo_images/bloomberg.com.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000BSoo9AAD"
      },
      {
       "Past Performance": 2.8,
       "Future Potential": 2.3,
-      "Account Name": "Goldman Sachs",
+      accountName: "Goldman Sachs",
       logoImages: "https://asmiuat.com/logo_images/goldmansachs.com.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000BSop4AAD"
      },
      {
       "Past Performance": 2.3,
       "Future Potential": 2.6,
-      "Account Name": "Intel Corporation",
+      accountName: "Intel Corporation",
       logoImages: "https://asmiuat.com/logo_images/intel.com.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000GSDyqAAH"
      },
      {
       "Past Performance": 2.6,
       "Future Potential": 2.7,
-      "Account Name": "Schneider Electric",
+      accountName: "Schneider Electric",
       logoImages: "https://asmiuat.com/logo_images/se.com.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000BSoujAAD"
      },
@@ -126,56 +128,56 @@ export class MatrixComponent implements OnInit {
      {
       "Past Performance": 2.8,
       "Future Potential": 2.6,
-      "Account Name": "Avis Budget Group",
+      accountName: "Avis Budget Group",
       logoImages: "https://asmiuat.com/logo_images/avisbudgetgroup.com.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0010X00004g92XcQAI"
      },
      {
       "Past Performance": 3.3,
       "Future Potential": 2.3,
-      "Account Name": "SYNNEX Corporation",
+      accountName: "SYNNEX Corporation",
       logoImages: "https://asmiuat.com/logo_images/synnexcorp.com.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/company-info/0012000000WTzx9AAD"
      },
      {
       "Past Performance": 2.7,
       "Future Potential": 2,
-      "Account Name": "Honeywell",
+      accountName: "Honeywell",
       logoImages: "https://asmiuat.com/logo_images/honeywell.com.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000E1z39AAB"
      },
      {
       "Past Performance": 2.8,
       "Future Potential": 2,
-      "Account Name": "TJX Europe Limited",
+      accountName: "TJX Europe Limited",
       logoImages: "https://asmiuat.com/logo_images/tkmaxx.com.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0010O000021PlHMQA0"
      },
      {
       "Past Performance": 2.8,
       "Future Potential": 2.6,
-      "Account Name": "Unilever",
+      accountName: "Unilever",
       logoImages: "https://asmiuat.com/logo_images/hul.co.in.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000BSonaAAD"
      },
      {
       "Past Performance": 2.7,
       "Future Potential": 2.7,
-      "Account Name": "Deloitte Consulting",
+      accountName: "Deloitte Consulting",
       logoImages: "https://asmiuat.com/logo_images/www2.deloitte.com.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/company-info/0012000001HC6BpAAL"
      },
      {
       "Past Performance": 2.8,
       "Future Potential": 2.3,
-      "Account Name": "Johnson Controls Inc",
+      accountName: "Johnson Controls Inc",
       logoImages: "https://asmiuat.com/logo_images/johnsoncontrols.com.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000BSojeAAD"
      },
      {
       "Past Performance": 1.6,
       "Future Potential": 1.5,
-      "Account Name": "Citadel Investment Group",
+      accountName: "Citadel Investment Group",
       logoImages: "https://asmiuat.com/logo_images/citadel.com.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000h9N9UAAU"
      }
@@ -185,71 +187,71 @@ export class MatrixComponent implements OnInit {
      {
       "Past Performance": 2.9,
       "Future Potential": 1.7,
-      "Account Name": "Johnson & Johnson Limited",
+      accountName: "Johnson & Johnson Limited",
       logoImages: "https://asmiuat.com/logo_images/jnj.in.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000FtOTtAAN"
      },
      {
       "Past Performance": 3.4,
       "Future Potential": 3.1,
-      "Account Name": "KPMG",
+      accountName: "KPMG",
       logoImages: "https://asmiuat.com/logo_images/home.kpmg.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000G2CSzAAN"
      },
      {
       "Past Performance": 2.9,
       "Future Potential": 3.3,
-      "Account Name": "CARGILL INDIA PVT LTD",
+      accountName: "CARGILL INDIA PVT LTD",
       logoImages: "https://asmiuat.com/logo_images/cargill.com.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000JkmBRAAZ"
      },
      {
       "Past Performance": 3.1,
       "Future Potential": 2.9,
-      "Account Name": "Samsung",
+      accountName: "Samsung",
       logoImages: "https://asmiuat.com/logo_images/samsung.com.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000BSomqAAD"
      },
      {
       "Past Performance": 2.5,
       "Future Potential": 2.8,
-      "Account Name": "DEUTSCHE BANK",
+      accountName: "DEUTSCHE BANK",
       logoImages: "https://asmiuat.com/logo_images/db.com.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000BSoscAAD"
      },
      {
       "Past Performance": 2.6,
       "Future Potential": 2.3,
-      "Account Name": "Hitachi Group",
+      accountName: "Hitachi Group",
       logoImages: "https://asmiuat.com/logo_images/hitachi.com.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000aBRi9AAG"
      },
      {
       "Past Performance": 3.4,
       "Future Potential": 2.3,
-      "Account Name": "Capgemini",
+      accountName: "Capgemini",
       logoImages: "https://asmiuat.com/logo_images/capgemini.com.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000001OhoXOAAZ"
      },
      {
       "Past Performance": 1.9,
       "Future Potential": 1.7,
-      "Account Name": "Smith&Nephew",
+      accountName: "Smith&Nephew",
       logoImages: "https://asmiuat.com/logo_images/smith-nephew.com.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000GSMdpAAH"
      },
      {
       "Past Performance": 2,
       "Future Potential": 1.8,
-      "Account Name": "Maersk",
+      accountName: "Maersk",
       logoImages: "https://asmiuat.com/logo_images/maersk.com.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000EtZPvAAN"
      },
      {
       "Past Performance": 2.8,
       "Future Potential": 2.3,
-      "Account Name": "Stellantis",
-      logoImages: "Stellantis",
+      accountName: "Stellantis",
+      logoImages:"/assets/images/metrix/stellantis.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0010O00002ITXvaQAH"
      },
   ]
@@ -257,19 +259,19 @@ export class MatrixComponent implements OnInit {
     {
       "Past Performance": 2.9,
       "Future Potential": 3.1,
-      "Account Name": "JP Morgan", 
+      accountName: "JP Morgan", 
       logoImages: "https://asmiuat.com/logo_images/jpmorganchase.com.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000BSoiIAAT"
      },{
       "Past Performance": 2.7,
       "Future Potential": 2.2,
-      "Account Name": "AXA",
+      accountName: "AXA",
       logoImages: "https://asmiuat.com/logo_images/axa.com.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/00120000007iJo1AAE"
      },{
       "Past Performance": 2.2,
       "Future Potential": 2.3,
-      "Account Name": "American Express",
+      accountName: "American Express",
       logoImages: "https://asmiuat.com/logo_images/americanexpress.com.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000BSonwAAD"
      },
@@ -277,42 +279,42 @@ export class MatrixComponent implements OnInit {
      {
       "Past Performance": 2.9,
       "Future Potential": 2.6,
-      "Account Name": "HSBC",
+      accountName: "HSBC",
       logoImages: "https://asmiuat.com/logo_images/hsbc.com.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/00120000004vwSNAAY"
      },
      {
         "Past Performance": 3.1,
         "Future Potential": 3.1,
-        "Account Name": "Wells Fargo & Company",
+        accountName: "Wells Fargo & Company",
         logoImages: "https://asmiuat.com/logo_images/wellsfargo.com.png",
         asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000H6WOiAAN"
        },
      {
         "Past Performance": 3.1,
         "Future Potential": 3.4,
-        "Account Name": "APPLE",
+        accountName: "APPLE",
         logoImages: "https://asmiuat.com/logo_images/apple.com.png",
         asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000E1UqrAAF"
        }, 
        {
         "Past Performance": 2.9,
         "Future Potential": 2.5,
-        "Account Name": "VOLKSWAGEN Aktiengesellschaft",
+        accountName: "VOLKSWAGEN Aktiengesellschaft",
         logoImages: "https://asmiuat.com/logo_images/volkswagenag.com.png",
         asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000G5ChHAAV"
        },
      {
       "Past Performance": 3,
       "Future Potential": 2.3,
-      "Account Name": "Morgan Stanley",
+      accountName: "Morgan Stanley",
       logoImages: "https://asmiuat.com/logo_images/morganstanley.com.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000BSophAAD"
      },
      {
       "Past Performance": 2.5,
       "Future Potential": 2.6,
-      "Account Name": "Boeing Company",
+      accountName: "Boeing Company",
       logoImages: "https://asmiuat.com/logo_images/boeing.com.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/company-info/0012000000Kdj0bAAB"
      },
@@ -320,7 +322,7 @@ export class MatrixComponent implements OnInit {
      {
       "Past Performance": 3.1,
       "Future Potential": 3.1,
-      "Account Name": "BARCLAYS",
+      accountName: "BARCLAYS",
       logoImages: "https://asmiuat.com/logo_images/home.barclays.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/company-info/0012000001BcVfAAAV"
      },
@@ -328,14 +330,14 @@ export class MatrixComponent implements OnInit {
      {
       "Past Performance": 3,
       "Future Potential": 2.3,
-      "Account Name": "Accenture",
+      accountName: "Accenture",
       logoImages: "https://asmiuat.com/logo_images/accenture.com.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000BSo2MAAT"
      },
      {
       "Past Performance": 2.5,
       "Future Potential": 2.6,
-      "Account Name": "BANK OF AMERICA",
+      accountName: "BANK OF AMERICA",
       logoImages: "https://asmiuat.com/logo_images/bankofamerica.com.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000E2MNyAAN"
      },
@@ -343,7 +345,7 @@ export class MatrixComponent implements OnInit {
      {
       "Past Performance": 2.3,
       "Future Potential": 1.8,
-      "Account Name": "MasterCard India Services Pvt Ltd",
+      accountName: "MasterCard India Services Pvt Ltd",
       logoImages: "https://asmiuat.com/logo_images/mastercard.co.in.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000LJshXAAT"
      },
@@ -351,7 +353,7 @@ export class MatrixComponent implements OnInit {
      {
       "Past Performance": 3.3,
       "Future Potential": 2.9,
-      "Account Name": "PepsiCo Incorporated",
+      accountName: "PepsiCo Incorporated",
       logoImages: "https://asmiuat.com/logo_images/pepsico.com.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000CzdAUAAZ"
      },
@@ -359,22 +361,22 @@ export class MatrixComponent implements OnInit {
      {
       "Past Performance": 3.4,
       "Future Potential": 2,
-      "Account Name": "Bosch Group",
+      accountName: "Bosch Group",
       logoImages: "https://asmiuat.com/logo_images/bosch.com.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000E1z6GAAR"
      },
      {
       "Past Performance": 2.9,
       "Future Potential": 2.5,
-      "Account Name": "BNP PARIBAS",
+      accountName: "BNP PARIBAS",
       logoImages: "https://asmiuat.com/logo_images/group.bnpparibas.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000BSojCAAT"
      },
      {
       "Past Performance": 2.9,
       "Future Potential": 2.4,
-      "Account Name": "CITI BANK",
-      logoImages: "https://asmiuat.com/logo_images/company.jpg",
+      accountName: "CITI BANK", 
+      logoImages:"/assets/images/metrix/city.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000BSooNAAT"
      },
   ];

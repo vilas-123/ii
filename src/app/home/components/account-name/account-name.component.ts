@@ -4432,9 +4432,7 @@ export class AccountNameComponent implements OnInit {
     private v3propensityService : V3PropensityService) {  
       // this.common.sharedDataadd$.subscribe(sharedDataadd => this.sharedDataadd = sharedDataadd);
       // alert(this.sharedDataadd)
-      this.clickEventSubscription = this.common
-      .getClickEvent()
-      .subscribe((data) => {  
+      this.clickEventSubscription = this.common.getClickEvent().subscribe((data) => {  
          if (data===true) {  
         this.visible = true;
         this.visible1 = false;

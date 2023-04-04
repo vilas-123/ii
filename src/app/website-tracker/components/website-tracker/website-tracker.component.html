@@ -68,7 +68,7 @@
                 </div>
               </div>
               <div class="three wide column">
-                <span class="pointer" style="position: absolute;right: 20%;"  > 
+                <span class="pointer" style="position: absolute;right: 20%;" *ngIf="Date_data" > 
                   <div  style="width: 100%" class="chart-select desktop-left relative select-box-section" >
                   <div  class="W-100 CustomlabelField color-fff-imp"  style="top: -2px !important" >
                     Date Of Range
@@ -123,15 +123,17 @@
                   <td>
                     <img *ngIf="i < 3" [src]="newGifIconImg" style="position: relative;top: -6px;left: -5px;width: 40px;height: 40px;z-index: 10;" width="32" height="32">
                     {{ data["dates"]*1000 | date: "dd MMM yyyy" }}</td>
-                  <td><a target="_blank" [href] ="data['image']">
-                    <img
-                          [src]="data['image']"
-                          alt="{{ data['image'] }}"
-                          class="d-inline-block img"
-                          width="200px"
-                          height="90px" 
-                        /></a></td>
-                  <td><li style="color:#000 ; font-size: 12px;">{{ data["keyword"] }}</li></td>
+                     
+                  <td *ngIf="data['keyword']">
+                    <a target="_blank" [href] ="data['image']">
+                    <img  [src]="data['image']"  alt="{{ data['image'] }}"
+                          class="d-inline-block img"   width="200px"   height="90px" /></a>
+                      </td>
+                        <td *ngIf="!data['keyword']"><a target="_blank" [href] ="data['image']">
+                          <img src="assets/ppt_img/PDF_icon.svg.png"   alt="{{ data['image'] }}"
+                                class="d-inline-block img"  width="50px"  height="50px"  /></a></td>
+                  <td>
+                    <li style="color:#000 ; font-size: 12px;">{{ data["keyword"] }}</li></td>
                   <td style="display: flex;
                   align-items: center;">
                   

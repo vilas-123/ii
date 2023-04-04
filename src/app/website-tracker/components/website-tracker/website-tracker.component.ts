@@ -107,19 +107,21 @@ export class WebsiteTrackerComponent implements OnInit {
   }
   
   
-  
+  Date_data:boolean = false;
   onCompanyChange(company) {
     this.selectedCompany = company;
+    this.Date_data =true;
+
     console.log("*** company is --", company);
   }
   onCompanyChange1(companyMonth) { 
     if(this.selectedCompany){
-      this.selectedCompany 
+      this.selectedCompany ;
     }else{
       alert("Select Company Name")
     }
     if(this.selectedTab){
-      this.selectedTab
+      this.selectedTab;
     }else{
       alert("Select Tab")
     }
@@ -132,22 +134,41 @@ export class WebsiteTrackerComponent implements OnInit {
     .getDateRang()
     .subscribe((msg: any) => {
       // this.websiteTableData = [];
-      this.companyList = msg.data.companies_list;
+      this.companyList = msg.data;
       console.log("company List is ----", this.companyList);
-      // this.buildWebsiteTableData(msg.data);
+      this.buildWebsiteTableData1(msg.data);
       // this.imgPath =   msg.data.image;
     });
   //  this.month = 
   //  alert(JSON.stringify(this.DateCall )
   //      + "*** company is --", );
   }
+  buildWebsiteTableData1(data) {
+    debugger
+    this.websiteTableData= [];
+    console.log(data, "dataaa")
+    data["date"].forEach((item, index) => {
+      let tempObj = {
+        // dates: data["dates"][index],
+        dates: data["date"][index], 
+        image: data["pdf"][index], 
+      };
+      // index++;
+      this.websiteTableData.push(tempObj);
+      
+     
+    });
+    //this.flag = false;
+    console.log("--umessssss", this.websiteTableData);
+  }
   buildWebsiteTableData(data) {
     //this.websiteTableData= [];
-    console.log(data, "dataaa")
+    // console.log(data, "dataaa")
     data["dates"].forEach((item, index) => {
       let tempObj = {
-        dates: data["dates"][index],
-        image: data["image"][index],
+        dates: data["dates"][index],  
+        image: data["image"][index], 
+
         keyword: data["keyword"][index],
         rating: data["rating"][index]
         // 'Date':data['Date'][index],
@@ -164,7 +185,7 @@ export class WebsiteTrackerComponent implements OnInit {
   onTabClick(selectedTab) {
     console.log("*** selected tab --", selectedTab)
     this.selectedTab = selectedTab;
-    
+    this.Date_data =true; 
    
     console.log("*** selected company --", this.selectedCompany)
     this.getData();

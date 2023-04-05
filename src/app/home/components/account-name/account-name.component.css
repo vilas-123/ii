@@ -64,7 +64,7 @@
     border-bottom: 1px dotted black!important;
   } */
   .tooltipss{
-    position: relative;
+    /* position: relative; */
     /* display: inline-block; */
     border-bottom: 1px dotted black;
   }

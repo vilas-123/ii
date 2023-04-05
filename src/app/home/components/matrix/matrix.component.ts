@@ -31,7 +31,7 @@ export class MatrixComponent implements OnInit {
     "Past Performance": 2.9,
     "Future Potential": 2.2,
     accountName: "UBS",
-    logoImages:"/assets/images/metrix/UBS.png",
+    logoImages:"https://asmiuat.com/logo_images/UBS.png",
     // logoImages: "https://asmiuat.com/logo_images/ubs.com.png",
     asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000BSoqiAAD"
    }]
@@ -251,7 +251,7 @@ export class MatrixComponent implements OnInit {
       "Past Performance": 2.8,
       "Future Potential": 2.3,
       accountName: "Stellantis",
-      logoImages:"/assets/images/metrix/stellantis.png",
+      logoImages:"https://asmiuat.com/logo_images/stellantis.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0010O00002ITXvaQAH"
      },
   ]
@@ -376,7 +376,7 @@ export class MatrixComponent implements OnInit {
       "Past Performance": 2.9,
       "Future Potential": 2.4,
       accountName: "CITI BANK", 
-      logoImages:"/assets/images/metrix/city.png",
+      logoImages:"https://asmiuat.com/logo_images/city.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000BSooNAAT"
      },
   ];

@@ -18,11 +18,12 @@ export class WebsiteTrackerComponent implements OnInit {
   selectedImageFilters = {};
   companyName: any[] = [];
   companyList: any[] = [];
-  companyList1: any = ["1", "2", "3","4","5","6"];
+  // companyList1: any = ["1", "2", "3","4","5","6"];
   websiteTableData: any[] = [];
   selectedCompany;
   month;
   selectedTab;
+  containerActive=false;
   imgPath;
   newGifIconImg;
   DownloadReportAndUpdateAsmiEmailIds:any = [];
@@ -85,6 +86,7 @@ export class WebsiteTrackerComponent implements OnInit {
     //console.log("*** website data is ", data)
     this.selectedFilters["company_name"] = this.selectedCompany;
     this.selectedFilters["selected_tab"] = this.selectedTab;
+    this.containerActive=!this.containerActive
 
 
     let filterData = {
@@ -105,12 +107,22 @@ export class WebsiteTrackerComponent implements OnInit {
       });
     // })
   }
-  
+  selectedMonths: number;
+
+    months = [
+        { id: 1, name: '1 Month' },
+        { id: 2, name: '2 Month' },
+        { id: 3, name: '3 Month' },
+        { id: 4, name: '4 Month' },
+        { id: 5, name: '5 Month' },
+        { id: 6, name: '6 Month' },
+
+    ];
   
   Date_data:boolean = false;
   onCompanyChange(company) {
     this.selectedCompany = company;
-    this.Date_data =true;
+    // this.Date_data =true;
 
     console.log("*** company is --", company);
   }
@@ -125,7 +137,7 @@ export class WebsiteTrackerComponent implements OnInit {
     }else{
       alert("Select Tab")
     }
-    this.DateCall ={company:this.selectedCompany ,section:this.selectedTab,dt_filter:companyMonth}
+    this.DateCall ={company:this.selectedCompany ,section:this.selectedTab,dt_filter:companyMonth.id}
     this.webTrackerService.sendDateRang(this.DateCall);
     if (this.getDataSubscription) {
       this.getDataSubscription.unsubscribe();
@@ -182,8 +194,7 @@ export class WebsiteTrackerComponent implements OnInit {
     console.log("*** websiet table data--", this.websiteTableData);
   }
 
-  onTabClick(selectedTab) {
-    console.log("*** selected tab --", selectedTab)
+  onTabClick(selectedTab) { 
     this.selectedTab = selectedTab;
     this.Date_data =true; 
    

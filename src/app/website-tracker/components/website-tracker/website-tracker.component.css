@@ -10,6 +10,14 @@
   .chart-select .ng-select {
     width: 170px;
   }
+
+.ui.button:active {
+    background-color: #2a2d7e17!important;
+    background-image: none;
+    border: 0.5px solid!important;
+    box-shadow: 0 0 0 1px transparent inset, 0 0 0 0 rgb(34 36 38 / 15%) inset;
+    color: rgb(245 235 235 / 80%)!important;
+}
   /* .thumbnail-preview { 
     top:0px; 
     left:0px; 

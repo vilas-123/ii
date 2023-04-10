@@ -49,18 +49,18 @@
                 <div class="ui grid" style="margin-left: 10px">
                   <div class="row">
                     <div class="four wide column">
-                      <button (click)="onTabClick('Mainpage')" class="ui trewi button tabButton">
+                      <button (click)="onTabClick('Mainpage')" class="ui trewi button tabButton" [ngClass]="{'active': containerActive}">
                         Mainpage
                       </button>
                     </div>
                     <div class="four wide column">
-                      <button (click)="onTabClick('Youtube')" class="ui trewi button tabButton">Youtube</button>
+                      <button (click)="onTabClick('Youtube')" class="ui trewi button tabButton" [ngClass]="{'active': containerActive}">Youtube</button>
                     </div>
                     <div class="four wide column">
-                      <button (click)="onTabClick('Blog')" class="ui trewi button tabButton">Product Page</button>
+                      <button (click)="onTabClick('Blog')" class="ui trewi button tabButton" [ngClass]="{'active': containerActive}">Product Page</button>
                     </div>
                     <div class="four wide column">
-                      <button (click)="onTabClick('News room')" class="ui trewi button tabButton">
+                      <button (click)="onTabClick('News room')" class="ui trewi button tabButton" [ngClass]="{'active': containerActive}">
                         News room
                       </button>
                     </div>
@@ -71,12 +71,15 @@
                 <span class="pointer" style="position: absolute;right: 20%;" *ngIf="Date_data" > 
                   <div  style="width: 100%" class="chart-select desktop-left relative select-box-section" >
                   <div  class="W-100 CustomlabelField color-fff-imp"  style="top: -2px !important" >
-                    Date Of Range
+                    Date Range
                   </div>
             
                   <ng-select class="W-100 color-fff-imp marketing-view-select"
-                    [items]="companyList1" 
+                    [items]="months" 
                     [virtualScroll]="true" 
+                    bindLabel="name" 
+                    bindValue="id" 
+                  
                     (change)="onCompanyChange1($event)"
                   >
                   </ng-select>
@@ -120,9 +123,9 @@
 
               <ng-container>
                 <tr *ngFor="let data of websiteTableData; let i = index">
-                  <td>
+                  <td style="width: 8%; ">
                     <img *ngIf="i < 3" [src]="newGifIconImg" style="position: relative;top: -6px;left: -5px;width: 40px;height: 40px;z-index: 10;" width="32" height="32">
-                    {{ data["dates"]*1000 | date: "dd MMM yyyy" }}</td>
+                    <span style="float:right">{{ data["dates"]*1000 | date: "dd MMM yyyy" }}</span></td>
                      
                   <td *ngIf="data['keyword']">
                     <a target="_blank" [href] ="data['image']">

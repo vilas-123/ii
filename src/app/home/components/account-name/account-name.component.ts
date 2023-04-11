@@ -196,7 +196,7 @@ export class AccountNameComponent implements OnInit {
     "historicRevenueScore": 4,
     "noPortfoliosSold": 3,
     "portfolioSoldScore": 3,
-    "portfolioSoldDetails":"Cloud, Network, UCC",
+    "portfolioSoldDetails":"N/A",
     "noProductssold": 8,
     "productsSoldDetails":"Global SIP Connect,MSS,NPL Lease,ILL,Ethernet,International IP,IPL Lease,VPN",
     "productsSoldScore": 3,

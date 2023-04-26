@@ -110,12 +110,13 @@ export class WebsiteTrackerComponent implements OnInit {
   selectedMonths: number;
 
     months = [
+         { id: 0, name: 'Select' },
         { id: 1, name: '1 Month' },
-        { id: 2, name: '2 Month' },
-        { id: 3, name: '3 Month' },
-        { id: 4, name: '4 Month' },
-        { id: 5, name: '5 Month' },
-        { id: 6, name: '6 Month' },
+        { id: 2, name: '2 Months' },
+        { id: 3, name: '3 Months' },
+        { id: 4, name: '4 Months' },
+        { id: 5, name: '5 Months' },
+        { id: 6, name: '6 Months' },
 
     ];
   
@@ -127,6 +128,7 @@ export class WebsiteTrackerComponent implements OnInit {
     console.log("*** company is --", company);
   }
   onCompanyChange1(companyMonth) { 
+    
     if(this.selectedCompany){
       this.selectedCompany ;
     }else{
@@ -156,7 +158,7 @@ export class WebsiteTrackerComponent implements OnInit {
   //      + "*** company is --", );
   }
   buildWebsiteTableData1(data) {
-    debugger
+    
     this.websiteTableData= [];
     console.log(data, "dataaa")
     data["date"].forEach((item, index) => {

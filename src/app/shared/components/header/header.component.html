@@ -248,7 +248,7 @@
                     <!----------------start popup for account enrichment---------------------->
                     <ng-template let-popup #popupTemplate1>
 
-                      <div suiPopup popupText="close" popupPlacement="left" class="close pointer absolute top-right" style="font-size: 26px;top: 10px;right: 10px;" (click)="popup.close()">&times;</div>
+                      <div class="close pointer absolute top-right" style="font-size: 26px;top: 10px;right: 10px;" (click)="popup.close()">&times;</div>
 
                       <div *ngIf="uploadeExcelPopup" style="width: 540px">
                         <app-upload-excel [emailer]="allEmailerData" (valueChange)='hideMailerPopup($event)'></app-upload-excel>
@@ -689,7 +689,7 @@
   <!-------------------popup for delete tweet------------------------->
 
 <!-------------------start error modal for invalid file------------------------->
-  <modal id="custom-modal-2">
+  <!-- <modal id="custom-modal-2">
       <div class="modal error-modal">
           <div class="modal-body" [ngClass]="{'modal-success': (modalType == 'success')}">
               <h2 *ngIf="modalType == 'error'" style="margin-bottom: 5px !important;">Error</h2>
@@ -697,13 +697,13 @@
               <div class="content" style="color: #000;text-align: center;">
                   {{modalMsg}}
               </div>
-              <!-- <a (click)="closeModal('custom-modal-2')" class="ui button headCustomBtn addbtn" style="float: right;">Ok</a> -->
-
+              
           </div>
       </div>
       <div class="modal-background"></div>
-  </modal>
+  </modal> -->
   <!-------------------end error modal for invalid file------------------------->
+<!-- <a (click)="closeModal('custom-modal-2')" class="ui button headCustomBtn addbtn" style="float: right;">Ok</a> -->
 
 
 

@@ -2,11 +2,12 @@
   <div class="mobile-card">
     <div *ngIf="uploadeExcelPopup">
       <app-upload-excel [emailer]="allEmailerData" (valueChange)='hideMailerPopup($event)'></app-upload-excel>
-    </div>
-    
+    </div> 
     <div *ngIf="!uploadeExcelPopup" style="display: flex; justify-content: center;">
-    <button class="ui button headCustomBtn addbtn pointer" (click)="uploadExcel()">Upload Excel</button>
+    <button class="ui button headCustomBtn addbtn pointer" (click)="uploadExcel()">Upload Excel</button> 
+    
     </div>
+
   </div>
   <div class="w-100" *ngIf="tableData.length > 0">
     <div class="mobile-card" *ngFor="let item of tableData; let i=index;" >
@@ -38,8 +39,8 @@
     </div>
   </div>
 </div>
-<!-------------------start error modal for invalid file------------------------->
-<modal id="custom-modal-2">
+<!-------------------start error modal for invalid file-------------------------> 
+<!-- <modal id="custom-modal-2"> 
   <div class="modal error-modal">
       <div class="modal-body" [ngClass]="{'modal-success': (modalType == 'success')}">
           <h2 *ngIf="modalType == 'error'" style="margin-bottom: 5px !important;">Error</h2>
@@ -47,10 +48,11 @@
           <div class="content" style="color: #000;text-align: center;">
               {{modalMsg}}
           </div>
-          <!-- <a (click)="closeModal('custom-modal-2')" class="ui button headCustomBtn addbtn" style="float: right;">Ok</a> -->
-
+        
       </div>
   </div>
-  <div class="modal-background"></div>
-</modal>
+ <div class="modal-background"></div> 
+</modal> -->
+          <!-- <a (click)="closeModal('custom-modal-2')" class="ui button headCustomBtn addbtn" style="float: right;">Ok</a> -->
+
 <!-------------------end error modal for invalid file------------------------->

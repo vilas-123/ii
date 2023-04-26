@@ -176,7 +176,21 @@ export class UploadExcelComponent implements OnInit, OnChanges {
         if (!this.common.isEmpty(this.sheets_in_report)) {
           this.widgetsValue =  Object.assign([], this.sheets_in_report);
         }
+        if(data.data_status.toLowerCase() == "valid"){
+          this.showErrorMsg = false;
+          this.showEmail = true;
 
+          // this.emailText = (data.email_id) ? data.email_id : "";
+          this.to_email = (data.email_id) ? data.email_id : [];
+          // this.openModal('custom-modal-1') //open email model
+
+        } else {
+          // this.openModal('custom-modal-2'); 
+          this.hideMailerPopup(false, true, true, 'error'); 
+          this.showErrorMsg = true;
+          this.showEmail = false;
+          this.showUpload = true;
+        }
         if(!this.common.isEmpty(data) && data.hasOwnProperty('history') && !this.common.isEmpty(data.history)){
           this.tableData = data.history;
         } else if(!this.common.isEmpty(data) && data.hasOwnProperty('data_status')){

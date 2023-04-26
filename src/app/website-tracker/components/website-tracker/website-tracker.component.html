@@ -60,7 +60,7 @@
                       <button (click)="onTabClick('Blog')" class="ui trewi button tabButton" [ngClass]="{'active': containerActive}">Product Page</button>
                     </div>
                     <div class="four wide column">
-                      <button (click)="onTabClick('News room')" class="ui trewi button tabButton" [ngClass]="{'active': containerActive}">
+                      <button (click)="onTabClick('News room')" class="ui trewi button tabButton">
                         News room
                       </button>
                     </div>
@@ -113,13 +113,7 @@
               </tr>
             </thead>
             <tbody>
-              <ng-container *ngIf="websiteTableData.length == 0"><span style="
-                position: absolute;
-                background: white;
-                top: 93%;
-                left: 46%;
-                padding: 1%;
-            ">No Data </span> </ng-container>
+             
 
               <ng-container>
                 <tr *ngFor="let data of websiteTableData; let i = index">
@@ -184,7 +178,12 @@
                 </tr>
               </ng-container>
             </tbody>
+            
           </table>
+          <ng-container *ngIf="websiteTableData.length == 0">
+            <div style="  padding: 1%; width: 100%; text-align: center;">Select Company Details</div>  
+           </ng-container>
+
         </div>
       </div>
     </div>

@@ -48,6 +48,7 @@
         <div class="close pointer color-fff absolute top-right" style="top: -10px;" (click)="closeEnrichment()">&times;</div>
 
         <div *ngIf="uploadeExcelPopup">
+        
           <app-upload-excel [emailer]="allEmailerData" (valueChange)='hideUploadExcel($event)'></app-upload-excel>
         </div>
 

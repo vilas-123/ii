@@ -253,7 +253,7 @@
                       <div *ngIf="uploadeExcelPopup" style="width: 540px">
                         <app-upload-excel [emailer]="allEmailerData" (valueChange)='hideMailerPopup($event)'></app-upload-excel>
                       </div>
-
+<p >sdsdsd:{{modalMsg}}</p>
                       <div class="w-100" *ngIf="!uploadeExcelPopup"  style="width: 540px">
                       <button [ngClass]="btnClases" (click)="addExcel(popup)" style="margin-right: 25px !important;">Upload Excel</button>
 

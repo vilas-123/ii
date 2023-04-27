@@ -35,6 +35,7 @@ export class WebsiteTrackerComponent implements OnInit {
   showDownloadReportAndUpdateAsmiBtn: boolean = false;
   showUpdateAsmiBtn: boolean = false;
   DateCall: { company: string; section: string; dt_filter: string; };
+  event_type: { id: number; name: string; };
   constructor(private webTrackerService: WebsiteTrackerService,public dialog: MatDialog,  private common : CommonServiceService,) {}
 
   ngOnInit() {
@@ -116,19 +117,25 @@ export class WebsiteTrackerComponent implements OnInit {
         { id: 3, name: '3 Months' },
         { id: 4, name: '4 Months' },
         { id: 5, name: '5 Months' },
-        { id: 6, name: '6 Months' },
-
+        { id: 6, name: '6 Months' }, 
     ];
   
   Date_data:boolean = false;
   onCompanyChange(company) {
+    this.websiteTableData = [];
+    // this.months = []
+    this.event_type = this.months[0];
     this.selectedCompany = company;
     // this.Date_data =true;
-
+   this. onCompanyChange1("")
+    this.selectedTab0 = false;
+    this.selectedTab1 = false;
+    this.selectedTab2 = false; 
+    this.selectedTab3 = false; 
     console.log("*** company is --", company);
   }
-  onCompanyChange1(companyMonth) { 
-    
+  onCompanyChange1(companyMonth) {  
+    this.websiteTableData = [];
     if(this.selectedCompany){
       this.selectedCompany ;
     }else{
@@ -168,6 +175,7 @@ export class WebsiteTrackerComponent implements OnInit {
         image: data["pdf"][index], 
       };
       // index++;
+      const sortByDate = tempObj => tempObj.sort((a, b) => a.date - b.date);
       this.websiteTableData.push(tempObj);
       
      
@@ -195,11 +203,41 @@ export class WebsiteTrackerComponent implements OnInit {
     //this.flag = false;
     console.log("*** websiet table data--", this.websiteTableData);
   }
+  selectedTab0:boolean=false;
+  selectedTab1:boolean=false;
+  selectedTab2:boolean=false;
+  selectedTab3:boolean=false;
 
   onTabClick(selectedTab) { 
+    this.event_type = this.months[0];
     this.selectedTab = selectedTab;
     this.Date_data =true; 
-   
+   if(this.selectedTab==="Mainpage"){
+    
+    this.selectedTab0 = true;
+    this.selectedTab1 = false;
+    this.selectedTab2 = false; 
+    this.selectedTab3 = false; 
+
+   }else if (this.selectedTab==="Youtube"){ 
+    this.selectedTab1 = true;
+    this.selectedTab0 = false; 
+    this.selectedTab2 = false; 
+    this.selectedTab3 = false; 
+
+   }else if (this.selectedTab==="Blog"){ 
+    this.selectedTab2 = true;
+    this.selectedTab1 = false; 
+    this.selectedTab0 = false; 
+    this.selectedTab3 = false; 
+
+   }else if (this.selectedTab==="News room"){ 
+    this.selectedTab3 = true;
+    this.selectedTab2 = false;  
+    this.selectedTab1 = false; 
+    this.selectedTab0 = false; 
+
+   }
     console.log("*** selected company --", this.selectedCompany)
     this.getData();
     

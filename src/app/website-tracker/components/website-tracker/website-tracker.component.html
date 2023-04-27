@@ -48,19 +48,20 @@
               <div class="ten wide column">
                 <div class="ui grid" style="margin-left: 10px">
                   <div class="row">
+                     
                     <div class="four wide column">
-                      <button (click)="onTabClick('Mainpage')" class="ui trewi button tabButton" [ngClass]="{'active': containerActive}">
+                      <button (click)="onTabClick('Mainpage')" class="ui trewi button tabButton" [ngClass]="{'active': selectedTab0}">
                         Mainpage
                       </button>
                     </div>
                     <div class="four wide column">
-                      <button (click)="onTabClick('Youtube')" class="ui trewi button tabButton" [ngClass]="{'active': containerActive}">Youtube</button>
+                      <button (click)="onTabClick('Youtube')" class="ui trewi button tabButton" [ngClass]="{'active': selectedTab1}">Youtube</button>
                     </div>
                     <div class="four wide column">
-                      <button (click)="onTabClick('Blog')" class="ui trewi button tabButton" [ngClass]="{'active': containerActive}">Product Page</button>
+                      <button (click)="onTabClick('Blog')" class="ui trewi button tabButton" [ngClass]="{'active': selectedTab2}">Product Page</button>
                     </div>
                     <div class="four wide column">
-                      <button (click)="onTabClick('News room')" class="ui trewi button tabButton">
+                      <button (click)="onTabClick('News room')" class="ui trewi button tabButton" [ngClass]="{'active': selectedTab3}" >
                         News room
                       </button>
                     </div>
@@ -78,8 +79,10 @@
                     [items]="months" 
                     [virtualScroll]="true" 
                     bindLabel="name" 
-                    bindValue="id" 
-                  
+                    bindValue="id"  
+                    placeholder="Select Date Range"
+                    [(ngModel)]="event_type" 
+                    id="months"
                     (change)="onCompanyChange1($event)"
                   >
                   </ng-select>

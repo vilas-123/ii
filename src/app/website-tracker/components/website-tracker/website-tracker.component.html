@@ -26,18 +26,18 @@
                   style="width: 100%"
                   class="chart-select desktop-left relative select-box-section"
                 >
-                  <div
+                  <!-- <div
                     class="W-100 CustomlabelField color-fff-imp"
                     style="top: -2px !important"
                   >
                     Company List
-                  </div>
+                  </div> -->
 
                   <ng-select
                     class="W-100 color-fff-imp marketing-view-select"
                     [items]="companyList"
                     [virtualScroll]="true"
-
+                    placeholder="Select Company List"
                     (change)="onCompanyChange($event)"
                   >
                   </ng-select>
@@ -71,9 +71,9 @@
               <div class="three wide column">
                 <span class="pointer" style="position: absolute;right: 20%;" *ngIf="Date_data" > 
                   <div  style="width: 100%" class="chart-select desktop-left relative select-box-section" >
-                  <div  class="W-100 CustomlabelField color-fff-imp"  style="top: -2px !important" >
+                  <!-- <div  class="W-100 CustomlabelField color-fff-imp"  style="top: -2px !important" >
                     Date Range
-                  </div>
+                  </div> -->
             
                   <ng-select class="W-100 color-fff-imp marketing-view-select"
                     [items]="months" 

@@ -35,7 +35,7 @@ export class WebsiteTrackerComponent implements OnInit {
   showDownloadReportAndUpdateAsmiBtn: boolean = false;
   showUpdateAsmiBtn: boolean = false;
   DateCall: { company: string; section: string; dt_filter: string; };
-  event_type: { id: number; name: string; };
+  event_type: { id: string; name: string; };
   constructor(private webTrackerService: WebsiteTrackerService,public dialog: MatDialog,  private common : CommonServiceService,) {}
 
   ngOnInit() {
@@ -110,14 +110,13 @@ export class WebsiteTrackerComponent implements OnInit {
   }
   selectedMonths: number;
 
-    months = [
-         { id: 0, name: 'Select' },
-        { id: 1, name: '1 Month' },
-        { id: 2, name: '2 Months' },
-        { id: 3, name: '3 Months' },
-        { id: 4, name: '4 Months' },
-        { id: 5, name: '5 Months' },
-        { id: 6, name: '6 Months' }, 
+    months = [ 
+        { id: "1", name: '1 Month' },
+        { id: "2", name: '2 Months' },
+        { id: "3", name: '3 Months' },
+        { id: "4", name: '4 Months' },
+        { id: "5", name: '5 Months' },
+        { id: "6", name: '6 Months' }, 
     ];
   
   Date_data:boolean = false;
@@ -135,7 +134,7 @@ export class WebsiteTrackerComponent implements OnInit {
     console.log("*** company is --", company);
   }
   onCompanyChange1(companyMonth) {  
-    this.websiteTableData = [];
+    this.websiteTableData = []; 
     if(this.selectedCompany){
       this.selectedCompany ;
     }else{

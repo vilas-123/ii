@@ -13,6 +13,7 @@ import { MatButtonToggleModule, MatButtonModule } from '@angular/material';
 import { ChartsModule } from 'ng2-charts';
 import { CustomerInterfaceComponent } from './components/customer-interface/customer-interface.component';
 import { LayoutModule } from '@angular/cdk/layout';
+import { SocialListeningG50Component } from './components/social-listening-g50/social-listening-g50.component';
 
 @NgModule({
   imports: [
@@ -29,6 +30,6 @@ import { LayoutModule } from '@angular/cdk/layout';
     ChartsModule,
     LayoutModule
   ],
-  declarations: [CompetitorDashboardComponent, ThemesWordcloudComponent, CustomerInterfaceComponent]
+  declarations: [CompetitorDashboardComponent, ThemesWordcloudComponent, CustomerInterfaceComponent, SocialListeningG50Component]
 })
 export class CompetitorDashboardModule { }

@@ -135,7 +135,6 @@
                       </div>
                 </ng-template>
 
-
                 <a class="relative" class="ui button headCustomBtn" (click)="showCompetitionAnalysisData(popup)" *ngIf="showcompetitionAnalysisTemplate" #popup="suiPopup" suiPopup [popupTemplate]="accountTemplate" popupTrigger="manual" popupPlacement="bottom right">Account View</a>
                 <ng-template let-popup #accountTemplate>
                     <div class="close pointer absolute top-right" style="font-size: 26px;top: 3px;right: 10px;" (click)="popup.close()">&times;</div>
@@ -148,6 +147,9 @@
                       </div>   
                       <div class="item menu-item" >
                         <span (click)="showAccountMatrix() || popup.close()">Top Accounts Matrix</span>
+                      </div> 
+                      <div class="item menu-item" >
+                        <span (click)="showSocialListeningG50() || popup.close()">Social Listening Tool</span>
                       </div> 
                     </div>
                 </ng-template>

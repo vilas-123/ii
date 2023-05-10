@@ -1,0 +1,413 @@
+.ui.secondary.pointing.menu .item {
+    border-bottom-width: 3px !important;
+    /* border-color: #7996e4fc !important; */
+    color: #a6a9b1;
+  }
+  
+  .ui.secondary.pointing.menu .active.item {
+    border-color: #7996e4fc !important;
+    font-weight: 600 !important;
+    color: #fff !important;
+  }
+  
+  .dashboard-data {
+    width: 48% !important;
+    margin: 10px !important;
+  }
+  
+  /*************css for tweets*********************/
+  .tweet-list-div {
+    width: 100%;
+    clear: both;
+  }
+  
+  .auto-option-img {
+    height: 29px;
+    width: 29px;
+    border-radius: 50%;
+    margin-right: 5px;
+  }
+  
+  .tweet-name {
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 13px;
+  }
+  
+  .tweet-name a {
+    color: #333;
+  }
+  
+  .tweet-text {
+    font-size: 12px;
+    line-height: 18px;
+    color: #000;
+  }
+  
+  .tweet-text a {
+    color: #000;
+  }
+  
+  .tweet-screen-name {
+    color: #8e8989;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  
+  .tweet-screen-name a {
+    color: #8e8989;
+    margin-right: 20px;
+  }
+  .tweet-screen-name span {
+    font-size: 12px;
+    font-weight: 500;
+  }
+  
+  .disable-filters {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  
+  .main-dashboard-div {
+    margin-top: 50px;
+    position: relative;
+    padding-top: 80px;
+  }
+  
+  .sub-dashbiard-div {
+    height: 350px;
+  }
+  
+  .common-chart-div {
+    width: 100%;
+    height: 90%;
+    float: left;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .twitterAnalysisParentDiv {
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    padding-bottom: 10px;
+  }
+  .word-cloud {
+    cursor: default;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    -khtml-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+  }
+  .wordcloud-tooltip-theme {
+    position: absolute;
+    text-align: center;
+    width: auto;
+    height: auto;
+    padding: 7px;
+    font: 12px sans-serif;
+    background: rgb(57, 58, 59);
+    border: 0px;
+    border-radius: 8px;
+    pointer-events: none;
+    color: #fff;
+  }
+  .chart-header {
+    width: 100%;
+    height: 10%;
+    float: left;
+    overflow: hidden;
+  }
+  /* .bubble-chart-div{
+    overflow-y: scroll;
+  } */
+  #chartjs-tooltip {
+    border: 1px solid rgb(152, 147, 147) !important;
+    background-color: rgb(232, 222, 222);
+    width: 150px;
+    padding: 10px;
+    text-align: center;
+    z-index: 999;
+  }
+  .tweets-title {
+    font-weight: 700;
+  }
+  .date-submit {
+    padding: 8px 17px !important;
+    /* color: #291f5c!important; */
+    /* border: 1px solid #291f5c!important; */
+    margin-top: 40px !important;
+    margin-left: 35px !important;
+  }
+  .mat-standard-chip {
+    border-radius: 3px;
+    padding: 5px 12px;
+  }
+  .custom-slider .ng5-slider .ng5-slider-pointer {
+    background-color: #36a748 !important;
+  }
+  .empty_data_msg {
+    /* position: absolute;
+    top: 76px;
+    left: 28px; */
+    position: relative;
+    margin: 0 0 1em;
+    line-height: 1.4285em;
+  }
+  .tweets_empty_data {
+    position: relative;
+    margin: 10px 0px;
+    /* right: 25px; */
+  }
+  
+  .svg-container {
+    display: inline-block;
+    position: relative;
+    width: 100%;
+    padding-bottom: 100%; /* aspect ratio */
+    vertical-align: top;
+    overflow: hidden;
+  }
+  .svg-content-responsive {
+    display: inline-block;
+    position: absolute;
+    top: 10px;
+    left: 0;
+  }
+  
+  .clear {
+    clear: both;
+  }
+  .themeContainer,
+  .twitterAnalysisContainer {
+    width: calc(70% - 40px) !important;
+    margin: 10px !important;
+    padding: 0px !important;
+    float: left;
+  }
+  .themeHeader {
+    padding: 0.45rem 1.25rem;
+    margin-bottom: 0;
+    background-color: rgba(0, 0, 0, 0.03);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.125);
+    height: auto;
+  }
+  .themeHeader span {
+    vertical-align: sub;
+  }
+  
+  .themeBtnGroup {
+    width: calc(50% - 40px);
+    float: left;
+    margin: 10px 20px;
+  }
+  .themeBtnGroup .mat-button-toggle-group,
+  .themeBtnGroup .mat-button-toggle-standalone {
+    border-radius: 4px;
+    box-shadow: none;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+  }
+  .themeBtnGroup label {
+    font-size: 13px;
+    color: #555;
+  }
+  .themeBtnGroup .mat-button-toggle {
+    color: rgba(0, 0, 0, 0.87);
+    background: #fff;
+  }
+  .themeBtnGroup .mat-button-toggle + .mat-button-toggle {
+    border-left: 1px solid rgba(0, 0, 0, 0.12);
+  }
+  .themeBtnGroup .mat-button-toggle-checked {
+    background-color: #2185d0 !important;
+    color: #fff !important;
+  }
+  .themeBtnGroup .mat-button-toggle-label-content {
+    text-transform: capitalize !important;
+  }
+  .themeHeader .chart-header {
+    font-size: 16px !important;
+  }
+  .themeHeader .mat-stroked-button {
+    line-height: 30px;
+    padding: 0px 10px;
+    font-size: 12px;
+    font-family: inherit;
+  }
+  .themeHeader button:hover {
+    border-color: #fff !important;
+    background: #3f51b5 !important;
+    color: #fff !important;
+    border-radius: 2px;
+    font-size: 12px;
+    font-family: inherit;
+  }
+  .themeHeader button:hover .expcol {
+    fill: #fff !important;
+  }
+  .themeHeader .mat-stroked-button:not([disabled]) {
+    border-color: #3f51b5;
+    background: #fff;
+    color: #3f51b5;
+    border-radius: 2px;
+    font-size: 12px;
+    font-family: inherit;
+  }
+  .themeGraphChart {
+    /* width: 500px;
+    height: 300px;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    float: left;
+    margin: 10px 10px 10px 20px; */
+  
+    width: calc(100% - 220px); 
+    height: 300px;
+    float: left;
+    margin: 10px 2px 10px 10px;
+    box-shadow: 0 1px 2px 0 rgba(60,64,67,0.302),0 1px 3px 1px rgba(60,64,67,0.149);
+    border-radius: 5px;
+  }
+  .legendsDiv {
+    background: #273760;
+    float: left;
+    padding: 10px 15px;
+    border-radius: 4px;
+    color: #fff;
+    margin: 10px 0px 10px 10px;
+    width: 190px;
+  }
+  .legendsDiv label {
+    font-weight: bold;
+  }
+  .legendsDiv ul {
+    list-style: none;
+    margin: 10px 0 0 0;
+    padding: 0;
+    font-size: 13px;
+  }
+  span.badge {
+    box-sizing: border-box;
+    display: inline-block;
+    background-color: #3b2f81;
+    color: #ffffff;
+    border-radius: 2rem;
+    text-align: center;
+    font-size: 1.2rem;
+    font-weight: 400;
+    padding: 0.05rem 0.8rem 0.1rem;
+    line-height: inherit;
+  }
+  span.badge--info {
+    background-color: #3b2f81;
+  }
+  span.badge--small {
+    font-size: 0.9rem;
+    padding: 0.05rem 0.4rem 0.05rem;
+  }
+  
+  /* RESPONSIVE CSS */
+  /* Extra small devices (phones, 600px and down) */
+  @media only screen and (max-width: 600px) {
+    .themeBtnGroup {
+      width: calc(100% - 40px);
+      float: none;
+      margin: 10px 20px;
+    }
+  }
+  
+  /* Small devices (portrait tablets and large phones, 600px and up) */
+  @media only screen and (min-width: 600px) {
+    .themeBtnGroup {
+      width: calc(100% - 40px);
+      float: none;
+      margin: 10px 20px;
+    }
+  }
+  
+  /* Medium devices (landscape tablets, 768px and up) */
+  @media only screen and (min-width: 768px) {
+    .desktop-left {
+      float: left;
+    }
+    .themeBtnGroup {
+      width: calc(100% - 40px);
+      float: left;
+      margin: 10px 20px;
+    }
+  
+    .select-box-section {
+      width: 120px;
+    }
+  }
+  
+  /* Large devices (laptops/desktops, 992px and up) */
+  @media only screen and (min-width: 992px) {
+    .desktop-left {
+      float: left;
+    }
+    .themeBtnGroup {
+      width: calc(100% - 40px);
+      float: none;
+      margin: 10px 20px;
+    }
+  
+    .select-box-section {
+      width: 120px;
+    }
+  }
+  
+  /* Extra large devices (large laptops and desktops, 1200px and up) */
+  @media only screen and (min-width: 1200px) {
+    .desktop-left {
+      float: left;
+    }
+    .themeBtnGroup {
+      width: calc(50% - 40px);
+      float: left;
+      margin: 10px 20px;
+    }
+    .select-box-section {
+      width: 120px;
+    }
+  }
+  /* Media Queries for Mobile Version */
+  @media only screen and (min-width: 320px) and (max-width: 768px) {
+    .mobile-display {
+      display: block;
+    }
+    /* .mobile-display:nth-child(even){
+      float: left;
+    }
+    .mobile-display:nth-child(odd){
+      float: right;
+    } */
+    .select-box-section {
+      display: inline-block !important;
+      width: 100%;
+    }
+    .eight.wide.column.ui.segment.full-bg.in.blog-mobile {
+      width: 100% !important;
+      margin: 10px 10px 10px 10px !important;
+      height: 600px;
+      padding: 0px !important;
+      float: left;
+      /* position: sticky; */
+      top: 10px;
+    }
+    /* .themeGraphChart {
+      width: 300px;
+      overflow: scroll;
+    } */
+    .legendsDiv {
+      margin: 0px;
+      width: 100%;/* width: 91vw; */
+    }
+  }
+  @media only screen and (max-width: 767px) {
+    .themeGraphChart { width: 97%; }
+  }
+  
+  .wcdiv{
+    width: 100%; 
+    height: 300px;
+  }

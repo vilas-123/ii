@@ -1574,10 +1574,10 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.showCompetitionAnalysisDataPopup.close(); 
       this.router.navigate(['/social-listening-tool']);
     }
-    // showMobileCompetitorDashboard(){
-    //   this.collapseSidebar();
-    //   this.router.navigate(['/social-listening-tool']);
-   // }
+    showSocialListeningG50(){ 
+      this.showCompetitionAnalysisDataPopup.close();  
+      this.router.navigate(['/social-listening-g50']);
+   }
     showMobileCompetitorDashboard(){
       this.collapseSidebar();
       this.router.navigate(['/competition-market-positioning']);

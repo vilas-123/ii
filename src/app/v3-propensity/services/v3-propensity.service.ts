@@ -4,8 +4,13 @@ import { map, take } from 'rxjs/operators';
 import { Subject, Observable } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { environment } from 'src/environments/environment';
+import { Workbook } from 'exceljs';
+import * as FileSaver from 'file-saver';
+
 
 const AccountUrl = environment.api_url;
+const EXCEL_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8';
+const EXCEL_EXTENSION = '.xlsx';
 
 let headers = new HttpHeaders({  
   'Accept':'*/*'
@@ -107,4 +112,58 @@ export class V3PropensityService {
   send_upload_stream_file(ss, stream, query){
     ss(this.socket).emit("download_report__update_asmi_data_from_ui_stream_file", stream, query);
   } 
+
+  exportAsExcelFile(json: any[], excelFileName: string, headersArray: any[]): void {
+    //Excel Title, Header, Data
+    const header = headersArray;
+    const data = json;
+    //Create workbook and worksheet
+    let workbook = new Workbook();
+    let worksheet = workbook.addWorksheet(excelFileName);
+    //Add Header Row
+    let headerRow = worksheet.addRow(header);
+    // Cell Style : Fill and Border
+    headerRow.eachCell((cell, number) => {
+      // cell.fill = {
+      //   type: 'pattern',
+      //   pattern: 'solid',
+      //   fgColor: { argb: 'FFFFFF00' }
+      //   // bgColor: { argb: 'FF0000FF' }
+      // }
+      cell.font = {size: 12,bold: true}
+      cell.border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } }
+    })
+    // Add Data and Conditional Formatting
+    data.forEach((element) => {
+      let eachRow = [];
+      headersArray.forEach((headers) => {
+        eachRow.push(element[headers])
+      })
+      if (element.isDeleted === "Y") {
+        let deletedRow = worksheet.addRow(eachRow);
+        deletedRow.eachCell((cell, number) => {
+          cell.font = { name: 'Calibri', family: 4, size: 11, bold: false, strike: true };
+        })
+      } else {
+        worksheet.addRow(eachRow);
+      }
+    })
+    // worksheet.getCell('b1').value = { hyperlink: ""}
+    worksheet.getColumn(1).width = 45;
+    worksheet.getColumn(2).width = 50;
+    worksheet.getColumn(3).width = 20;
+    worksheet.getColumn(4).width = 30;
+    worksheet.getColumn(5).width = 100;
+    worksheet.getColumn(1).alignment = { wrapText: true };
+    worksheet.addRow([]);
+    // worksheet.getCell('B2').value = { hyperlink: "vjvjv"}
+    //Alignment of cells
+     worksheet.getCell('A1','B1').alignment = {vertical: 'top', horizontal: 'left'}
+    //Generate Excel File with given name
+    workbook.xlsx.writeBuffer().then((data) => {
+      let blob = new Blob([data], { type: EXCEL_TYPE });
+      FileSaver.saveAs(blob, excelFileName + EXCEL_EXTENSION);
+    })
+    
+  }
 }

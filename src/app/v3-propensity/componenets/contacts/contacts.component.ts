@@ -15,8 +15,9 @@ export class ContactsComponent implements OnInit, OnDestroy, AfterViewChecked {
   @Input() sectionName;
   @Input() parentSubSectionName;
   contactsSubscription: Subscription;
-  subSectionName: any;
+  subSectionName: any; 
   widgetName: any = "";
+  accountname: any = "";
   accountId:string;
   filterData:any;
   datatosend:any;
@@ -30,7 +31,32 @@ export class ContactsComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   constructor(public common: CommonServiceService, private route: ActivatedRoute,  private router: Router, private v3propensityService : V3PropensityService,private cdRef: ChangeDetectorRef) { }
   ngOnInit(){
-    this.localData = this.common.getLocalData(0); // get localstorage data Prerana 30-10-2020
+    this.localData = this.common.getLocalData(0); // get localstorage data Prerana 30-10-2020    
+  }
+
+  downloadexcel(){
+    let headersArray = ['Designation', 'Email', 'Existing Relationship', 'Linkedin', 'lob','location','name','Phone','User Role']
+        //console.log('accountname ==', this.contactsData);
+        this.accountname = this.contactsData.account_name;
+        this.accountname = this.accountname.replace(/[^a-zA-Z ]/g, "");        
+        this.accountname = this.accountname+' contacts';
+        //console.log('accountname ==', this.accountname);
+        let jsonData = [];
+        this.contactListData.forEach((item)=>{
+          let obj = {};
+          obj['Designation'] = item['designation'];
+          obj['Email'] = item['email_id']
+          obj['Existing Relationship'] = item['existing_relationship']
+          obj['Linkedin'] = item['linkedin_link']
+          obj['lob'] = item['lob']
+          obj['location'] = item['location']
+          obj['name'] = item['name']
+          obj['Phone'] = item['phone_num']
+          obj['User Role'] = item['user_role']
+
+          jsonData.push(obj);
+        })
+      this.v3propensityService.exportAsExcelFile(jsonData,this.accountname,headersArray);
   }
   ngOnInitTest() {
     if (!this.common.accountId){
@@ -57,6 +83,7 @@ export class ContactsComponent implements OnInit, OnDestroy, AfterViewChecked {
       this.contactsSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
         (msg: any)  => {
           var contactResData = msg;
+          this.accountname = contactResData.account_name;
           console.log("Contacts data................. ",msg);
           if(!this.common.isEmpty(contactResData)){
             if(contactResData.section_name == "Contacts"){

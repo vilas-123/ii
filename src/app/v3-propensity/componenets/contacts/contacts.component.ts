@@ -24,7 +24,7 @@ export class ContactsComponent implements OnInit, OnDestroy, AfterViewChecked {
   contactListData:any = [];
   currentContactList:any = {};
   showLoader: boolean = true;
-  dataNotFound: boolean = false;
+  dataNotFound: boolean = false; 
   contactPopupStatus: boolean = false;
   isImgLoading:boolean;
   localData: any; //declare variable Prerana 30-10-2020
@@ -34,30 +34,30 @@ export class ContactsComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.localData = this.common.getLocalData(0); // get localstorage data Prerana 30-10-2020    
   }
 
-  downloadexcel(){
-    let headersArray = ['Designation', 'Email', 'Existing Relationship', 'Linkedin', 'lob','location','name','Phone','User Role']
-        //console.log('accountname ==', this.contactsData);
-        this.accountname = this.contactsData.account_name;
-        this.accountname = this.accountname.replace(/[^a-zA-Z ]/g, "");        
-        this.accountname = this.accountname+' contacts';
-        //console.log('accountname ==', this.accountname);
-        let jsonData = [];
-        this.contactListData.forEach((item)=>{
-          let obj = {};
-          obj['Designation'] = item['designation'];
-          obj['Email'] = item['email_id']
-          obj['Existing Relationship'] = item['existing_relationship']
-          obj['Linkedin'] = item['linkedin_link']
-          obj['lob'] = item['lob']
-          obj['location'] = item['location']
-          obj['name'] = item['name']
-          obj['Phone'] = item['phone_num']
-          obj['User Role'] = item['user_role']
+  // downloadexcel(){
+  //   let headersArray = ['Designation', 'Email', 'Existing Relationship', 'Linkedin', 'lob','location','name','Phone','User Role']
+  //       //console.log('accountname ==', this.contactsData);
+  //       this.accountname = this.contactsData.account_name;
+  //       this.accountname = this.accountname.replace(/[^a-zA-Z ]/g, "");        
+  //       this.accountname = this.accountname+' contacts';
+  //       //console.log('accountname ==', this.accountname);
+  //       let jsonData = [];
+  //       this.contactListData.forEach((item)=>{
+  //         let obj = {};
+  //         obj['Designation'] = item['designation'];
+  //         obj['Email'] = item['email_id']
+  //         obj['Existing Relationship'] = item['existing_relationship']
+  //         obj['Linkedin'] = item['linkedin_link']
+  //         obj['lob'] = item['lob']
+  //         obj['location'] = item['location']
+  //         obj['name'] = item['name']
+  //         obj['Phone'] = item['phone_num']
+  //         obj['User Role'] = item['user_role']
 
-          jsonData.push(obj);
-        })
-      this.v3propensityService.exportAsExcelFile(jsonData,this.accountname,headersArray);
-  }
+  //         jsonData.push(obj);
+  //       })
+  //     this.v3propensityService.exportAsExcelFile(jsonData,this.accountname,headersArray);
+  // }
   ngOnInitTest() {
     if (!this.common.accountId){
       let accountId = this.route.snapshot.params['accountId'];

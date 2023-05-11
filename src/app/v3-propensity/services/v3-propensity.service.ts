@@ -4,13 +4,13 @@ import { map, take } from 'rxjs/operators';
 import { Subject, Observable } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { environment } from 'src/environments/environment';
-import { Workbook } from 'exceljs';
-import * as FileSaver from 'file-saver';
+// import { Workbook } from 'exceljs';
+// import * as FileSaver from 'file-saver';
 
 
 const AccountUrl = environment.api_url;
-const EXCEL_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8';
-const EXCEL_EXTENSION = '.xlsx';
+// const EXCEL_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8';
+// const EXCEL_EXTENSION = '.xlsx';
 
 let headers = new HttpHeaders({  
   'Accept':'*/*'
@@ -113,11 +113,9 @@ export class V3PropensityService {
     ss(this.socket).emit("download_report__update_asmi_data_from_ui_stream_file", stream, query);
   } 
 
-  exportAsExcelFile(json: any[], excelFileName: string, headersArray: any[]): void {
-    //Excel Title, Header, Data
+  /*exportAsExcelFile(json: any[], excelFileName: string, headersArray: any[]): void {
     const header = headersArray;
     const data = json;
-    //Create workbook and worksheet
     let workbook = new Workbook();
     let worksheet = workbook.addWorksheet(excelFileName);
     //Add Header Row
@@ -126,7 +124,7 @@ export class V3PropensityService {
     headerRow.eachCell((cell, number) => {
       // cell.fill = {
       //   type: 'pattern',
-      //   pattern: 'solid',
+      //   pattern: 'solid', 
       //   fgColor: { argb: 'FFFFFF00' }
       //   // bgColor: { argb: 'FF0000FF' }
       // }
@@ -165,5 +163,5 @@ export class V3PropensityService {
       FileSaver.saveAs(blob, excelFileName + EXCEL_EXTENSION);
     })
     
-  }
+  }*/
 }

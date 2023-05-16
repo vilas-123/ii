@@ -35,6 +35,7 @@ export class ContactsComponent implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   downloadexcel(){
+    //debugger
     let headersArray = ['Designation', 'Email', 'Existing Relationship', 'Linkedin', 'lob','location','name','Phone','User Role']
         //console.log('accountname ==', this.contactsData);
         this.accountname = this.contactsData.account_name;
@@ -55,7 +56,7 @@ export class ContactsComponent implements OnInit, OnDestroy, AfterViewChecked {
           obj['User Role'] = item['user_role']
 
           jsonData.push(obj);
-        })
+        });
       this.v3propensityService.exportAsExcelFile(jsonData,this.accountname,headersArray);
   }
   ngOnInitTest() {

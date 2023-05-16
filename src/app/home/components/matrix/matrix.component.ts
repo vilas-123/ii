@@ -422,6 +422,14 @@ export class MatrixComponent implements OnInit {
       // logoImages: "https://asmiuat.com/logo_images/volkswagenag.com.png",
       asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000G5ChHAAV"
      },
+     {
+      "Past Performance": 3.5,
+      "Future Potential": 2.2,
+      accountName: "Teleperformance",
+      logoImages:"https://asmiuat.com/logo_images/teleperformance.com.png",   
+      // logoImages: "https://asmiuat.com/logo_images/volkswagenag.com.png",
+      asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000o0ISgAAM"
+     },
   ];
   public chartObject: ChartDataSets[];
   constructor() { }

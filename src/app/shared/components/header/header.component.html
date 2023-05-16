@@ -135,21 +135,21 @@
                       </div>
                 </ng-template>
 
-                <a class="relative" class="ui button headCustomBtn" (click)="showCompetitionAnalysisData(popup)" *ngIf="showcompetitionAnalysisTemplate" #popup="suiPopup" suiPopup [popupTemplate]="accountTemplate" popupTrigger="manual" popupPlacement="bottom right">Account View</a>
+                <a class="relative" class="ui button headCustomBtn" (click)="showCompetitionAnalysisData(popup)" *ngIf="showcompetitionAnalysisTemplate" #popup="suiPopup" suiPopup [popupTemplate]="accountTemplate" popupTrigger="manual" popupPlacement="bottom right">G50 Account View <img [src]="newGifIconImg" style="position: absolute;top: 1px;left: 30px;width: 32px;height: 32px;z-index: 10;" width="32" height="32"></a>
                 <ng-template let-popup #accountTemplate>
                     <div class="close pointer absolute top-right" style="font-size: 26px;top: 3px;right: 10px;" (click)="popup.close()">&times;</div>
                     <div class="content" style="margin-right:35px;"> 
                       <div class="item menu-item" >
-                        <span (click)="showAccountTemplates() || popup.close()">Top Accounts Summary View</span>
+                        <span (click)="showAccountTemplates() || popup.close()">G50 Accounts Summary View</span>
                       </div>
                       <div class="item menu-item" >
-                        <span (click)="showaccountGridTemplate(false) || popup.close()">Top Account Deep Dive</span>
+                        <span (click)="showaccountGridTemplate(false) || popup.close()">G50 Account Deep Dive</span>
                       </div>   
                       <div class="item menu-item" >
-                        <span (click)="showAccountMatrix() || popup.close()">Top Accounts Matrix</span>
+                        <span (click)="showAccountMatrix() || popup.close()">G50 Accounts Matrix</span>
                       </div> 
                       <div class="item menu-item" >
-                        <span (click)="showSocialListeningG50() || popup.close()">Social Listening Tool</span>
+                        <span (click)="showSocialListeningG50() || popup.close()">G50 Social Listening Tool</span>
                       </div> 
                     </div>
                 </ng-template>
@@ -304,7 +304,7 @@
                 <!-- <img [src]="newGifIconImg" style="position: absolute;top: -6px;left: -5px;width: 40px;height: 40px;z-index: 10;" width="32" height="32">  -->
               </a>
               <!-- <a class="ui button headCustomBtn" (click)="showAccountView()" *ngIf="showLearningDashboard || showTopAccounts">Top Account<br> View</a> -->
-              <a class="ui button headCustomBtn relative" (click)="showIndustryWallView()">Industry <br/>Wall <img [src]="newGifIconImg" style="position: absolute;top: -6px;left: -5px;width: 40px;height: 40px;z-index: 10;" width="32" height="32"></a>
+              <a class="ui button headCustomBtn relative" (click)="showIndustryWallView()">Industry <br/>Wall <!--<img [src]="newGifIconImg" style="position: absolute;top: -6px;left: -5px;width: 40px;height: 40px;z-index: 10;" width="32" height="32">--></a>
               <!-- <a class="relative helpIcon"
                   style="margin-right: 12px !important;color: #ab9dc7;left: 12px;top: 8px;"
                    (click)="openHelpTour($event)"

@@ -238,9 +238,9 @@ export class WebsiteTrackerComponent implements OnInit {
 
    }
     console.log("*** selected company --", this.selectedCompany)
-    this.getData();
-    
+    this.getData();    
   }
+  
   submitRelevence(type, data, i) {
     let imageIndex = data['image'].indexOf('All_final2/');
     let imageId = data['image'].slice(imageIndex + 11);

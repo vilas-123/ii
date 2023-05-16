@@ -1540,9 +1540,9 @@
                                                                                                 </div>
                                                                                               </div>
                                                                                             </th>
-                                                                                            <th>
+                                                                                            <!-- <th>
                                                                                               Corp Objective/ Strategy for next 3-5 years
-                                                                                            </th>
+                                                                                            </th> -->
                                                                                               <th>  Borderless Growth	</th>
                                                                                                 <th>  Productivity & Efficiency</th>
                                                                                                   <th>Product Innovation</th>
@@ -1812,7 +1812,8 @@
                   <td>{{customer.historicRevenueScore}}</td>
                   <td>{{customer.noPortfoliosSold}}</td>
                   <td>{{customer.portfolioSoldScore}}</td>
-                  <td>{{customer.portfolioSoldDetails}}</td>
+                  <td class="tooltipss">{{customer.portfolioSoldDetails}} <span class="tooltiptext">{{customer.portfolioSoldDetails}}</span></td>
+                  
 
                   <td>{{customer.noProductssold}}</td>
                   <td class="tooltipss">{{customer.productsSoldDetails}} <span class="tooltiptext">{{customer.productsSoldDetails}}</span></td>
@@ -1820,7 +1821,7 @@
                   <td>{{customer.ageRelationship}}</td>
                   <td>{{customer.ageScore}}</td>
                   <td>{{customer.intentScore}}</td>
-                  <td class="tooltipss">{{customer.corpObjective}} <span class="tooltiptext">{{customer.corpObjective}}</span></td>
+                  <!--<td class="tooltipss">{{customer.corpObjective}} <span class="tooltiptext">{{customer.corpObjective}}</span></td>-->
                   <td class="tooltipss">{{customer.borderlessGrowth}} <span class="tooltiptext">{{customer.borderlessGrowth}}</span></td>
                   <td class="tooltipss">{{customer.enhanceProductivityEfficiency}} <span class="tooltiptext">{{customer.enhanceProductivityEfficiency}}</span></td>
                   <td class="tooltipss">{{customer.deliverCustomerExperienceProductInnovation}} <span class="tooltiptext">{{customer.deliverCustomerExperienceProductInnovation}}</span></td>

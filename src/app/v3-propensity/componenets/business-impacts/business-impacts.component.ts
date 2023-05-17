@@ -24,14 +24,16 @@ export class BusinessImpactsComponent implements OnInit {
     "External Factors": "assets/images/v3/impact-externalfactor.svg",
     "HR": "assets/images/v3/impact-humanresources.svg",
     "Management": "assets/images/v3/impact-management.svg",
-    "Customer Perspective": "assets/images/v3/impact-customerperspective.svg",     
+    "Customer Perspective": "assets/images/v3/impact-customerperspective.svg",
+    "Region": "assets/images/v3/region.svg",       
   };
   impactCategoryWhiteIcon: any = {
     "Internal Processes":"assets/images/v3/impact-internalprocesses-white.png",
     "External Factors": "assets/images/v3/impact-externalfactor-white.png",
     "HR": "assets/images/v3/impact-humanresources-white.png",
     "Management": "assets/images/v3/impact-management-white.png",
-    "Customer Perspective": "assets/images/v3/impact-customerperspective-white.png",     
+    "Customer Perspective": "assets/images/v3/impact-customerperspective-white.png",
+    "Region": "assets/images/v3/region.png",    
   };
   constructor(private common: CommonServiceService, private v3propensityService : V3PropensityService ) {}  
 

@@ -29,7 +29,13 @@ export class ITChallengesMobileComponent implements OnInit {
     "Slas/ Tat" : "assets/images/v3/itchallenges-slas.svg",
     "System Works In Silos" : "assets/images/v3/itchallenges-systemworkssilios.svg",
     "Vendor Capability Issues" : "assets/images/v3/itchallenges-vendorcapabilityissue.svg",
-    "Region": "assets/images/v3/region.svg", 
+    "Region: Global" : "assets/images/v3/region.png",
+    "Region: Europe & Uki" : "assets/images/v3/region.png",
+    "Region: India" : "assets/images/v3/region.png",
+    "Region: APAC" : "assets/images/v3/region.png",
+    "Region: Europe & UKI" : "assets/images/v3/region.png",
+    "Region: MECCA" : "assets/images/v3/region.png",
+    "Region: Americas" : "assets/images/v3/region.png",
     };
   sectionName: any; //prerana 30-10-2020
   subSectionName: any; //prerana 30-10-2020

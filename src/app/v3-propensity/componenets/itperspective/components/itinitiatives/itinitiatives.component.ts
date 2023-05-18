@@ -39,7 +39,8 @@ export class ITInitiativesComponent implements OnInit, OnChanges {
     "Connected ecosystem (IoT)" : "assets/images/v3/itinitiative-connectedecosystem.png",
     "Collaboration (employee, partners)" : "assets/images/v3/itinitiative-collaboration.png",
     "Cloud First strategy" : "assets/images/v3/itinitiative-cloudfirststrategy.png",
-    "Others" : "assets/images/v3/itinitiative-others.png"   
+    "Others" : "assets/images/v3/itinitiative-others.png",
+    "Region" : "assets/images/v3/region.png",
   };
 
   @ViewChild('childComponent') childComponentIntiative: ElementRef;

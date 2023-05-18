@@ -23,12 +23,14 @@ export class BusinessStrategyComponent implements OnInit {
     "Organizational Perspective":"assets/images/v3/strategy-organisationperspective.svg",
     "Growth Perspective": "assets/images/v3/strategy-growthperspective.svg",
     "Internal Perspective": "assets/images/v3/strategy-internalperspective.svg",    
+    "Region": "assets/images/v3/region.svg",   
   };
   strategyCategoryWhiteIcon: any = {
     "Customer Perspective": "assets/images/v3/strategy-customerperspective-white.png",     
     "Organizational Perspective":"assets/images/v3/strategy-organisationperspective-white.png",
     "Growth Perspective": "assets/images/v3/strategy-growthperspective-white.png",
     "Internal Perspective": "assets/images/v3/strategy-internalperspective-white.png",    
+    "Region": "assets/images/v3/region.png", 
   };
   constructor(private common: CommonServiceService, private v3propensityService : V3PropensityService ) {}
 

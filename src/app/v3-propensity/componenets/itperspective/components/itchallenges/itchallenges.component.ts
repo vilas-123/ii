@@ -28,7 +28,8 @@ export class ITChallengesComponent implements OnInit {
     "Security" : "assets/images/v3/itchallenges-security.svg",
     "Slas/ Tat" : "assets/images/v3/itchallenges-slas.svg",
     "System Works In Silos" : "assets/images/v3/itchallenges-systemworkssilios.svg",
-    "Vendor Capability Issues" : "assets/images/v3/itchallenges-vendorcapabilityissue.svg"
+    "Vendor Capability Issues" : "assets/images/v3/itchallenges-vendorcapabilityissue.svg",
+    "Region": "assets/images/v3/region.svg", 
     };
   sectionName: any; //prerana 30-10-2020
   subSectionName: any; //prerana 30-10-2020

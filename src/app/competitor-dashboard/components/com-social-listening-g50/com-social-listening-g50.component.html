@@ -2,7 +2,7 @@
 <div class="search-result-section w-100" style="padding-top: 150px;">
     <div class="ui container home-padd" id="container">
     <div class="ui row">  
-      <div class="ui segment in no-segmentstyle" style="padding-top: 0px!important;" [ngClass]="{loading: companieDataLoading}" >
+      <div class="ui segment in no-segmentstyle" style="padding-top: 0px!important;">
         <ng-container *ngIf="visible1"> 
         <div class="doubling stackable four column ui grid mx-0" data-tooltipClass="step2" data-step="2" data-intro="<h4>Searched accounts</h4> Select account to view more information" >
           <div  class="column card-anm" #columnAnim1 id="custom-padd" *ngFor="let accountData of newCompaniersData1;index as i" style="width: 23%!important;">

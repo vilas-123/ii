@@ -14,6 +14,7 @@ import { ChartsModule } from 'ng2-charts';
 import { CustomerInterfaceComponent } from './components/customer-interface/customer-interface.component';
 import { LayoutModule } from '@angular/cdk/layout';
 import { SocialListeningG50Component } from './components/social-listening-g50/social-listening-g50.component';
+import { ComSocialListeningG50Component } from './components/com-social-listening-g50/com-social-listening-g50.component';
 
 @NgModule({
   imports: [
@@ -30,6 +31,6 @@ import { SocialListeningG50Component } from './components/social-listening-g50/s
     ChartsModule,
     LayoutModule
   ],
-  declarations: [CompetitorDashboardComponent, ThemesWordcloudComponent, CustomerInterfaceComponent, SocialListeningG50Component]
+  declarations: [CompetitorDashboardComponent, ThemesWordcloudComponent, CustomerInterfaceComponent, SocialListeningG50Component,ComSocialListeningG50Component]
 })
 export class CompetitorDashboardModule { }

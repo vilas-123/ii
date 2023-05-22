@@ -67,6 +67,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   mainLoader: boolean = true;
   prviewReqFlag : boolean = false;
   showSearchBar:boolean = false;
+  isaccess :boolean = false;
   isPropensityUrl:boolean = false;
   goToPropensityHome:boolean = false;
   privType:any = "";
@@ -211,6 +212,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   pdfElementsArr = ['ictChart1', 'ictChart2', 'geographical_presence_graph', 'weeklyChart'];
   // pdfElementsArr = ['ictChart1', 'ictChart2'];
   pdfElementsUrlArr = [];
+  downloadaccessuserids = [];
   createdWeekly = <any>[];
   checkWeekly = true;
   relationShipTable = false;
@@ -358,11 +360,21 @@ export class HeaderComponent implements OnInit, OnDestroy{
     this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe((event) => {
         // console.log("OnInit router events", event);
         let userData: any = this.common.getLocalData(0);
-        // console.log("events11",userData);
+        //console.log("events11 == ",userData.email);
         if(!this.common.isEmpty(userData)) {
           
           this.opSubscription = this.opService.getInit().subscribe(
             (msg: any)  => {
+              if(msg.hasOwnProperty('download_report_and_upload_data')){
+                //console.log('g50_access_list == ',msg.g50_access_list);
+                this.downloadaccessuserids = msg.g50_access_list;                
+                //console.log('userData.email ==',userData.email);
+                if(this.downloadaccessuserids.includes(userData.email)){
+                  this.isaccess = true;
+                }
+
+              }
+
               if(msg.hasOwnProperty('home_page')){
                 if(msg.home_page){
                   if(msg.hasOwnProperty('marketing_user_email_id') && !this.common.isEmpty(msg.marketing_user_email_id)){
@@ -394,6 +406,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
                 }
               }
             });
+
+            console.log('this.opSubscription Dinesh ==',this.opSubscription);
             
             this.showTopAccounts = (this.topAccountsViewArr.indexOf(userData.email) != -1) ? true : false;
 

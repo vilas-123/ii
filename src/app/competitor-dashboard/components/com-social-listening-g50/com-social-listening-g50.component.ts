@@ -26,7 +26,7 @@ export class ComSocialListeningG50Component implements OnInit, OnDestroy {
   constructor(private competitorDashboardService: CompetitorDashboardService, public common : CommonServiceService, public renderer: Renderer2, public breakpointObserver: BreakpointObserver) { }
   visible1:boolean = true;
   newCompaniersData1 = 
-  [{"isV3": true,"clickable":true,"logo_path":"../../../logo_images/jpmorganchase.com.png","account_name":"JP Morgan Chase & Co","account_id":"0012000000BSoiIAAT"},
+  [{"isV3": true,"clickable":true,"logo_path":"../../../logo_images/jpmorganchase.com.png","account_name":"Airtel","account_id":"0012000000BSoiIAAT"},
    {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/wellsfargo.com.png","account_name":"Wells Fargo & Company","account_id":"0012000000H6WOiAAN"}, 
    {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/apple.com.png","account_name":"Apple Incorporated","account_id":"0012000000E1UqrAAF"}, 
    {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/morganstanley.com.png","account_name":"Morgan Stanley","account_id":"0012000000BSophAAD"}, 
@@ -80,7 +80,7 @@ export class ComSocialListeningG50Component implements OnInit, OnDestroy {
 {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/citadel.com.png","account_name":"Citadel Investment Group","account_id":"0012000000h9N9UAAU"}]
 
     ngOnInit() { 
-      console.log(' Data new dinesh == ',this.common.sendClickEvent(false));  
+      //console.log(' Data new dinesh == ',this.common.sendClickEvent(false));  
       this.common.sendClickEvent(false); 
     }
 

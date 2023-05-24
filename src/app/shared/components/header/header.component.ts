@@ -407,8 +407,6 @@ export class HeaderComponent implements OnInit, OnDestroy{
               }
             });
 
-            console.log('this.opSubscription Dinesh ==',this.opSubscription);
-            
             this.showTopAccounts = (this.topAccountsViewArr.indexOf(userData.email) != -1) ? true : false;
 
             if(userData.usertype){
@@ -1590,7 +1588,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
     }
     showSocialListeningG50(){ 
       this.showCompetitionAnalysisDataPopup.close();  
-      this.router.navigate(['/social-listening-g50']);
+      //this.router.navigate(['/social-listening-g50']);
+      this.router.navigate(['/com-social-listening-g50']);
    }
     showMobileCompetitorDashboard(){
       this.collapseSidebar();

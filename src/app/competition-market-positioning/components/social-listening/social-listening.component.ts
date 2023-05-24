@@ -352,56 +352,6 @@ export class SocialListeningComponent implements OnInit {
                 
               }, 100);
             }
-
-            /* END */
-
-            /* if (this.themesData['graph_type'] == 'bubble graph'){
-              this.showWordcloudChart = false;
-              this.createChart(this.themesData);
-              if (this.themesData['data'].length == 0)
-                this.showThemes = false;
-            }else{
-                this.chartData = [];
-                this.matrixXLabels = this.themesData['x_label'];
-                this.matrixYLabels = this.themesData['y_label'];;
-                if (this.themesData['data'].length > 0){
-                  this.themesData['data'].map(result=>{
-                    if (result.x != 0 && result.y != 0){
-                      if (!this.common.isEmpty(result['tooltip_data']['competitors_sub_theme_count'])){
-                        var product_propensity_grid = {};
-
-                        var product = [];
-                        product_propensity_grid['box_type'] = 3;
-                        product_propensity_grid['engagment_rating'] = result.x;
-                        product_propensity_grid['icp_rating'] = result.y;
-                        var productName = "";
-                        for (let key in result['tooltip_data']['competitors_sub_theme_count']){
-                          var wordData = {};
-                          productName = key;
-                          wordData['text'] = productName;
-                          wordData['size'] = result['tooltip_data']['sub_themes'][key];
-                          wordData['custIndex'] = '0';
-                          var tooltipStr = "";
-                          for (let i in result['tooltip_data']['competitors_sub_theme_count'][key]){
-                              tooltipStr += i+" : "+result['tooltip_data']['competitors_sub_theme_count'][key][i]+', ';
-                          }
-                          tooltipStr = tooltipStr.slice(0, -2);
-                          wordData['tooltip_data'] = tooltipStr;
-                          product.push(wordData);
-                          product_propensity_grid['product'] = product;
-                        }
-                        if (productName != "")
-                          this.chartData[productName] = product_propensity_grid;
-                        this.chartData['flag'] = "propensity_grid";
-                      }
-                    }
-                  })
-                } else {
-                  console.log("Working in not found");
-                  this.showThemes = false;
-                }
-                this.showWordcloudChart = true;
-            } */
           }else{
             this.showThemes = false;
           }

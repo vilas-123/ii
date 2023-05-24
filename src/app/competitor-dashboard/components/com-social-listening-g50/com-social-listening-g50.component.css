@@ -3,6 +3,17 @@
     margin-left: auto!important;
     margin-right: auto!important;
 }
+
+.main-dashboard-div {
+    margin-top: 50px;
+    position: relative;
+    padding-top: 80px;
+}
+
+.textd{
+    font-size: 40px;
+    color: #fff;
+}
 .customeTbleWithFixHeader{
     overflow:auto;
     width:100%;

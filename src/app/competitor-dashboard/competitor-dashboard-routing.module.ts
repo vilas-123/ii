@@ -6,12 +6,14 @@ import { CompetitorDashboardComponent } from './components/competitor-dashboard/
 import { CustomerInterfaceComponent } from './components/customer-interface/customer-interface.component';
 import { SocialListeningG50Component } from './components/social-listening-g50/social-listening-g50.component';
 import { ComSocialListeningG50Component } from './components/com-social-listening-g50/com-social-listening-g50.component';
+import { ComSocialCompanyDetailsComponent } from './components/com-social-company-details/com-social-company-details.component';
 
 const routes: Routes = [
   {path:"social-listening-tool", component: CompetitorDashboardComponent,canActivate: [AuthGuard]},
   {path:"social-listening-g50", component: SocialListeningG50Component,canActivate: [AuthGuard]},
   {path:"com-social-listening-g50", component: ComSocialListeningG50Component,canActivate: [AuthGuard]},
-  {path: "customer-reference", component: CustomerInterfaceComponent}
+  {path:"customer-reference", component: CustomerInterfaceComponent},
+  {path:"social-company-details/:name", component: ComSocialCompanyDetailsComponent}
 ];
 
 @NgModule({

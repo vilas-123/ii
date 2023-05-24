@@ -1,0 +1,201 @@
+#container {
+    width: 94%!important;
+    margin-left: auto!important;
+    margin-right: auto!important;
+}
+
+.main-dashboard-div {
+    margin-top: 50px;
+    position: relative;
+    padding-top: 80px;
+}
+.textd{
+    font-size: 40px;
+    color: #fff;
+}
+.customeTbleWithFixHeader{
+    overflow:auto;
+    width:100%;
+    height:500px;
+  }
+  td,
+  th {
+    /* border: 1px solid #000; */
+    width: 200px;
+  }
+  /* th {background-color:red;} */
+  
+  table {
+    table-layout: fixed;
+    width:100%;
+  }
+  td:first-child, th:first-child {
+    position:sticky;
+    left:0;
+    z-index:1;
+    background-color:grey;
+  }
+  td:last-child, th:last-child {
+    position:sticky;
+    right:0;
+    z-index:1;
+    /* background-color:blue; */
+  }
+  thead tr th {
+     
+    position:sticky;
+    top:0;
+  }
+  th:first-child, th:last-child {z-index:2;}
+.account-title {
+    margin-top: 0px !important;
+}
+.noAccess{
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    z-index: 4;
+    cursor: unset;
+    background: #0000004f;
+}
+.addpadd{
+    padding-top: 17px;
+}
+::ng-deep #data-step2 .introjs-donebutton{
+    display: none !important;
+  }
+  .customeTbleWithFixHeader {
+    clear: both;
+    overflow-y: auto;
+    max-height: 500px;
+    padding: 0;
+    
+  }
+  /* .tooltipss {
+    position: relative!important;  
+    border-bottom: 1px dotted black!important;
+  } */
+  .tooltipss{
+    /* position: relative; */
+    /* display: inline-block; */
+    border-bottom: 1px dotted black;
+  }
+  .tooltipss .tooltiptext {
+    visibility: hidden;
+    background-color: #eeeeee!important;
+    color: #443d3d;
+    width: 96%;
+    text-align: left!important;
+    border-radius: 6px;
+    padding: 5px 0;
+    position: fixed; 
+    white-space: normal!important;
+    top: 23.7%;
+    left: 1%;
+    z-index: 999999;
+  }
+  
+  .tooltipss:hover .tooltiptext {
+    visibility: visible!important;
+  }
+  .customeTbleWithFixHeader thead th {
+    position: sticky;
+    top: 0;
+    border: 1px solid rgba(255,255,255,.74)!important; 
+    background: #291f5c;
+    color: rgba(255,255,255,.64) !important;
+  }
+  .customeTbleWithFixHeader table {
+    /* border-collapse: collapse; */
+    width: 100%;
+    float: left;
+  }
+  .customeTbleWithFixHeader th,
+  .customeTbleWithFixHeader td {
+    text-align:center;
+  }
+  
+  .customeTbleWithFixHeader td {
+    /* color: #fff; 
+    background: #4c3489; 
+    border: 1px solid #9785b9!important; */
+    color: #fff;
+    white-space: nowrap;
+    width: 100%;
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border: 1px solid #000000;
+    background: #4c3489;
+    border: 1px solid #9785b9!important;
+  }
+
+/* Media Queries for Mobile Version */
+@media only screen and (min-width: 320px) and (max-width: 768px) {
+    .desktopCard {
+        display: none;
+    }
+    .mobile-cards {
+        display: flex; 
+        justify-content: space-between; 
+        align-items: center; 
+        padding: 10px;
+    }
+    .follow-button {
+        background: #39ADF4;
+        color: white;
+        padding: 5px 15px;
+        font-size: 12px;
+        border-top-left-radius: 20px;
+        border-bottom-left-radius: 20px;
+        border-top-right-radius: 20px;
+        border-bottom-right-radius: 20px;
+        border: 1px solid white;
+    }
+    .left-side {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .right-side {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .company-name {
+        margin-left: 1rem;
+        font-size: 10px;
+    }
+    .company-logo {
+        width: 35px;
+        border: 1px solid #cccccc85;
+        border-radius: 4px;
+        min-height: 35px;
+        position: relative;
+    }
+    .mobile-display {
+        display: flex !important;
+        margin-top: 10px !important;
+        padding: 0px 5px;
+        flex-direction: column;
+        margin-bottom: 15px !important;
+    }
+    .ui.segment.in.no-segmentstyle {
+        padding-top: 0  !important;
+    }
+    .account-title {
+        margin: 0px !important;
+    }
+}
+/* Media Queries for Desktop Version */
+@media only screen and (min-width: 769px){
+    .mobileCard {
+        display: none;
+    }
+    .header-btn-menu {
+        margin-bottom: 23px;
+        float: right;
+    }
+}

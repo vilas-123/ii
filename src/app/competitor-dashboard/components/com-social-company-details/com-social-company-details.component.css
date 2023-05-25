@@ -1,201 +1,449 @@
-#container {
-    width: 94%!important;
-    margin-left: auto!important;
-    margin-right: auto!important;
+.ui.secondary.pointing.menu .item {
+    border-bottom-width: 3px !important;
+    /* border-color: #7996e4fc !important; */
+    color: #a6a9b1;
+  }
+  
+  .ui.secondary.pointing.menu .active.item {
+    border-color: #7996e4fc !important;
+    font-weight: 600 !important;
+    color: #fff !important;
+  }
+  .chart-select:nth-child(1) {
+    background: red;
+    display: none;
+  }
+  .chart-select:nth-child(3) {
+    background: red;
+    display: none;
+  }
+ 
+  .ng-input {
+    flex: 1;
+    z-index: 2;
+    position: absolute;
+    /* width: 100%; */
 }
-
-.main-dashboard-div {
+  .chart-select:nth-child(5) {
+    background: red;
+    display: none;
+  }
+  .chart-select:nth-child(6) {
+    background: red;
+    display: none;
+  }
+  .ng-input:nth-child(4){
+    position: absolute!important;
+    left: 0!important;
+    width: 100%!important;
+}
+  /* Selects the second li element in a list */
+   
+  .dashboard-data {
+    width: 48% !important;
+    margin: 10px !important;
+  }
+  
+  /*************css for tweets*********************/
+  .tweet-list-div {
+    width: 100%;
+    clear: both;
+  }
+  .legendsDiv ul li{
+    color: fff!important;
+  }
+  .auto-option-img {
+    height: 29px;
+    width: 29px;
+    border-radius: 50%;
+    margin-right: 5px;
+  }
+  
+  .tweet-name {
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 13px;
+  }
+  
+  .tweet-name a {
+    color: #333;
+  }
+  
+  .tweet-text {
+    font-size: 12px;
+    line-height: 18px;
+    color: #000;
+  }
+  
+  .tweet-text a {
+    color: #000;
+  }
+  
+  .tweet-screen-name {
+    color: #8e8989;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  
+  .tweet-screen-name a {
+    color: #8e8989;
+    margin-right: 20px;
+  }
+  .tweet-screen-name span {
+    font-size: 12px;
+    font-weight: 500;
+  }
+  
+  .disable-filters {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  
+  .main-dashboard-div {
     margin-top: 50px;
     position: relative;
     padding-top: 80px;
-}
-.textd{
-    font-size: 40px;
-    color: #fff;
-}
-.customeTbleWithFixHeader{
-    overflow:auto;
-    width:100%;
-    height:500px;
   }
-  td,
-  th {
-    /* border: 1px solid #000; */
-    width: 200px;
-  }
-  /* th {background-color:red;} */
   
-  table {
-    table-layout: fixed;
-    width:100%;
+  .sub-dashbiard-div {
+    height: 350px;
   }
-  td:first-child, th:first-child {
-    position:sticky;
-    left:0;
-    z-index:1;
-    background-color:grey;
+  
+  .common-chart-div {
+    width: 100%;
+    height: 90%;
+    float: left;
+    overflow: hidden;
+    margin-bottom: 20px;
   }
-  td:last-child, th:last-child {
-    position:sticky;
-    right:0;
-    z-index:1;
-    /* background-color:blue; */
+  .twitterAnalysisParentDiv {
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    padding-bottom: 10px;
   }
-  thead tr th {
-     
-    position:sticky;
-    top:0;
+  .word-cloud {
+    cursor: default;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    -khtml-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
   }
-  th:first-child, th:last-child {z-index:2;}
-.account-title {
-    margin-top: 0px !important;
-}
-.noAccess{
+  .wordcloud-tooltip-theme {
     position: absolute;
+    text-align: center;
+    width: auto;
+    height: auto;
+    padding: 7px;
+    font: 12px sans-serif;
+    background: rgb(57, 58, 59);
+    border: 0px;
+    border-radius: 8px;
+    pointer-events: none;
+    color: #fff;
+  }
+  .chart-header {
     width: 100%;
-    height: 100%;
-    top: 0;
-    left: 0;
-    z-index: 4;
-    cursor: unset;
-    background: #0000004f;
-}
-.addpadd{
-    padding-top: 17px;
-}
-::ng-deep #data-step2 .introjs-donebutton{
-    display: none !important;
+    height: 10%;
+    float: left;
+    overflow: hidden;
   }
-  .customeTbleWithFixHeader {
-    clear: both;
-    overflow-y: auto;
-    max-height: 500px;
-    padding: 0;
-    
-  }
-  /* .tooltipss {
-    position: relative!important;  
-    border-bottom: 1px dotted black!important;
+  /* .bubble-chart-div{
+    overflow-y: scroll;
   } */
-  .tooltipss{
-    /* position: relative; */
-    /* display: inline-block; */
-    border-bottom: 1px dotted black;
+  #chartjs-tooltip {
+    border: 1px solid rgb(152, 147, 147) !important;
+    background-color: rgb(232, 222, 222);
+    width: 150px;
+    padding: 10px;
+    text-align: center;
+    z-index: 999;
   }
-  .tooltipss .tooltiptext {
-    visibility: hidden;
-    background-color: #eeeeee!important;
-    color: #443d3d;
-    width: 96%;
-    text-align: left!important;
-    border-radius: 6px;
-    padding: 5px 0;
-    position: fixed; 
-    white-space: normal!important;
-    top: 23.7%;
-    left: 1%;
-    z-index: 999999;
+  .tweets-title {
+    font-weight: 700;
+  }
+  .date-submit {
+    padding: 8px 17px !important;
+    /* color: #291f5c!important; */
+    /* border: 1px solid #291f5c!important; */
+    margin-top: 40px !important;
+    margin-left: 35px !important;
+  }
+  .mat-standard-chip {
+    border-radius: 3px;
+    padding: 5px 12px;
+  }
+  .custom-slider .ng5-slider .ng5-slider-pointer {
+    background-color: #36a748 !important;
+  }
+  .empty_data_msg {
+    /* position: absolute;
+    top: 76px;
+    left: 28px; */
+    position: relative;
+    margin: 0 0 1em;
+    line-height: 1.4285em;
+  }
+  .tweets_empty_data {
+    position: relative;
+    margin: 10px 0px;
+    /* right: 25px; */
   }
   
-  .tooltipss:hover .tooltiptext {
-    visibility: visible!important;
-  }
-  .customeTbleWithFixHeader thead th {
-    position: sticky;
-    top: 0;
-    border: 1px solid rgba(255,255,255,.74)!important; 
-    background: #291f5c;
-    color: rgba(255,255,255,.64) !important;
-  }
-  .customeTbleWithFixHeader table {
-    /* border-collapse: collapse; */
+  .svg-container {
+    display: inline-block;
+    position: relative;
     width: 100%;
+    padding-bottom: 100%; /* aspect ratio */
+    vertical-align: top;
+    overflow: hidden;
+  }
+  .svg-content-responsive {
+    display: inline-block;
+    position: absolute;
+    top: 10px;
+    left: 0;
+  }
+  
+  .clear {
+    clear: both;
+  }
+  .themeContainer,
+  .twitterAnalysisContainer {
+    width: calc(70% - 40px) !important;
+    margin: 10px !important;
+    padding: 0px !important;
     float: left;
   }
-  .customeTbleWithFixHeader th,
-  .customeTbleWithFixHeader td {
-    text-align:center;
+  .themeHeader {
+    padding: 0.45rem 1.25rem;
+    margin-bottom: 0;
+    background-color: rgba(0, 0, 0, 0.03);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.125);
+    height: auto;
+  }
+  .themeHeader span {
+    vertical-align: sub;
   }
   
-  .customeTbleWithFixHeader td {
-    /* color: #fff; 
-    background: #4c3489; 
-    border: 1px solid #9785b9!important; */
-    color: #fff;
-    white-space: nowrap;
-    width: 100%;
-    text-align: left;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    border: 1px solid #000000;
-    background: #4c3489;
-    border: 1px solid #9785b9!important;
+  .themeBtnGroup {
+    width: calc(50% - 40px);
+    float: left;
+    margin: 10px 20px;
   }
-
-/* Media Queries for Mobile Version */
-@media only screen and (min-width: 320px) and (max-width: 768px) {
-    .desktopCard {
-        display: none;
+  .themeBtnGroup .mat-button-toggle-group,
+  .themeBtnGroup .mat-button-toggle-standalone {
+    border-radius: 4px;
+    box-shadow: none;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+  }
+  .themeBtnGroup label {
+    font-size: 13px;
+    color: #555;
+  }
+  .themeBtnGroup .mat-button-toggle {
+    color: rgba(0, 0, 0, 0.87);
+    background: #fff;
+  }
+  .themeBtnGroup .mat-button-toggle + .mat-button-toggle {
+    border-left: 1px solid rgba(0, 0, 0, 0.12);
+  }
+  .themeBtnGroup .mat-button-toggle-checked {
+    background-color: #2185d0 !important;
+    color: #fff !important;
+  }
+  .themeBtnGroup .mat-button-toggle-label-content {
+    text-transform: capitalize !important;
+  }
+  .themeHeader .chart-header {
+    font-size: 16px !important;
+  }
+  .themeHeader .mat-stroked-button {
+    line-height: 30px;
+    padding: 0px 10px;
+    font-size: 12px;
+    font-family: inherit;
+  }
+  .themeHeader button:hover {
+    border-color: #fff !important;
+    background: #3f51b5 !important;
+    color: #fff !important;
+    border-radius: 2px;
+    font-size: 12px;
+    font-family: inherit;
+  }
+  .themeHeader button:hover .expcol {
+    fill: #fff !important;
+  }
+  .themeHeader .mat-stroked-button:not([disabled]) {
+    border-color: #3f51b5;
+    background: #fff;
+    color: #3f51b5;
+    border-radius: 2px;
+    font-size: 12px;
+    font-family: inherit;
+  }
+  .themeGraphChart {
+    /* width: 500px;
+    height: 300px;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    float: left;
+    margin: 10px 10px 10px 20px; */
+  
+    width: calc(100% - 220px); 
+    height: 300px;
+    float: left;
+    margin: 10px 2px 10px 10px;
+    box-shadow: 0 1px 2px 0 rgba(60,64,67,0.302),0 1px 3px 1px rgba(60,64,67,0.149);
+    border-radius: 5px;
+  }
+  .legendsDiv {
+    background: #273760;
+    float: left;
+    padding: 10px 15px;
+    border-radius: 4px;
+    color: #fff;
+    margin: 10px 0px 10px 10px;
+    width: 190px;
+  }
+  .legendsDiv label {
+    font-weight: bold;
+  }
+  .legendsDiv ul {
+    list-style: none;
+    margin: 10px 0 0 0;
+    padding: 0;
+    font-size: 13px;
+  }
+  span.badge {
+    box-sizing: border-box;
+    display: inline-block;
+    background-color: #3b2f81;
+    color: #ffffff;
+    border-radius: 2rem;
+    text-align: center;
+    font-size: 1.2rem;
+    font-weight: 400;
+    padding: 0.05rem 0.8rem 0.1rem;
+    line-height: inherit;
+  }
+  span.badge--info {
+    background-color: #3b2f81;
+  }
+  span.badge--small {
+    font-size: 0.9rem;
+    padding: 0.05rem 0.4rem 0.05rem;
+  }
+  
+  /* RESPONSIVE CSS */
+  /* Extra small devices (phones, 600px and down) */
+  @media only screen and (max-width: 600px) {
+    .themeBtnGroup {
+      width: calc(100% - 40px);
+      float: none;
+      margin: 10px 20px;
     }
-    .mobile-cards {
-        display: flex; 
-        justify-content: space-between; 
-        align-items: center; 
-        padding: 10px;
+  }
+  
+  /* Small devices (portrait tablets and large phones, 600px and up) */
+  @media only screen and (min-width: 600px) {
+    .themeBtnGroup {
+      width: calc(100% - 40px);
+      float: none;
+      margin: 10px 20px;
     }
-    .follow-button {
-        background: #39ADF4;
-        color: white;
-        padding: 5px 15px;
-        font-size: 12px;
-        border-top-left-radius: 20px;
-        border-bottom-left-radius: 20px;
-        border-top-right-radius: 20px;
-        border-bottom-right-radius: 20px;
-        border: 1px solid white;
+  }
+  
+  /* Medium devices (landscape tablets, 768px and up) */
+  @media only screen and (min-width: 768px) {
+    .desktop-left {
+      float: left;
     }
-    .left-side {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
+    .themeBtnGroup {
+      width: calc(100% - 40px);
+      float: left;
+      margin: 10px 20px;
     }
-    .right-side {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
+  
+    .select-box-section {
+      width: 120px;
     }
-    .company-name {
-        margin-left: 1rem;
-        font-size: 10px;
+  }
+  
+  /* Large devices (laptops/desktops, 992px and up) */
+  @media only screen and (min-width: 992px) {
+    .desktop-left {
+      float: left;
     }
-    .company-logo {
-        width: 35px;
-        border: 1px solid #cccccc85;
-        border-radius: 4px;
-        min-height: 35px;
-        position: relative;
+    .themeBtnGroup {
+      width: calc(100% - 40px);
+      float: none;
+      margin: 10px 20px;
     }
+  
+    .select-box-section {
+      width: 120px;
+    }
+  }
+  
+  /* Extra large devices (large laptops and desktops, 1200px and up) */
+  @media only screen and (min-width: 1200px) {
+    .desktop-left {
+      float: left;
+    }
+    .themeBtnGroup {
+      width: calc(50% - 40px);
+      float: left;
+      margin: 10px 20px;
+    }
+    .select-box-section {
+      width: 120px;
+    }
+  }
+  /* Media Queries for Mobile Version */
+  @media only screen and (min-width: 320px) and (max-width: 768px) {
     .mobile-display {
-        display: flex !important;
-        margin-top: 10px !important;
-        padding: 0px 5px;
-        flex-direction: column;
-        margin-bottom: 15px !important;
+      display: block;
     }
-    .ui.segment.in.no-segmentstyle {
-        padding-top: 0  !important;
+    /* .mobile-display:nth-child(even){
+      float: left;
     }
-    .account-title {
-        margin: 0px !important;
+    .mobile-display:nth-child(odd){
+      float: right;
+    } */
+    .select-box-section {
+      display: inline-block !important;
+      width: 100%;
     }
-}
-/* Media Queries for Desktop Version */
-@media only screen and (min-width: 769px){
-    .mobileCard {
-        display: none;
+    .eight.wide.column.ui.segment.full-bg.in.blog-mobile {
+      width: 100% !important;
+      margin: 10px 10px 10px 10px !important;
+      height: 600px;
+      padding: 0px !important;
+      float: left;
+      /* position: sticky; */
+      top: 10px;
     }
-    .header-btn-menu {
-        margin-bottom: 23px;
-        float: right;
+    /* .themeGraphChart {
+      width: 300px;
+      overflow: scroll;
+    } */
+    .legendsDiv {
+      margin: 0px;
+      width: 100%;/* width: 91vw; */
     }
-}
+  }
+  @media only screen and (max-width: 767px) {
+    .themeGraphChart { width: 97%; }
+  }
+  
+  .wcdiv{
+    width: 100%; 
+    height: 300px;
+  }
+  .not-found {
+    text-align: center;
+    color: #fff;
+    margin: 20px;
+  }

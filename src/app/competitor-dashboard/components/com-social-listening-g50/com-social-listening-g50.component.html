@@ -1,5 +1,18 @@
+
+<div class="comanyinfo-section w-100 main-dashboard-div" id="marketing-d">
+  <div class="ui doubling stackable grid container"  id="container" > 
+    
+      <div  style="width: 100%;height: 90px;">
+          <div class="btn-group pull-left ">
+          <h1 class="textd  ">Social Listening </h1>  
+          
+					</div> 
+      </div>
+  </div>
+</div>
+
 <div id="cover" class="cover"></div>
-<div class="search-result-section w-100" style="padding-top: 150px;">
+<div class="search-result-section w-100">
     <div class="ui container home-padd" id="container">
     <div class="ui row">  
       <div class="ui segment in no-segmentstyle" style="padding-top: 0px!important;">
@@ -7,7 +20,7 @@
         <div class="doubling stackable four column ui grid mx-0" data-tooltipClass="step2" data-step="2" data-intro="<h4>Searched accounts</h4> Select account to view more information" >
           <div  class="column card-anm" #columnAnim1 id="custom-padd" *ngFor="let accountData of newCompaniersData1;index as i" style="width: 23%!important;">
             <!-- Desktop Search Cards -->
-            <div class="desktopCard search-result-block bg-fff rounded w-100 pull-left">
+            <div class="desktopCard search-result-block bg-fff rounded w-100 pull-left" [routerLink]= "['/social-company-details/' + accountData.account_name]">
               <div #noAccess class="noAccess" *ngIf="!accountData.clickable" (click)="noAccessClick(noAccess)">
                 <button id="startButton" class="ui button absolute cardRequesBtn mini" [ngClass]="{changbg: accountData.request_sent,Denied: accountData.request_denied}" >
                   <span *ngIf="accountData.request_sent;else reqtag">Request Sent</span>

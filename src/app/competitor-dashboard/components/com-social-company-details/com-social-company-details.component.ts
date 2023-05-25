@@ -185,6 +185,7 @@ export class ComSocialCompanyDetailsComponent implements OnInit, OnDestroy {
   showdoChart2: boolean = false;
   showdoChart3: boolean = false;
   TAExpandCollapse: boolean = false;
+  isSocialList: boolean = true;
   twitterAnalysisChart:any;
   onlyTweetsCount:any = 0;
   onlyBlogsCount: any = 0;
@@ -311,11 +312,12 @@ export class ComSocialCompanyDetailsComponent implements OnInit, OnDestroy {
     //this.selectedFilters['type'] = 'tweet';
     this.selectedFilters['company_name']=this.companyName;
     // this.selectedFilters['date_range']=["27-04-2022", "18-11-2022"];
+    //"sources":["analyst_houses"]
     var filterData = {
       'filters': this.selectedFilters, 
       'offset': this.offset,
       'offset_blog': this.offset_blog,
-     
+      "sources":["G50"],     
       'module_request':this.moduleRequest, 
     //  'expand' : this.themeExpandCollapse,
       'themes_sub_filter':this.themesSubFilter
@@ -327,7 +329,7 @@ export class ComSocialCompanyDetailsComponent implements OnInit, OnDestroy {
     this.emptyData();
     this.getDataSubscription = this.competitorDashboardService.getDashboardData().subscribe(
       (msg: any)  => {
-        ///console.log("jkdsssssssssssss suthar", msg);
+        console.log("jkdsssssssssssss suthar", msg);
         this.showLoader = false;
         this.showTwitterLoader = false;
         this.showBlogsLoader = false;
@@ -481,7 +483,7 @@ export class ComSocialCompanyDetailsComponent implements OnInit, OnDestroy {
               }
             }
           }
-          //create filters
+          // //create filters
           if(!this.common.isEmpty(msg.competition_view_data.multiselect_filters)){
             this.multiSelectFilter = [];
             this.filterType = msg.competition_view_data.multiselect_filters;
@@ -1678,8 +1680,8 @@ export class ComSocialCompanyDetailsComponent implements OnInit, OnDestroy {
   @HostListener('window:resize', ['$event'])
   onResize(event) {
     // console.log(event.target.innerWidth);
-    this.createTheme();
-    this.createWordCloud(this.wordCloudImg)
+    //this.createTheme();
+    //this.createWordCloud(this.wordCloudImg)
   }
   generateDateRange(startDate, endDate) {
     var dateArray = [];

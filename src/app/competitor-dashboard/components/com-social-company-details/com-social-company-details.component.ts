@@ -16,7 +16,6 @@ import 'chartjs-plugin-doughnutlabel';
 import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 import { ActivatedRoute, Router } from '@angular/router';
 import { COMPONENT_FACTORY_RESOLVER } from '@angular/core/src/render3/ng_module_ref';
-import { debug } from 'node_modules_backup/webpack/types';
 
 @Component({
   selector: 'app-social-company-details',
@@ -249,13 +248,14 @@ export class ComSocialCompanyDetailsComponent implements OnInit, OnDestroy {
        
   //get twitter data after scroll
   getTwitterData(){
+    console.log('getTwitterData');
     this.competitorDashboardService.sendTwitterRequestg50({'filters': this.selectedFilters,'module_request':'tweets', 'offset': this.offset, 'offset_blog': this.offset_blog});
     if(this.getTwitterDataSubscription){
       this.getTwitterDataSubscription.unsubscribe();
     }
     this.getTwitterDataSubscription = this.competitorDashboardService.getTwitterDatag50().subscribe(
       (msg: any)  => {
-        // console.log('tweet RES ===================>',msg);
+         console.log('tweet RES ===================>',msg);
         this.showTwitterLoader = false;
         if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.competition_view_data)){
           //get recent tweets
@@ -263,6 +263,7 @@ export class ComSocialCompanyDetailsComponent implements OnInit, OnDestroy {
             this.stopScroll = false;
             this.onlyTweetsCount = msg.competition_view_data.tweets.count;
             for(let i=0; i< msg.competition_view_data.tweets.data.length; i++){
+              console.log('tweet RES 1===================>',msg.competition_view_data.tweets.data[i]);
               this.recent_tweets.push(msg.competition_view_data.tweets.data[i]);
             }
           }
@@ -1210,12 +1211,21 @@ export class ComSocialCompanyDetailsComponent implements OnInit, OnDestroy {
 
   //on scroll twitter div
   onScroll(event){
+    //console.log('onScroll 1214');
+    
     if (!this.stopScroll){
-      event.preventDefault();
+      //console.log('onScroll 1216');
+      //event.preventDefault();
+      //console.log('event.target.offsetHeight ==',event.target.offsetHeight);
+      //console.log('event.target.scrollTop ==',event.target.scrollTop );
+      //console.log('event.target.scrollHeight ==',event.target.scrollHeight );
       if (event.target.offsetHeight + event.target.scrollTop >= event.target.scrollHeight) {
+        //console.log('onScroll 1219');
+        
         this.showTwitterLoader = true;
         if(((this.totalCount - (this.offset * this.recordLimit)) > 1) && this.recent_tweets.length < this.totalCount && this.isScroll){
           this.offset++;
+          console.log('onScroll 1223');
           this.getTwitterData();
         }
       }  else {

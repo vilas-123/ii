@@ -16,6 +16,7 @@ import 'chartjs-plugin-doughnutlabel';
 import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 import { ActivatedRoute, Router } from '@angular/router';
 import { COMPONENT_FACTORY_RESOLVER } from '@angular/core/src/render3/ng_module_ref';
+import { debug } from 'node_modules_backup/webpack/types';
 
 @Component({
   selector: 'app-social-company-details',
@@ -509,30 +510,33 @@ export class ComSocialCompanyDetailsComponent implements OnInit, OnDestroy {
   }
   //create filters
   createFilters(data){ 
+    //debugger;
     let filters = [];
     if(!this.common.isEmpty(data)){
       let cnt = 0;
       for(let subrow in data) {
         if((!this.common.isEmpty(data[subrow]) || (!this.common.isEmpty(this.selectedFilters[subrow]))) && subrow != 'theme') {
-          filters.push(subrow);
-          this.multiSelectFilter.push(this.filterType[subrow]);
+          
+          if( subrow == 'region' || subrow == 'lob'  ){
+           //filters.push(subrow); 
+           this.multiSelectFilter.push(this.filterType[subrow]);      
+          }   
         }
+        
       }
     }
-    this.filterList = Object.assign([], filters);
+    this.filterList  = ['lob','lob','region','region'];
+    //this.filterList = Object.assign([], filters);
     console.log('this.filterList ==',this.filterList);
     this.fitersObj = Object.assign({}, data);
     console.log('this.fitersObj ==',this.fitersObj);
-    for(let i=0; i<this.filterList.length; i++){
-     
-
-      //if( this.filterList[i] == 'region' || this.filterList[i] == 'lob') {
-        this.filterValueList[i] = (this.selectedFilters.hasOwnProperty(this.filterList[i]) && this.selectedFilters[this.filterList[i]]) ? this.selectedFilters[this.filterList[i]] : "";
-      //}
-      // console.log(this.fitersObj.lob[3], "ggtfdfffccx")
-      // console.log(this.filterValueList[0], "ggtfdfffccx")
-
+    for(let i=0; i<this.filterList.length; i++){     
+      this.filterValueList[i] = (this.selectedFilters.hasOwnProperty(this.filterList[i]) && this.selectedFilters[this.filterList[i]]) ? this.selectedFilters[this.filterList[i]] : "";
+      //console.log(this.fitersObj.lob[3], "ggtfdfffccx");
+      //console.log(this.filterValueList[0], "ggtfdfffccx");
     }
+
+    console.log('this.filterValueList ==',this.filterValueList);
   }
 
   //create analysis chart data
@@ -1250,6 +1254,7 @@ export class ComSocialCompanyDetailsComponent implements OnInit, OnDestroy {
   }
 
   changedMainValue(value, filterValue) { 
+    
     this.offset = 0;
     this.offset_blog = 0;
     this.isScroll = false;
@@ -1274,7 +1279,7 @@ export class ComSocialCompanyDetailsComponent implements OnInit, OnDestroy {
         var maxDate = this.quarterRange[this.maxValue];
         this.selectedFilters['date_range'] = [minDate,maxDate];
       }
-
+      //console.log('allFilters ==',allFilters);
       for(let key in allFilters){
         let keyIndex = this.filterList.indexOf(key)
         if(this.filterValueList[keyIndex] && this.filterValueList[keyIndex].length){
@@ -1287,6 +1292,7 @@ export class ComSocialCompanyDetailsComponent implements OnInit, OnDestroy {
       }
       // console.log( this.selectedFilters ,"kgiuygyuguyguyguygiugi")
     }
+
     let totalFilters = this.filterValueList.length;
     let filetrsNotSet = 0;
     this.filterValueList.forEach(element=>{
@@ -1325,6 +1331,7 @@ export class ComSocialCompanyDetailsComponent implements OnInit, OnDestroy {
   }
 
   applyDateRangeFilter(){
+    //debugger;
     this.offset = 0;
     this.offset_blog = 0;
     this.isScroll = false;

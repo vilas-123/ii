@@ -37,18 +37,18 @@
                                 <div class="desktop-left"  style="display: flex;width: 100%;">
                                     <div class="chart-select desktop-left relative select-box-section"  style="margin-bottom: 0px !important;width: 210px" *ngFor="let filters of filterList; let i = index;">
                                     
-                                    <div *ngIf="filters == 'region' || filters == 'lob'" class="W-100 CustomlabelField color-fff-imp" style="top: -2px!important;">{{filters| removeUnderscore | titlecase  }}</div>
+                                    <div class="W-100 CustomlabelField color-fff-imp" style="top: -2px!important;">{{filters| removeUnderscore | titlecase  }}</div>
                                     <!-- <p>{{filters}}</p> -->
                                     <!-- *ngIf="fitersObj[filters].lob[3]" -->
-                                    <ng-select *ngIf="filters == 'region' || filters == 'lob'" class="W-100 color-fff-imp marketing-view-select" [items]="fitersObj[filters]"  [ngClass]="{'disable-dropdown': !fitersObj[filters].length}"
+                                    <ng-select class="W-100 color-fff-imp marketing-view-select" [items]="fitersObj[filters]"  [ngClass]="{'disable-dropdown': !fitersObj[filters].length}"
                                         [virtualScroll]="true"
                                         [multiple]=multiSelectFilter[i]
-                                        [(ngModel)]="filterValueList[i]"
+                                        
                                         (change)="changedMainValue($event, filters)">
                                     </ng-select>  
                                                   
                                     </div>
-                                <!--<div class="custom-slider competitor-slider" style="width: -webkit-fill-available;float: left;display: flex;margin: 0 5%;" *ngIf = "showDateRange && !mobileView" [ngClass]="{'disable-range-slider': disableSlider}"> -->
+                                <!--[(ngModel)]="filterValueList[i]" (change)="changedMainValue($event, filters)" <div class="custom-slider competitor-slider" style="width: -webkit-fill-available;float: left;display: flex;margin: 0 5%;" *ngIf = "showDateRange && !mobileView" [ngClass]="{'disable-range-slider': disableSlider}"> -->
                                 <div class="custom-slider competitor-slider" style="width: -webkit-fill-available;float: left;display: flex;margin: 0 5%;" *ngIf = "showDateRange && !mobileView" >
                                     <div style="width: 85%;float: left;padding-top: 20px;padding-bottom: 10px;">
                                     <ng5-slider [(value)]="minValue" [(highValue)]="maxValue" [options]="rangeOptions" (userChange)="onUserChange();" [ngClass]="{'disable-slider': disablePlay}"></ng5-slider>

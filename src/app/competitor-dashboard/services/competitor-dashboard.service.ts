@@ -44,9 +44,19 @@ export class CompetitorDashboardService {
     this.socket.emit("get_competition_view_dashboard_data", query);
   }
 
+  sendRequestg50(query){
+    // console.log("query............. ",query);
+    this.socket.emit("get_competition_view_dashboard_data_g50", query);
+  }
+
   sendTwitterRequest(query){
     // console.log("Query.....",query);
     this.socket.emit("get_twitter_view_dashboard_data", query);
+  }
+
+  sendTwitterRequestg50(query){
+    // console.log("Query.....",query);
+    this.socket.emit("get_twitter_view_dashboard_data_g50", query);
   }
 
   getTwitterData(){
@@ -55,9 +65,21 @@ export class CompetitorDashboardService {
         .pipe(map( data => { return data; } ));
   }
 
+  getTwitterDatag50(){
+    return this.socket
+        .fromEvent("competition_view_dashboard_tweets_data_to_ui_g50")
+        .pipe(map( data => { return data; } ));
+  }
+
   getBlogsData(){
     return this.socket
         .fromEvent("competition_view_dashboard_blogs_data_to_ui")
+        .pipe(map( data => { return data; } ));
+  }
+
+  getBlogsDatag50(){
+    return this.socket
+        .fromEvent("competition_view_dashboard_blogs_data_to_ui_g50")
         .pipe(map( data => { return data; } ));
   }
   
@@ -68,15 +90,33 @@ export class CompetitorDashboardService {
         .pipe(map( data => { return data; } ));
   }
 
+  getDashboardDatag50(){
+    return this.socket
+        .fromEvent("competition_view_dashboard_data_to_ui_g50")
+        .pipe(map( data => { return data; } ));
+  }
+
   getThemesData(){
     return this.socket
         .fromEvent("competition_view_dashboard_themes_data_to_ui")
+        .pipe(map( data => { return data; } ));
+  }
+
+  getThemesDatag50(){
+    return this.socket
+        .fromEvent("competition_view_dashboard_themes_data_to_ui_g50")
         .pipe(map( data => { return data; } ));
   }
   
   getTwitterAnalysisData(){
     return this.socket
         .fromEvent("competition_view_dashboard_twitter_analysis_data_to_ui")
+        .pipe(map( data => { return data; } ));
+  }
+
+  getTwitterAnalysisDatag50(){
+    return this.socket
+        .fromEvent("competition_view_dashboard_twitter_analysis_data_to_ui_g50")
         .pipe(map( data => { return data; } ));
   }
   sendJobAnalyticsData(query){

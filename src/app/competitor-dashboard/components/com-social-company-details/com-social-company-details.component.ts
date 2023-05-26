@@ -234,16 +234,12 @@ export class ComSocialCompanyDetailsComponent implements OnInit, OnDestroy {
   }
 
   getcompanyDetails(){
-    console.log('234 this.companyName==', this.route.snapshot.params['name']);
     //this.competitorNameService.postcompitatorName(this.companyName).subscribe((data:any) => {
     this.competitorNameService.postcompitatorName(this.route.snapshot.params['name']).subscribe((data:any) => {
       this.showLoader = false;
-      console.log(' this.companyDetails data ==', data);
       if(data.data.data) {
         // console.log(this.name)
         this.companyDetails= data.data.data[0];
-
-        console.log(' this.companyDetails ==', this.companyDetails);
       } else {
         console.error('Unable to fetch data!');
       }
@@ -252,11 +248,11 @@ export class ComSocialCompanyDetailsComponent implements OnInit, OnDestroy {
        
   //get twitter data after scroll
   getTwitterData(){
-    this.competitorDashboardService.sendTwitterRequest({'filters': this.selectedFilters,'module_request':'tweets', 'offset': this.offset, 'offset_blog': this.offset_blog});
+    this.competitorDashboardService.sendTwitterRequestg50({'filters': this.selectedFilters,'module_request':'tweets', 'offset': this.offset, 'offset_blog': this.offset_blog});
     if(this.getTwitterDataSubscription){
       this.getTwitterDataSubscription.unsubscribe();
     }
-    this.getTwitterDataSubscription = this.competitorDashboardService.getTwitterData().subscribe(
+    this.getTwitterDataSubscription = this.competitorDashboardService.getTwitterDatag50().subscribe(
       (msg: any)  => {
         // console.log('tweet RES ===================>',msg);
         this.showTwitterLoader = false;
@@ -279,11 +275,11 @@ export class ComSocialCompanyDetailsComponent implements OnInit, OnDestroy {
   // get blog data
   getBlogData(){
 
-    if(this.getBlogDataSubscription){    this.competitorDashboardService.sendTwitterRequest({'filters': this.selectedFilters,'module_request':'blogs', 'offset': this.offset, 'offset_blog': this.offset_blog});
+    if(this.getBlogDataSubscription){    this.competitorDashboardService.sendTwitterRequestg50({'filters': this.selectedFilters,'module_request':'blogs', 'offset': this.offset, 'offset_blog': this.offset_blog});
 
       this.getBlogDataSubscription.unsubscribe();
     }
-    this.getBlogDataSubscription = this.competitorDashboardService.getBlogsData().subscribe(
+    this.getBlogDataSubscription = this.competitorDashboardService.getBlogsDatag50().subscribe(
       (msg: any)  => {
         // console.log('Blogs RES ===================>',msg);
         this.showBlogsLoader = false;
@@ -317,19 +313,19 @@ export class ComSocialCompanyDetailsComponent implements OnInit, OnDestroy {
       'filters': this.selectedFilters, 
       'offset': this.offset,
       'offset_blog': this.offset_blog,
-      "sources":["G50"],     
+      //"sources":["G50"],     
       'module_request':this.moduleRequest, 
     //  'expand' : this.themeExpandCollapse,
       'themes_sub_filter':this.themesSubFilter
     };
-    this.competitorDashboardService.sendRequest(filterData);
+    this.competitorDashboardService.sendRequestg50(filterData);
     if(this.getDataSubscription){
       this.getDataSubscription.unsubscribe();
     }
     this.emptyData();
-    this.getDataSubscription = this.competitorDashboardService.getDashboardData().subscribe(
+    this.getDataSubscription = this.competitorDashboardService.getDashboardDatag50().subscribe(
       (msg: any)  => {
-        console.log("jkdsssssssssssss suthar", msg);
+        //console.log('test test');
         this.showLoader = false;
         this.showTwitterLoader = false;
         this.showBlogsLoader = false;
@@ -499,7 +495,6 @@ export class ComSocialCompanyDetailsComponent implements OnInit, OnDestroy {
     Array.from(document.querySelectorAll('div.themeTooltip')).forEach(function(a){
       a.remove()
     });
-    console.log('499 this.themes_data ==',this.themes_data);
     for (let i = 0; i < this.themes_data.data.length; i++) { 
       let cnt = i+1;
       if(!this.common.isEmpty(this.themes_data.data[i].lob)){
@@ -525,9 +520,15 @@ export class ComSocialCompanyDetailsComponent implements OnInit, OnDestroy {
       }
     }
     this.filterList = Object.assign([], filters);
+    console.log('this.filterList ==',this.filterList);
     this.fitersObj = Object.assign({}, data);
+    console.log('this.fitersObj ==',this.fitersObj);
     for(let i=0; i<this.filterList.length; i++){
-      this.filterValueList[i] = (this.selectedFilters.hasOwnProperty(this.filterList[i]) && this.selectedFilters[this.filterList[i]]) ? this.selectedFilters[this.filterList[i]] : "";
+     
+
+      //if( this.filterList[i] == 'region' || this.filterList[i] == 'lob') {
+        this.filterValueList[i] = (this.selectedFilters.hasOwnProperty(this.filterList[i]) && this.selectedFilters[this.filterList[i]]) ? this.selectedFilters[this.filterList[i]] : "";
+      //}
       // console.log(this.fitersObj.lob[3], "ggtfdfffccx")
       // console.log(this.filterValueList[0], "ggtfdfffccx")
 
@@ -604,12 +605,20 @@ export class ComSocialCompanyDetailsComponent implements OnInit, OnDestroy {
   }
   /* WORD CLOUD */
   createWordCloud(words){
+    //debugger;
     var competitorWordCloud = document.getElementById('competitor-word-cloud');
     //var wordcloudTooltip = document.getElementsByClassName('wordcloud-tooltip');
-    competitorWordCloud.innerHTML = "";
+    if(competitorWordCloud){
+      competitorWordCloud.innerHTML = "";
+    }
+    
     if(words.length > 0){
-      competitorWordCloud.style.margin  = "0px";
-      competitorWordCloud.style.textAlign  = "left";
+      //console.log('611 inner wordclode ==',words);
+      if(competitorWordCloud){
+        competitorWordCloud.style.margin  = "0px";
+        competitorWordCloud.style.textAlign  = "left";
+      }     
+      
       var fontSizeScale = d3.scaleLinear().domain([0, 1]).range([10, 60]);
       var words = words.map(function(d) {
         var retVal = {
@@ -636,7 +645,7 @@ export class ComSocialCompanyDetailsComponent implements OnInit, OnDestroy {
       var newWidth = (competitorWordCloud) ? competitorWordCloud.offsetWidth : this.wc_svgWidth;
       this.wc_svgWidth = newWidth;
       var width = this.wc_svgWidth, height = this.wc_svgHeight;
-      // console.log('dddddddddddd ===>'+width, height);
+      console.log('dddddddddddd ===>'+width, height);
       d3Cloud().size([width, height])
         .words(words)
         .rotate(function() { return ~~(Math.random() * 2) * 90; })
@@ -648,17 +657,20 @@ export class ComSocialCompanyDetailsComponent implements OnInit, OnDestroy {
         .on("end", (d)=>{
           var idName = 'competitor-word-cloud';
           this.draw(d,idName);
+          console.log('line number 653  ===>',idName);
         })
         .start();
     }else{
-      // competitorWordCloud.style.margin = '120px 10px 10px 10px';
-      // competitorWordCloud.style.textAlign = "center";
-      // competitorWordCloud.innerHTML = "Data not found";
+      if(competitorWordCloud){
+        competitorWordCloud.style.margin = '120px 10px 10px 10px';
+        competitorWordCloud.style.textAlign = "center";
+        competitorWordCloud.innerHTML = "Data not found";
+      }        
     }
   }
 
   draw(words, idName) {
-
+    console.log('line number 666  ===>',idName);
     if (words.length > 0){
       var index = words[0].custIndex;
       Array.from(document.querySelectorAll('div.wordCloudDiv')).forEach(function(a){
@@ -667,7 +679,7 @@ export class ComSocialCompanyDetailsComponent implements OnInit, OnDestroy {
       var tooltipDiv = d3.select("body").append("div").attr("class", "wordcloud-tooltip wordCloudDiv");
       var width = this.wc_svgWidth;
       var height = this.wc_svgHeight;
-      // console.log(width, height);
+      console.log('line 672 == draw ',width, height);
       d3.select('#'+idName).append("svg")
           .attr("width", width)
           .attr("height", height)
@@ -861,7 +873,10 @@ export class ComSocialCompanyDetailsComponent implements OnInit, OnDestroy {
       }
 
       const e2 = <HTMLCanvasElement> document.getElementById('first_chart');
-      var ctx = e2.getContext('2d');
+      if(e2){
+        var ctx = e2.getContext('2d');
+      }
+      
 
       var bubbleObject = new Chart(ctx, {
         // The type of chart we want to create
@@ -1431,11 +1446,11 @@ export class ComSocialCompanyDetailsComponent implements OnInit, OnDestroy {
     if(this.setExpand){
       filtersThemeAll.expand = this.themeExpandCollapse;
     }
-    this.competitorDashboardService.sendRequest(filtersThemeAll);
+    this.competitorDashboardService.sendRequestg50(filtersThemeAll);
     if(this.getThemesDataSubscription){ this.getThemesDataSubscription.unsubscribe(); }
     this.showThemesLoader = true;
 
-    this.getThemesDataSubscription = this.competitorDashboardService.getThemesData().subscribe((msg: any)  => {
+    this.getThemesDataSubscription = this.competitorDashboardService.getThemesDatag50().subscribe((msg: any)  => {
         this.showThemesLoader = false;
         if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.competition_view_data)){
           /* GET theme Data */
@@ -1499,7 +1514,7 @@ export class ComSocialCompanyDetailsComponent implements OnInit, OnDestroy {
   getTwitterAnalysisData(){
     if(this.getTwitterAnalysisDataSubscription){ this.getTwitterAnalysisDataSubscription.unsubscribe(); }
 
-    this.getTwitterAnalysisDataSubscription = this.competitorDashboardService.getThemesData().subscribe((msg: any)  => {
+    this.getTwitterAnalysisDataSubscription = this.competitorDashboardService.getThemesDatag50().subscribe((msg: any)  => {
         this.showTwitterAnalysisLoader = false;
         if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.competition_view_data)){
             // console.log('only Twitter analysis data -----> ', msg.competition_view_data.themes);

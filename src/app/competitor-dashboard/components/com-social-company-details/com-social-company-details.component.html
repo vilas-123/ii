@@ -14,7 +14,7 @@
     </div>
 </div>
 
-<div class="container-fluid" *ngIf="!showLoader">
+<div class="container-fluid" >
     <div class="row">
         <div class="col-xs-12"> 
             <div class="tabbable tabs-left" style="padding: 0% 3.5%;display: flex;">
@@ -36,15 +36,17 @@
                                 <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 p-0 block-index in">
                                 <div class="desktop-left"  style="display: flex;width: 100%;">
                                     <div class="chart-select desktop-left relative select-box-section"  style="margin-bottom: 0px !important;width: 210px" *ngFor="let filters of filterList; let i = index;">
-                                    <div   class="W-100 CustomlabelField color-fff-imp" style="top: -2px!important;">{{filters| removeUnderscore | titlecase  }}</div>
+                                    
+                                    <div *ngIf="filters == 'region' || filters == 'lob'" class="W-100 CustomlabelField color-fff-imp" style="top: -2px!important;">{{filters| removeUnderscore | titlecase  }}</div>
+                                    <!-- <p>{{filters}}</p> -->
                                     <!-- *ngIf="fitersObj[filters].lob[3]" -->
-                                    <ng-select class="W-100 color-fff-imp marketing-view-select" [items]="fitersObj[filters]"  [ngClass]="{'disable-dropdown': !fitersObj[filters].length}"
+                                    <ng-select *ngIf="filters == 'region' || filters == 'lob'" class="W-100 color-fff-imp marketing-view-select" [items]="fitersObj[filters]"  [ngClass]="{'disable-dropdown': !fitersObj[filters].length}"
                                         [virtualScroll]="true"
                                         [multiple]=multiSelectFilter[i]
                                         [(ngModel)]="filterValueList[i]"
                                         (change)="changedMainValue($event, filters)">
-                                    </ng-select>
-                            
+                                    </ng-select>  
+                                                  
                                     </div>
                                 <!--<div class="custom-slider competitor-slider" style="width: -webkit-fill-available;float: left;display: flex;margin: 0 5%;" *ngIf = "showDateRange && !mobileView" [ngClass]="{'disable-range-slider': disableSlider}"> -->
                                 <div class="custom-slider competitor-slider" style="width: -webkit-fill-available;float: left;display: flex;margin: 0 5%;" *ngIf = "showDateRange && !mobileView" >
@@ -54,6 +56,7 @@
                                 <div style="width: 15%;float: left;" *ngIf = "showDateRangeSubmitBtn">
                                     <button class="ui button headCustomBtn date-submit" (click)="applyDateRangeFilter()">Submit</button>
                                 </div>
+                               
                                 </div>
                         
                                 </div>
@@ -479,7 +482,7 @@
                                 </div>
                             </div>                        
                             <!----------------------------------blogs---------------------------------------------->
-                            <!-- <div  *ngIf="!mobileView" class="eight wide column ui segment full-bg in" style="width: 35% !important;margin: 10px 10px 10px 10px !important;height: 600px;padding: 0px !important;float: left; position: sticky; top: 10px;"  [ngClass]="{loading: (showLoader || showBlogsLoader)}">
+                            <div  *ngIf="!mobileView" class="eight wide column ui segment full-bg in" style="width: 35% !important;margin: 10px 10px 10px 10px !important;height: 600px;padding: 0px !important;float: left; position: sticky; top: 10px;"  [ngClass]="{loading: (showLoader || showBlogsLoader)}">
                                 <div class="comanyinfo-section w-100" style="height: 100%;margin-top: auto;">
                                 <div class="ui doubling stackable grid container" id="container" style="width: 100% !important; margin-top:0 auto !important;">
                         
@@ -516,9 +519,9 @@
                                     </div>
                                 </div>
                                 </div>
-                            </div> -->
+                            </div>
                             <!-- Mobile-section -->
-                            <!-- <div  *ngIf="mobileView" class="eight wide column ui segment full-bg in blog-mobile"  [ngClass]="{loading: (showLoader || showBlogsLoader)}">
+                            <div  *ngIf="mobileView" class="eight wide column ui segment full-bg in blog-mobile"  [ngClass]="{loading: (showLoader || showBlogsLoader)}">
                                 <div class="comanyinfo-section w-100" style="height: 100%;margin-top: auto;">
                                 <div class="ui doubling stackable grid container" id="container" style="width: 100% !important; margin-top: auto !important;">
                         
@@ -555,7 +558,7 @@
                                     </div>
                                 </div>
                                 </div>
-                            </div> -->
+                            </div>
                             <!-----------------------------word cloud---------------------------------------->
                             <div  *ngIf="!mobileView" class="eight wide column ui segment full-bg in" style="width: calc(60% - 40px) !important;  margin: 10px !important;  padding: 0px !important;  float: left;" [ngClass]="{loading: showLoader}">
                                 <div class="chart-header themeHeader">

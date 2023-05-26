@@ -343,14 +343,14 @@ export class ComSocialCompanyDetailsComponent implements OnInit, OnDestroy {
             this.showTweets = false;
           }
           // get recent blogs
-          if(!this.common.isEmpty(msg.competition_view_data.blogs.data)){
-            this.showBlogs = true;
-            this.onlyBlogsCount = msg.competition_view_data.blogs.count;
-            this.recent_blogs = msg.competition_view_data.blogs.data;
-          }else{
-            this.onlyBlogsCount = 0;
-            this.showBlogs = false;
-          }
+          // if(!this.common.isEmpty(msg.competition_view_data.blogs.data)){
+          //   this.showBlogs = true;
+          //   this.onlyBlogsCount = msg.competition_view_data.blogs.count;
+          //   this.recent_blogs = msg.competition_view_data.blogs.data;
+          // }else{
+          //   this.onlyBlogsCount = 0;
+          //   this.showBlogs = false;
+          // }
 
           /* GET theme Data */
           if(!this.common.isEmpty(msg.competition_view_data.themes)){

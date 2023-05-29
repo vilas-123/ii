@@ -248,14 +248,14 @@ export class ComSocialCompanyDetailsComponent implements OnInit, OnDestroy {
        
   //get twitter data after scroll
   getTwitterData(){
-    console.log('getTwitterData');
+    //console.log('getTwitterData');
     this.competitorDashboardService.sendTwitterRequestg50({'filters': this.selectedFilters,'module_request':'tweets', 'offset': this.offset, 'offset_blog': this.offset_blog});
     if(this.getTwitterDataSubscription){
       this.getTwitterDataSubscription.unsubscribe();
     }
     this.getTwitterDataSubscription = this.competitorDashboardService.getTwitterDatag50().subscribe(
       (msg: any)  => {
-         console.log('tweet RES ===================>',msg);
+         //console.log('tweet RES ===================>',msg);
         this.showTwitterLoader = false;
         if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.competition_view_data)){
           //get recent tweets
@@ -263,7 +263,7 @@ export class ComSocialCompanyDetailsComponent implements OnInit, OnDestroy {
             this.stopScroll = false;
             this.onlyTweetsCount = msg.competition_view_data.tweets.count;
             for(let i=0; i< msg.competition_view_data.tweets.data.length; i++){
-              console.log('tweet RES 1===================>',msg.competition_view_data.tweets.data[i]);
+              //sconsole.log('tweet RES 1===================>',msg.competition_view_data.tweets.data[i]);
               this.recent_tweets.push(msg.competition_view_data.tweets.data[i]);
             }
           }
@@ -519,16 +519,16 @@ export class ComSocialCompanyDetailsComponent implements OnInit, OnDestroy {
         if((!this.common.isEmpty(data[subrow]) || (!this.common.isEmpty(this.selectedFilters[subrow]))) && subrow != 'theme') {
           
           if( subrow == 'region' || subrow == 'lob'  ){
-           //filters.push(subrow); 
+           filters.push(subrow); 
            this.multiSelectFilter.push(this.filterType[subrow]);      
           }   
         }
         
       }
     }
-    this.filterList  = ['lob','lob','region','region'];
-    //this.filterList = Object.assign([], filters);
-    console.log('this.filterList ==',this.filterList);
+    //this.filterList  = ['lob','lob','region','region'];
+    this.filterList = Object.assign([], filters);
+    
     this.fitersObj = Object.assign({}, data);
     console.log('this.fitersObj ==',this.fitersObj);
     for(let i=0; i<this.filterList.length; i++){     
@@ -536,7 +536,7 @@ export class ComSocialCompanyDetailsComponent implements OnInit, OnDestroy {
       //console.log(this.fitersObj.lob[3], "ggtfdfffccx");
       //console.log(this.filterValueList[0], "ggtfdfffccx");
     }
-
+    console.log('this.filterList ==',this.filterList);
     console.log('this.filterValueList ==',this.filterValueList);
   }
 

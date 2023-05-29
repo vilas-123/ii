@@ -9,14 +9,14 @@
     font-weight: 600 !important;
     color: #fff !important;
   }
-  .chart-select:nth-child(1) {
+  /* .chart-select:nth-child(1) {
     background: red;
     display: none;
   }
   .chart-select:nth-child(3) {
     background: red;
     display: none;
-  }
+  } */
  
   .ng-input {
     flex: 1;

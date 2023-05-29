@@ -43,11 +43,14 @@
                                     <ng-select class="W-100 color-fff-imp marketing-view-select" [items]="fitersObj[filters]"  [ngClass]="{'disable-dropdown': !fitersObj[filters].length}"
                                         [virtualScroll]="true"
                                         [multiple]=multiSelectFilter[i]
-                                        
+                                        [(ngModel)]="filterValueList[i]"
                                         (change)="changedMainValue($event, filters)">
                                     </ng-select>  
                                                   
-                                    </div>
+                                    </div> 
+                                    <button class="table-buttton desktop-left clearFilters filter-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearFilters()" *ngIf="showClearFilter">
+                                        <img class="filtericon" [src]="filtericon" alt="">
+                                    </button>                                   
                                 <!--[(ngModel)]="filterValueList[i]" (change)="changedMainValue($event, filters)" <div class="custom-slider competitor-slider" style="width: -webkit-fill-available;float: left;display: flex;margin: 0 5%;" *ngIf = "showDateRange && !mobileView" [ngClass]="{'disable-range-slider': disableSlider}"> -->
                                 <div class="custom-slider competitor-slider" style="width: -webkit-fill-available;float: left;display: flex;margin: 0 5%;" *ngIf = "showDateRange && !mobileView" >
                                     <div style="width: 85%;float: left;padding-top: 20px;padding-bottom: 10px;">
@@ -55,13 +58,11 @@
                                 </div>
                                 <div style="width: 15%;float: left;" *ngIf = "showDateRangeSubmitBtn">
                                     <button class="ui button headCustomBtn date-submit" (click)="applyDateRangeFilter()">Submit</button>
-                                </div>
-                               
-                                </div>
-                        
+                                </div>                               
+                                </div>                        
                                 </div>
                                 </div>
-                            </div>                        
+                            </div>  
                             <!-- Mobile-filters-Section -->
                             <div  *ngIf="mobileView" class="sixteen wide computer four wide tablet sixteen wide mobile column" id="custom-padd" [ngClass]="{'disable-filters': showLoader}">
                                 <div class="ui segment h-100 relative bg-transparent box-shadow-none m-0 block-index in " style="padding: 0rem 0rem 0rem 1rem !important;">

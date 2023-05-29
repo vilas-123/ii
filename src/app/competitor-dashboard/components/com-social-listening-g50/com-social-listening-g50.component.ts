@@ -30,7 +30,7 @@ export class ComSocialListeningG50Component implements OnInit, OnDestroy {
    {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/wellsfargo.com.png","account_name":"Wells Fargo & Company","account_id":"0012000000H6WOiAAN"}, 
    {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/apple.com.png","account_name":"Apple Incorporated","account_id":"0012000000E1UqrAAF"}, 
    {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/morganstanley.com.png","account_name":"Morgan Stanley","account_id":"0012000000BSophAAD"}, 
-   {"isV3": false,"clickable":true,"logo_path":"../../../logo_images/boeing.com.png","account_name":"THE BOEING COMPANY","account_id":"0012000000Kdj0bAAB"}, 
+   {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/boeing.com.png","account_name":"THE BOEING COMPANY","account_id":"0012000000Kdj0bAAB"}, 
    {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/visa.com.png","account_name":"Visa Inc","account_id":"00120000006rKrnAAE"},
    {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/barclays.com.png","account_name":"Barclays Bank PLC","account_id":"0012000000EUpxVAAT"}, 
    {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/teleperformance.com.png","account_name":"Teleperformance","account_id":"0012000000o0ISgAAM"},
@@ -39,7 +39,7 @@ export class ComSocialListeningG50Component implements OnInit, OnDestroy {
    
 {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/accenture.com.png","account_name":"Accenture","account_id":"0012000000BSo2MAAT"}, 
 {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/bankofamerica.com.png","account_name":"Bank of America Group","account_id":"0012000000E2MNyAAN"}, 
-{"isV3": false,"clickable":true,"logo_path":"../../../logo_images/dell.com.png","account_name":"Dell Inc","account_id":"0012000000E1WMyAAN"}, 
+{"isV3": true,"clickable":true,"logo_path":"../../../logo_images/dell.com.png","account_name":"Dell Inc","account_id":"0012000000E1WMyAAN"}, 
 {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/mastercard.co.in.png","account_name":"Mastercard Incorporated","account_id":"0012000000LJshXAAT"}, 
 {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/goldmansachs.com.png","account_name":"Goldman Sachs","account_id":"0012000000BSop4AAD"}, 
 {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/pepsico.com.png","account_name":"PepsiCo Incorporated","account_id":"0012000000CzdAUAAZ"}, 

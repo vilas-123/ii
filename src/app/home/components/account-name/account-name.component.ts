@@ -4704,7 +4704,7 @@ export class AccountNameComponent implements OnInit {
 {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/bosch.com.png","account_name":"Bosch Group","account_id":"0012000000E1z6GAAR"}, 
 {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/group.bnpparibas.png","account_name":"BNP Paribas Group","account_id":"0012000000BSojCAAT"}, 
 /*{"isV3": false,"clickable":true,"logo_path":"../../../logo_images/company.jpg","account_name":"Citi Bank","account_id":"00120000014CMuKAAW"},*/ 
-{"isV3": false,"clickable":true,"logo_path":"../../../logo_images/citigroup.com.png","account_name":"Citi Bank","account_id":"00120000014CMuKAAW"}
+{"isV3": false,"clickable":true,"logo_path":"../../../logo_images/citigroup.com.png","account_name":"Citi Bank","account_id":"00120000014CMuKAAW"},
 {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/hsbc.com.png","account_name":"HSBC Group","account_id":"00120000004vwSNAAY"}, 
 {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/jnj.in.png","account_name":"Johnson & Johnson Services Inc","account_id":"0012000000FtOTtAAN"}, 
 {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/home.kpmg.png","account_name":"KPMG","account_id":"0012000000G2CSzAAN"}, 

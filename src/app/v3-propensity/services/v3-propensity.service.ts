@@ -51,6 +51,19 @@ export class V3PropensityService {
         .emit("asmi_v3_from_ui_to_dev",query);
   }
 
+  requestForDownloadContactExcel(query){
+    //debugger;
+    return this.socket
+        .emit("asmi_v3_contacts_data_ui_to_dev",query);
+  }
+
+  responseForDownloadContactExcelDevtoUI(){
+    //debugger;
+    return this.socket
+        .fromEvent("asmi_v3_contacts_excel_return_to_ui")
+        .pipe(map( data => { return data; } ));
+  }
+
   responseForAsmiv3FromDevtoUI(){
     return this.socket
         .fromEvent("asmi_v3_from_dev_to_ui")

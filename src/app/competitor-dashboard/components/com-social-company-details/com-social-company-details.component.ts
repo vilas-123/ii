@@ -526,15 +526,12 @@ export class ComSocialCompanyDetailsComponent implements OnInit, OnDestroy {
         
       }
     }
-    //this.filterList  = ['lob','lob','region','region'];
-    this.filterList = Object.assign([], filters);
-    
+    this.filterList = Object.assign([], filters);    
     this.fitersObj = Object.assign({}, data);
     console.log('this.fitersObj ==',this.fitersObj);
     for(let i=0; i<this.filterList.length; i++){     
       this.filterValueList[i] = (this.selectedFilters.hasOwnProperty(this.filterList[i]) && this.selectedFilters[this.filterList[i]]) ? this.selectedFilters[this.filterList[i]] : "";
-      //console.log(this.fitersObj.lob[3], "ggtfdfffccx");
-      //console.log(this.filterValueList[0], "ggtfdfffccx");
+     
     }
     console.log('this.filterList ==',this.filterList);
     console.log('this.filterValueList ==',this.filterValueList);

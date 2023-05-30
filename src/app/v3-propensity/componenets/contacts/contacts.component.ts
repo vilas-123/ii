@@ -4,6 +4,7 @@ import { CommonServiceService } from 'src/app/shared/services/common/common-serv
 import { Router, ActivatedRoute, Params } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { V3PropensityService } from '../../services/v3-propensity.service';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-contacts',
@@ -32,6 +33,59 @@ export class ContactsComponent implements OnInit, OnDestroy, AfterViewChecked {
   constructor(public common: CommonServiceService, private route: ActivatedRoute,  private router: Router, private v3propensityService : V3PropensityService,private cdRef: ChangeDetectorRef) { }
   ngOnInit(){
     this.localData = this.common.getLocalData(0); // get localstorage data Prerana 30-10-2020    
+  }
+
+  callbackendforexceldownload(){
+    this.datatosend = {
+      "account_name" : this.contactsData.account_name,
+      "account_id" : this.common.accountId,
+    } 
+    this.showLoader = true;    
+    //To send Request
+    this.v3propensityService.requestForDownloadContactExcel(this.datatosend);
+
+    this.v3propensityService.responseForDownloadContactExcelDevtoUI().subscribe(
+      (res: any)  => {
+        
+        //console.log('download_report__update_asmi_data_to_ui==>',res);
+        if(res.data){
+
+          this.downloadFile(res.data); 
+          this.showLoader = false;
+          // if(res.data){
+            
+          //   res.data.forEach(element => {
+          //     console.log('file downliad==============>',element);
+          //     if(element.error_log){
+          //       // this.error.push(element.error_log);
+          //       //this.toastr.error(element.error_log, '');
+          //     }else{
+          //       //this.downloadFile(element);            
+          //     }  
+          //   });
+          // }else{
+          //   console.log('No file to download==============>');
+          // }
+        }
+      },
+      (error:any)=>{
+        this.showLoader = false;
+        console.log('Error==>',error);
+    });
+  }
+
+  downloadFile(fileVal){
+    var urlString = fileVal.path_to_excel;
+    let link = document.createElement("a");
+    if (urlString.indexOf('http://') === 0 || urlString.indexOf('https://') === 0){
+      link.href = fileVal.path_to_excel;
+    }else {
+      link.href = environment.ws_url+'/'+fileVal.path_to_excel;
+    }
+    //link.download = fileVal.file_name; //"v3_usage_report.xlsx"
+    link.download = 'Contactdownload.xlsx';
+    link.target = '_blank';
+    link.click();
   }
 
   downloadexcel(){

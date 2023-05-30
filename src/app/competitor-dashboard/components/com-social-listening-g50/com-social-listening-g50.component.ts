@@ -46,7 +46,8 @@ export class ComSocialListeningG50Component implements OnInit, OnDestroy {
 {"isV3": false,"clickable":true,"logo_path":"../../../logo_images/company.jpg","account_name":"Deloitte Consulting","account_id":"0012000001HC6BpAAL"}, 
 {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/bosch.com.png","account_name":"Bosch Group","account_id":"0012000000E1z6GAAR"}, 
 {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/group.bnpparibas.png","account_name":"BNP Paribas Group","account_id":"0012000000BSojCAAT"}, 
-{"isV3": false,"clickable":true,"logo_path":"../../../logo_images/company.jpg","account_name":"Citi Bank","account_id":"00120000014CMuKAAW"}, 
+/*{"isV3": false,"clickable":true,"logo_path":"../../../logo_images/company.jpg","account_name":"Citi Bank","account_id":"00120000014CMuKAAW"}, */
+{"isV3": false,"clickable":true,"logo_path":"../../../logo_images/citigroup.com.png","account_name":"Citi Bank","account_id":"00120000014CMuKAAW"},
 {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/hsbc.com.png","account_name":"HSBC Group","account_id":"00120000004vwSNAAY"}, 
 {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/jnj.in.png","account_name":"Johnson & Johnson Services Inc","account_id":"0012000000FtOTtAAN"}, 
 {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/home.kpmg.png","account_name":"KPMG","account_id":"0012000000G2CSzAAN"}, 
@@ -60,11 +61,11 @@ export class ComSocialListeningG50Component implements OnInit, OnDestroy {
 {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/axa.com.png","account_name":"AXA Group","account_id":"00120000007iJo1AAE"}, 
 {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/ey.com.png","account_name":"Ernst & Young","account_id":"0012000000GrRepAAF"}, 
 {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/americanexpress.com.png","account_name":"American Express Company","account_id":"0012000000BSonwAAD"}, 
-{"isV3": false,"clickable":true,"logo_path":"../../../logo_images/toyota.com.png","account_name":"Toyota Group","account_id":"0016700005DHN7uAAH"}, 
+/*{"isV3": false,"clickable":true,"logo_path":"../../../logo_images/toyota.com.png","account_name":"Toyota Group","account_id":"0016700005DHN7uAAH"}, */
 {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/societegenerale.com.png","account_name":"Societe Generale","account_id":"0012000000BSoulAAD"}, 
 {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/volkswagenag.com.png","account_name":"VOLKSWAGEN Aktiengesellschaft","account_id":"0012000000G5ChHAAV"}, 
 {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/siemens.com.png","account_name":"Siemens Group","account_id":"0012000000PqOYSAA3"}, 
-{"isV3": true,"clickable":true,"logo_path":"../../../logo_images/trafigura.com.png","account_name":"Trafigura","account_id":"0012000000OQrbEAAT"}, 
+/*{"isV3": true,"clickable":true,"logo_path":"../../../logo_images/trafigura.com.png","account_name":"Trafigura","account_id":"0012000000OQrbEAAT"}, */
 {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/bloomberg.com.png","account_name":"Bloomberg","account_id":"0012000000BSoo9AAD"}, 
 {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/intel.com.png","account_name":"Intel Corporation","account_id":"0012000000GSDyqAAH"}, 
 {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/se.com.png","account_name":"Schneider Electric","account_id":"0012000000BSoujAAD"}, 
@@ -73,11 +74,14 @@ export class ComSocialListeningG50Component implements OnInit, OnDestroy {
 {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/maersk.com.png","account_name":"Maersk","account_id":"0012000000EtZPvAAN"}, 
 {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/avisbudgetgroup.com.png","account_name":"Avis Budget Group, Inc.","account_id":"0010X00004g92XcQAI"}, 
 {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/synnexcorp.com.png","account_name":"Synnex Corporation","account_id":"0012000000WTzx9AAD"}, 
-{"isV3": true,"clickable":true,"logo_path":"../../../logo_images/lafargeholcim.com.png","account_name":"LafargeHolcim Ltd","account_id":"0010X00004yicJtQAI"}, 
-{"isV3": false,"clickable":true,"logo_path":"../../../logo_images/company.jpg","account_name":"HC & EComm. Olx India Private Limited","account_id":"0012000001QLkWjAAL"}, 
+/*{"isV3": true,"clickable":true,"logo_path":"../../../logo_images/lafargeholcim.com.png","account_name":"LafargeHolcim Ltd","account_id":"0010X00004yicJtQAI"},*/ 
+/*{"isV3": false,"clickable":true,"logo_path":"../../../logo_images/company.jpg","account_name":"HC & EComm. Olx India Private Limited","account_id":"0012000001QLkWjAAL"}, */
 {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/tjx.com.png","account_name":"TJX Europe Limited","account_id":"0010O000021PlHMQA0"}, 
 {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/johnsoncontrols.com.png","account_name":"Johnson Controls Inc","account_id":"0012000000BSojeAAD"}, 
-{"isV3": true,"clickable":true,"logo_path":"../../../logo_images/citadel.com.png","account_name":"Citadel Investment Group","account_id":"0012000000h9N9UAAU"}]
+{"isV3": true,"clickable":true,"logo_path":"../../../logo_images/citadel.com.png","account_name":"Citadel Investment Group","account_id":"0012000000h9N9UAAU"},
+{"isV3": true,"clickable":true,"logo_path":"../../../logo_images/honeywell.com.png","account_name":"Honeywell International","account_id":"0012000000E1z39AAB"},
+{"isV3": true,"clickable":true,"logo_path":"../../../logo_images/company.jpg","account_name":"Hitachi ABB Power Grids Ltd.","account_id":"0016700005MupYnAAJ"},
+{"isV3": true,"clickable":true,"logo_path":"../../../logo_images/fcagroup.com.png","account_name":"FCA FIAT CHRYSLER AUTOMÓVEIS BRASIL LTDA","account_id":"0010O00002ITXvaQAH"}]
 
     ngOnInit() { 
       //console.log(' Data new dinesh == ',this.common.sendClickEvent(false));  

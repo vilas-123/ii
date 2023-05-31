@@ -40,7 +40,7 @@ export class ContactsComponent implements OnInit, OnDestroy, AfterViewChecked {
       "account_name" : this.contactsData.account_name,
       "account_id" : this.common.accountId,
     } 
-    this.showLoader = true;    
+    //this.showLoader = true;    
     //To send Request
     this.v3propensityService.requestForDownloadContactExcel(this.datatosend);
 
@@ -76,11 +76,14 @@ export class ContactsComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   downloadFile(fileVal){
     var urlString = fileVal.path_to_excel;
+    //var urlString = 'client_dashboard/usage_report/industry_wall_usage_report_1685515003.xlsx';
     let link = document.createElement("a");
     if (urlString.indexOf('http://') === 0 || urlString.indexOf('https://') === 0){
       link.href = fileVal.path_to_excel;
+      //link.href = 'client_dashboard/usage_report/industry_wall_usage_report_1685515003.xlsx';
     }else {
       link.href = environment.ws_url+'/'+fileVal.path_to_excel;
+      //link.href = environment.ws_url+'/client_dashboard/usage_report/industry_wall_usage_report_1685515003.xlsx';
     }
     //link.download = fileVal.file_name; //"v3_usage_report.xlsx"
     link.download = 'Contactdownload.xlsx';

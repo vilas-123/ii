@@ -40,7 +40,7 @@ export class ContactsComponent implements OnInit, OnDestroy, AfterViewChecked {
       "account_name" : this.contactsData.account_name,
       "account_id" : this.common.accountId,
     } 
-    //this.showLoader = true;    
+    this.showLoader = true;    
     //To send Request
     this.v3propensityService.requestForDownloadContactExcel(this.datatosend);
 
@@ -86,7 +86,7 @@ export class ContactsComponent implements OnInit, OnDestroy, AfterViewChecked {
       //link.href = environment.ws_url+'/client_dashboard/usage_report/industry_wall_usage_report_1685515003.xlsx';
     }
     //link.download = fileVal.file_name; //"v3_usage_report.xlsx"
-    link.download = 'Contactdownload.xlsx';
+    link.download = this.contactsData.account_name+'.xlsx';
     link.target = '_blank';
     link.click();
   }

@@ -153,7 +153,7 @@
                       <div class="item menu-item" *ngIf="isaccess" >
                         <span (click)="showAccountMatrix() || popup.close()">G50 Accounts Matrix</span>
                       </div> 
-                      <div class="item menu-item" >
+                      <div class="item menu-item" *ngIf="isaccess">
                         <span (click)="showSocialListeningG50() || popup.close()">G50 Social Listening Tool</span>
                       </div>
                     </div>

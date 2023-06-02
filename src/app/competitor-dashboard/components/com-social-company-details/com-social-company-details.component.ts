@@ -533,8 +533,8 @@ export class ComSocialCompanyDetailsComponent implements OnInit, OnDestroy {
       this.filterValueList[i] = (this.selectedFilters.hasOwnProperty(this.filterList[i]) && this.selectedFilters[this.filterList[i]]) ? this.selectedFilters[this.filterList[i]] : "";
      
     }
-    console.log('this.filterList ==',this.filterList);
-    console.log('this.filterValueList ==',this.filterValueList);
+    //console.log('this.filterList ==',this.filterList);
+    //console.log('this.filterValueList ==',this.filterValueList);
   }
 
   //create analysis chart data

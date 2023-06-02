@@ -16,6 +16,7 @@ export class ContactsComponent implements OnInit, OnDestroy, AfterViewChecked {
   @Input() sectionName;
   @Input() parentSubSectionName;
   contactsSubscription: Subscription;
+  downloadContactReportSubscription:Subscription;
   subSectionName: any; 
   widgetName: any = "";
   accountname: any = "";
@@ -43,11 +44,13 @@ export class ContactsComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.showLoader = true;    
     //To send Request
     this.v3propensityService.requestForDownloadContactExcel(this.datatosend);
-
-    this.v3propensityService.responseForDownloadContactExcelDevtoUI().subscribe(
+    if(this.downloadContactReportSubscription){
+      this.downloadContactReportSubscription.unsubscribe();
+    }
+    this.downloadContactReportSubscription = this.v3propensityService.responseForDownloadContactExcelDevtoUI().subscribe(
       (res: any)  => {
         
-        //console.log('download_report__update_asmi_data_to_ui==>',res);
+        console.log('download_report__update_asmi_data_to_ui==>',res);
         if(res.data){
 
           this.downloadFile(res.data); 
@@ -241,6 +244,9 @@ export class ContactsComponent implements OnInit, OnDestroy, AfterViewChecked {
   ngOnDestroy(): void {
     if(this.contactsSubscription){
       this.contactsSubscription.unsubscribe();
+    }
+    if(this.downloadContactReportSubscription){
+      this.downloadContactReportSubscription.unsubscribe();
     }
   }
 

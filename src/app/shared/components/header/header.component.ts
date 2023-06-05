@@ -369,9 +369,10 @@ export class HeaderComponent implements OnInit, OnDestroy{
                 //console.log('g50_access_list == ',msg.g50_access_list);
                 this.downloadaccessuserids = msg.g50_access_list;  
                 
-                console.log('userData.email is in lowercash ==',userData.email.toLowerCase());
+                //console.log('userData.email is in lowercash ==',userData.email.toLowerCase());
 
                 if(this.downloadaccessuserids.includes(userData.email.toLowerCase())){
+                //if(this.downloadaccessuserids.includes(userData.email)){
                   this.isaccess = true;
                 }
 

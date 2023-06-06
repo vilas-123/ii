@@ -4699,7 +4699,7 @@ export class AccountNameComponent implements OnInit {
   {"isV3": false,"clickable":true,"logo_path":"../../../logo_images/citigroup.com.png","account_name":"Citi Bank","account_id":"00120000014CMuKAAW"},
   {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/concentrix.com.png","account_name":"Concentrix","account_id":"0012000000fPfggAAC"},
   {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/dell.com.png","account_name":"Dell Inc","account_id":"0012000000E1WMyAAN"},
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/company.jpg","account_name":"Deloitte","account_id":"0012000000GqmKqAAJ"}, 
+  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/www2.deloitte.com.png","account_name":"Deloitte","account_id":"0012000000GqmKqAAJ"}, 
   {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/db.com.png","account_name":"Deutsche Bank","account_id":"0012000000BSoscAAD"}, 
   {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/ey.com.png","account_name":"Ernst & Young","account_id":"0012000000GrRepAAF"}, 
   {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/fcagroup.com.png","account_name":"FCA FIAT CHRYSLER AUTOMÓVEIS BRASIL LTDA","account_id":"0010O00002ITXvaQAH"},

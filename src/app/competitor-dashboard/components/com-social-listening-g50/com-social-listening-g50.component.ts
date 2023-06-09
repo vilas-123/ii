@@ -39,7 +39,7 @@ export class ComSocialListeningG50Component implements OnInit, OnDestroy {
     {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/capgemini.com.png","account_name":"Capgemini","account_id":"00120000014ux8BAAQ"},
     {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/cargill.com.png","account_name":"Cargill, Incorporated","account_id":"0012000000JkmBRAAZ"},
     {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/citadel.com.png","account_name":"Citadel Investment Group","account_id":"0012000000h9N9UAAU"},
-    {"isV3": false,"clickable":true,"logo_path":"../../../logo_images/citigroup.com.png","account_name":"Citi Bank","account_id":"00120000014CMuKAAW"},
+    {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/citigroup.com.png","account_name":"Citigroup Inc","account_id":"0012000000BSooNAAT"},
     {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/concentrix.com.png","account_name":"Concentrix","account_id":"0012000000fPfggAAC"},
     {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/dell.com.png","account_name":"Dell Inc","account_id":"0012000000E1WMyAAN"},
     {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/www2.deloitte.com.png","account_name":"Deloitte","account_id":"0012000000GqmKqAAJ"}, 

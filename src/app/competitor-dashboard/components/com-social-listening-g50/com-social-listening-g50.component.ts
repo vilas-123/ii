@@ -45,7 +45,7 @@ export class ComSocialListeningG50Component implements OnInit, OnDestroy {
     {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/www2.deloitte.com.png","account_name":"Deloitte","account_id":"0012000000GqmKqAAJ"}, 
     {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/db.com.png","account_name":"Deutsche Bank","account_id":"0012000000BSoscAAD"}, 
     {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/ey.com.png","account_name":"Ernst & Young","account_id":"0012000000GrRepAAF"}, 
-    {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/fcagroup.com.png","account_name":"FCA FIAT CHRYSLER AUTOMÓVEIS BRASIL LTDA","account_id":"0010O00002ITXvaQAH"},
+    {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/stellantis.com.png","account_name":"Stellantis","account_id":"0010O00002ITXvaQAH"},
     {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/ge.com.png","account_name":"General Electric Company","account_id":"0012000000BSooyAAD"},
     {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/goldmansachs.com.png","account_name":"Goldman Sachs","account_id":"0012000000BSop4AAD"},
     {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/hsbc.com.png","account_name":"HSBC Group","account_id":"00120000004vwSNAAY"}, 

@@ -312,7 +312,7 @@ export class MarketingViewComponent implements OnInit, OnDestroy {
   getAccountsData(){
     let newArr = Object.assign([],this.ratingArr);
     this.common.accountsTableLoader = true;
-    this.marketingService.sendInit({"accounts_view": this.ratingArr, "filters": this.selectedFilters, "section": "accounts", "offset": this.recordOffset, "table_view": true, "asmi_campaign_id": this.campaignId});
+    this.marketingService.sendInit({"accounts_view": this.ratingArr, "filters": this.selectedFilters, "section": "accounts", "offset": this.recordOffset, "table_view": true, "asmi_campaign_id": this.campaignId, "export": true});
     // this.router.navigate(['/export-contacts'])
 
     if(this.getMarketingSubscription){

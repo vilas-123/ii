@@ -422,7 +422,7 @@
           <div id="slideClick" class=" thumbnailShow h-100">
               <div class="card-header color-fff head-common-padd" style="padding-bottom: 10px;">
                 <span>{{tableHeader}}</span>
-                <div class="ui button headCustomBtn pull-right export-contacts" [ngClass]="{'disable-download': showCount}" (click)="exportContacts()" *ngIf="tableHeader">Export Accounts</div>
+                <div class="ui button headCustomBtn pull-right export-contacts" [ngClass]="{'disable-download': showCount}" (click)="downloadExcel()" *ngIf="tableHeader">Export Accounts</div>
               </div>
               <div class="propensity-chart-section" [ngClass]="{'disableChart': showCount}">
                   <!----------start div for track----------------->

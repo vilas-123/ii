@@ -29,9 +29,13 @@
         <div class="it_initiative_info-worddesc_content">
             <h5 class="head">{{word}}</h5>
             <ul *ngIf="wordInsignt" style="margin: 0; padding-left: 1rem;">
-            <ng-container *ngFor="let data of wordInsignt">
-              <li>
-                <p class="desc">
+            <ng-container *ngFor="let data of wordInsignt" >
+              <li class="icon-setup">
+                <span *ngIf="data.hot_insight">
+                  <img src="https://tataresearch.lightinfosys.com/static/assets/hot-insight.svg" width="12px">
+                </span>
+                <!-- https://tataresearch.lightinfosys.com/static/assets/hot-insight.svg-->
+                <p class="desc {{data.hot_insight}}">                  
                   <span [innerHTML]="data.display_insight"></span>
                   <ng-container *ngIf="data.web_url;">
                     | <a [href]="data.web_url" target="_blank" class="pointer" style="text-decoration: underline; " (click)="sendTrackData_link(data.web_url)">

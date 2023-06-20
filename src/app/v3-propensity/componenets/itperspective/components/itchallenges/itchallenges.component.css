@@ -5,6 +5,11 @@
     box-sizing: border-box;
     margin: 0 auto!important;	
 }
+.icon-setup {     
+	display: flex;
+    align-items: flex-start;
+}
+.icon-setup img{ margin-right: 10px;}
 .challenges_section{
 	overflow: hidden;
 	display: inline-block;

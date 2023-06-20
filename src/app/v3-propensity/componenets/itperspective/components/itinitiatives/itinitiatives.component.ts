@@ -40,13 +40,13 @@ export class ITInitiativesComponent implements OnInit, OnChanges {
     "Collaboration (employee, partners)" : "assets/images/v3/itinitiative-collaboration.png",
     "Cloud First strategy" : "assets/images/v3/itinitiative-cloudfirststrategy.png",
     "Others" : "assets/images/v3/itinitiative-others.png",
-    "Region: Global" : "assets/images/v3/region.png",
-    "Region: Europe & Uki" : "assets/images/v3/region.png",
-    "Region: India" : "assets/images/v3/region.png",
-    "Region: APAC" : "assets/images/v3/region.png",
-    "Region: Europe & UKI" : "assets/images/v3/region.png",
-    "Region: MECCA" : "assets/images/v3/region.png",
-    "Region: Americas" : "assets/images/v3/region.png",
+    "Region - Global" : "assets/images/v3/region.png",
+    "Region - Europe & Uki" : "assets/images/v3/region.png",
+    "Region - India" : "assets/images/v3/region.png",
+    "Region - APAC" : "assets/images/v3/region.png",
+    "Region - Europe & UKI" : "assets/images/v3/region.png",
+    "Region - MECCA" : "assets/images/v3/region.png",
+    "Region - Americas" : "assets/images/v3/region.png",
   };
 
   @ViewChild('childComponent') childComponentIntiative: ElementRef;

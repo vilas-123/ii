@@ -30,8 +30,9 @@
                   </div>
                   <div class="textboxss" *ngFor = "let secondrow of columnB">
                  <div class="header" style="font-size: 22px;font-weight: 200;padding: 2% 8%; color: #0f0f13;"> {{secondrow}}</div>
-                 <div class="description" style="text-align: justify;color: #585b66;margin: 0px 0%  0 8%;"    *ngFor="let market of MarketTabularData; let i=index;">
-                  {{market['Messaging Theme'] | semicolonLineBreak }}
+                 <div class="description" style="text-align: justify;color: #585b66;margin: 0px 0%  0 8%;"    *ngFor="let market of MsgHeading; let i=index;">
+                  <!-- {{market['Messaging Theme'] | semicolonLineBreak }} -->
+                  <li>{{ market }} </li>
                  </div> 
                  </div> 
                 </div>
@@ -63,7 +64,14 @@
                   </div>
                   <div content>
                     <ul >
-                      <li *ngFor="let list2 of MarketDetails[selectedWidgetTabIndex]['Ethos'].split(';')">{{list2 | semicolonLineBreak}}</li>
+                      <li *ngFor="let list2 of MarketDetails[selectedWidgetTabIndex]['Ethos'].split(';')">
+                        <span *ngIf="list2 == 'nan'">                        
+                          No Data
+                        </span>
+                        <span *ngIf="list2 != 'nan'"> 
+                          {{list2 | semicolonLineBreak}}
+                        </span>
+                      </li>
                   </ul>
                   </div>
               </sui-accordion-panel>

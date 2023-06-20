@@ -58,6 +58,7 @@ export class MarketPositioningHighlightsComponent implements OnInit {
     ];
   MarketDetails: any[] = [];
   MarketHeaders: any[] = [];
+  MsgHeading: any[] = [];
   MarketTabularData: any[] = [];
   usecaseLink: any[] = [];
   selectedWidgetTabIndex: number = 0;
@@ -77,12 +78,15 @@ export class MarketPositioningHighlightsComponent implements OnInit {
     this.companyDetailsService.getTabDetails("Market Positioning Highlights", this.CompetitorName).subscribe((data:any) => {
       this.showLoader = false;
       if(data.data) {
-        // console.log(data.data.data);
+        //console.log('data.data.data ==' , data.data.data);
         this.MarketDetails = data.data.data;
         for (let i = 0; i < this.MarketDetails.length; i++) {
-          this.MarketTabularData=data.data.data
+          this.MarketTabularData = data.data.data
         
         }
+        console.log('this.MarketDetails ==' , this.MarketDetails);
+        this.MsgHeading = this.MarketTabularData[0]['Messaging Theme'].split(',');
+        //console.log('MsgHeading ==' , this.MsgHeading);
         // let columnA = [
         //   'Messaging Theme',
         // ];

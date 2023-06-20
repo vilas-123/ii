@@ -87,7 +87,8 @@
       <tbody>
         <tr *ngFor="let Key of KeyArr ; let i = index;"> 
           <!-- && Key != '0' && Key != '1')  -->
-          <td *ngIf="(Key != 'recommendations_length')">{{Key | titlecase}} </td>
+          <!-- <td *ngIf="(Key != 'recommendations_length')">{{Key | titlecase}} </td> -->
+          <td *ngIf="(Key != 'recommendations_length')">{{Key}} </td>
           <td *ngIf="(Key != 'recommendations_length' ) ">
             <ul class="ui list expand-list"> 
                 <li *ngFor="let item of ValueArr[i]">

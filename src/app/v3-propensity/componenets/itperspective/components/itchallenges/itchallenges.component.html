@@ -28,7 +28,11 @@
               <span class ="head"> {{ widget.sub_mod_name | titlecase }} </span>
               <ul>
                 <ng-container *ngFor="let insightdata of widget.insights ">
-                  <li>
+                  
+                  <span class="icon-setup">
+                    <span *ngIf="insightdata.hot_insight">
+                      <img src="https://tataresearch.lightinfosys.com/static/assets/hot-insight.svg" width="12px">
+                    </span>
                     <div [innerHTML]="insightdata.display_insight"></div>
                     <ng-container *ngIf="insightdata.web_url;">
                       <a [href]="insightdata.web_url" target="_blank" class="pointer" style="text-decoration: underline; " (click)="sendTrackData([] ,insightdata.web_url)">
@@ -40,7 +44,7 @@
                         Ask an analyst for source
                       </a>
                     </ng-container>
-                  </li>
+                  </span>
                 </ng-container>
               </ul>
             </div>

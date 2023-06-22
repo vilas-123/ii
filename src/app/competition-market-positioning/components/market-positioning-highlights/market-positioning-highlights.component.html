@@ -64,14 +64,10 @@
                   </div>
                   <div content>
                     <ul >
-                      <li *ngFor="let list2 of MarketDetails[selectedWidgetTabIndex]['Ethos'].split(';')">
-                        <span *ngIf="list2 == 'nan'">                        
-                          No Data
-                        </span>
-                        <span *ngIf="list2 != 'nan'"> 
-                          {{list2 | semicolonLineBreak}}
-                        </span>
-                      </li>
+                      <div *ngFor="let list2 of MarketDetails[selectedWidgetTabIndex]['Ethos'].split(';')">
+                        <span *ngIf="list2 == 'nan'">No Data</span>
+                        <span *ngIf="list2 != 'nan'">{{list2 | semicolonLineBreak}}</span>
+                      </div>
                   </ul>
                   </div>
               </sui-accordion-panel>
@@ -82,7 +78,7 @@
                 </div>
                 <div content>
                   <ul>
-                    <li *ngFor="let list of MarketDetails[selectedWidgetTabIndex]['Home Page Highlights'].split(';')">{{list | semicolonLineBreak}}</li>
+                    <div *ngFor="let list of MarketDetails[selectedWidgetTabIndex]['Home Page Highlights'].split(';')">{{list | semicolonLineBreak}}</div>
                   </ul>
                 </div>
             </sui-accordion-panel>

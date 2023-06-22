@@ -130,8 +130,8 @@
                           <div content>
                               <ul>
                                   <ul>
-                                      <li *ngFor="let list of Details[selectedWidgetTabIndex]['Content Strategy'].split(';')">
-                                          {{list}}</li>
+                                      <div *ngFor="let list of Details[selectedWidgetTabIndex]['Content Strategy'].split(';')">
+                                          {{list}}</div>
                                   </ul>
                               </ul>
                           </div>

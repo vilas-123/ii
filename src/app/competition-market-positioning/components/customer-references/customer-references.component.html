@@ -77,9 +77,7 @@
                           </div>
                           <div content>
                            <ul *ngIf="data['Business Challenge'] != 'nan'? data['Business Challenge'] : ''">
-                                <li *ngFor="let list of data['Business Challenge'].split(';')">
-                                    {{ list }}
-                               </li>
+                                <li *ngFor="let list of data['Business Challenge'].split(';')">{{ list.trim()}}</li>
                              </ul> 
                           </div>
                       </sui-accordion-panel>
@@ -91,7 +89,7 @@
                           </div>
                           <div content>
                             <ul *ngIf="data['Solution'] != 'nan'? data['Solution'] : ''">
-                                <li *ngFor="let list of data['Solution'].split(';')">{{list}}</li>
+                                <li *ngFor="let list of data['Solution'].split(';')">{{list.trim()}}</li>
                             </ul>
                           </div>
                       </sui-accordion-panel>
@@ -103,7 +101,7 @@
                         </div>
                         <div content>
                             <ul *ngIf="data['Products'] != 'nan'? data['Products'] : ''">
-                                <li *ngFor="let list of data['Products'].split(';')">{{ list}}</li>
+                                <li *ngFor="let list of data['Products'].split(';')">{{ list.trim()}}</li>
                             </ul>
                         </div>
                     </sui-accordion-panel>
@@ -114,7 +112,7 @@
                         </div>
                         <div content> 
                                 <ul *ngIf="data['Benefits'] != 'nan'? data['Benefits'] : '' ">
-                                    <li *ngFor="let list of data['Benefits'].split(';')">{{ list }}</li>
+                                    <li *ngFor="let list of data['Benefits'].split(';')">{{ list.trim() }}</li>
                                 </ul> 
                         </div>
                     </sui-accordion-panel>

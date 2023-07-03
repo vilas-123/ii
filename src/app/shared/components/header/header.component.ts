@@ -83,7 +83,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
   showMarketingViewButton = true;
   tableData: any = [];
   uniqueId = "";
-  accessEmailArray = ['shernia.sawhney@tatacommunications.com', 'raunaq.bathija@tatacommunications.com','mitali.juneja1@tatacommunications.com', 'padmanabhan.nammalwar@tatacommunications.com', 'Girish.Shukla@contractor.tatacommunications.com',
+  accessEmailArray = ['drishti.bhattarai@tatacommunications.com','shernia.sawhney@tatacommunications.com', 'raunaq.bathija@tatacommunications.com','mitali.juneja1@tatacommunications.com', 'padmanabhan.nammalwar@tatacommunications.com', 'Girish.Shukla@contractor.tatacommunications.com',
   'Shitij.Kakkar@contractor.tatacommunications.com',
   'Ankita.Sinha2@contractor.tatacommunications.com',
   'Rakesh.Kumar8@contractor.tatacommunications.com',

@@ -7,12 +7,14 @@ import { CustomerInterfaceComponent } from './components/customer-interface/cust
 import { SocialListeningG50Component } from './components/social-listening-g50/social-listening-g50.component';
 import { ComSocialListeningG50Component } from './components/com-social-listening-g50/com-social-listening-g50.component';
 import { ComSocialCompanyDetailsComponent } from './components/com-social-company-details/com-social-company-details.component';
+import { ComExecutiveProfilesComponent } from './components/com-executive-profiles/com-executive-profiles.component';
 
 const routes: Routes = [
   {path:"social-listening-tool", component: CompetitorDashboardComponent,canActivate: [AuthGuard]},
   {path:"social-listening-g50", component: SocialListeningG50Component,canActivate: [AuthGuard]},
   {path:"com-social-listening-g50", component: ComSocialListeningG50Component,canActivate: [AuthGuard]},
   {path:"customer-reference", component: CustomerInterfaceComponent},
+  {path:"executive-profiles", component: ComExecutiveProfilesComponent,canActivate: [AuthGuard]},
   {path:"social-company-details/:name", component: ComSocialCompanyDetailsComponent}
 ];
 

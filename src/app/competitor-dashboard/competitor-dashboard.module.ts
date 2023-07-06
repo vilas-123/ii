@@ -16,6 +16,7 @@ import { LayoutModule } from '@angular/cdk/layout';
 import { SocialListeningG50Component } from './components/social-listening-g50/social-listening-g50.component';
 import { ComSocialListeningG50Component } from './components/com-social-listening-g50/com-social-listening-g50.component';
 import { ComSocialCompanyDetailsComponent } from './components/com-social-company-details/com-social-company-details.component';
+import { ComExecutiveProfilesComponent } from './components/com-executive-profiles/com-executive-profiles.component';
 
 @NgModule({
   imports: [
@@ -32,6 +33,6 @@ import { ComSocialCompanyDetailsComponent } from './components/com-social-compan
     ChartsModule,
     LayoutModule
   ],
-  declarations: [CompetitorDashboardComponent, ThemesWordcloudComponent, CustomerInterfaceComponent, SocialListeningG50Component,ComSocialListeningG50Component,ComSocialCompanyDetailsComponent]
+  declarations: [CompetitorDashboardComponent, ThemesWordcloudComponent, CustomerInterfaceComponent, SocialListeningG50Component,ComSocialListeningG50Component,ComSocialCompanyDetailsComponent,ComExecutiveProfilesComponent]
 })
 export class CompetitorDashboardModule { }

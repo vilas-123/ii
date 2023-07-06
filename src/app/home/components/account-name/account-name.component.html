@@ -1743,7 +1743,7 @@
                 <tbody>
                 <tr *ngFor="let customer of users | sort:searchText;let i = index">
                   <!-- <th class="sticky-col first-col" scope="row">{{i+1}}</th> -->
-                  <td>{{customer.accountName}}</td>
+                  <td class="tooltipss">{{customer.accountName}} <span class="tooltiptext">{{customer.accountName}}</span></td> 
                   <td>{{customer.hQ}}</td>
                   <td class="tooltipss">{{customer.industry}} <span class="tooltiptext">{{customer.industry}}</span></td> 
                   <td class="tooltipss">{{customer.industryGD}} <span class="tooltiptext">{{customer.industryGD}}</span></td>  

@@ -1,0 +1,79 @@
+<div class="ui row">  
+    <div class="" style="padding-top: 0px!important;">
+        <div class="ui one column grid mx-0" style="width: 100%;display:inline-block;margin-bottom: 4px;margin-top: 22px;" class="mobile-display">
+            
+            <div id="cover" class="cover"></div>
+            <div class="search-result-section w-100 ">
+                <div class="ui container home-padd" id="container">
+                        <div  class="ui row">
+                            <div class="ui segment in no-segmentstyle">
+                                <div class="ui segment in w-100 pull-left" style="padding:12px !important; margin-top: 30px; background: transparent; border: none; box-shadow: none;" class="mobile-style">
+                                    <div class="card-header color-black head-common-padd insights-report-header">
+                                        <span class="account-title ">G50 Executive Profiles</span>
+                                    </div>
+                                    <div class="ui active inverted dimmer clear" style="background-color: rgba(255, 255, 255, 0.67) !important;" *ngIf="researchTableLoader">
+                                        <div class="ui text loader" style="top: 90px !important; color: #333 !important;">Loading</div>
+                                    </div> 
+                                    <!-- Desktop-Version -->
+                                    <div class="desktop-card ui in w-100 pull-left" style="padding:5px !important; width: 100%;margin-top: 1rem;">
+                                        <div *ngIf="employeelist"> 
+                                        <div content >
+                                            <div class="ui one column grid">
+                                            <div class="customeTbleWithFixHeader w-100">
+                                                <table class="ui table" cellpadding="0" cellspacing="0" width="100%" >
+                                                <thead>
+                                                    <tr>
+                                                    <!-- <th width="20%">
+                                                        <h5>Region</h5>
+                                                    </th> -->
+                                                    <th width="20%">
+                                                        <h5>Account</h5>
+                                                    </th>
+                                                    <th width="20%">
+                                                        <h5>Executive name</h5>
+                                                    </th>
+                                                    <th width="20%">
+                                                        <h5>Designation</h5>
+                                                    </th>
+                                                    <th width="20%">
+                                                        <h5>Created on</h5>
+                                                    </th>
+                                                    <th width="20%">
+                                                        <h5>Download </h5>
+                                                    </th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody style="color: #fff;">
+                                                    <tr  *ngFor="let employee of employeelist; let i = index" style="    border: 1px solid #9785b9; background: transparent;">
+                                                        
+                                                        <!-- <td>{{employee['Region'] || '-'}}</td> -->
+                                                        <td>{{employee['Account Name'] || '-'}}</td>
+                                                        <td>
+                                                            {{employee['Executive Name']|| '-'}}
+                                                        </td>
+                                                        <td>
+                                                            {{employee['Designation'] || '-'}}
+                                                        </td>
+                                                        <td>
+                                                            {{employee['Date of Creation'] || '-'}}
+                                                        </td>
+                                                        <td><a href="{{employee['Download Link'] || '-'}}">Download</a>
+                                                            
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                                </table>
+                                            </div>
+                                            </div>
+                                        </div>
+                                        </div>
+                                    </div>						
+                                </div>
+                            </div>
+                            </div>
+                            <div  class="clear"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

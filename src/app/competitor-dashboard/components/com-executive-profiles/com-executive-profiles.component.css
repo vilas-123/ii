@@ -1,0 +1,84 @@
+
+
+.customeTbleWithFixHeader {
+  clear: both;
+  overflow-y: auto;
+  max-height: 1250px;
+  padding: 0;
+}
+.customeTbleWithFixHeader thead th {
+  position: sticky;
+  top: 0;
+  border: 1px solid rgba(255,255,255,.74)!important; 
+  background: #291f5c;
+  color: rgba(255,255,255,.64) !important;
+}
+.customeTbleWithFixHeader table {
+  /* border-collapse: collapse; */
+  width: 100%;
+  float: left;
+}
+.customeTbleWithFixHeader th,
+.customeTbleWithFixHeader td {
+  /* text-align:center; */
+}
+
+.customeTbleWithFixHeader td {
+  color: #fff; 
+  background: #4c3489; 
+  border: 1px solid #9785b9!important;
+}
+/* Media Queries for Mobile Devices */
+@media only screen and (min-width: 320px) and (max-width: 768px) {
+.desktop-card{
+  display:none;
+}
+.insights-report-header {
+  padding-bottom: 0px;
+}
+.mobile-card{
+  padding: 1rem;
+  margin: 1rem 0rem;
+  background-color: white;
+}
+.card-content{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+}
+.label {
+  font-weight: bolder;
+}
+.item {
+  padding: 1rem;
+}
+::ng-deep .owl-nav button.owl-prev, ::ng-deep .owl-nav button.owl-next{
+  position: absolute;
+  top: 35%;
+  font-size: 45px!important;
+}
+::ng-deep .owl-nav button.owl-prev{
+    left: -10px;
+}
+::ng-deep .owl-nav button.owl-next{
+    right: -10px;
+}
+::ng-deep .owl-theme .owl-nav [class*="owl-"]:hover{
+ background: transparent;
+ color: inherit;
+}
+.mobile-style{
+  padding: 0px 5px !important; 
+}
+.account-title {
+  margin: 0px !important;
+}
+
+}
+/* Media Queries for Desktop Version */
+@media only screen and (min-width: 769px){
+.mobile-card{
+  display: none;
+}
+}

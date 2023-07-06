@@ -4323,7 +4323,7 @@ export class AccountNameComponent implements OnInit {
       "businessPotentiality":"Good Prospect"
     },
     {
-      "accountName":"CSC",
+      "accountName":"Corporation Service Company (HK) Limited",
       "hQ":"Cont. EU",
       "industry":"BFSI",
       "industryGD":"Financial Markets",
@@ -4431,7 +4431,7 @@ export class AccountNameComponent implements OnInit {
   {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/barclays.com.png","account_name":"Barclays Bank PLC","account_id":"0012000000EUpxVAAT"},
   {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/bloomberg.com.png","account_name":"Bloomberg","account_id":"0012000000BSoo9AAD"},
   {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/bosch.com.png","account_name":"Bosch Group","account_id":"0012000000E1z6GAAR"},
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/intertrustgroup.com.png","account_name":"CSC (Intertrust Group)","account_id":"0012000000QuwAfAAJ"},
+  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/cscglobal.com.png","account_name":"Corporation Service Company (HK) Limited","account_id":"00167000055HyCuAAK"},
   {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/capgemini.com.png","account_name":"Capgemini","account_id":"00120000014ux8BAAQ"},
   {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/cargill.com.png","account_name":"Cargill, Incorporated","account_id":"0012000000JkmBRAAZ"},
   {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/citadel.com.png","account_name":"Citadel Investment Group","account_id":"0012000000h9N9UAAU"},
@@ -4469,7 +4469,8 @@ export class AccountNameComponent implements OnInit {
   {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/hul.co.in.png","account_name":"Unilever PLC","account_id":"0012000000BSonaAAD"},  
   {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/volkswagenag.com.png","account_name":"VOLKSWAGEN Aktiengesellschaft","account_id":"0012000000G5ChHAAV"},
   {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/visa.com.png","account_name":"Visa Inc","account_id":"00120000006rKrnAAE"},
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/wellsfargo.com.png","account_name":"Wells Fargo & Company","account_id":"0012000000H6WOiAAN"}]
+  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/wellsfargo.com.png","account_name":"Wells Fargo & Company","account_id":"0012000000H6WOiAAN"}
+  ]
 
   followLabel = [];
   showDownloadReportAndUpdateAsmiBtn:boolean = false;

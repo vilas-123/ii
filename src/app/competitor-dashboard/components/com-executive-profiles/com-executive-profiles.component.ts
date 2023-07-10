@@ -41,6 +41,7 @@ export class ComExecutiveProfilesComponent implements OnInit, OnDestroy {
     
     if(data.data) {  
       this.employeelist = data.data.data;
+      //console.log('employeelist ==',this.employeelist);
     } else {
       console.error('Unable to fetch data!');
     }   

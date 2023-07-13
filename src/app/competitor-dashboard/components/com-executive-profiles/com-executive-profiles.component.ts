@@ -28,6 +28,8 @@ import { HttpClient } from '@angular/common/http';
 export class ComExecutiveProfilesComponent implements OnInit, OnDestroy {
   
   employeelist = [];
+  searchText;
+  employeelist_data = [];
   constructor(private http: HttpClient,private competitorNameService:CompetitorNameService,private competitorDashboardService: CompetitorDashboardService, private route: ActivatedRoute,  private  router: Router,public common : CommonServiceService, public renderer: Renderer2, public breakpointObserver: BreakpointObserver) { 
   let payload = {
     "parameter": [],
@@ -41,6 +43,7 @@ export class ComExecutiveProfilesComponent implements OnInit, OnDestroy {
     
     if(data.data) {  
       this.employeelist = data.data.data;
+      this.employeelist_data = data.data.data;
       //console.log('employeelist ==',this.employeelist);
     } else {
       console.error('Unable to fetch data!');

@@ -9,7 +9,7 @@
                             <div class="ui segment in no-segmentstyle">
                                 <div class="ui segment in w-100 pull-left" style="padding:12px !important; margin-top: 30px; background: transparent; border: none; box-shadow: none;" class="mobile-style">
                                     <div class="card-header color-black head-common-padd insights-report-header">
-                                        <span class="account-title ">G50 Executive Profiles</span>
+                                        <span class="account-title ">Executive Profiles</span>
                                     </div>
                                     <!-- Desktop-Version -->
                                     <div class="desktop-card ui in w-100 pull-left" style="padding:5px !important; width: 100%;margin-top: 1rem;">
@@ -38,7 +38,7 @@
                                                         <h5>Designation</h5>
                                                     </th>
                                                     <th width="10%">
-                                                        <h5>Date of Creation</h5>
+                                                        <h5>Month of Creation</h5>
                                                     </th>
                                                     <th width="10%">
                                                         <h5>Profile Link</h5>
@@ -46,7 +46,7 @@
                                                     </tr>
                                                 </thead>
                                                 <tbody style="color: #fff;">
-                                                    <tr  *ngFor="let employee of employeelist | sort:searchText; let i = index" style="    border: 1px solid #9785b9; background: transparent;">
+                                                    <tr  *ngFor="let employee of employeelist | sort:searchText; let i = index" style="border: 1px solid #9785b9; background: transparent;">
                                                         <!-- <td>{{i + 1}}</td>
                                                         <td>{{employee['Region'] || '-'}}</td> -->
                                                         <td>{{employee['Account Name'] || '-'}}</td>

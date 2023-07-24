@@ -681,7 +681,7 @@ this.arrayProductColor=arrFinalColorCodes;
       .attr("stroke", "white")
       .style("stroke-width", "2px")
       .style("opacity", 0.7)
-      .on("mouseover",function(d){
+      .on("mouseover",function(d){
         d3.select("#penetration_tooltip")
           .style("opacity", 1)
           .html('<p style="margin-bottom: 5px">'+d.data.key+'</p> <p style="margin-bottom: 5px">'+ Math.round(d.value) + '%</p>');
@@ -692,43 +692,43 @@ this.arrayProductColor=arrFinalColorCodes;
       })
 
     // Add the polylines between chart and labels:
-    // svg
-    //   .selectAll('allPolylines')
-    //   .data(data_ready)
-    //   .enter()
-    //   .append('polyline')
-    //     .attr("stroke", function(d){ return(color(d.data.key)) })
-    //     .style("fill", "none")
-    //     .attr("stroke-width", 1)
-    //     .attr('points', function(d) {
-    //       var posA = arc.centroid(d) // line insertion in the slice
-    //       var posB = outerArc.centroid(d) // line break: we use the other arc generator that has been built only for that
-    //       var posC = outerArc.centroid(d); // Label position = almost the same as posB
-    //       var midangle = d.startAngle + (d.endAngle - d.startAngle) / 2 // we need the angle to see if the X position will be at the extreme right or extreme left
-    //       posC[0] = radius * 0.70 * (midangle < Math.PI ? 1 : -1); // multiply by 1 or -1 to put it on the right or on the left
-    //       return [posA, posB, posC]
-    //     })
+    svg
+       .selectAll('allPolylines')
+       .data(data_ready)
+       .enter()
+       .append('polyline')
+         .attr("stroke", function(d){ return(color(d.data.key)) })
+         .style("fill", "none")
+         .attr("stroke-width", 1)
+         .attr('points', function(d) {
+          var posA = arc.centroid(d) // line insertion in the slice
+          var posB = outerArc.centroid(d) // line break: we use the other arc generator that has been built only for that
+          var posC = outerArc.centroid(d); // Label position = almost the same as posB
+         var midangle = d.startAngle + (d.endAngle - d.startAngle) / 2 // we need the angle to see if the X position will be at the extreme right or extreme left
+          posC[0] = radius * 0.70 * (midangle < Math.PI ? 1 : -1); // multiply by 1 or -1 to put it on the right or on the left
+          return [posA, posB, posC]
+        })
 
     // Add the polylines between chart and labels:
-    // svg
-    //   .selectAll('allLabels')
-    //   .data(data_ready)
-    //   .enter()
-    //   .append('text')
-    //     .text( function(d) { 
-    //       return d.data.key 
-    //     })
-    //     .style('font-size','12px')
-    //     .attr('transform', function(d) {
-    //         var pos = outerArc.centroid(d);
-    //         var midangle = d.startAngle + (d.endAngle - d.startAngle) / 2
-    //         pos[0] = radius * 0.74 * (midangle < Math.PI ? 1 : -1);
-    //         return 'translate(' + pos + ')';
-    //     })
-    //     .style('text-anchor', function(d) {
-    //         var midangle = d.startAngle + (d.endAngle - d.startAngle) / 2
-    //         return (midangle < Math.PI ? 'start' : 'end')
-    //     })
+     svg
+       .selectAll('allLabels')
+       .data(data_ready)
+       .enter()
+       .append('text')
+         .text( function(d) { 
+           return d.data.key + '('+ d.value +'%)'
+        })
+         .style('font-size','12px')
+        .attr('transform', function(d) {
+            var pos = outerArc.centroid(d);
+            var midangle = d.startAngle + (d.endAngle - d.startAngle) / 2
+             pos[0] = radius * 0.74 * (midangle < Math.PI ? 1 : -1);
+             return 'translate(' + pos + ')';
+         })
+         .style('text-anchor', function(d) {
+             var midangle = d.startAngle + (d.endAngle - d.startAngle) / 2
+             return (midangle < Math.PI ? 'start' : 'end')
+        })
 
      const l = svg.append('g')
         	.attr('transform', `translate(0,${height-20})`);
@@ -774,7 +774,7 @@ this.arrayProductColor=arrFinalColorCodes;
       .attr('y',15)
       .attr('fill', '#333')
       .text((d,i)=>{
-        return d.data.key;
+        return d.data.key 
       })
   }
   drawLobPenetration(data){
@@ -839,43 +839,43 @@ this.arrayProductColor=arrFinalColorCodes;
       })
 
     // Add the polylines between chart and labels:
-    // svg
-    //   .selectAll('allPolylines')
-    //   .data(data_ready)
-    //   .enter()
-    //   .append('polyline')
-    //     .attr("stroke", function(d){ return(color(d.data.key)) })
-    //     .style("fill", "none")
-    //     .attr("stroke-width", 1)
-    //     .attr('points', function(d) {
-    //       var posA = arc.centroid(d) // line insertion in the slice
-    //       var posB = outerArc.centroid(d) // line break: we use the other arc generator that has been built only for that
-    //       var posC = outerArc.centroid(d); // Label position = almost the same as posB
-    //       var midangle = d.startAngle + (d.endAngle - d.startAngle) / 2 // we need the angle to see if the X position will be at the extreme right or extreme left
-    //       posC[0] = radius * 0.70 * (midangle < Math.PI ? 1 : -1); // multiply by 1 or -1 to put it on the right or on the left
-    //       return [posA, posB, posC]
-    //     })
+     svg
+       .selectAll('allPolylines')
+       .data(data_ready)
+       .enter()
+       .append('polyline')
+        .attr("stroke", function(d){ return(color(d.data.key)) })
+         .style("fill", "none")
+         .attr("stroke-width", 1)
+         .attr('points', function(d) {
+           var posA = arc.centroid(d) // line insertion in the slice
+           var posB = outerArc.centroid(d) // line break: we use the other arc generator that has been built only for that
+           var posC = outerArc.centroid(d); // Label position = almost the same as posB
+           var midangle = d.startAngle + (d.endAngle - d.startAngle) / 2 // we need the angle to see if the X position will be at the extreme right or extreme left
+           posC[0] = radius * 0.70 * (midangle < Math.PI ? 1 : -1); // multiply by 1 or -1 to put it on the right or on the left
+           return [posA, posB, posC]
+         })
 
     // Add the polylines between chart and labels:
-    // svg
-    //   .selectAll('allLabels')
-    //   .data(data_ready)
-    //   .enter()
-    //   .append('text')
-    //     .text( function(d) { 
-    //       return d.data.key 
-    //     })
-    //     .style('font-size','12px')
-    //     .attr('transform', function(d) {
-    //         var pos = outerArc.centroid(d);
-    //         var midangle = d.startAngle + (d.endAngle - d.startAngle) / 2
-    //         pos[0] = radius * 0.74 * (midangle < Math.PI ? 1 : -1);
-    //         return 'translate(' + pos + ')';
-    //     })
-    //     .style('text-anchor', function(d) {
-    //         var midangle = d.startAngle + (d.endAngle - d.startAngle) / 2
-    //         return (midangle < Math.PI ? 'start' : 'end')
-    //     })
+     svg
+       .selectAll('allLabels')
+       .data(data_ready)
+       .enter()
+       .append('text')
+         .text( function(d) { 
+          return d.data.key + '('+ d.value +'%)'
+         })
+         .style('font-size','12px')
+         .attr('transform', function(d) {
+             var pos = outerArc.centroid(d);
+             var midangle = d.startAngle + (d.endAngle - d.startAngle) / 2
+             pos[0] = radius * 0.74 * (midangle < Math.PI ? 1 : -1);
+             return 'translate(' + pos + ')';
+        })
+         .style('text-anchor', function(d) {
+             var midangle = d.startAngle + (d.endAngle - d.startAngle) / 2
+             return (midangle < Math.PI ? 'start' : 'end')
+        })
 
      const l = svg.append('g')
         	.attr('transform', `translate(0,${height-20})`);

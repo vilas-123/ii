@@ -29,7 +29,7 @@ export class ComExecutiveProfilesComponent implements OnInit, OnDestroy {
   
   employeelist = [];
   searchText;
-  employeelist_data = [];
+  //employeelist_data = [];
   constructor(private http: HttpClient,private competitorNameService:CompetitorNameService,private competitorDashboardService: CompetitorDashboardService, private route: ActivatedRoute,  private  router: Router,public common : CommonServiceService, public renderer: Renderer2, public breakpointObserver: BreakpointObserver) { 
   let payload = {
     "parameter": [],
@@ -43,12 +43,41 @@ export class ComExecutiveProfilesComponent implements OnInit, OnDestroy {
     
     if(data.data) {  
       this.employeelist = data.data.data;
-      this.employeelist_data = data.data.data;
+      this.employeelist = this.employeelist.sort((low, high) => new Date(high.Creation_Date).getTime()  - new Date(low.Creation_Date).getTime());
+      // this.employeelist = [{
+      //   "sheet_name": "Master Sheet",
+      //   "Account Name": "Calero-MDSL",
+      //   "Executive Name": "Andrew Taylor",
+      //   "Designation": "President and Chief Revenue Officer",
+      //   "Date of Creation": "01-12-22",
+      //   "Download Link": "https://tatacommunications.sharepoint.com/:p:/r/sites/MarketingInsights/Shared%20Documents/General/Executive%20Profiles/Executive%20Dossiers%20Americas/Andrew%20Taylor_CaleroMDSL_Dec%2722.pptx?d=w9343eabd5fb540ab9d1f8cd6709d3cba&csf=1&web=1&e=pdbAva",
+      //   "Unnamed: 5": "nan"
+      // },
+      // {
+      //   "sheet_name": "Master Sheet",
+      //   "Account Name": "Dell Inc",
+      //   "Executive Name": "Chuck Whitten",
+      //   "Designation": "Co-Chief Operating Officer at Dell Technologies",
+      //   "Date of Creation": "01-11-22",
+      //   "Download Link": "https://tatacommunications.sharepoint.com/:p:/r/sites/MarketingInsights/Shared%20Documents/General/Executive%20Profiles/Executive%20Dossiers%20Americas/Chuck%20Whitten_Dell%20Technologies_Dec%2722.pptx?d=wf212c17db5c44b888ed4e0ce1486589e&csf=1&web=1&e=5wE22y",
+      //   "Unnamed: 5": "nan"
+      // },
+      // {
+      //   "sheet_name": "Master Sheet",
+      //   "Account Name": "Dell Inc",
+      //   "Executive Name": "Chuck Whitten",
+      //   "Designation": "Co-Chief Operating Officer at Dell Technologies",
+      //   "Date of Creation": "01-12-21",
+      //   "Download Link": "https://tatacommunications.sharepoint.com/:p:/r/sites/MarketingInsights/Shared%20Documents/General/Executive%20Profiles/Executive%20Dossiers%20Americas/Chuck%20Whitten_Dell%20Technologies_Dec%2722.pptx?d=wf212c17db5c44b888ed4e0ce1486589e&csf=1&web=1&e=5wE22y",
+      //   "Unnamed: 5": "nan"
+      // }];
+      //this.employeelist_data = data.data.data;
       //console.log('employeelist ==',this.employeelist);
     } else {
       console.error('Unable to fetch data!');
     }   
   });
+  
 }
   
   ngOnInit() { 
@@ -56,6 +85,29 @@ export class ComExecutiveProfilesComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     
+  }
+//new Date(b.date).getTime()
+  sort(value: any) { 
+    //console.log('value  ==', value)
+    //console.log('test 1 ==',this.employeelist )
+    switch (value) {
+      case"asc":
+        {
+          //console.log('desc  ==')
+          this.employeelist = this.employeelist.sort((low, high) =>new Date(low.Creation_Date).getTime()  - new Date(high.Creation_Date).getTime() );
+          break;
+        }
+        case"desc":
+        {
+          //console.log('asc  ==')
+          this.employeelist = this.employeelist.sort((low, high) => new Date(high.Creation_Date).getTime()  - new Date(low.Creation_Date).getTime());
+          break;
+        } 
+      } 
+
+      //console.log('test 2 ==',this.employeelist )
+      //return this.employeelist;
+
   }
 
 }

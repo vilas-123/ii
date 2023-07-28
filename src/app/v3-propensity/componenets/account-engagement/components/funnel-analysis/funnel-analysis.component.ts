@@ -866,6 +866,7 @@ var pos_1:any= [];
          })
 
     // Add the polylines between chart and labels:
+var pos_1:any= [];
      svg
        .selectAll('allLabels')
        .data(data_ready)
@@ -876,8 +877,15 @@ var pos_1:any= [];
          })
          .style('font-size','12px')
          .attr('transform', function(d) {
-             var pos = outerArc.centroid(d);
-             var midangle = d.startAngle + (d.endAngle - d.startAngle) / 2
+              var pos = outerArc.centroid(d);
+              var midangle = d.startAngle + (d.endAngle - d.startAngle) / 2
+              pos_1.forEach((element,i)=>{
+                if(  Math.abs(element - pos[1]) < 11){
+                  pos[1] = pos[1] - 11;
+                }
+              })
+
+              pos_1.push(pos[1]);
              pos[0] = radius * 0.74 * (midangle < Math.PI ? 1 : -1);
              return 'translate(' + pos + ')';
         })

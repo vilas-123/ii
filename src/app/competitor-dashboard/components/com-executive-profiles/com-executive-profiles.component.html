@@ -39,6 +39,23 @@
                                                     </th>
                                                     <th width="10%">
                                                         <h5>Month of Creation</h5>
+                                                        <div class="ui dropdown button headCustomBtn "style="height: 26px;border: none!important;position: absolute;top: 39px;right: -5%;" suiDropdown> 
+                                                            <i class="dropdown icon"></i>
+                                                            <div class="menu" suiDropdownMenu style="width: 150px;"> 
+                                                                <div class="item"> 
+                                                                  
+                                                                  <label style="color: black; font-size: 15px;">Sort</label>
+                                                                    <div class="field">
+                                                                      <sui-radio-button name="example"  (click)="sort('desc')" [(ngModel)]="eRadio">DESC</sui-radio-button>
+                                                                  </div>
+                                                                  <div class="field">
+                                                                      <sui-radio-button name="example" value="world2" (click)="sort('asc')"  [(ngModel)]="eRadio">ASC</sui-radio-button>
+                                                                  </div>
+                                                                  
+                                                                </div>
+                                                                
+                                                            </div>
+                                                          </div> 
                                                     </th>
                                                     <th width="10%">
                                                         <h5>Profile Link</h5>
@@ -57,7 +74,7 @@
                                                             {{employee['Designation'] || '-'}}
                                                         </td>
                                                         <td>
-                                                            {{employee['Date of Creation'] || '-'}}
+                                                            {{employee['Date of Creation']|| '-' }}
                                                         </td>
                                                         <td><a target="_blank" href="{{employee['Download Link'] || '-'}}">Open Link</a></td>
                                                     </tr>

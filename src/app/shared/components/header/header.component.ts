@@ -1595,11 +1595,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.router.navigate(['/com-social-listening-g50']);
    }
 
-   showExecutiveProfilesG50(){ 
-    this.showCompetitionAnalysisDataPopup.close();  
-    //this.router.navigate(['/social-listening-g50']);
-    this.router.navigate(['/executive-profiles']);
- }
+   
     showMobileCompetitorDashboard(){
       this.collapseSidebar();
       this.router.navigate(['/competition-market-positioning']);
@@ -1621,6 +1617,11 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.collapseSidebar();
       this.router.navigate(['/top-account-view']);
     }
+
+    showExecutiveProfilesG50(){ 
+      this.collapseSidebar();
+      this.router.navigate(['/executive-profiles']);
+     }
     //Collapse sidebar
     collapseSidebar(){
       this.hamburgerIcon.nativeElement.click();

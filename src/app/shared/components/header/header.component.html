@@ -156,9 +156,9 @@
                       <div class="item menu-item" *ngIf="isaccess">
                         <span (click)="showSocialListeningG50() || popup.close()">G50 Social Listening Tool</span>
                       </div>
-                      <div class="item menu-item" *ngIf="isaccess">
+                      <!-- <div class="item menu-item" *ngIf="isaccess">
                         <span (click)="showExecutiveProfilesG50() || popup.close()">G50 Executive Profiles</span>
-                      </div>
+                      </div> -->
                     </div>
                 </ng-template>
               <!-- <a class="ui button headCustomBtn" href="https://forms.office.com/Pages/ResponsePage.aspx?id=YgQhIF4syE6z4gvpUPKSymyVlUBYWd1NuDHhVeVN7spUNkJLODhCSVROOEtDSzI3QTVZWDJNU005QS4u" target="blank">UAT Feedback Link</a> -->
@@ -332,6 +332,7 @@
                   <div class="settings-v2-menu" style="margin:10px; width: 150px;">
                     <!-- <p (click)="popup.close()"><a (click)="pptGeneration($event)" style="cursor:pointer;" class="ui">PPT Generation</a></p> -->
                     <p (click)="popup.close()"><a (click)="showAccountView()" *ngIf="showLearningDashboard || showTopAccounts" class="ui pointer">Top Account View</a></p>
+                    <p (click)="popup.close()"><a (click)="showExecutiveProfilesG50()" *ngIf="showLearningDashboard || showTopAccounts" class="ui pointer">Executive Profiles</a></p>                    
                     <p (click)="popup.close()"><a (click)="openHelpTour($event)" style="cursor:pointer;" class="ui" *ngIf="common.showIntro">ASMI Intro Guide</a></p>
                     <p (click)="popup.close()"><a (click)="openEditSettingForm($event)" style="cursor:pointer;" class="ui">Account Preferences</a></p>
                     <!-- <p *ngIf="common.widgetsLoaded && common.showGenerateReport">
@@ -619,6 +620,16 @@
             <a (click)="showAccountView()" *ngIf="showLearningDashboard || showTopAccounts">
               <li>
                 Top account view
+              </li>
+            </a>
+            <!-- <i class="fas fa-caret-down pointer"></i> -->
+          </div>
+        </div>
+        <div class="Top account view" >
+          <div class="dropdown">
+            <a (click)="showExecutiveProfilesG50()">
+              <li>
+                Executive Profiles
               </li>
             </a>
             <!-- <i class="fas fa-caret-down pointer"></i> -->

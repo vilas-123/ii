@@ -204,7 +204,7 @@
   margin-left: 12px;
 }
 #penetration_tooltip,
-#lobPenetration_tooltip {
+#lobPenetration_tooltip,#open_lob_penetration_tooltip,#open_regional_penetration_tooltip {
   background: #eee;
   box-shadow: 3px 3px 2px #999;
   color: #333;
@@ -220,7 +220,7 @@
   border-radius: 5px;
 }
 #my_dataviz,
-#lobPenetrationChart {
+#lobPenetrationChart,#open_lob_my_dataviz,#open_regional_my_dataviz {
   text-align: center;
 }
 .chart-section__graph .slider {

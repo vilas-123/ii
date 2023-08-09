@@ -154,7 +154,77 @@
         </div>
       </div>
     </div>
-  
+
+    <!-- 360 Regional Penetration -->
+    <div class="eight wide column" *ngIf="openshowRegionalPenetration">
+      <div class="chart-section__regional-penetration cust-border">
+        <div class="sixteen wide column filter_sec penetration_filter">
+          <p class="head">Open Regional Penetration (ACV Open won)</p>
+          <div class="chart-select relative pull-left relative"  style="min-width: 14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important" 
+          *ngFor="let filters1 of openRegionalPenetrationFilter; let i = index;" >
+              <ng-select [items]="filters1.filter_value"                 
+                         [multiple]=true
+                         [hideSelected]=true
+                         placeholder="{{ filters1.filter_name }}"                  
+                         [(ngModel)]="filters1.filter_selected"
+                         (change)="openonPenetrationFilterApply($event,filters1.filter_name)"
+                        >
+                <ng-template ng-option-tmp let-item="item">
+                  <div title="{{item}}">{{item}}</div>
+                </ng-template>
+              </ng-select>        
+            </div>
+            <div class="filterIcon penetration_filter_icon pointer" *ngIf="openisRegionalPenetrationResetFilter" (click)="resetopenRegionalvPenetrationFilter()"
+         suiPopup popupText="Clear filter"   popupPlacement="right"><img src="assets/images/filter.svg"
+          alt=""></div>
+        </div>
+        <div class="ui active inverted dimmer" style="background-color: rgba(255, 255, 255, 0.67) !important;" *ngIf="openregionalPenetrationLoader">
+          <div class="ui text loader" style="color: #333 !important;">Loading</div>
+        </div>
+        <div style="position: relative;">
+          <div id="open_regional_my_dataviz" #openpenetrationChart class="chart-margin-mobile"></div>
+          <div class="open-regional-chart-legend" #openpenetrationLegend></div>
+          <div id="open_regional_penetration_tooltip">
+          </div>
+        </div>
+      </div>
+    </div> 
+
+    <!-- 360 Open Lob Penetration -->
+    <div class="eight wide column" *ngIf="openshowLobPenetration">
+      <div class="chart-section__regional-penetration cust-border">
+        <div class="sixteen wide column filter_sec penetration_filter">
+          <p class="head">Open Lob Penetration (ACV Open won)</p>
+          <div class="chart-select relative pull-left relative"  style="min-width: 14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important" 
+          *ngFor="let filters1 of openlobPenetrationFilter; let i = index;" >
+              <ng-select [items]="filters1.filter_value"                 
+                         [multiple]=true
+                         [hideSelected]=true
+                         placeholder="{{ filters1.filter_name }}"                  
+                         [(ngModel)]="filters1.filter_selected"
+                         (change)="openonLobPenetrationFilterApply($event,filters1.filter_name)"
+                        >
+                <ng-template ng-option-tmp let-item="item">
+                  <div title="{{item}}">{{item}}</div>
+                </ng-template>
+              </ng-select>        
+            </div>
+            <div class="filterIcon penetration_filter_icon pointer" *ngIf="openisLobPenetrationResetFilter" (click)="resetopenLobvPenetrationFilter()"
+         suiPopup popupText="Clear filter"   popupPlacement="right"><img src="assets/images/filter.svg"
+          alt=""></div>
+        </div>
+        <div class="ui active inverted dimmer" style="background-color: rgba(255, 255, 255, 0.67) !important;" *ngIf="openlobPenetrationLoader">
+          <div class="ui text loader" style="color: #333 !important;">Loading</div>
+        </div>
+        <div style="position: relative;">
+          <div id="open_lob_my_dataviz" #openlobPenetrationChart class="chart-margin-mobile"></div>
+          <div class="open-lob-chart-legend" #openlobPenetrationLegend></div>
+          <div id="open_lob_penetration_tooltip">
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Regional Penetration -->
     <div class="eight wide column" *ngIf="showRegionalPenetration">
       <div class="chart-section__regional-penetration cust-border">

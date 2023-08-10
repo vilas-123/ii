@@ -359,6 +359,7 @@ finalArray:any=[];
           }
         }
         if (!this.common.isEmpty(data)){
+          //console.log('asdasd ==',this.transformnumber(1145021412);
           this.drawOpenLobPenetration(data);
         }
       }
@@ -408,6 +409,35 @@ finalArray:any=[];
       this.opSubscription1.unsubscribe();
     }
   }
+
+  transformnumber(number : any){
+    console.log('number ==',number);
+    let hasMinus = String(number).charAt(0) === '-' ? true:false;
+    number =  String(number).charAt(0) === '-' ?
+            + String(number).substring(1, number.length)  : number;
+        // hundreds
+        if(number <= 999){
+          number = number ;
+        }
+        // thousands
+        else if(number >= 1000 && number <= 999999){
+          number = (number / 1000).toFixed(1) + 'K';
+        }
+        // millions
+        else if(number >= 1000000 && number <= 999999999){
+          number = (number / 1000000).toFixed(1) + 'M';
+        }
+        // billions
+        else if(number >= 1000000000 && number <= 999999999999){
+          number = (number / 1000000000).toFixed(1) + 'B';
+        }
+        if(hasMinus){
+          return '-'+number;
+        }else
+        {
+          return number;
+        }
+    }
 
   drawTimegraph(data){
     let yPosition = 175;
@@ -763,9 +793,29 @@ drawOpenRegionalPenetration(data){
         .style("stroke-width", "2px")
         .style("opacity", 0.7)
         .on("mouseover",function(d){
+          var number = d.value;
+          let hasMinus = String(number).charAt(0) === '-' ? true:false;
+          number =  String(number).charAt(0) === '-' ?
+                  + String(number).substring(1, number.length)  : number;
+          // hundreds
+          if(number <= 999){
+            number = number ;
+          }
+          // thousands
+          else if(number >= 1000 && number <= 999999){
+            number = (number / 1000).toFixed(1) + 'K';
+          }
+          // millions
+          else if(number >= 1000000 && number <= 999999999){
+            number = (number / 1000000).toFixed(1) + 'M';
+          }
+          // billions
+          else if(number >= 1000000000 && number <= 999999999999){
+            number = (number / 1000000000).toFixed(1) + 'B';
+          }
           d3.select("#open_regional_penetration_tooltip")
             .style("opacity", 1)
-            .html('<p style="margin-bottom: 5px">'+d.data.key+'</p> <p style="margin-bottom: 5px">'+ Math.round(d.value) + '</p>');
+            .html('<p style="margin-bottom: 5px">'+d.data.key+'</p> <p style="margin-bottom: 5px">'+ number + '</p>');
         })
         .on("mouseout",function(d){
           d3.select("#open_regional_penetration_tooltip")
@@ -798,9 +848,29 @@ drawOpenRegionalPenetration(data){
          .enter()
          .append('text')
            .text( function(d) { 
-             return d.data.key + '('+ d.value +')'
+            var number = d.value;
+            let hasMinus = String(number).charAt(0) === '-' ? true:false;
+            number =  String(number).charAt(0) === '-' ?
+                    + String(number).substring(1, number.length)  : number;
+            // hundreds
+            if(number <= 999){
+              number = number ;
+            }
+            // thousands
+            else if(number >= 1000 && number <= 999999){
+              number = (number / 1000).toFixed(1) + 'K';
+            }
+            // millions
+            else if(number >= 1000000 && number <= 999999999){
+              number = (number / 1000000).toFixed(1) + 'M';
+            }
+            // billions
+            else if(number >= 1000000000 && number <= 999999999999){
+              number = (number / 1000000000).toFixed(1) + 'B';
+            }
+             return d.data.key + '('+ number +')'
           })
-           .style('font-size','12px')
+           .style('font-size','10px')
           .attr('transform', function(d) {
               var pos = outerArc.centroid(d);
               var midangle = d.startAngle + (d.endAngle - d.startAngle) / 2
@@ -957,7 +1027,7 @@ var pos_1:any= [];
          .text( function(d) { 
            return d.data.key + '('+ d.value +'%)'
         })
-         .style('font-size','12px')
+         .style('font-size','10px')
         .attr('transform', function(d) {
             var pos = outerArc.centroid(d);
             var midangle = d.startAngle + (d.endAngle - d.startAngle) / 2
@@ -1113,7 +1183,7 @@ var pos_1:any= [];
          .text( function(d) { 
           return d.data.key + '('+ d.value +'%)'
          })
-         .style('font-size','12px')
+         .style('font-size','10px')
          .attr('transform', function(d) {
               var pos = outerArc.centroid(d);
               var midangle = d.startAngle + (d.endAngle - d.startAngle) / 2
@@ -1180,7 +1250,7 @@ var pos_1:any= [];
       })
   }
 drawOpenLobPenetration(data){
-    
+      
       var width = this.mobileView ? 370 : 450; //370
       var height = this.mobileView ? 150 : 350;
       var margin = 0;
@@ -1231,9 +1301,36 @@ drawOpenLobPenetration(data){
         .style("stroke-width", "2px")
         .style("opacity", 0.7)
         .on("mouseover",function(d){
+          //var numbervalue = this.transformnumber(d.value);
+          var number = d.value;
+          let hasMinus = String(number).charAt(0) === '-' ? true:false;
+          number =  String(number).charAt(0) === '-' ?
+                  + String(number).substring(1, number.length)  : number;
+              // hundreds
+              if(number <= 999){
+                number = number ;
+              }
+              // thousands
+              else if(number >= 1000 && number <= 999999){
+                number = (number / 1000).toFixed(1) + 'K';
+              }
+              // millions
+              else if(number >= 1000000 && number <= 999999999){
+                number = (number / 1000000).toFixed(1) + 'M';
+              }
+              // billions
+              else if(number >= 1000000000 && number <= 999999999999){
+                number = (number / 1000000000).toFixed(1) + 'B';
+              }
+              // if(hasMinus){
+              //   return '-'+number;
+              // }else
+              // {
+              //   return number;
+              // }
           d3.select("#open_lob_penetration_tooltip")
             .style("opacity", 1)
-            .html('<p style="margin-bottom: 5px">'+d.data.key+'</p> <p style="margin-bottom: 5px">'+ Math.round(d.value) + '</p>');
+            .html('<p style="margin-bottom: 5px">'+d.data.key+'</p> <p style="margin-bottom: 5px">'+number + '</p>');
         })
         .on("mouseout",function(d){
           d3.select("#open_lob_penetration_tooltip")
@@ -1266,9 +1363,30 @@ drawOpenLobPenetration(data){
          .enter()
          .append('text')
            .text( function(d) { 
-            return d.data.key + '('+ d.value +')'
+          //var numbervalue = this.transformnumber(d.value);
+          var number = d.value;
+          let hasMinus = String(number).charAt(0) === '-' ? true:false;
+          number =  String(number).charAt(0) === '-' ?
+                  + String(number).substring(1, number.length)  : number;
+              // hundreds
+              if(number <= 999){
+                number = number ;
+              }
+              // thousands
+              else if(number >= 1000 && number <= 999999){
+                number = (number / 1000).toFixed(1) + 'K';
+              }
+              // millions
+              else if(number >= 1000000 && number <= 999999999){
+                number = (number / 1000000).toFixed(1) + 'M';
+              }
+              // billions
+              else if(number >= 1000000000 && number <= 999999999999){
+                number = (number / 1000000000).toFixed(1) + 'B';
+              }
+            return d.data.key + '('+ number +')'
            })
-           .style('font-size','12px')
+           .style('font-size','10px')
            .attr('transform', function(d) {
                 var pos = outerArc.centroid(d);
                 var midangle = d.startAngle + (d.endAngle - d.startAngle) / 2
@@ -1334,6 +1452,9 @@ drawOpenLobPenetration(data){
           return d.data.key;
         })
     }
+
+  
+
   onFilterApply(selectOptionArg,selectedFilterName){
     
     let tempfilterSelectedObj = { "filter_name": selectedFilterName, "filter_selected": selectOptionArg};

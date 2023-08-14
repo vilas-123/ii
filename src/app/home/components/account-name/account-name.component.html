@@ -13,6 +13,11 @@
           <a class="relative" class="ui button headCustomBtn" (click)="clicked()"   popupTrigger="manual" popupPlacement="bottom right">Back to Home Page</a>
             
          </span>
+         <span class="pointer" style="float: right; padding-right: 0px;" *ngIf="container" > 
+          <!-- <button class="ui button headCustomBtn " (click)="onclick()">{{readMore?"Top 50 Accounts View":"Back to Home Page"}}</button> -->
+          <a class="relative" class="ui button headCustomBtn" (click)="goToHome()"   popupTrigger="manual" popupPlacement="bottom right">Back to Home Page</a>
+            
+         </span>
       <span class="pointer" style="float: right;"> <!--*ngIf="newRequestBtn"-->
         <button class="ui button headCustomBtn " (click)="openNewRequestForm($event)">Ask an Analyst</button>
       </span>
@@ -1851,7 +1856,7 @@
       <br>
     </ng-container>
     <ng-container *ngIf="readMore">  
-      <div class="doubling stackable  four column ui grid mx-0" data-tooltipClass="step2" data-step="2" data-intro="<h4>Searched accounts</h4> Select account to view more information" >
+      <div class="doubling stackable  four column ui grid mx-0 dnesh" data-tooltipClass="step2" data-step="2" data-intro="<h4>Searched accounts</h4> Select account to view more information" >
         <div  class="column card-anm" #columnAnim1 id="custom-padd" *ngFor="let accountData of newCompaniersData;index as i" style="width: 23%!important;">
           <!-- Desktop Search Cards -->
           <div class="desktopCard search-result-block bg-fff rounded w-100 pull-left">

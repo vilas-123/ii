@@ -4537,56 +4537,12 @@ export class AccountNameComponent implements OnInit {
       // }
 
       this.companieDataLoading = false;
+      this.readMore = false;
       this.visible1 = true;
       this.newCompaniersData.push(1);
       this.container  = 'container';
 
-      // if(!this.common.isEmpty(this.companies)){
-      //   console.log("pooooooo1")
-
-      //   this.newCompaniersData = [];
-      //   this.companies.forEach(obj => {
-      //     let account_access = true;
-      //     let request_sent = false;
-      //     let request_denied = false;
-      //     let clickable = true;
-      //     let following = false;
-      //     let isV3 = false;
-
-      //     if(obj.hasOwnProperty('following')){
-      //       following = obj.following;
-      //     }
-
-      //     if(obj.hasOwnProperty('account_access')){
-      //       account_access =  obj.account_access;
-      //       clickable = false;
-      //     }
-      //     if(obj.hasOwnProperty('request_sent')){
-      //       request_sent = obj.request_sent;
-      //       clickable = false;
-      //     }
-      //     if(obj.hasOwnProperty('request_denied')){
-      //       request_denied = obj.request_denied;
-      //       clickable = false;
-      //     }
-      //     if (obj.hasOwnProperty('v3')){
-      //       isV3 = obj.v3;
-      //     }
-      //     let newObjectData = {
-      //       account_access,
-      //       account_id: obj.account_id,
-      //       account_name:obj.account_name,
-      //       logo_path: obj.logo_path,
-      //       request_sent,
-      //       request_denied,
-      //       clickable,
-      //       following: following,
-      //       isV3: isV3
-      //     }
-      //     this.newCompaniersData.push(newObjectData);
-      //     console.log('newCompaniersData on init',this.newCompaniersData);
-      //   });
-      //}
+      
 
       this.followLabel=[];
 
@@ -5488,6 +5444,12 @@ export class AccountNameComponent implements OnInit {
     }
     this.recommendationService.sendInit({"account_request": true,"account_id": data.account_id, 'page': 'propensity' });
   }
+
+  // only for Propensity
+  goToHome(){
+    this.router.navigate(['/']);
+    // this.common.tourHeaderWindow = true;
+}
 
 
   /* When a card is clicked */

@@ -515,6 +515,7 @@ export class HeaderComponent implements OnInit, OnDestroy{
     this.common.sendClickEvent(this.terrr); 
   }
   showaccountGridTemplate(){
+    console.log('header components ts == this.datas ==',this.datas);
     this.common.sendClickEvent(this.datas); 
   }
   showAccountMatrix(){
@@ -1589,6 +1590,13 @@ export class HeaderComponent implements OnInit, OnDestroy{
       this.showCompetitionAnalysisDataPopup.close(); 
       this.router.navigate(['/social-listening-tool']);
     }
+
+    showaccountGridTemplateview(){ 
+      this.showCompetitionAnalysisDataPopup.close();  
+      //this.router.navigate(['/social-listening-g50']);
+      this.router.navigate(['/account-deep-dive']);
+   }
+
     showSocialListeningG50(){ 
       this.showCompetitionAnalysisDataPopup.close();  
       //this.router.navigate(['/social-listening-g50']);

@@ -18,7 +18,6 @@ import { UploadAsmiDataComponent } from 'src/app/shared/components/upload-asmi-d
 import { UploadglobaldataComponent } from 'src/app/shared/components/uploadglobaldata/uploadglobaldata.component';
 import { WebTrackingComponent } from 'src/app/competition-market-positioning/components/web-tracking/web-tracking.component';
 
-
 declare var require: any;
 
 
@@ -4480,6 +4479,7 @@ export class AccountNameComponent implements OnInit {
   dates:boolean;
   clickEventSubscription: Subscription;
   dated:string;
+  container:string;
   constructor(private router: Router,
     private common : CommonServiceService,
     private oppservice:OpportunitiesService,
@@ -4513,6 +4513,7 @@ export class AccountNameComponent implements OnInit {
     visible1:boolean = false
     //hiding info box
     visible2:boolean = false
+    currentURL = {};
     visible:boolean = false  
     //onclick toggling both
     clicked(){
@@ -4524,6 +4525,78 @@ export class AccountNameComponent implements OnInit {
     }
   
   ngOnInit() {  
+    // console.log('account-name ');
+    // this.currentURL = window.location.pathname;
+    // console.log('Router.url ==', this.currentURL);
+    // console.log('this.router.url ==',this.router.url);
+    if(this.router.url == '/account-deep-dive'){
+      this.title = this.headingText;
+      console.log('collectionnum aaouut===>',this.collectionnum);
+      // if(this.companies.length !== 0 ){
+      //   this.companieDataLoading = false;
+      // }
+
+      this.companieDataLoading = false;
+      this.visible1 = true;
+      this.newCompaniersData.push(1);
+      this.container  = 'container';
+
+      // if(!this.common.isEmpty(this.companies)){
+      //   console.log("pooooooo1")
+
+      //   this.newCompaniersData = [];
+      //   this.companies.forEach(obj => {
+      //     let account_access = true;
+      //     let request_sent = false;
+      //     let request_denied = false;
+      //     let clickable = true;
+      //     let following = false;
+      //     let isV3 = false;
+
+      //     if(obj.hasOwnProperty('following')){
+      //       following = obj.following;
+      //     }
+
+      //     if(obj.hasOwnProperty('account_access')){
+      //       account_access =  obj.account_access;
+      //       clickable = false;
+      //     }
+      //     if(obj.hasOwnProperty('request_sent')){
+      //       request_sent = obj.request_sent;
+      //       clickable = false;
+      //     }
+      //     if(obj.hasOwnProperty('request_denied')){
+      //       request_denied = obj.request_denied;
+      //       clickable = false;
+      //     }
+      //     if (obj.hasOwnProperty('v3')){
+      //       isV3 = obj.v3;
+      //     }
+      //     let newObjectData = {
+      //       account_access,
+      //       account_id: obj.account_id,
+      //       account_name:obj.account_name,
+      //       logo_path: obj.logo_path,
+      //       request_sent,
+      //       request_denied,
+      //       clickable,
+      //       following: following,
+      //       isV3: isV3
+      //     }
+      //     this.newCompaniersData.push(newObjectData);
+      //     console.log('newCompaniersData on init',this.newCompaniersData);
+      //   });
+      //}
+
+      this.followLabel=[];
+
+      if(this.newCompaniersData.length){
+        this.newCompaniersData.forEach(obj => {
+          this.followLabel.push("Following");
+        })
+      }
+    }
+
     // chart('container', this.options);
     this.windowWidth = window.innerWidth;
     this.windowHeight = window.innerHeight;
@@ -4559,21 +4632,22 @@ export class AccountNameComponent implements OnInit {
     this.showcompetitionAnalysisTemplate1 = true;
     this.showCompetitionAnalysisDataPopup1 = popup;
     this.showCompetitionAnalysisDataPopup1.open();      
- }
- showCompetitionIntelligenceHubLink(){
-  this.collapseSidebar();
-  let link = document.createElement("a");
-  this.readMore = !this.readMore; //not equal to condition 
-  this.visible = !this.visible
-  link.click();
-}
-showCompetitorDashboard(){
-  this.showCompetitionAnalysisDataPopup1.close(); 
-  this.visible1 = !this.visible1
-}
-collapseSidebar(){
-  this.hamburgerIcon.nativeElement.click();
-}
+  }
+  showCompetitionIntelligenceHubLink(){
+    this.collapseSidebar();
+    let link = document.createElement("a");
+    this.readMore = !this.readMore; //not equal to condition 
+    this.visible = !this.visible
+    link.click();
+  }
+  showCompetitorDashboard(){
+    console.log('showCompetitorDashboard')
+    this.showCompetitionAnalysisDataPopup1.close(); 
+    this.visible1 = !this.visible1
+  }
+  collapseSidebar(){
+    this.hamburgerIcon.nativeElement.click();
+  }
   resetFilter() {
     return this.users 
   }
@@ -5310,13 +5384,14 @@ collapseSidebar(){
 
   } 
   ngOnChanges(changes: SimpleChanges) {
+    console.log('ngOnChanges ==');
     this.title = this.headingText;
-    // console.log('collectionnum aaouut===>',this.collectionnum);
+    console.log('collectionnum aaouut===>',this.companies.length );
     if(this.companies.length !== 0 ){
       this.companieDataLoading = false;
     }
     if(!this.common.isEmpty(this.companies)){
-      //console.log("pooooooo")
+      console.log("pooooooo ==",this.companies)
 
       this.newCompaniersData = [];
       this.companies.forEach(obj => {
@@ -5358,7 +5433,7 @@ collapseSidebar(){
           isV3: isV3
         }
         this.newCompaniersData.push(newObjectData);
-        // console.log('newCompaniersData',this.newCompaniersData);
+         //console.log('newCompaniersData',this.newCompaniersData);
       });
     }
 

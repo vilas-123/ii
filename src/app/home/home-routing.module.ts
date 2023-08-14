@@ -6,6 +6,7 @@ import { HomeComponent } from './components/home/home.component';
 import {MatrixComponent} from './components/matrix/matrix.component'
 import { OpportunitiespageComponent } from './components/opportunitiespage/opportunitiespage.component';
 import { AuthGuardHome, AuthGuard } from './auth.gaurd';
+//import { DeepDiveComponent } from './components/deep-dive/deep-dive.component';
 
 // for normal 
 // const routes: Routes = [
@@ -17,7 +18,10 @@ import { AuthGuardHome, AuthGuard } from './auth.gaurd';
 // ];
 
  // only for Propensity
-  const routes: Routes = [];
+  const routes: Routes = [
+    {path:"account-deep-dive", component: AccountNameComponent},
+    //{path:"deep-dive", component: DeepDiveComponent},
+  ];
 
 
 @NgModule({

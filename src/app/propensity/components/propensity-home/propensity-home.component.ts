@@ -93,12 +93,14 @@ export class PropensityHomeComponent implements OnInit {
   }
 
   sendTrackData(widget = ""){
+    console.log('sendTrackData');
     let localData = this.common.getLocalData(0);
     //added call for user activity Prerana 30-10-2020
     this.v3propensityService.sendUserActivity(this.common.accountId, localData['email'], localData['username'], "Home", "", widget, [], "", "", "", "landing page");
   }
 
   ngOnInit() {
+    console.log('app propensity home');
     this.sendTrackData(); // added prerana 6-11-2020
     this.common.showGenerateReport = false;
     this.common.showIntro = true;
@@ -224,6 +226,7 @@ export class PropensityHomeComponent implements OnInit {
   }
 
   navigateToUrl(id){
+    console.log('navigateToUrl id =',id)
     // changes the route without moving from the current view or
     // triggering a navigation event
     this.router.navigate([], {

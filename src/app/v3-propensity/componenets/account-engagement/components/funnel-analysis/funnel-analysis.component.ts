@@ -140,7 +140,7 @@ finalArray:any=[];
   ) { }
 
   ngOnChanges(changes: SimpleChange){
-    console.log('line 130 ==');
+    //console.log('line 130 ==');
     const currentValue = changes['funnelAnalysisData']['currentValue'];
     const previousValue = changes['funnelAnalysisData']['previousValue'];
     if ( currentValue !== undefined && previousValue == undefined){
@@ -151,7 +151,7 @@ finalArray:any=[];
         var allWidgetsData = this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'];
         let obj={};
         allWidgetsData.forEach((eleW,index) => {   
-  console.log('eleW.widget_name ==',eleW.widget_name)       
+  //console.log('eleW.widget_name ==',eleW.widget_name)       
           if(eleW.widget_name == 'Qualified Lead From Marketing'){
             this.qualifiedLeads = eleW.widget_data;
             if (!this.common.isEmpty(this.qualifiedLeads)){
@@ -160,7 +160,7 @@ finalArray:any=[];
                
             }
           } else if(eleW.widget_name == 'Regional Penetration'){
-  console.log('Regional Penetration line 157 ==');
+  //console.log('Regional Penetration line 157 ==');
             this.penetrationData = eleW.widget_data;
             this.penetrationFilter = eleW.widget_filter;
             this.penetrationWidgetName = eleW.widget_name;
@@ -171,7 +171,7 @@ finalArray:any=[];
             }
             
           } else if(eleW.widget_name == 'LOB Penetration'){
-  console.log('LOB Penetrationline 168 ==');
+  //console.log('LOB Penetrationline 168 ==');
             this.lobPenetrationData = eleW.widget_data;
             this.lobPenetrationFilter = eleW.widget_filter;
             this.lobPenetrationWidgetName = eleW.widget_name;
@@ -183,8 +183,8 @@ finalArray:any=[];
             }
             
           } else if(eleW.widget_name == 'Open LOB Penetration'){
-              console.log('eleW.widget_data line == 175',eleW.widget_data);
-              console.log('eleW.widget_filter line == 176',eleW.widget_filter);
+              //console.log('eleW.widget_data line == 175',eleW.widget_data);
+              //console.log('eleW.widget_filter line == 176',eleW.widget_filter);
               this.openlobPenetrationData = eleW.widget_data;
               this.openlobPenetrationFilter = eleW.widget_filter;
               this.openlobPenetrationWidgetName = eleW.widget_name;
@@ -196,8 +196,8 @@ finalArray:any=[];
               }
               
             }else if(eleW.widget_name == 'Open Regional Penetration'){
-              console.log('eleW.widget_data line == 187',eleW.widget_data);
-              console.log('eleW.widget_filter line == 188',eleW.widget_filter);
+              //console.log('eleW.widget_data line == 187',eleW.widget_data);
+              //console.log('eleW.widget_filter line == 188',eleW.widget_filter);
               this.openRegionalPenetrationData = eleW.widget_data;
               this.openRegionalPenetrationFilter = eleW.widget_filter;
               this.openRegionalPenetrationWidgetName = eleW.widget_name;
@@ -272,7 +272,7 @@ finalArray:any=[];
   }
 
   ngOnInit(){
-  console.log('line 245 == ');
+  //console.log('line 245 == ');
     this.localData = this.common.getLocalData(0); // get localstorage data Prerana 30-10-2020
     //set mobileView boolean using breakpoint
     this.breakpointObserver
@@ -287,22 +287,22 @@ finalArray:any=[];
   }
 
   ngAfterViewInit(){
-    console.log('line 259 == ');
-    console.log('this.penetrationData== ',this.penetrationData);
+    //console.log('line 259 == ');
+    //console.log('this.penetrationData== ',this.penetrationData);
     if (!this.common.isEmpty(this.penetrationData)){
-      console.log('Regional line 278 sortPenetrationData penetrationData== ');
+      //console.log('Regional line 278 sortPenetrationData penetrationData== ');
       this.sortPenetrationData('Regional');
     }
     if (!this.common.isEmpty(this.lobPenetrationData)){
-      console.log('LOB line 282 sortPenetrationData LOB== ');
+      //console.log('LOB line 282 sortPenetrationData LOB== ');
       this.sortPenetrationData('LOB');
     }
     if (!this.common.isEmpty(this.openRegionalPenetrationData)){
-      console.log('LOB line 286 sortPenetrationData Open Regional== ');
+      //console.log('LOB line 286 sortPenetrationData Open Regional== ');
       this.sortPenetrationData('Open Regional');
     }
     if (!this.common.isEmpty(this.openlobPenetrationData)){
-      console.log('LOB line 292 sortPenetrationData Open Lob== ');
+      //console.log('LOB line 292 sortPenetrationData Open Lob== ');
       this.sortPenetrationData('Open Lob');
     }
 
@@ -320,7 +320,7 @@ finalArray:any=[];
   }
 
   sortPenetrationData(chartType){
-    console.log('line 281 == ',chartType);
+    //console.log('line 281 == ',chartType);
     if(chartType == 'Regional'){
       const data: any = {}
       for (let key in this.penetrationData){
@@ -409,35 +409,6 @@ finalArray:any=[];
       this.opSubscription1.unsubscribe();
     }
   }
-
-  transformnumber(number : any){
-    console.log('number ==',number);
-    let hasMinus = String(number).charAt(0) === '-' ? true:false;
-    number =  String(number).charAt(0) === '-' ?
-            + String(number).substring(1, number.length)  : number;
-        // hundreds
-        if(number <= 999){
-          number = number ;
-        }
-        // thousands
-        else if(number >= 1000 && number <= 999999){
-          number = (number / 1000).toFixed(1) + 'K';
-        }
-        // millions
-        else if(number >= 1000000 && number <= 999999999){
-          number = (number / 1000000).toFixed(1) + 'M';
-        }
-        // billions
-        else if(number >= 1000000000 && number <= 999999999999){
-          number = (number / 1000000000).toFixed(1) + 'B';
-        }
-        if(hasMinus){
-          return '-'+number;
-        }else
-        {
-          return number;
-        }
-    }
 
   drawTimegraph(data){
     let yPosition = 175;
@@ -876,8 +847,8 @@ drawOpenRegionalPenetration(data){
               var midangle = d.startAngle + (d.endAngle - d.startAngle) / 2
   
               pos_1.forEach((element,i)=>{
-                if(  Math.abs(element - pos[1]) < 11){
-                  pos[1] = pos[1] - 11;
+                if(  Math.abs(element - pos[1]) < 10){
+                  pos[1] = pos[1] + 15;
                 }
               })
               
@@ -1033,8 +1004,8 @@ var pos_1:any= [];
             var midangle = d.startAngle + (d.endAngle - d.startAngle) / 2
 
             pos_1.forEach((element,i)=>{
-              if(  Math.abs(element - pos[1]) < 11){
-                pos[1] = pos[1] - 11;
+              if(  Math.abs(element - pos[1]) < 10){
+                pos[1] = pos[1] + 15;
               }
             })
             
@@ -1188,8 +1159,8 @@ var pos_1:any= [];
               var pos = outerArc.centroid(d);
               var midangle = d.startAngle + (d.endAngle - d.startAngle) / 2
               pos_1.forEach((element,i)=>{
-                if(  Math.abs(element - pos[1]) < 11){
-                  pos[1] = pos[1] - 11;
+                if(  Math.abs(element - pos[1]) < 10){
+                  pos[1] = pos[1] + 15;
                 }
               })
 
@@ -1391,8 +1362,13 @@ drawOpenLobPenetration(data){
                 var pos = outerArc.centroid(d);
                 var midangle = d.startAngle + (d.endAngle - d.startAngle) / 2
                 pos_1.forEach((element,i)=>{
-                  if(  Math.abs(element - pos[1]) < 11){
-                    pos[1] = pos[1] - 11;
+                  console.log('pos[1] ==',pos[1]);
+                  console.log('element ==',element);
+                  console.log('maths element - pos[1] ==',Math.abs(element - pos[1]));
+                  console.log('element - pos[1] ==',element - pos[1]);
+
+                  if(  Math.abs(element - pos[1]) < 10){
+                    pos[1] = pos[1] + 15;
                   }
                 })
   
@@ -1494,7 +1470,7 @@ drawOpenLobPenetration(data){
   }
 
 openonPenetrationFilterApply(selectOptionArg,selectedFilterName){ 
-    console.log('openonPenetrationFilterApply 1368 ==',this.openonPenetrationFilterApply);
+    //console.log('openonPenetrationFilterApply 1368 ==',this.openonPenetrationFilterApply);
       let opentempfilterSelectedObj = { "filter_name": selectedFilterName, "filter_selected": selectOptionArg};
       this.openpenetrationFiltersSelectedObj= this.pushToArray(this.openpenetrationFiltersSelectedObj, opentempfilterSelectedObj );
       

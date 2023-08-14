@@ -149,6 +149,7 @@
                       </div>
                       <div class="item menu-item" >
                         <span (click)="showaccountGridTemplate(false) || popup.close()">G50 Account Deep Dive</span>
+                        <!-- <span (click)="showaccountGridTemplateview(false) || popup.close()">G50 Account Deep Dive</span> -->
                       </div>   
                       <div class="item menu-item" *ngIf="isaccess" >
                         <span (click)="showAccountMatrix() || popup.close()">G50 Accounts Matrix</span>
@@ -332,7 +333,7 @@
                   <div class="settings-v2-menu" style="margin:10px; width: 150px;">
                     <!-- <p (click)="popup.close()"><a (click)="pptGeneration($event)" style="cursor:pointer;" class="ui">PPT Generation</a></p> -->
                     <p (click)="popup.close()"><a (click)="showAccountView()" *ngIf="showLearningDashboard || showTopAccounts" class="ui pointer">Top Account View</a></p>
-                    <p (click)="popup.close()"><a (click)="showExecutiveProfilesG50()" *ngIf="showLearningDashboard || showTopAccounts" class="ui pointer">Executive Profiles</a></p>                    
+                    <!-- <p (click)="popup.close()"><a (click)="showExecutiveProfilesG50()" *ngIf="showLearningDashboard || showTopAccounts" class="ui pointer">Executive Profiles</a></p>                     -->
                     <p (click)="popup.close()"><a (click)="openHelpTour($event)" style="cursor:pointer;" class="ui" *ngIf="common.showIntro">ASMI Intro Guide</a></p>
                     <p (click)="popup.close()"><a (click)="openEditSettingForm($event)" style="cursor:pointer;" class="ui">Account Preferences</a></p>
                     <!-- <p *ngIf="common.widgetsLoaded && common.showGenerateReport">

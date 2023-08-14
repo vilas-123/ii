@@ -203,6 +203,18 @@
 .penetration_filter_icon {
   margin-left: 12px;
 }
+.boder-section{     
+  content: "";
+  display: table;
+  width: 100%;
+  margin: 10px 10px 16px 10px;
+  padding: 10px 10px 16px 10px;
+}
+.w-50 { 
+  width: 50% !important;     
+  float: left;
+  padding: 0 10px;
+}
 #penetration_tooltip,
 #lobPenetration_tooltip,#open_lob_penetration_tooltip,#open_regional_penetration_tooltip {
   background: #eee;

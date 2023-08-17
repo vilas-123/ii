@@ -36,7 +36,7 @@ export class ComSocialListeningG50Component implements OnInit, OnDestroy {
     {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/bloomberg.com.png","account_name":"Bloomberg","account_id":"0012000000BSoo9AAD"},
     {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/bosch.com.png","account_name":"Bosch Group","account_id":"0012000000E1z6GAAR"},
     {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/cscglobal.com.png","account_name":"Corporation Service Company (HK) Limited","account_id":"00167000055HyCuAAK"},
-    {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/capgemini.com.png","account_name":"Cap gemini","account_id":"00120000014ux8BAAQ"},
+    {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/capgemini.com.png","account_name":"Cap gemini","account_id":"0012000001OhoXOAAZ"},
     {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/cargill.com.png","account_name":"Cargill, Incorporated","account_id":"0012000000JkmBRAAZ"},
     {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/citadel.com.png","account_name":"Citadel Investment Group","account_id":"0012000000h9N9UAAU"},
     {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/citigroup.com.png","account_name":"Citigroup Inc","account_id":"0012000000BSooNAAT"},

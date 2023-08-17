@@ -1,6 +1,6 @@
 <div class="ui segment stackable grid opportunities mobile-container" *ngIf="!dataNotFound; else noDataFound" [ngClass]="{loading: showLoader}">
 
-  <div class="sixteen wide column opportunities_graph" *ngIf="!common.isEmpty(chartData)" >
+  <!-- <div class="sixteen wide column opportunities_graph" *ngIf="!common.isEmpty(chartData)" >
       <div class="ui active" *ngIf="showLoader">
         <div class="ui medium text loader">Loading</div>
       </div>
@@ -19,7 +19,7 @@
           </div>
         </div>
     </div>
-  </div>
+  </div> -->
   
   <div class="sixteen wide column" *ngIf="opportunitiesAreaData.length > 0 ">
     <div class="ui active dimmer" *ngIf="showLoader">

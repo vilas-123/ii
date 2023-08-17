@@ -39,7 +39,7 @@ export class TabsComponent implements OnInit {
     {name:'Account Overview', path: 'account-overview',displayName:'Account Overview'},
     {name:'Business Perspective', path:'business-perspective',displayName:'Business Perspective'},
     {name:'IT Perspective', path:'it-perspective',displayName:'IT Perspective'},
-    {name:'Customer Intent', path:'customer-intent',displayName:'Customer Intent'},
+    // {name:'Customer Intent', path:'customer-intent',displayName:'Customer Intent'},
     {name:'Potential Opportunities', path:'potential-opportunities',displayName:'Potential Opportunities'}
     // {name:'Contacts', path:'contacts'}
   ];

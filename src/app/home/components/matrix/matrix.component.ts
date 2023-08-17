@@ -120,7 +120,7 @@ export class MatrixComponent implements OnInit {
      {
       "Past Performance": 3.4,
       "Future Potential": 2.3,
-      accountName: "Capgemini",
+      accountName: "Cap gemini",
       logoImages:"https://asmiuat.com/logo_images/capgemini.png",
 
       // logoImages: "https://asmiuat.com/logo_images/capgemini.com.png",

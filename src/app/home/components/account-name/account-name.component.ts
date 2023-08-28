@@ -4531,7 +4531,7 @@ export class AccountNameComponent implements OnInit {
     // console.log('this.router.url ==',this.router.url);
     if(this.router.url == '/account-deep-dive'){
       this.title = this.headingText;
-      console.log('collectionnum aaouut===>',this.collectionnum);
+      //console.log('collectionnum aaouut===>',this.collectionnum);
       // if(this.companies.length !== 0 ){
       //   this.companieDataLoading = false;
       // }
@@ -4540,9 +4540,7 @@ export class AccountNameComponent implements OnInit {
       this.readMore = false;
       this.visible1 = true;
       this.newCompaniersData.push(1);
-      this.container  = 'container';
-
-      
+      this.container  = 'container';     
 
       this.followLabel=[];
 

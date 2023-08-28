@@ -69,16 +69,16 @@ constructor(
           this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.subSectionName);
 
           break;
-        // case 'Funnel Analysis':
-        //   if (this.common.isEmpty(this.funnelAnalysisData)){
-        //     this.tabLoader = true;
-        //     this.getAccountEngagementData();
-        //   }
+        case 'Funnel Analysis':
+          if (this.common.isEmpty(this.funnelAnalysisData)){
+            this.tabLoader = true;
+            this.getAccountEngagementData();
+          }
 
-        //   //added call for user activity Prerana 30-10-2020
-        //   this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.subSectionName);
+          //added call for user activity Prerana 30-10-2020
+          this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.subSectionName);
 
-        //   break;
+          break;
         case 'Contacts':
           if (this.common.isEmpty(this.contactsData)){
             this.tabLoader = true;
@@ -104,6 +104,8 @@ constructor(
       "filters" : []        
     };
 
+    console.log('this.datatosend ==',this.datatosend)
+
     this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
   }
   
@@ -123,6 +125,7 @@ constructor(
     if(this.localStorageService.get('tab_existing_relationship') && this.localStorageService.get('account_id') == this.common.accountId){
       var msg = this.localStorageService.get('tab_existing_relationship');
       if (!this.common.isEmpty(msg)){
+        console.log('msg ==',msg);
         if(!this.common.isEmpty(msg.section_name) && msg.section_name == this.sectionName){
           this.showLoader = false;
           if(!this.common.isEmpty(msg.section_data.sub_section_data)){
@@ -145,6 +148,7 @@ constructor(
   
           switch(this.subSectionName){
             case 'Marketing Engagement':
+              console.log('line 151 this.subSectionName  ==,',this.subSectionName)
               //this.marketingCampaignData = msg; // uncooment whe show funnel analysis
               // For hide funnel analysis remove below code when show funnel analysis
               console.log('line 152 this.marketingCampaignData  ==,',this.marketingCampaignData)
@@ -190,6 +194,9 @@ constructor(
         }
       }
     }else{
+      console.log('test 1');
+      console.log('this.subSectionName, ==',this.subSectionName)
+      this.subSectionName  = 'Marketing Engagement'; // remove this once show funnel analysis
       this.getAccountEngagementData();
     }
     this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
@@ -210,7 +217,8 @@ constructor(
     
             if(!this.common.isEmpty(msg.section_data.sub_section_name)){
               this.subSectionName = msg.section_data.sub_section_name;
-              this.subSectionName  = 'Marketing Engagement'; // remove this wwhen show funnel analysis
+             // this.subSectionName  = 'Marketing Engagement'; // remove this wwhen show funnel analysis
+              
             }
     
             if(msg.hasOwnProperty('account_name') && msg.hasOwnProperty('account_logo')){
@@ -222,6 +230,11 @@ constructor(
               case 'Marketing Engagement':
                 this.marketingCampaignData = msg;
                 //console.log('this.marketingCampaignData ==',this.marketingCampaignData);
+                // console.log('line 226 this.marketingCampaignData  ==,',this.marketingCampaignData)
+                // if (this.common.isEmpty(this.marketingCampaignData)){
+                //   this.tabLoader = true;
+                //   this.getAccountEngagementData();
+                // }
                 break;
               case 'Funnel Analysis':
                 this.funnelAnalysisData = msg;

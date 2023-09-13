@@ -13,6 +13,7 @@ import * as moment from 'moment';
 import 'chartjs-plugin-piechart-outlabels';
 import 'chartjs-plugin-doughnutlabel';
 import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
+import { V3PropensityService } from '../../../v3-propensity/services/v3-propensity.service';
 
 @Component({
   selector: 'app-com-social-listening-g50',
@@ -23,8 +24,12 @@ import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 export class ComSocialListeningG50Component implements OnInit, OnDestroy {
 
  
-  constructor(private competitorDashboardService: CompetitorDashboardService, public common : CommonServiceService, public renderer: Renderer2, public breakpointObserver: BreakpointObserver) { }
+  constructor(private competitorDashboardService: CompetitorDashboardService, public common : CommonServiceService, public renderer: Renderer2, public breakpointObserver: BreakpointObserver, private v3propensityService : V3PropensityService) { }
   visible1:boolean = true;
+  sectionName: any;
+  subSectionName:any;
+  widgetName: any;
+  localData: any; 
   newCompaniersData1 = [{"isV3": true,"clickable":true,"logo_path":"../../../logo_images/axa.com.png","account_name":"AXA Group","account_id":"00120000007iJo1AAE"},
     {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/accenture.com.png","account_name":"Accenture","account_id":"0012000000BSo2MAAT"},
     {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/americanexpress.com.png","account_name":"American Express Company","account_id":"0012000000BSonwAAD"},
@@ -75,8 +80,15 @@ export class ComSocialListeningG50Component implements OnInit, OnDestroy {
     {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/visa.com.png","account_name":"Visa Inc","account_id":"00120000006rKrnAAE"},
     {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/wellsfargo.com.png","account_name":"Wells Fargo & Company","account_id":"0012000000H6WOiAAN"}]
     ngOnInit() { 
-      //console.log(' Data new dinesh == ',this.common.sendClickEvent(false));  
       this.common.sendClickEvent(false); 
+
+      this.sectionName = 'G50 Account View';
+      this.subSectionName = "G50 Social Listening";
+      this.widgetName = "";
+      //var filters = [];
+      this.localData = this.common.getLocalData(0); // get localstorage 
+      this.v3propensityService.sendUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.widgetName);
+      
     }
 
     ngOnDestroy() {

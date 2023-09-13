@@ -13,6 +13,7 @@ import * as moment from 'moment';
 import 'chartjs-plugin-piechart-outlabels';
 import 'chartjs-plugin-doughnutlabel';
 import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
+import { V3PropensityService } from '../../../v3-propensity/services/v3-propensity.service';
 import { COMPONENT_FACTORY_RESOLVER } from '@angular/core/src/render3/ng_module_ref';
 moment['suppressDeprecationWarnings'] = true;
 
@@ -23,6 +24,7 @@ moment['suppressDeprecationWarnings'] = true;
 })
 export class SocialListeningComponent implements OnInit {
   lineChart: Chart;
+  localData: any; 
   analysisChart: Chart;
   bubbleChart: Chart;
   menuArr = [];
@@ -67,6 +69,9 @@ export class SocialListeningComponent implements OnInit {
   dashboardData = {};
   showClearFilter = false;
   filtericon:string;
+  sectionName: any;
+  subSectionName:any;
+  widgetName: any;
   //variables for scroll twitter
   totalCount = 100;
   offset= 0;
@@ -196,10 +201,10 @@ export class SocialListeningComponent implements OnInit {
   companyName;
   noData: boolean = false;
   //toggleSocialTab: boolean = true;
-  constructor(private competitorDashboardService: CompetitorDashboardService, public common : CommonServiceService, public renderer: Renderer2, public breakpointObserver: BreakpointObserver) { }
+  constructor(private competitorDashboardService: CompetitorDashboardService, public common : CommonServiceService, public renderer: Renderer2, public breakpointObserver: BreakpointObserver, private v3propensityService : V3PropensityService) { }
 
   ngOnInit() {
-    this.common.companyName.subscribe((res)=>{
+   this.common.companyName.subscribe((res)=>{
       this.companyName = res;
       this.getData();
       // console.log("****** company name is --", this.companyName)
@@ -215,8 +220,9 @@ export class SocialListeningComponent implements OnInit {
         this.mobileView = true;
       }
     });
+
     this.selectedFilters
-       }
+  }
 
        
   //get twitter data after scroll

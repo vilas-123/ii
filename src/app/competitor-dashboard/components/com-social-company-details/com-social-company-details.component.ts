@@ -16,6 +16,7 @@ import 'chartjs-plugin-doughnutlabel';
 import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 import { ActivatedRoute, Router } from '@angular/router';
 import { COMPONENT_FACTORY_RESOLVER } from '@angular/core/src/render3/ng_module_ref';
+import { V3PropensityService } from '../../../v3-propensity/services/v3-propensity.service';
 
 @Component({
   selector: 'app-social-company-details',
@@ -25,10 +26,15 @@ import { COMPONENT_FACTORY_RESOLVER } from '@angular/core/src/render3/ng_module_
 
 export class ComSocialCompanyDetailsComponent implements OnInit, OnDestroy {
   lineChart: Chart;
+  sectionName: any;
+  subSectionName:any;
+  widgetName: any;
+  localData: any; 
   analysisChart: Chart;
   bubbleChart: Chart;
   menuArr = [];
-  companyDetails:any[] = [];
+  companyDetails:any[] = []; //
+  filterfortracking = []
   activeMenuArr = [true, false, false, false, false];
   getDataSubscription : Subscription;
   getTwitterDataSubscription: Subscription;
@@ -200,7 +206,7 @@ export class ComSocialCompanyDetailsComponent implements OnInit, OnDestroy {
   companyName;
   noData: boolean = false;
  
-  constructor(private competitorNameService:CompetitorNameService,private competitorDashboardService: CompetitorDashboardService, private route: ActivatedRoute,  private  router: Router,public common : CommonServiceService, public renderer: Renderer2, public breakpointObserver: BreakpointObserver) { }
+  constructor(private competitorNameService:CompetitorNameService,private competitorDashboardService: CompetitorDashboardService, private route: ActivatedRoute,  private  router: Router,public common : CommonServiceService, public renderer: Renderer2, public breakpointObserver: BreakpointObserver,private v3propensityService : V3PropensityService) { }
   visible1:boolean = true;
   
   ngOnInit() { 
@@ -231,6 +237,9 @@ export class ComSocialCompanyDetailsComponent implements OnInit, OnDestroy {
       }
     });
     this.selectedFilters;
+    //console.log('this.common ==',this.common);
+    this.localData = this.common.getLocalData(0); // get localstorage 
+    this.v3propensityService.sendUserActivityName(this.common.accountId,this.companyName,this.localData.email, this.localData.username, "G50 Social Listening", this.subSectionName, this.widgetName, []);
   }
 
   getcompanyDetails(){
@@ -1269,6 +1278,14 @@ export class ComSocialCompanyDetailsComponent implements OnInit, OnDestroy {
     this.selectedFilters = {};
     this.setFilterValues();
     this.showDateRangeSubmitBtn = true;
+    this.sectionName = 'G50 Account View';
+    this.subSectionName = "G50 Social Listening";
+    this.widgetName = "";
+    console.log('this.selectedFilters1 =',this.selectedFilters);
+    this.filterfortracking  = Object.keys(this.selectedFilters).map(key => ({type: key, value: this.selectedFilters[key]}));
+    console.log('this.filterfortracking4 =',this.filterfortracking);
+    this.localData = this.common.getLocalData(0); // get localstorage 
+    this.v3propensityService.sendUserActivityName(this.common.accountId, this.companyName, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.widgetName, this.filterfortracking);
   }
 
   setFilterValues(){ 
@@ -1337,6 +1354,8 @@ export class ComSocialCompanyDetailsComponent implements OnInit, OnDestroy {
     this.showDateRangeSubmitBtn = true;
   }
 
+ 
+
   applyDateRangeFilter(){
     //debugger;
     this.offset = 0;
@@ -1348,6 +1367,15 @@ export class ComSocialCompanyDetailsComponent implements OnInit, OnDestroy {
     this.selectedFilters['date_range'] = [minDate,maxDate];
     this.showDateRangeSubmitBtn = false;
     this.getData();
+
+    this.sectionName = 'G50 Account View';
+    this.subSectionName = "G50 Social Listening";
+    this.widgetName = "";
+    //console.log('this.selectedFilters; =',this.selectedFilters);
+    this.filterfortracking  = Object.keys(this.selectedFilters).map(key => ({type: key, value: this.selectedFilters[key]}));
+    //console.log('this.filterfortracking; =',this.filterfortracking);
+    this.localData = this.common.getLocalData(0); // get localstorage 
+    this.v3propensityService.sendUserActivityName(this.common.accountId, this.companyName, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.widgetName, this.filterfortracking);
   }
 
   showWordCloud(e){

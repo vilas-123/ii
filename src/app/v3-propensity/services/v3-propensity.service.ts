@@ -40,6 +40,11 @@ export class V3PropensityService {
         .emit("asmi_v3_tack_user_activity",query);
   }
 
+  requestForActivityTrackName(query){
+    return this.socket
+        .emit("asmi_g50_user_activity_track",query);
+  }
+
   responseForCustomerIntent(){
     return this.socket
         .fromEvent("asmi_v3_from_dev_to_ui")
@@ -112,6 +117,25 @@ export class V3PropensityService {
       "zone": zone  
     };
     this.requestForActivityTrack(requestData);
+  }
+  // send user activity woth account name
+  sendUserActivityName(accountId,accountName, email, username, section= "", subSection= "", widget= "", filters = [], contact_id= "", onclick="", fid="", zone=""){
+    console.log('sendUserActivityName ==');
+    let requestData = {
+      "account_id": accountId,
+      "account_name" :accountName,
+      "section_name" : section,
+      "sub_section_name" : subSection,
+      "widget_name": widget,
+      "filters" : filters,
+      "email": email,
+      "username": username,
+      "contact_id": contact_id,
+      "onclick": onclick,
+      "fid": fid,
+      "zone": zone  
+    };
+    this.requestForActivityTrackName(requestData);
   }
   req_download_usage_report_ui_to_dev(query){
     this.socket.emit("download_report__update_asmi_data_from_ui", query);

@@ -11,6 +11,7 @@ import { CompanyDetailsService } from '../../services/company-details.service';
 import { elementClassProp } from '@angular/core/src/render3/instructions';
 import { CompetitorDashboardService } from 'src/app/competitor-dashboard/services/competitor-dashboard.service';
 import { OpportunitiesService } from 'src/app/shared/services/opportunities-service/opportunities.service';
+import { V3PropensityService } from '../../../v3-propensity/services/v3-propensity.service';
 declare var $: any;
 interface LinksType{
   name: string,
@@ -26,6 +27,10 @@ interface LinksType{
 
 export class CompetitionMarketPositioningComponent implements OnInit {
   value = false;
+  sectionName: any;
+  subSectionName:any;
+  widgetName: any;
+  localData: any; 
   isgroupListss=false;
   value1;
   ishodssa=true;
@@ -85,7 +90,8 @@ export class CompetitionMarketPositioningComponent implements OnInit {
   private competitorDashboardService: CompetitorDashboardService,
     private companyDetailsService: CompanyDetailsService,
     private competitorNameService:CompetitorNameService,
-    private http: HttpClient
+    private http: HttpClient,
+    private v3propensityService : V3PropensityService
     ) {
       let payload = {
         "parameter": [],
@@ -123,12 +129,20 @@ export class CompetitionMarketPositioningComponent implements OnInit {
     }
 
   ngOnInit() { 
+    //console.log('Competition Market Positioning ==');
     this.competitorNameService.sharedData$
     .subscribe(sharedData => this.sharedData = sharedData);
     this.adjustMobileView();
     
     // Default sort order on page load
     this.baseFilters = this.baseFilters.sort((low, high) => low['Employees'] - high['Employees']);
+
+    this.sectionName = 'ASMI.Complete';
+    this.subSectionName = "Competition Market Positioning";
+    this.widgetName = "";
+    //var filters = [];
+    this.localData = this.common.getLocalData(0); // get localstorage 
+    this.v3propensityService.sendCMPUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.widgetName);
     
    
   }

@@ -34,10 +34,20 @@ export class V3PropensityService {
         .emit("asmi_v3_from_ui_to_dev",query);
   }
 
+  requestForCMPActivityTrack(query){
+    return this.socket
+        .emit("asmi_cmp_user_activity_track",query);
+  }
+
   //added call for activity track 30-10-2020 Prerana
   requestForActivityTrack(query){
     return this.socket
         .emit("asmi_v3_tack_user_activity",query);
+  }
+
+  requestForSocialActivityTrack(query){
+    return this.socket
+        .emit("asmi_g50_user_activity_track",query);
   }
 
   requestForActivityTrackName(query){
@@ -117,6 +127,42 @@ export class V3PropensityService {
       "zone": zone  
     };
     this.requestForActivityTrack(requestData);
+  }
+
+  sendCMPUserActivity(accountId, email, username, section= "", subSection= "", widget= "", filters = [], contact_id= "", onclick="", fid="", zone=""){
+    //added call for activity track Prerana 30-10-2020
+    let requestData = {
+      "account_id": accountId,
+      "section_name" : section,
+      "sub_section_name" : subSection,
+      "widget_name": widget,
+      "filters" : filters,
+      "email": email,
+      "username": username,
+      "contact_id": contact_id,
+      "onclick": onclick,
+      "fid": fid,
+      "zone": zone  
+    };
+    this.requestForCMPActivityTrack(requestData);
+  }
+
+  sendSocialUserActivity(accountId, email, username, section= "", subSection= "", widget= "", filters = [], contact_id= "", onclick="", fid="", zone=""){
+    //added call for activity track Prerana 30-10-2020
+    let requestData = {
+      "account_id": accountId,
+      "section_name" : section,
+      "sub_section_name" : subSection,
+      "widget_name": widget,
+      "filters" : filters,
+      "email": email,
+      "username": username,
+      "contact_id": contact_id,
+      "onclick": onclick,
+      "fid": fid,
+      "zone": zone  
+    };
+    this.requestForSocialActivityTrack(requestData);
   }
   // send user activity woth account name
   sendUserActivityName(accountId,accountName, email, username, section= "", subSection= "", widget= "", filters = [], contact_id= "", onclick="", fid="", zone=""){

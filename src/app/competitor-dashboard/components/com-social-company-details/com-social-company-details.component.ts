@@ -237,9 +237,12 @@ export class ComSocialCompanyDetailsComponent implements OnInit, OnDestroy {
       }
     });
     this.selectedFilters;
+    this.sectionName = 'G50 Account View';
+    this.subSectionName = "G50 Social Listening";
+    this.widgetName = "";
     //console.log('this.common ==',this.common);
     this.localData = this.common.getLocalData(0); // get localstorage 
-    this.v3propensityService.sendUserActivityName(this.common.accountId,this.companyName,this.localData.email, this.localData.username, "G50 Social Listening", this.subSectionName, this.widgetName, []);
+    this.v3propensityService.sendUserActivityName(this.common.accountId,this.companyName,this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.widgetName, []);
   }
 
   getcompanyDetails(){

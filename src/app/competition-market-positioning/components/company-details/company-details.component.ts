@@ -10,6 +10,7 @@ import { CompetitorDashboardService } from '../../../competitor-dashboard/servic
 import { Subscription } from 'rxjs';
 import {SuiModalService,SuiModal, ComponentModalConfig, ModalSize, TemplateModalConfig, ModalTemplate} from 'ng2-semantic-ui';
 import { OpportunitiesService } from 'src/app/shared/services/opportunities-service/opportunities.service';
+import { V3PropensityService } from '../../../v3-propensity/services/v3-propensity.service';
 // import * as $ from 'jquery';
 export interface IContext {
   data:string;
@@ -61,6 +62,10 @@ export class CompanyDetailsComponent implements OnInit {
 showCardBody = false;
 numMapArr:any = ['one','two','three','four','five','six','one','two','three','four','five','six'];
 companyaccordianData:any = [];
+localData: any; 
+sectionName: any;
+subSectionName:any;
+widgetName: any;
 showNewsBlock:boolean = false;
 show_market_positioning_highlights_tab: boolean = true;
 show_lob_messaging_tab: boolean = false;
@@ -118,20 +123,27 @@ constructor(public modalService:SuiModalService,
   private competitorDashboardService: CompetitorDashboardService,
   private competitorNameService:CompetitorNameService,
   public common: CommonServiceService, 
-  private route: ActivatedRoute,  
+  private route: ActivatedRoute, 
+  private v3propensityService : V3PropensityService
 ) { 
   this.name = this.route.snapshot.params['name'];
 }
 
 
 ngOnInit() {
+  
   this.setAccordianData();
   this.getcompanyDetails();
   // this.getInitialRateing();
   this.common.companyName.next(this.route.snapshot.params['name']);
   this.getRateingData();
+  this.sectionName = 'Competition Market Positioning';
+  this.subSectionName = "Competition Market Positioning";
+  this.localData = this.common.getLocalData(0); // get localstorage 
+  this.v3propensityService.sendUserActivityName(this.common.accountId,this.route.snapshot.params['name'],this.localData.email, this.localData.username,this.sectionName , this.subSectionName, this.widgetName, []);
 
 }
+
 getDataGet(){
   this.isSocialList=true;
 }

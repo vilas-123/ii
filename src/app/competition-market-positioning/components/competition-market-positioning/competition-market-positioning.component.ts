@@ -139,10 +139,10 @@ export class CompetitionMarketPositioningComponent implements OnInit {
 
     this.sectionName = 'ASMI.Complete';
     this.subSectionName = "Competition Market Positioning";
-    this.widgetName = "";
+    this.widgetName = "Market Positioning Highlights";
     //var filters = [];
     this.localData = this.common.getLocalData(0); // get localstorage 
-    this.v3propensityService.sendCMPUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.widgetName);
+    this.v3propensityService.sendUserActivityCMPName(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.widgetName);
     
    
   }

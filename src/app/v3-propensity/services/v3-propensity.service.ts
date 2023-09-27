@@ -39,6 +39,11 @@ export class V3PropensityService {
         .emit("asmi_cmp_user_activity_track",query);
   }
 
+  requestForActivityTracCMPkName(query){
+    return this.socket
+        .emit("asmi_cmp_user_activity_track",query);
+  }
+
   //added call for activity track 30-10-2020 Prerana
   requestForActivityTrack(query){
     return this.socket
@@ -166,7 +171,7 @@ export class V3PropensityService {
   }
   // send user activity woth account name
   sendUserActivityName(accountId,accountName, email, username, section= "", subSection= "", widget= "", filters = [], contact_id= "", onclick="", fid="", zone=""){
-    console.log('sendUserActivityName ==');
+    //console.log('sendUserActivityName ==');
     let requestData = {
       "account_id": accountId,
       "account_name" :accountName,
@@ -182,6 +187,25 @@ export class V3PropensityService {
       "zone": zone  
     };
     this.requestForActivityTrackName(requestData);
+  }
+
+  sendUserActivityCMPName(accountId,accountName, email, username, section= "", subSection= "", widget= "", filters = [], contact_id= "", onclick="", fid="", zone=""){
+    //console.log('sendUserActivityName ==');
+    let requestData = {
+      "account_id": accountId,
+      "account_name" :accountName,
+      "section_name" : section,
+      "sub_section_name" : subSection,
+      "widget_name": widget,
+      "filters" : filters,
+      "email": email,
+      "username": username,
+      "contact_id": contact_id,
+      "onclick": onclick,
+      "fid": fid,
+      "zone": zone  
+    };
+    this.requestForActivityTracCMPkName(requestData);
   }
   req_download_usage_report_ui_to_dev(query){
     this.socket.emit("download_report__update_asmi_data_from_ui", query);

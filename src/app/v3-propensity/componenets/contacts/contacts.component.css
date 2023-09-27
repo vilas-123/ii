@@ -118,7 +118,11 @@
     text-transform: capitalize;
     color: #667181;
 }
-
+.card-border a{ 
+    border: 1px solid #56b43f;
+    z-index: 1;
+    box-shadow: 3px 3px #56b43f;
+}
 .v3contactsList .contactListWrapper{
     position: relative;
     padding: 10px;
@@ -132,6 +136,11 @@
     left: 10px;
 }
 
+.v3contactsList .contactListWrapper .relbadget_exec_link{
+    position: absolute;
+    top:0px;
+    left: 28px;
+}
 .noDataFound{
     background: transparent;
     box-shadow: none;

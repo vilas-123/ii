@@ -119,9 +119,9 @@
     color: #667181;
 }
 .card-border a{ 
-    border: 1px solid #56b43f;
+    border: 1pxsolid #3f51b4 !important;
     z-index: 1;
-    box-shadow: 3px 3px #56b43f;
+    box-shadow: 3px 3px #3f51b4 !important;
 }
 .v3contactsList .contactListWrapper{
     position: relative;
@@ -132,13 +132,13 @@
 
 .v3contactsList .contactListWrapper .relbadget{
     position: absolute;
-    top:0px;
+    top:10px;
     left: 10px;
 }
 
 .v3contactsList .contactListWrapper .relbadget_exec_link{
     position: absolute;
-    top:0px;
+    top:10px;
     left: 28px;
 }
 .noDataFound{

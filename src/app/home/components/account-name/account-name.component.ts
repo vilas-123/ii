@@ -4493,7 +4493,7 @@ export class AccountNameComponent implements OnInit {
   {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/goldmansachs.com.png","account_name":"Goldman Sachs","account_id":"0012000000BSop4AAD"},
   {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/hsbc.com.png","account_name":"HSBC Group","account_id":"00120000004vwSNAAY"}, 
   //{"isV3": true,"clickable":true,"logo_path":"../../../logo_images/company.jpg","account_name":"Hitachi ABB Power Grids Ltd.","account_id":"0016700005MupYnAAJ"},
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/hitachi.com.png","account_name":"Hitachi Solutions India Private Limited","account_id":"00120000012UUobAAG"},
+  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/hitachi.com.png","account_name":"Hitachi Group","account_id":"0012000000aBRi9AAG"},
   {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/honeywell.com.png","account_name":"Honeywell International","account_id":"0012000000E1z39AAB"},
   {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/intel.com.png","account_name":"Intel Corporation","account_id":"0012000000GSDyqAAH"},
   {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/jpmorganchase.com.png","account_name":"JP Morgan Chase & Co","account_id":"0012000000BSoiIAAT"},

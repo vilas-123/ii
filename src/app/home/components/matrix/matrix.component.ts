@@ -34,6 +34,13 @@ export class MatrixComponent implements OnInit {
     logoImages:"https://asmiuat.com/logo_images/UBS.png",
     // logoImages: "https://asmiuat.com/logo_images/ubs.com.png",
     asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000BSoqiAAD"
+   },
+   {
+    "Past Performance": 2.9,
+    "Future Potential": 2.2,
+    accountName: "Hitachi Group",
+    logoImages:"https://asmiuat.com/logo_images/hitachiE.png",
+    asmiLink: "https://asmiuat.com/ui/propensity/#/v3-propensity/0012000000aBRi9AAG"
    }]
   daar4=[
     {

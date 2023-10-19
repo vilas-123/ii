@@ -132,17 +132,17 @@ export class ICTVendorLandscapeComponent implements OnInit, OnChanges {
          },
         scales: {
           xAxes: [{ 
-            stacked: true,
+            stacked: false,
             ticks:{
               fontColor: '#737373' //#747272
             }, 
             gridLines: { 
               display: false,
             },
-            barPercentage: 0.4,
+            barPercentage: 1,
             }],
           yAxes: [{ 
-            stacked: true,
+            stacked: false,
             ticks:{
               fontColor: '#737373', //#747272
               padding: 10

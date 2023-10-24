@@ -101,6 +101,7 @@ allNewsData1: any;
 allRateing:any;
 newslist: any = [];
 isSocialList=false;
+  isSocialList1=false;
   isSocialList2=false;
   isSocialList3=false;
   isSocialList4=false;
@@ -137,36 +138,66 @@ ngOnInit() {
   // this.getInitialRateing();
   this.common.companyName.next(this.route.snapshot.params['name']);
   this.getRateingData();
-  this.sectionName = 'ASMI.Complete';
+  this.sectionName = 'Competition Market Positioning';
   this.subSectionName = "Competition Market Positioning";
   this.localData = this.common.getLocalData(0); // get localstorage 
+  this.widgetName = 'Introduction';
   this.v3propensityService.sendUserActivityCMPName(this.common.accountId, this.route.snapshot.params['name'], this.localData.email, this.localData.username, this.sectionName , this.subSectionName, this.widgetName, []);
-
 }
 
-getDataGet(){
-  this.isSocialList=true;
+getDataGet1(){
+  this.isSocialList1=true;
+  this.widgetName = 'Introduction';
+  this.sectionName = 'Competition Market Positioning';
+  this.v3propensityService.sendCompanyDetailsInnerPageActivity(this.common.accountId, this.route.snapshot.params['name'], this.localData.email, this.localData.username, this.sectionName , this.subSectionName, this.widgetName, []);
 }
 getDataGet2(){
   this.isSocialList2=true;
+  this.widgetName = 'Market Positioning Highlights';
+  this.sectionName = 'Competition Market Positioning';
+  this.v3propensityService.sendCompanyDetailsInnerPageActivity(this.common.accountId, this.route.snapshot.params['name'], this.localData.email, this.localData.username, this.sectionName , this.subSectionName, this.widgetName, []);
 }
 getDataGet3(){
   this.isSocialList3=true;
+  this.widgetName = 'LOB Messaging';
+  this.sectionName = 'Competition Market Positioning';
+  this.v3propensityService.sendCompanyDetailsInnerPageActivity(this.common.accountId, this.route.snapshot.params['name'], this.localData.email, this.localData.username, this.sectionName , this.subSectionName, this.widgetName, []);
 }
 getDataGet4(){
   this.isSocialList4=true;
+  this.widgetName = 'Industry Messaging';
+  this.sectionName = 'Competition Market Positioning';
+  this.v3propensityService.sendCompanyDetailsInnerPageActivity(this.common.accountId, this.route.snapshot.params['name'], this.localData.email, this.localData.username, this.sectionName , this.subSectionName, this.widgetName, []);
 }
 getDataGet5(){
   this.isSocialList5=true;
+  this.widgetName = 'Customer Messaging';
+  this.sectionName = 'Competition Market Positioning';
+  this.v3propensityService.sendCompanyDetailsInnerPageActivity(this.common.accountId, this.route.snapshot.params['name'], this.localData.email, this.localData.username, this.sectionName , this.subSectionName, this.widgetName, []);
 }
 getDataGet6(){
   this.isSocialList6=true;
+  this.widgetName = 'Analyst Recognition';
+  this.sectionName = 'Competition Market Positioning';
+  this.v3propensityService.sendCompanyDetailsInnerPageActivity(this.common.accountId, this.route.snapshot.params['name'], this.localData.email, this.localData.username, this.sectionName , this.subSectionName, this.widgetName, []);
 }
 getDataGet7(){
   this.isSocialList7=true;
+  this.widgetName = 'CXO Mapping';
+  this.sectionName = 'Competition Market Positioning';
+  this.v3propensityService.sendCompanyDetailsInnerPageActivity(this.common.accountId, this.route.snapshot.params['name'], this.localData.email, this.localData.username, this.sectionName , this.subSectionName, this.widgetName, []);
 }
 getDataGet8(){
   this.isSocialList8=true;
+  this.widgetName = 'Customer References';
+  this.sectionName = 'Competition Market Positioning';
+  this.v3propensityService.sendCompanyDetailsInnerPageActivity(this.common.accountId, this.route.snapshot.params['name'], this.localData.email, this.localData.username, this.sectionName , this.subSectionName, this.widgetName, []);
+}
+getDataGet(){
+  this.isSocialList=true;
+  this.widgetName = 'Social Listening';
+  this.sectionName = 'Competition Market Positioning';
+  this.v3propensityService.sendCompanyDetailsInnerPageActivity(this.common.accountId, this.route.snapshot.params['name'], this.localData.email, this.localData.username, this.sectionName , this.subSectionName, this.widgetName, []);
 }
 
 getcompanyDetails(){
@@ -545,6 +576,9 @@ getData(){
       }
 
   })
+  this.widgetName = 'News';
+  this.sectionName = 'Competition Market Positioning';
+  this.v3propensityService.sendCompanyDetailsInnerPageActivity(this.common.accountId, this.route.snapshot.params['name'], this.localData.email, this.localData.username, this.sectionName , this.subSectionName, this.widgetName, []);
 }
 backCmp(){  
   this.router.navigate(['/competition-market-positioning']);

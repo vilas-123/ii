@@ -6,6 +6,7 @@ import { ViewChild, ElementRef } from '@angular/core';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
 import { OpportunitiesService } from 'src/app/shared/services/opportunities-service/opportunities.service';
 import { RecommendationService } from 'src/app/shared/services/recommendation/recommendation.service';
+import { HeaderService } from 'src/app/shared/services/header-service/header.service';
 import * as introJs from 'intro.js/intro.js'; 
 import { ToastrService } from 'ngx-toastr';
 import { MatDialog } from '@angular/material';
@@ -4417,6 +4418,10 @@ export class DeepDiveComponent implements OnInit {
   sharedDataadd:any;
   maxpage:number = 4;
   selectedPage:any;
+  sectionName: any;
+  localData: any; 
+  subSectionName:any;
+  widgetName: any;
   currentPage:any = 1;
   limit:any = 16;
   companieDataLoading = true;
@@ -4480,13 +4485,15 @@ export class DeepDiveComponent implements OnInit {
   dates:boolean;
   clickEventSubscription: Subscription;
   dated:string;
-  constructor(private router: Router,
-    private common : CommonServiceService,
+  constructor(
     private oppservice:OpportunitiesService,
+    private router: Router,
+    private common : CommonServiceService,    
     private recommendationService: RecommendationService,
     private toastr: ToastrService,
     public dialog: MatDialog,
     private localStorageService:LocalStorageService,
+    private headerService : HeaderService,
     private v3propensityService : V3PropensityService) {  
       // this.common.sharedDataadd$.subscribe(sharedDataadd => this.sharedDataadd = sharedDataadd);
       // alert(this.sharedDataadd)
@@ -4511,6 +4518,7 @@ export class DeepDiveComponent implements OnInit {
     }
     readMore:boolean = true
     visible1:boolean = false
+    opSubscription : Subscription;
     //hiding info box
     visible2:boolean = false
     visible:boolean = false  
@@ -4522,9 +4530,16 @@ export class DeepDiveComponent implements OnInit {
         this.visible2 = false;
 
     }
+
+    ngOnDestroy(): void {
+      if(this.opSubscription){
+        this.opSubscription.unsubscribe();
+      }
+  
+    }
   
   ngOnInit() {  
-    console.log('4527 deep-dive component');
+    //console.log('4527 deep-dive component');
     //if(this.router.url == '/account-deep-dive'){
       this.title = this.headingText;
       //console.log('collectionnum aaouut===>',this.collectionnum);
@@ -4575,8 +4590,59 @@ export class DeepDiveComponent implements OnInit {
           this.showUpdateAsmiBtn = (this.DownloadReportAndUpdateAsmiEmailIds.upload_access.indexOf(userData.email.toLowerCase()) != -1) ? true : false;
         }
       }
-      //console.log('---------------->'+this.showDownloadReportAndUpdateAsmiBtn,this.DownloadReportAndUpdateAsmiEmailIds);
+      //console.log('---------------->'+this.showDownloadReportAndUpdateAsmiBtn,this.DownloadReportAndUpdateAsmiEmailIds);     
     }
+
+    if(this.headerService.getSendInit() !== 'searchCall'){
+      let data = {"query": "","page": 'propensity_page'};
+      this.headerService.sendInit(data);
+    }
+    console.log('123');
+    this.opSubscription = this.oppservice.getInit().subscribe(
+      (msg: any)  => {
+         console.log('callllllllllllll',msg);
+
+         //msg.asmi_intro=[];
+         if(msg.hasOwnProperty('asmi_intro')){
+          this.common.setQuestionsArr(msg.asmi_intro);
+        }
+
+         if(!this.common.isEmpty(msg) && msg.home_page && this.common.isEmpty(msg.companies)){
+
+          this.common.changeMsgType(false);
+            this.common.changeType(false);
+         }else if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.companies)){
+            
+            if(msg.hasOwnProperty('asmi_v3_accounts_sharepont_link') && msg.asmi_v3_accounts_sharepont_link != ''){
+              this.checkV3ShareAccountLink = msg.asmi_v3_accounts_sharepont_link;
+            }
+
+          } else {
+            this.common.changeMsgType(true);
+            setTimeout(() => {
+              this.common.changeMsgType(false);
+            },3000);
+            this.common.changeType(false)
+          }
+
+          //questions are empty then run help tour
+          //console.log("pppppppppppppppppppppp", this.common.questions)
+          setTimeout(()=>{
+            if(!this.common.isEmpty(this.common.questions) && this.common.getHiddenValue() == true && msg.heading == "Search Results" && this.common.getNextIntroValue() == true  && localStorage.getItem('enableTour') == 'true'){
+              this.common.intro.start().goToStepNumber(2);
+            }
+          }, 500)
+
+       }
+    );
+    this.sectionName = 'G50 Account View';
+    this.subSectionName = "G50 Deep Dive";
+    this.widgetName = "";
+    //var filters = [];
+    console.log('deep dive tracking');
+    this.localData = this.common.getLocalData(0); // get localstorage 
+    this.v3propensityService.sendSocialUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.widgetName);
+    
   }
   showCompetitionAnalysisData1(popup:IPopup){ 
     this.showcompetitionAnalysisTemplate1 = true;

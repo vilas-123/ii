@@ -7,6 +7,7 @@ import {MatrixComponent} from './components/matrix/matrix.component'
 import { OpportunitiespageComponent } from './components/opportunitiespage/opportunitiespage.component';
 import { AuthGuardHome, AuthGuard } from './auth.gaurd';
 import { DeepDiveComponent } from './components/deep-dive/deep-dive.component';
+import { SummaryViewComponent } from './components/summary-view/summary-view.component';
 
 // for normal 
 // const routes: Routes = [
@@ -21,6 +22,7 @@ import { DeepDiveComponent } from './components/deep-dive/deep-dive.component';
   const routes: Routes = [
     {path:"account-deep-dive", component: AccountNameComponent},
     {path:"deep-dive", component: DeepDiveComponent},
+    {path:"summary-view", component: SummaryViewComponent},
   ];
 
 

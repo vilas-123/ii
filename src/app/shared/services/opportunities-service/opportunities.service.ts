@@ -12,6 +12,7 @@ export class OpportunitiesService {
   constructor(private socket: Socket) { }
 
   getInit() {
+    console.log('as');
        return this.socket
            .fromEvent("initial_data")
            .pipe(map( data => { return data; } ));

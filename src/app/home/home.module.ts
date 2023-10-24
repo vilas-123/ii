@@ -14,6 +14,7 @@ import { AuthGuardHome, AuthGuard } from './auth.gaurd';
 import { MailerComponent } from '../shared/components/mailer/mailer.component';
 import { ManageCompetitorComponent } from './components/manage-competitor/manage-competitor.component';
 import { DeepDiveComponent } from './components/deep-dive/deep-dive.component';
+import { SummaryViewComponent } from './components/summary-view/summary-view.component';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { from } from 'rxjs';
 
@@ -28,7 +29,7 @@ import { from } from 'rxjs';
     MatSelectModule,
     NgSelectModule
   ],
-  declarations: [HomeComponent, OpportunitiespageComponent, ManageCompetitorComponent,DeepDiveComponent],
+  declarations: [HomeComponent, OpportunitiespageComponent, ManageCompetitorComponent,DeepDiveComponent,SummaryViewComponent],
   entryComponents: [MailerComponent]
 })
 export class HomeModule { }

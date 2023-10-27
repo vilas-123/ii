@@ -1273,7 +1273,6 @@ export class ComSocialCompanyDetailsComponent implements OnInit, OnDestroy {
   }
 
   changedMainValue(value, filterValue) { 
-    
     this.offset = 0;
     this.offset_blog = 0;
     this.isScroll = false;

@@ -64,6 +64,11 @@ export class V3PropensityService {
         .emit("asmi_g50_user_activity_track",query);
   }
 
+  requestForSocialListeningToolActivityTrack(query){
+    return this.socket
+        .emit("social_listening_tool_user_activity_track",query);
+  }
+
   responseForCustomerIntent(){
     return this.socket
         .fromEvent("asmi_v3_from_dev_to_ui")
@@ -193,6 +198,25 @@ export class V3PropensityService {
     this.requestForActivityTrackName(requestData);
   }
 
+  // Send Social Listening Tool Activity
+  sendSocialListeningToolActivity(accountName, email, username, section= "", subSection= "", widget= "", filters = [], contact_id= "", onclick="", fid="", zone=""){
+    //console.log('sendUserActivityName ==');
+    let requestData = {
+      
+      "account_name" :accountName,
+      "section_name" : section,
+      "sub_section_name" : subSection,
+      "widget_name": widget,
+      "filters" : filters,
+      "email": email,
+      "username": username,
+      "contact_id": contact_id,
+      "onclick": onclick,
+      "fid": fid,
+      "zone": zone  
+    };
+    this.requestForSocialListeningToolActivityTrack(requestData);
+  }
   sendUserActivityCMPName(accountId,accountName, email, username, section= "", subSection= "", widget= "", filters = [], contact_id= "", onclick="", fid="", zone=""){
     //console.log('sendUserActivityName ==');
     let requestData = {

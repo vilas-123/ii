@@ -13,6 +13,7 @@ import * as moment from 'moment';
 import 'chartjs-plugin-piechart-outlabels';
 import 'chartjs-plugin-doughnutlabel';
 import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
+import { V3PropensityService } from '../../../v3-propensity/services/v3-propensity.service';
 moment['suppressDeprecationWarnings'] = true;
 @Component({
   selector: 'app-competitor-dashboard',
@@ -83,7 +84,12 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
   isBlogScroll: boolean = true;
   stopScroll: boolean;
   stopBlogScroll: boolean;
-  
+  sectionName: any;
+  subSectionName:any;
+  widgetName: any;
+  localData: any; 
+  companyName;
+  filterfortracking: any;
   themeCategoryToggleOptions: Array<String> = ["Technology", "Business", "Testimony"];
   themeObjectiveToggleOptions: Array<String> = ["Awareness", "Consideration", "Decision"];
   selectedValueThemeCategory:any;
@@ -186,7 +192,7 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
   wc_svgWidth = 700;
   wc_svgHeight = 300;
   competitorName = ['Akamai','Microsoft'];
-  constructor(private competitorDashboardService: CompetitorDashboardService, public common : CommonServiceService, public renderer: Renderer2, public breakpointObserver: BreakpointObserver) { }
+  constructor(private competitorDashboardService: CompetitorDashboardService, public common : CommonServiceService, public renderer: Renderer2, public breakpointObserver: BreakpointObserver,private v3propensityService : V3PropensityService) { }
 
   ngOnInit() {
     this.filtericon = 'assets/images/filter-icon.svg';
@@ -202,7 +208,13 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
       }
     });
     this.selectedFilters
-       }
+    this.localData = this.common.getLocalData(0); // get localstorage
+    this.sectionName = 'Social listening tool';
+    this.subSectionName = "Social listening tool";
+    this.widgetName = "";
+    //Social listening tool Activity Tracking
+    this.v3propensityService.sendSocialListeningToolActivity(this.companyName,this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.widgetName, []);
+    }
   //get twitter data after scroll
   getTwitterData(){
     this.competitorDashboardService.sendTwitterRequest({'filters': this.selectedFilters,'module_request':'tweets', 'offset': this.offset, 'offset_blog': this.offset_blog});
@@ -1242,6 +1254,9 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
     this.selectedFilters = {};
     this.setFilterValues();
     this.showDateRangeSubmitBtn = true;
+    this.filterfortracking  = Object.keys(this.selectedFilters).map(key => ({type: key, value: this.selectedFilters[key]}));
+    this.localData = this.common.getLocalData(0); // get localstorage 
+    this.v3propensityService.sendSocialListeningToolActivity(this.companyName, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.widgetName, this.filterfortracking);
   }
 
   setFilterValues(){
@@ -1321,6 +1336,15 @@ export class CompetitorDashboardComponent implements OnInit, OnDestroy {
     this.selectedFilters['date_range'] = [minDate,maxDate];
     this.showDateRangeSubmitBtn = false;
     this.getData();
+
+    this.sectionName = 'Social listening tool';
+    this.subSectionName = "Social listening tool";
+    this.widgetName = "";
+    //console.log('this.selectedFilters; =',this.selectedFilters);
+    this.filterfortracking  = Object.keys(this.selectedFilters).map(key => ({type: key, value: this.selectedFilters[key]}));
+    //console.log('this.filterfortracking; =',this.filterfortracking);
+    this.localData = this.common.getLocalData(0); // get localstorage 
+    this.v3propensityService.sendSocialListeningToolActivity(this.companyName, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.widgetName, this.filterfortracking);
   }
 
   showWordCloud(e){

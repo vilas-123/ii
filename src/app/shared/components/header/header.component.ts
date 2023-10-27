@@ -515,8 +515,9 @@ export class HeaderComponent implements OnInit, OnDestroy{
     this.common.sendClickEvent(this.terrr); 
   }
   showaccountGridTemplate(){
-    console.log('header components ts == this.datas ==',this.datas);
-    this.common.sendClickEvent(this.datas); 
+    //console.log('header components ts == this.datas ==',this.datas);
+    //this.common.sendClickEvent(this.datas); 
+    this.router.navigate(['/deep-dive']);
   }
   showAccountMatrix(){
     this.common.sendClickEvent(this.matrix); 

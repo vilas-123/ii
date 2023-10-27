@@ -137,12 +137,12 @@ export class CompetitionMarketPositioningComponent implements OnInit {
     // Default sort order on page load
     this.baseFilters = this.baseFilters.sort((low, high) => low['Employees'] - high['Employees']);
 
-    this.sectionName = 'ASMI.Complete';
+    this.sectionName = 'Competition Market Positioning';
     this.subSectionName = "Competition Market Positioning";
-    this.widgetName = "Market Positioning Highlights";
+    this.widgetName = "List Of Companies";
     //var filters = [];
     this.localData = this.common.getLocalData(0); // get localstorage 
-    this.v3propensityService.sendUserActivityCMPName(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.widgetName);
+    this.v3propensityService.sendUserActivityCMPName(this.common.accountId,'', this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.widgetName);
     
    
   }

@@ -50,14 +50,12 @@ constructor(
 
   selectedSubTab(subtab){
     this.subSectionName = subtab.tab.textLabel;
-    //console.log('line 53 : this.subSectionName ==',this.subSectionName);
     this.callType = "sub_section_fresh_job";       
   }
 
   onAnimationDone(){
     
     if (this.subSectionName){
-      console.log('onAnimationDone this.subSectionName ==', this.subSectionName)
       switch(this.subSectionName){
         case 'Marketing Engagement':
           if (this.common.isEmpty(this.marketingCampaignData)){
@@ -104,8 +102,6 @@ constructor(
       "filters" : []        
     };
 
-    console.log('this.datatosend ==',this.datatosend)
-
     this.v3propensityService.requestForAsmiv3FromUItoDev(this.datatosend);
   }
   
@@ -125,20 +121,14 @@ constructor(
     if(this.localStorageService.get('tab_existing_relationship') && this.localStorageService.get('account_id') == this.common.accountId){
       var msg = this.localStorageService.get('tab_existing_relationship');
       if (!this.common.isEmpty(msg)){
-        console.log('msg ==',msg);
         if(!this.common.isEmpty(msg.section_name) && msg.section_name == this.sectionName){
           this.showLoader = false;
           if(!this.common.isEmpty(msg.section_data.sub_section_data)){
             this.subSectionList = msg.section_data.sub_sections_present;
-            //Removing the element 2 remove code when show funnel analysis
-            this.subSectionList.forEach((element,index)=>{
-              if(element=='Funnel Analysis')  this.subSectionList.splice(index,1); //splice(index,1)
-            });
           }
   
           if(!this.common.isEmpty(msg.section_data.sub_section_name)){
-            this.subSectionName = msg.section_data.sub_section_name; 
-            this.subSectionName  = 'Marketing Engagement'; // remove this once show funnel analysis
+            this.subSectionName = msg.section_data.sub_section_name;
           }
   
           if(msg.hasOwnProperty('account_name') && msg.hasOwnProperty('account_logo')){
@@ -148,15 +138,7 @@ constructor(
   
           switch(this.subSectionName){
             case 'Marketing Engagement':
-              console.log('line 151 this.subSectionName  ==,',this.subSectionName)
-              //this.marketingCampaignData = msg; // uncooment whe show funnel analysis
-              // For hide funnel analysis remove below code when show funnel analysis
-              console.log('line 152 this.marketingCampaignData  ==,',this.marketingCampaignData)
-              if (this.common.isEmpty(this.marketingCampaignData)){
-                this.tabLoader = true;
-                this.getAccountEngagementData();
-              }
-              // For hide funnel analysis 
+              this.marketingCampaignData = msg;
               break;
             case 'Funnel Analysis':
               this.funnelAnalysisData = msg;
@@ -194,9 +176,6 @@ constructor(
         }
       }
     }else{
-      console.log('test 1');
-      console.log('this.subSectionName, ==',this.subSectionName)
-      this.subSectionName  = 'Marketing Engagement'; // remove this once show funnel analysis
       this.getAccountEngagementData();
     }
     this.opSubscription = this.v3propensityService.responseForAsmiv3FromDevtoUI().subscribe(
@@ -209,16 +188,10 @@ constructor(
             this.showLoader = false;
             if(!this.common.isEmpty(msg.section_data.sub_section_data)){
               this.subSectionList = msg.section_data.sub_sections_present;
-               //Removing the element 2 remove code when show funnel analysis
-              this.subSectionList.forEach((element,index)=>{
-                if(element=='Funnel Analysis')  this.subSectionList.splice(index,1); //splice(index,1)
-              });
             }
     
             if(!this.common.isEmpty(msg.section_data.sub_section_name)){
               this.subSectionName = msg.section_data.sub_section_name;
-             // this.subSectionName  = 'Marketing Engagement'; // remove this wwhen show funnel analysis
-              
             }
     
             if(msg.hasOwnProperty('account_name') && msg.hasOwnProperty('account_logo')){
@@ -229,12 +202,6 @@ constructor(
             switch(this.subSectionName){
               case 'Marketing Engagement':
                 this.marketingCampaignData = msg;
-                //console.log('this.marketingCampaignData ==',this.marketingCampaignData);
-                // console.log('line 226 this.marketingCampaignData  ==,',this.marketingCampaignData)
-                // if (this.common.isEmpty(this.marketingCampaignData)){
-                //   this.tabLoader = true;
-                //   this.getAccountEngagementData();
-                // }
                 break;
               case 'Funnel Analysis':
                 this.funnelAnalysisData = msg;

@@ -45,6 +45,7 @@ export class FunnelAnalysisComponent implements OnInit {
   
   @Input() funnelAnalysisData;
   showRegionalSummary: boolean = false;
+  @ViewChild('childComponent') childComponent: ElementRef;
   @ViewChild('penetrationChart') penetrationChart: ElementRef<SVGElement>;
   @ViewChild('openpenetrationChart') openpenetrationChart: ElementRef<SVGElement>;
   @ViewChild('penetrationLegend') penetrationLegend: ElementRef<SVGElement>;
@@ -54,22 +55,32 @@ export class FunnelAnalysisComponent implements OnInit {
   @ViewChild('openlobPenetrationChart') openlobPenetrationChart: ElementRef<SVGElement>; 
   @ViewChild('lobPenetrationLegend') lobPenetrationLegend: ElementRef<SVGElement>;
   @ViewChild('openlobPenetrationLegend') openlobPenetrationLegend: ElementRef<SVGElement>;
-
+  @ViewChild('stageDonutPenetrationChart') stageDonutPenetrationChart: ElementRef<SVGElement>;
+  @ViewChild('stageDonutPenetrationLegend') stageDonutPenetrationLegend: ElementRef<SVGElement>;
+  
   
+  barChart:any;
+  barChartData: any = [];
+  barChartDataData: any = [];
+  dataNotFound:boolean = false;
+  legendsVal:boolean = true;
   showView: boolean = false;
   relationShipData: any = []
   filtersSelectedObj: any = [];
   penetrationFiltersSelectedObj: any = [];
   openpenetrationFiltersSelectedObj: any = [];
+  donutpenetrationFiltersSelectedObj: any = [];
   timegraphFiltersSelectedObj: any = [];
   widgetFilters:any=[];
   penetrationWidgetFilters: any = [];
   openpenetrationWidgetFilters: any = [];
+  donutpenetrationWidgetFilters: any = [];
   timegraphWidgetFilters: any = [];
   sectionName: string;
   subSectionName: string;
   widgetName: string;
   penetrationWidgetName: string;
+  stageDonutGraphWidgetName: string;
   timegraphWidgetName: string;
   tableLoader: boolean = false;
   penetrationLoader: boolean = false;
@@ -78,14 +89,18 @@ export class FunnelAnalysisComponent implements OnInit {
   isPenetrationResetFilter: boolean = false;
   openisLobPenetrationResetFilter: boolean = false;
   openisRegionalPenetrationResetFilter: boolean = false;
+  donutPenetrationResetFilter: boolean = false;
   openshowRegionalPenetration: boolean = false;
   isTimegraphResetFilter: boolean = false;
   opSubscription1: any;
   filterList: any = [];
   penetrationFilter: any = [];
+  stageDonutGraphFilter: any = [];
   timegraphFilter: any = [];
   showRegionalPenetration: boolean = false;
+  showstageDonutGraph: boolean = false;
   openshowLobPenetration: boolean = false;
+  openProductTowerPenetration: boolean = false;
   showLobPenetration: boolean = false;
   lobPenetrationFilter: any = [];
   openlobPenetrationFilter: any = [];
@@ -95,9 +110,11 @@ export class FunnelAnalysisComponent implements OnInit {
   openRegionalPenetrationWidgetName: string;
   lobPenetrationData: any = {};
   openlobPenetrationData: any = {};
+  openProductTowerPenetrationData: any = {};
   openRegionalPenetrationData: any = {};
   lobPenetrationLoader: boolean = false;
   openlobPenetrationLoader: boolean = false;
+  donutPenetrationLoader: boolean = false;
   openregionalPenetrationLoader: boolean = false;
   lobPenetrationFiltersSelectedObj: any = [];
   openlobPenetrationFiltersSelectedObj: any = [];
@@ -121,6 +138,7 @@ export class FunnelAnalysisComponent implements OnInit {
   penetrationSvg: any;
   qualifiedLeads: any = []
   penetrationData: any = {};
+  stageDonutGraphdata: any = {};
   localData: any; //declare variable Prerana 30-10-2020
   mobileView: boolean = false;
   selectedTabIndex: string;
@@ -150,8 +168,9 @@ finalArray:any=[];
         this.subSectionName = this.funnelAnalysisData['section_data']['sub_section_name'];
         var allWidgetsData = this.funnelAnalysisData['section_data']['sub_section_data']['widgets_data'];
         let obj={};
+  console.log('allWidgetsData ==',allWidgetsData);
         allWidgetsData.forEach((eleW,index) => {   
-  //console.log('eleW.widget_name ==',eleW.widget_name)       
+          //console.log('eleW.widget_name ==',eleW.widget_name)       
           if(eleW.widget_name == 'Qualified Lead From Marketing'){
             this.qualifiedLeads = eleW.widget_data;
             if (!this.common.isEmpty(this.qualifiedLeads)){
@@ -170,8 +189,19 @@ finalArray:any=[];
               this.showRegionalPenetration = false;
             }
             
+          } else if(eleW.widget_name == 'Stage Donut Graph'){
+                      console.log('Stage Donut Graph 189 ==');
+            this.stageDonutGraphdata = eleW.widget_data;
+            this.stageDonutGraphFilter = eleW.widget_filter;
+            this.stageDonutGraphWidgetName = eleW.widget_name;
+            if(!this.common.isEmpty(this.stageDonutGraphdata)){
+              this.showstageDonutGraph = true;
+            }else{
+              this.showstageDonutGraph = false;
+            }
+            
           } else if(eleW.widget_name == 'LOB Penetration'){
-  //console.log('LOB Penetrationline 168 ==');
+            //console.log('LOB Penetrationline 168 ==');
             this.lobPenetrationData = eleW.widget_data;
             this.lobPenetrationFilter = eleW.widget_filter;
             this.lobPenetrationWidgetName = eleW.widget_name;
@@ -195,7 +225,7 @@ finalArray:any=[];
                 this.openshowLobPenetration = false;
               }
               
-            }else if(eleW.widget_name == 'Open Regional Penetration'){
+          }else if(eleW.widget_name == 'Open Regional Penetration'){
               //console.log('eleW.widget_data line == 187',eleW.widget_data);
               //console.log('eleW.widget_filter line == 188',eleW.widget_filter);
               this.openRegionalPenetrationData = eleW.widget_data;
@@ -237,7 +267,7 @@ finalArray:any=[];
 			     productAndColorMap1.set(item.colorcode,item.colorlabel);
           });
             }
-          } else if(eleW.widget_name == 'LOB Penetration'){
+          }else if(eleW.widget_name == 'LOB Penetration'){
             if(eleW.widget_data_status){
               this.timegraphFilter = eleW.widget_filter;
               this.timegraphWidgetName = eleW.widget_name;
@@ -250,7 +280,7 @@ finalArray:any=[];
             }
            
         
-          } else if(eleW.widget_name == 'Relationship Summary'){
+          }else if(eleW.widget_name == 'Relationship Summary'){
               if(eleW.widget_data_status){
                 this.showRegionalSummary = true;
                 this.filterList = eleW.widget_filter;
@@ -264,7 +294,19 @@ finalArray:any=[];
                 });
               }
              
-          }
+          }else if(eleW.widget_name == 'Open Product Tower Penetration'){
+            //console.log('test');
+            this.barChartData = eleW.widget_data;
+            this.openProductTowerPenetrationData = eleW.widget_data;
+            //this.dataNotFound = false;
+            //this.createBarChart();
+            this.openProductTowerPenetration = true;
+            if(!this.common.isEmpty(this.openProductTowerPenetrationData)){
+              this.openProductTowerPenetration = true;
+            }else{
+              this.openProductTowerPenetration = false;
+            }
+          }
          
         });
       //}
@@ -293,6 +335,10 @@ finalArray:any=[];
       //console.log('Regional line 278 sortPenetrationData penetrationData== ');
       this.sortPenetrationData('Regional');
     }
+    if (!this.common.isEmpty(this.stageDonutGraphdata)){
+      console.log('Regional line 335 Stage Donut penetrationData== ');
+      this.sortPenetrationData('Stage Donut');
+    }
     if (!this.common.isEmpty(this.lobPenetrationData)){
       //console.log('LOB line 282 sortPenetrationData LOB== ');
       this.sortPenetrationData('LOB');
@@ -305,6 +351,13 @@ finalArray:any=[];
       //console.log('LOB line 292 sortPenetrationData Open Lob== ');
       this.sortPenetrationData('Open Lob');
     }
+
+    if (!this.common.isEmpty(this.openProductTowerPenetrationData)){
+      //console.log('create bar chart == ');
+      //this.sortPenetrationData('Open Lob');
+      this.createBarChart();
+    }
+
 
     if (!this.common.isEmpty(this.timegraphData)){
       let data = [];
@@ -322,6 +375,7 @@ finalArray:any=[];
   sortPenetrationData(chartType){
     //console.log('line 281 == ',chartType);
     if(chartType == 'Regional'){
+  //console.log('Regional 374 ==',this.penetrationData);
       const data: any = {}
       for (let key in this.penetrationData){
         if (Math.round(this.penetrationData[key]) > 0){
@@ -331,7 +385,32 @@ finalArray:any=[];
       if (!this.common.isEmpty(data)){
         this.drawRegionalPenetration(data);
       }
-    }if(chartType == 'Open Regional'){
+    }
+    
+    if(chartType == 'Stage Donut'){
+      //console.log('stage donut 386',this.stageDonutGraphdata);
+        const data: any = {}
+        for (let key in this.stageDonutGraphdata){
+          if (Math.round(this.stageDonutGraphdata[key]) > 0){
+            data[key] = Math.round(this.stageDonutGraphdata[key]);
+          }
+        }
+        if (!this.common.isEmpty(data)){
+          this.drawStageDonutPenetration(data);
+        }
+      }
+//     if(chartType == 'Regional'){
+//       const data: any = {}
+//       for (let key in this.penetrationData){
+//         if (Math.round(this.penetrationData[key]) > 0){
+//           data[key] = Math.round(this.penetrationData[key]);
+//         }
+//       }
+//       if (!this.common.isEmpty(data)){
+//         this.drawRegionalPenetration(data);
+//       }
+//     }
+    if(chartType == 'Open Regional'){
         const data: any = {}
         for (let key in this.openRegionalPenetrationData){
           if (Math.round(this.openRegionalPenetrationData[key]) > 0){
@@ -908,6 +987,216 @@ drawOpenRegionalPenetration(data){
           return d.data.key 
         })
     }
+
+  drawStageDonutPenetration(data){
+      
+        var width = this.mobileView ? 370 : 550; //370
+        var height = this.mobileView ? 150 : 350;
+        var margin = 0;
+    
+        // The radius of the pieplot is half the width or half the height (smallest one). I subtract a bit of margin.
+        var radius = Math.min(width, height) / 2 - margin
+        
+        // append the svg object to the div called 'my_dataviz'
+        var svg = d3.select(this.stageDonutPenetrationChart.nativeElement)
+        .append("svg")
+        .attr("width", width)
+        .attr("height", height)
+        .append("g")
+        .attr("transform", "translate(" + width / 2 + "," + height / 2 + ")");
+    
+        // set the color scale
+        const colorsScale = ['#0066cc', '#ff5c33', '#129184', '#ffff66', '#9933ff']
+        
+        var color = d3.scaleOrdinal()
+          .domain(data)
+          .range(colorsScale);
+    
+        // Compute the position of each group on the pie:
+        var pie = d3.pie()
+          .sort(null) // Do not sort group by size
+          .value(function(d) {return d.value; })
+        var data_ready = pie(d3.entries(data))
+    
+        // The arc generator
+        var arc = d3.arc()
+          .innerRadius(radius * 0.5)         // This is the size of the donut hole
+          .outerRadius(radius * 0.7)
+    
+        // Another arc that won't be drawn. Just for labels positioning
+        var outerArc = d3.arc()
+          .innerRadius(radius * 0.8)
+          .outerRadius(radius * 0.8)
+    
+        // Build the pie chart: Basically, each part of the pie is a path that we build using the arc function.
+        svg
+          .selectAll('allSlices')
+          .data(data_ready)
+          .enter()
+          .append('path')
+          .attr('d', arc)
+          .attr('fill', function(d){ return(color(d.data.key)) })
+          .attr("stroke", "white")
+          .style("stroke-width", "2px")
+          .style("opacity", 0.7)
+          .on("mouseover",function(d){
+            //var numbervalue = this.transformnumber(d.value);
+            var number = d.value;
+            let hasMinus = String(number).charAt(0) === '-' ? true:false;
+            number =  String(number).charAt(0) === '-' ?
+                    + String(number).substring(1, number.length)  : number;
+                // hundreds
+                if(number <= 999){
+                  number = number ;
+                }
+                // thousands
+                else if(number >= 1000 && number <= 999999){
+                  number = (number / 1000).toFixed(1) + 'K';
+                }
+                // millions
+                else if(number >= 1000000 && number <= 999999999){
+                  number = (number / 1000000).toFixed(1) + 'M';
+                }
+                // billions
+                else if(number >= 1000000000 && number <= 999999999999){
+                  number = (number / 1000000000).toFixed(1) + 'B';
+                }
+                // if(hasMinus){
+                //   return '-'+number;
+                // }else
+                // {
+                //   return number;
+                // }
+            d3.select("#donut_penetration_tooltip")
+              .style("opacity", 1)
+              .html('<p style="margin-bottom: 5px">'+d.data.key+'</p> <p style="margin-bottom: 5px">'+number + '</p>');
+          })
+          .on("mouseout",function(d){
+            d3.select("#donut_penetration_tooltip")
+              .style("opacity", 0);
+          })
+    
+        // Add the polylines between chart and labels:
+         svg
+           .selectAll('allPolylines')
+           .data(data_ready)
+           .enter()
+           .append('polyline')
+            .attr("stroke", function(d){ return(color(d.data.key)) })
+             .style("fill", "none")
+             .attr("stroke-width", 1)
+             .attr('points', function(d) {
+               var posA = arc.centroid(d) // line insertion in the slice
+               var posB = outerArc.centroid(d) // line break: we use the other arc generator that has been built only for that
+               var posC = outerArc.centroid(d); // Label position = almost the same as posB
+               var midangle = d.startAngle + (d.endAngle - d.startAngle) / 2 // we need the angle to see if the X position will be at the extreme right or extreme left
+               posC[0] = radius * 0.70 * (midangle < Math.PI ? 1 : -1); // multiply by 1 or -1 to put it on the right or on the left
+               return [posA, posB, posC]
+             })
+    
+        // Add the polylines between chart and labels:
+        var pos_1:any= [];
+         svg
+           .selectAll('allLabels')
+           .data(data_ready)
+           .enter()
+           .append('text')
+             .text( function(d) { 
+            //var numbervalue = this.transformnumber(d.value);
+            var number = d.value;
+            let hasMinus = String(number).charAt(0) === '-' ? true:false;
+            number =  String(number).charAt(0) === '-' ?
+                    + String(number).substring(1, number.length)  : number;
+                // hundreds
+                if(number <= 999){
+                  number = number ;
+                }
+                // thousands
+                else if(number >= 1000 && number <= 999999){
+                  number = (number / 1000).toFixed(1) + 'K';
+                }
+                // millions
+                else if(number >= 1000000 && number <= 999999999){
+                  number = (number / 1000000).toFixed(1) + 'M';
+                }
+                // billions
+                else if(number >= 1000000000 && number <= 999999999999){
+                  number = (number / 1000000000).toFixed(1) + 'B';
+                }
+              return d.data.key + '('+ number +')'
+             })
+             .style('font-size','10px')
+             .attr('transform', function(d) {
+                  var pos = outerArc.centroid(d);
+                  var midangle = d.startAngle + (d.endAngle - d.startAngle) / 2
+                  pos_1.forEach((element,i)=>{
+                    // console.log('pos[1] ==',pos[1]);
+                    // console.log('element ==',element);
+                    // console.log('maths element - pos[1] ==',Math.abs(element - pos[1]));
+                    // console.log('element - pos[1] ==',element - pos[1]);
+  
+                    if(  Math.abs(element - pos[1]) < 10){
+                      pos[1] = pos[1] + 15;
+                    }
+                  })
+    
+                  pos_1.push(pos[1]);
+                 pos[0] = radius * 0.74 * (midangle < Math.PI ? 1 : -1);
+                 return 'translate(' + pos + ')';
+            })
+             .style('text-anchor', function(d) {
+                 var midangle = d.startAngle + (d.endAngle - d.startAngle) / 2
+                 return (midangle < Math.PI ? 'start' : 'end')
+            })
+    
+         const l = svg.append('g')
+            	.attr('transform', `translate(0,${height-20})`);
+            ;
+    
+         const xl = d3.scaleBand()
+            	.range([0, width])
+            	.padding(0.3)
+            	.domain(data_ready.map((d,i) => {
+            		return d.data.key;
+            	}))
+            ;
+          
+          
+          if(this.mobileView)
+            var legendHeight = '150vw';
+          else
+            var legendHeight = '700px';
+            //var legendHeight = '100%';
+          var legend = d3.select(this.stageDonutPenetrationLegend.nativeElement).append('svg')
+          .attr('width',legendHeight)
+          .attr('height', 20)
+    
+          var circles = legend.selectAll('circle')
+          .data(data_ready)
+    
+          circles.enter()
+          .append('circle')
+          .attr('cx',(d,i)=>{
+            return (i * 200) + 5;
+          })
+          .attr('cy', 10)
+          .attr('r', 5)
+          .attr('fill', function(d){ return(color(d.data.key)) })
+    
+          var texts = legend.selectAll('text')
+          .data(data_ready);
+            
+          texts.enter()
+          .append('text')
+          .attr('x',(d,i)=>{
+            return (i * 200) + 15;
+          })
+          .attr('y',15)
+          .attr('fill', '#333')
+          .text((d,i)=>{
+            return d.data.key;
+          })
+      }
   
   drawRegionalPenetration(data){
     
@@ -1362,10 +1651,10 @@ drawOpenLobPenetration(data){
                 var pos = outerArc.centroid(d);
                 var midangle = d.startAngle + (d.endAngle - d.startAngle) / 2
                 pos_1.forEach((element,i)=>{
-                  console.log('pos[1] ==',pos[1]);
-                  console.log('element ==',element);
-                  console.log('maths element - pos[1] ==',Math.abs(element - pos[1]));
-                  console.log('element - pos[1] ==',element - pos[1]);
+                  // console.log('pos[1] ==',pos[1]);
+                  // console.log('element ==',element);
+                  // console.log('maths element - pos[1] ==',Math.abs(element - pos[1]));
+                  // console.log('element - pos[1] ==',element - pos[1]);
 
                   if(  Math.abs(element - pos[1]) < 10){
                     pos[1] = pos[1] + 15;
@@ -1469,8 +1758,26 @@ drawOpenLobPenetration(data){
     this.requestWithFilter(this.penetrationWidgetFilters,this.penetrationWidgetName, 'section2');
   }
 
-openonPenetrationFilterApply(selectOptionArg,selectedFilterName){ 
-    //console.log('openonPenetrationFilterApply 1368 ==',this.openonPenetrationFilterApply);
+    donutPenetrationFilterApply(selectOptionArg,selectedFilterName){ 
+        let donuttempfilterSelectedObj = { "filter_name": selectedFilterName, "filter_selected": selectOptionArg};
+        this.donutpenetrationFiltersSelectedObj= this.pushToArray(this.donutpenetrationFiltersSelectedObj, donuttempfilterSelectedObj );
+        
+        this.donutpenetrationWidgetFilters = this.donutpenetrationFiltersSelectedObj.filter(res=>{
+          if (res.filter_selected.length > 0){
+            return res;
+          }
+        });
+    
+        if (!this.common.isEmpty(this.donutpenetrationWidgetFilters)){
+          this.donutPenetrationResetFilter = true;
+        }else{
+          this.donutPenetrationResetFilter = false;
+        }
+        this.requestWithFilter(this.donutpenetrationWidgetFilters,this.stageDonutGraphWidgetName, 'section7');
+      }
+
+    openonPenetrationFilterApply(selectOptionArg,selectedFilterName){ 
+      //console.log('openonPenetrationFilterApply 1368 ==',this.openonPenetrationFilterApply);
       let opentempfilterSelectedObj = { "filter_name": selectedFilterName, "filter_selected": selectOptionArg};
       this.openpenetrationFiltersSelectedObj= this.pushToArray(this.openpenetrationFiltersSelectedObj, opentempfilterSelectedObj );
       
@@ -1568,6 +1875,8 @@ openonLobPenetrationFilterApply(selectOptionArg,selectedFilterName){
       this.openregionalPenetrationLoader = true; 
     }else if (section == 'section6'){
         this.openlobPenetrationLoader = true; 
+    }else if (section == 'section7'){
+        this.donutPenetrationLoader = true; 
       }
     
     this.v3propensityService.requestForAsmiv3FromUItoDev(dataToSend);
@@ -1601,7 +1910,16 @@ openonLobPenetrationFilterApply(selectOptionArg,selectedFilterName){
             // if (this.common.isEmpty(this.penetrationData)){
               this.sortPenetrationData('Regional');
             // }
-          }else if (currentWidget == this.openRegionalPenetrationWidgetName){
+          }else if (currentWidget == this.stageDonutGraphWidgetName){
+              this.donutPenetrationLoader = false;
+              this.stageDonutGraphFilter = msg['section_data']['sub_section_data']['widgets_data'][0]['widget_filter'];
+              this.stageDonutGraphdata = msg['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
+              d3.selectAll("#donut_my_dataviz svg").remove();
+              d3.selectAll('.donut-chart-legend svg').remove();
+              // if (this.common.isEmpty(this.penetrationData)){
+                this.sortPenetrationData('Stage Donut');
+              // }
+           }else if (currentWidget == this.openRegionalPenetrationWidgetName){
               this.openregionalPenetrationLoader = false;
               this.openRegionalPenetrationFilter = msg['section_data']['sub_section_data']['widgets_data'][0]['widget_filter'];
               this.openRegionalPenetrationData = msg['section_data']['sub_section_data']['widgets_data'][0]['widget_data'];
@@ -1648,6 +1966,114 @@ openonLobPenetrationFilterApply(selectOptionArg,selectedFilterName){
       });
   }
 
+
+
+createBarChart(){
+  // if(this.industryWallService.iw_top_selected_filter && this.industryWallService.iw_top_selected_filter[0] == 'Automotive'){
+  //   this.legendsVal = false;
+  // }else{
+  //   this.legendsVal = true;
+  // }
+  //console.log('ict_data====>',this.barChartData);
+  if (this.barChart) {
+    this.barChart.destroy();
+  }
+ 
+  var ict_datasets : any = [];
+  this.barChartData['datasets'].forEach((value,key) => { 
+    var dataarrayt : any = [];
+    dataarrayt[key] = value;
+    ict_datasets['datasets']  = {
+      label : this.barChartData['labels'][key],
+      data : dataarrayt
+    }
+
+    this.barChartData['datasets'][key] = ict_datasets['datasets'];
+  });
+  
+  //console.log('ict_datasets ==',ict_datasets);
+  //console.log(' this.barChartData[datasets] ==',this.barChartData);
+  var ict_labels = this.barChartData && this.barChartData['labels'] ? this.barChartData['labels'] : [];
+  var ict_dataset =  this.barChartData['datasets'].map(function(ele) {
+     ele.backgroundColor = getRandomColor();
+     return ele;
+  });
+   //console.log(ict_labels, ict_dataset)
+   //const e2 = <HTMLCanvasElement> document.getElementById('bar-chart');
+   //var ctx = e2.getContext('2d');
+  var ctx = this.childComponent.nativeElement.getContext("2d"); 
+  
+  this.barChart = new Chart(ctx, {
+    type: 'horizontalBar',
+    data: {
+      labels: ict_labels,
+      datasets: ict_dataset,      
+    },
+    options : {
+      scaleShowVerticalLines: false,
+      responsive: true,      
+      scales: {
+        xAxes: [{
+          stacked: true,
+          ticks:{
+            fontColor: '#737373', //#747272
+            padding: 10
+          },
+          scaleLabel: {
+            display: true,
+            //labelString: '(USD m)'
+          },
+          gridLines: { 
+            display: true,
+            // borderDash: [4, 2],
+            // color: '#fff',
+            drawBorder: false,
+            zeroLineColor: '#000000',
+            // zeroLineBorderDash: [4,2],
+            // borderDashOffset: 10   
+          }
+        }],
+        yAxes: [{
+          stacked: true,
+          ticks:{
+            fontColor: '#737373' //#747272
+          }, 
+          gridLines: { 
+            display: false,
+          },
+          barPercentage: 0.4,
+            
+        }]
+      },
+      legend: {
+        display: this.legendsVal,
+        //position: 'right',
+        labels:{
+          fontColor: '#737373', //#747272
+          boxWidth:20,
+          padding:10,
+        }
+      },
+      tooltips: {
+        mode: 'label',
+        callbacks: {
+          label: function(tooltipItem, data) { 
+            if(tooltipItem.xLabel){
+              return data.datasets[tooltipItem.datasetIndex].label + ": " + numberformatinBM(tooltipItem.xLabel);
+            }
+          }
+        }
+      },
+      plugins: {
+        labels: {
+          render: () => {}
+        }
+      }
+    },
+    
+  });
+}
+
   resetvRelationalFilter() {
     this.isResetFilter = false;
     this.filtersSelectedObj = [];
@@ -1661,6 +2087,13 @@ openonLobPenetrationFilterApply(selectOptionArg,selectedFilterName){
     this.penetrationFilter = []
     this.requestWithFilter(this.penetrationFilter,this.penetrationWidgetName,'section2');
   }
+
+resetDonutenetrationFilter() {
+      this.donutPenetrationResetFilter = false;
+      this.donutpenetrationFiltersSelectedObj = []
+      this.donutpenetrationWidgetFilters = []
+      this.requestWithFilter(this.donutpenetrationWidgetFilters,this.stageDonutGraphWidgetName,'section7');
+    }
 
 resetopenRegionalvPenetrationFilter() {
       this.openisRegionalPenetrationResetFilter = false;
@@ -1705,4 +2138,41 @@ resetopenRegionalvPenetrationFilter() {
       };
     return arr;
   };
+}
+
+function getRandomColor() {
+  var r = Math.floor(Math.random() * 256);
+  var g = Math.floor(Math.random() * 256);
+  var b = Math.floor(Math.random() * 256);
+  return "rgba(" + r + "," + g + "," + b + ",0.8)";
+//  var letters = '0123456789ABCDEF';
+//  var color = '#';
+//  for (var i = 0; i < 6; i++) {
+//    color += letters[Math.floor(Math.random() * 16)];
+//  }
+//  return color;
+}
+
+function numberformatinBM(number){
+  //let hasMinus = String(number).charAt(0) === '-' ? true:false;
+    number =  String(number).charAt(0) === '-' ?
+          + String(number).substring(1, number.length)  : number;
+      // hundreds
+      if(number <= 999){
+        number = number ;
+      }
+      // thousands
+      else if(number >= 1000 && number <= 999999){
+        number = (number / 1000).toFixed(1) + 'K';
+      }
+      // millions
+      else if(number >= 1000000 && number <= 999999999){
+        number = (number / 1000000).toFixed(1) + 'M';
+      }
+      // billions
+      else if(number >= 1000000000 && number <= 999999999999){
+        number = (number / 1000000000).toFixed(1) + 'B';
+      }
+          return number;
+         
 }

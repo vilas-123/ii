@@ -36,6 +36,7 @@ export class ITChallengesComponent implements OnInit {
     "Region: Europe & UKI" : "assets/images/v3/region.png",
     "Region: MECCA" : "assets/images/v3/region.png",
     "Region: Americas" : "assets/images/v3/region.png", 
+    "Cyber-risks/ Breaches" : "assets/images/v3/itchallenges-applicationchallenges.svg"
     };
   sectionName: any; //prerana 30-10-2020
   subSectionName: any; //prerana 30-10-2020

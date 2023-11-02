@@ -4597,11 +4597,9 @@ export class DeepDiveComponent implements OnInit {
       let data = {"query": "","page": 'propensity_page'};
       this.headerService.sendInit(data);
     }
-    console.log('123');
+    
     this.opSubscription = this.oppservice.getInit().subscribe(
       (msg: any)  => {
-         console.log('callllllllllllll',msg);
-
          //msg.asmi_intro=[];
          if(msg.hasOwnProperty('asmi_intro')){
           this.common.setQuestionsArr(msg.asmi_intro);

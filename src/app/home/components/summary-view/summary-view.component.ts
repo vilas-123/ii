@@ -2,6 +2,7 @@ import { Component, OnInit,SimpleChanges } from '@angular/core';
 import { Router } from '@angular/router';
 import {Subject, Subscription, } from"rxjs";
 import { Input } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { ViewChild, ElementRef } from '@angular/core';
 import { CommonServiceService } from '../../../shared/services/common/common-service.service';
 import { OpportunitiesService } from 'src/app/shared/services/opportunities-service/opportunities.service';
@@ -10,8 +11,10 @@ import * as introJs from 'intro.js/intro.js';
 import { ToastrService } from 'ngx-toastr';
 import { MatDialog } from '@angular/material';
 import { IPopup, SuiPopupConfig } from 'ng2-semantic-ui';
+import { environment } from 'src/environments/environment';
 import { V3PropensityService } from 'src/app/v3-propensity/services/v3-propensity.service';
 import { NewRequestFormComponent } from 'src/app/shared/components/new-request-form/new-request-form.component';
+import { HeaderService } from 'src/app/shared/services/header-service/header.service';
 import { LocalStorageService } from 'src/app/v3-propensity/services/local-storage.service';
 import { DownloadUsageReportFormComponent } from 'src/app/shared/components/download-usage-report-form/download-usage-report-form.component';
 import { UploadAsmiDataComponent } from 'src/app/shared/components/upload-asmi-data/upload-asmi-data.component';
@@ -132,7 +135,8 @@ export class SummaryViewComponent implements OnInit {
   showcompetitionAnalysisTemplate1 = false;
   searchText;
   showCompetitionAnalysisDataPopup1:IPopup;
-  users = [
+  users :any= [];
+  userss = [
     {
     "accountName":"JP Morgan",
     "hQ":"Americas",
@@ -4468,6 +4472,7 @@ export class SummaryViewComponent implements OnInit {
   selectedPage:any;
   currentPage:any = 1;
   limit:any = 16;
+  opSubscription : Subscription;
   companieDataLoading = true;
   newCompaniersData = [];
   newCompaniersData1 = [{"isV3": true,"clickable":true,"logo_path":"../../../logo_images/axa.com.png","account_name":"AXA Group","account_id":"00120000007iJo1AAE"},
@@ -4536,7 +4541,9 @@ export class SummaryViewComponent implements OnInit {
     private recommendationService: RecommendationService,
     private toastr: ToastrService,
     public dialog: MatDialog,
+    private http: HttpClient,
     private localStorageService:LocalStorageService,
+    private headerService : HeaderService,
     private v3propensityService : V3PropensityService) {  
       // this.common.sharedDataadd$.subscribe(sharedDataadd => this.sharedDataadd = sharedDataadd);
       // alert(this.sharedDataadd)
@@ -4558,7 +4565,29 @@ export class SummaryViewComponent implements OnInit {
           this.visible1 = false;
         }
       });
+    
+
+    let payload = {    
+      "parameter": [],
+    "sheet_name": "",
+    "api_id": 98,
+    "bid": 2,
+    "account_id": 1
     }
+    
+   
+    this.http.post<any>(environment.cmp_url +'/api/excel-data?token=8PiDP9jCup5By_oGfFEPF-w0ECntZnmaTtTMuH9ZcsAQ01QIChEbyBOb3QgVG91Y2gpLTE5LWV4Y2VsdXJs&bid=2', payload).subscribe((data:any) => {
+     
+      if(data.data) {  
+        this.users = data.data.data;
+        console.log('this.users ==',this.users);
+
+      } else {
+        console.error('Unable to fetch data!');
+      }
+     
+    });
+  }
     readMore:boolean = true
     visible1:boolean = false
     //hiding info box
@@ -4575,6 +4604,9 @@ export class SummaryViewComponent implements OnInit {
   
   ngOnInit() {  
     this.visible = true;
+    // console.log('test visible == ',this.visible)
+    // console.log('users == ',this.users)
+    this.newCompaniersData.push(1);
     // console.log('account-name ');
     // this.currentURL = window.location.pathname;
     // console.log('Router.url ==', this.currentURL);
@@ -4602,6 +4634,7 @@ export class SummaryViewComponent implements OnInit {
     // }
 
     // chart('container', this.options);
+
     this.windowWidth = window.innerWidth;
     this.windowHeight = window.innerHeight;
     this.cover = document.getElementById('cover');
@@ -4615,6 +4648,46 @@ export class SummaryViewComponent implements OnInit {
     this.localStorageService.remove('tab_customer_intent');
     this.localStorageService.remove('tab_potential_opportunities');
     
+    if(this.headerService.getSendInit() !== 'searchCall'){
+      let data = {"query": "","page": 'propensity_page'};
+      this.headerService.sendInit(data);
+    }
+    
+    this.opSubscription = this.oppservice.getInit().subscribe(
+      (msg: any)  => {
+         //msg.asmi_intro=[];
+         if(msg.hasOwnProperty('asmi_intro')){
+          this.common.setQuestionsArr(msg.asmi_intro);
+        }
+
+         if(!this.common.isEmpty(msg) && msg.home_page && this.common.isEmpty(msg.companies)){
+
+          this.common.changeMsgType(false);
+            this.common.changeType(false);
+         }else if(!this.common.isEmpty(msg) && !this.common.isEmpty(msg.companies)){
+            
+            if(msg.hasOwnProperty('asmi_v3_accounts_sharepont_link') && msg.asmi_v3_accounts_sharepont_link != ''){
+              this.checkV3ShareAccountLink = msg.asmi_v3_accounts_sharepont_link;
+            }
+
+          } else {
+            this.common.changeMsgType(true);
+            setTimeout(() => {
+              this.common.changeMsgType(false);
+            },3000);
+            this.common.changeType(false)
+          }
+
+          //questions are empty then run help tour
+          setTimeout(()=>{
+            if(!this.common.isEmpty(this.common.questions) && this.common.getHiddenValue() == true && msg.heading == "Search Results" && this.common.getNextIntroValue() == true  && localStorage.getItem('enableTour') == 'true'){
+              this.common.intro.start().goToStepNumber(2);
+            }
+          }, 500)
+
+       }
+    );
+
     let userData: any = this.common.getLocalData(0);
     if(!this.common.isEmpty(userData)){
       this.DownloadReportAndUpdateAsmiEmailIds = this.common.getDownloadReportAndUploadDataEmailIds();

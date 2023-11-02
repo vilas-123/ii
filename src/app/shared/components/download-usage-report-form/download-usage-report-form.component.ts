@@ -34,7 +34,7 @@ export class DownloadUsageReportFormComponent implements OnInit {
     private dialogRef: MatDialogRef<DownloadUsageReportFormComponent>,
     @Inject(MAT_DIALOG_DATA) data
   ) { 
-    console.log(data);
+    console.log('data==',data);
     if(data.DownloadReportAndUpdateAsmiEmailIds.hasOwnProperty('download_dropdown_level_access')){
       if(data.DownloadReportAndUpdateAsmiEmailIds.download_dropdown_level_access){
         this.usageData = data.DownloadReportAndUpdateAsmiEmailIds.download_dropdown_level_access[data.reuesterEmailId];    

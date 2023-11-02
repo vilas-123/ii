@@ -125,7 +125,7 @@ export class DownloadUsageReportFormComponent implements OnInit {
     this.v2_usage_report_flag = false;
     console.log('Usage ==============',value);
     if(value){
-      if(value.id == 1){  
+      if( (value.id == 1) || (value.id == 6) || (value.id == 7 ) || (value.id == 8 )){  
         this.v2_usage_report_flag = true;
         console.log('Usage ==============',value.nam);
         this.downloadUsageReportForm.get('start_date').setValidators([Validators.required]);

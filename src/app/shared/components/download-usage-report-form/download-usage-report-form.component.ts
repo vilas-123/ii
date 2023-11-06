@@ -70,7 +70,7 @@ export class DownloadUsageReportFormComponent implements OnInit {
       start_date: this.datePipe.transform(this.f.start_date.value, 'dd-MMM-yyyy'),
       end_date: this.datePipe.transform(this.f.end_date.value, 'dd-MMM-yyyy'),
     }
-    if(this.f.usage.value != 'V2 Usage Report'){
+    if( (this.f.usage.value != 'V2 Usage Report') && ( this.f.usage.value != 'G50 Usage Report' ) && ( this.f.usage.value != 'Social Listening Tool Usage Report' ) && ( this.f.usage.value != 'Competitor Market Positioning Usage Report' )){
       sendData.start_date = '';
       sendData.end_date = '';
     }

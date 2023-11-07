@@ -1,3 +1,6 @@
+.downloadUsageReportFormWrapper .ng-dropdown-panel-items{
+    max-height: 340px !important;
+}
 .downloadUsageReportFormWrapper{
     position: relative;
     height: 100%;

@@ -225,50 +225,6 @@
         </div>
       </div>
     </div>
-
-    <div class="cust-border boder-section" >
-      <p class="head">Open Product Tower Penetration</p>
-      <div class="budget-bar-chart">
-        <canvas id="bar-chart" style="max-height: 45rem;" #childComponent></canvas>
-      </div>
-    </div>
-    <div class="cust-border boder-section" >
-      <p class="head">Stage Donut Graph</p>
-      <!-- Regional Penetration -->
-      <div class="eight wide column " *ngIf="showstageDonutGraph">
-        <div class="chart-section__regional-penetration cust-border">
-          <div class="sixteen wide column filter_sec penetration_filter">
-            <!-- <p class="head">Stage Donut Graph</p> -->
-            <div class="chart-select relative pull-left relative"  style="min-width: 14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important" 
-            *ngFor="let filters1 of stageDonutGraphFilter; let i = index;" >
-                <ng-select [items]="filters1.filter_value"                 
-                          [multiple]=true
-                          [hideSelected]=true
-                          placeholder="{{ filters1.filter_name }}"                  
-                          [(ngModel)]="filters1.filter_selected"
-                          (change)="donutPenetrationFilterApply($event,filters1.filter_name)"
-                          >
-                  <ng-template ng-option-tmp let-item="item">
-                    <div title="{{item}}">{{item}}</div>
-                  </ng-template>
-                </ng-select>        
-              </div>
-              <div class="filterIcon penetration_filter_icon pointer" *ngIf="donutPenetrationResetFilter" (click)="resetDonutenetrationFilter()"
-          suiPopup popupText="Clear filter"   popupPlacement="right"><img src="assets/images/filter.svg"
-            alt=""></div>
-          </div>
-          <div class="ui active inverted dimmer" style="background-color: rgba(255, 255, 255, 0.67) !important;" *ngIf="donutPenetrationLoader">
-            <div class="ui text loader" style="color: #333 !important;">Loading</div>
-          </div>
-          <div style="position: relative;">
-            <div id="donut_my_dataviz" #stageDonutPenetrationChart class="chart-margin-mobile" style="text-align: center;"></div>
-            <div class="donut-chart-legend" #stageDonutPenetrationLegend></div>
-            <div id="donut_penetration_tooltip">
-            </div>
-          </div>
-        </div>
-      </div> 
-    </div> 
     <div class="cust-border boder-section" >
       <p class="head">Close Opportunity</p>
       <!-- Regional Penetration -->

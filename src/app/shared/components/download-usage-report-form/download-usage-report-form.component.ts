@@ -70,10 +70,10 @@ export class DownloadUsageReportFormComponent implements OnInit {
       start_date: this.datePipe.transform(this.f.start_date.value, 'dd-MMM-yyyy'),
       end_date: this.datePipe.transform(this.f.end_date.value, 'dd-MMM-yyyy'),
     }
-    if( (this.f.usage.value != 'V2 Usage Report') && ( this.f.usage.value != 'G50 Usage Report' ) && ( this.f.usage.value != 'Social Listening Tool Usage Report' ) && ( this.f.usage.value != 'Competitor Market Positioning Usage Report' )){
-      sendData.start_date = '';
-      sendData.end_date = '';
-    }
+    // if( (this.f.usage.value != 'V2 Usage Report') && ( this.f.usage.value != 'G50 Usage Report' ) && ( this.f.usage.value != 'Social Listening Tool Usage Report' ) && ( this.f.usage.value != 'Competitor Market Positioning Usage Report' )){
+    //   sendData.start_date = '';
+    //   sendData.end_date = '';
+    // }
     console.log('sendData : ', sendData);
     this.v3PropensityService.req_download_usage_report_ui_to_dev(sendData);    
   }
@@ -125,19 +125,25 @@ export class DownloadUsageReportFormComponent implements OnInit {
     this.v2_usage_report_flag = false;
     console.log('Usage ==============',value);
     if(value){
-      if( (value.id == 1) || (value.id == 6) || (value.id == 7 ) || (value.id == 8 )){  
-        this.v2_usage_report_flag = true;
-        console.log('Usage ==============',value.nam);
-        this.downloadUsageReportForm.get('start_date').setValidators([Validators.required]);
-        this.downloadUsageReportForm.get('start_date').updateValueAndValidity();
-        this.downloadUsageReportForm.get('end_date').setValidators([Validators.required]);
-        this.downloadUsageReportForm.get('end_date').updateValueAndValidity();
-      }else{
-        this.downloadUsageReportForm.get('start_date').clearValidators();
-        this.downloadUsageReportForm.get('start_date').updateValueAndValidity();
-        this.downloadUsageReportForm.get('end_date').clearValidators();
-        this.downloadUsageReportForm.get('end_date').updateValueAndValidity();
-      }
+      this.v2_usage_report_flag = true;
+      console.log('Usage ==============',value.nam);
+      this.downloadUsageReportForm.get('start_date').setValidators([Validators.required]);
+      this.downloadUsageReportForm.get('start_date').updateValueAndValidity();
+      this.downloadUsageReportForm.get('end_date').setValidators([Validators.required]);
+      this.downloadUsageReportForm.get('end_date').updateValueAndValidity();
+      // if( (value.id == 1) || (value.id == 6) || (value.id == 7 ) || (value.id == 8 )){  
+      //   this.v2_usage_report_flag = true;
+      //   console.log('Usage ==============',value.nam);
+      //   this.downloadUsageReportForm.get('start_date').setValidators([Validators.required]);
+      //   this.downloadUsageReportForm.get('start_date').updateValueAndValidity();
+      //   this.downloadUsageReportForm.get('end_date').setValidators([Validators.required]);
+      //   this.downloadUsageReportForm.get('end_date').updateValueAndValidity();
+      // }else{
+      //   this.downloadUsageReportForm.get('start_date').clearValidators();
+      //   this.downloadUsageReportForm.get('start_date').updateValueAndValidity();
+      //   this.downloadUsageReportForm.get('end_date').clearValidators();
+      //   this.downloadUsageReportForm.get('end_date').updateValueAndValidity();
+      // }
     }
   }
   closeDialog() {

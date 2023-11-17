@@ -216,7 +216,7 @@
   padding: 0 10px;
 }
 #penetration_tooltip,
-#lobPenetration_tooltip,#open_lob_penetration_tooltip,#open_regional_penetration_tooltip {
+#lobPenetration_tooltip,#open_lob_penetration_tooltip,#open_regional_penetration_tooltip,#donut_penetration_tooltip {
   background: #eee;
   box-shadow: 3px 3px 2px #999;
   color: #333;

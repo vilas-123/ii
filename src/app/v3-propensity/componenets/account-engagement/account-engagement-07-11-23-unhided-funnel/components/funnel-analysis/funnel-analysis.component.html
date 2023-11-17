@@ -1,0 +1,342 @@
+<div class="ui stackable grid acc_engagement" *ngIf= "showView">
+  <div class="sixteen wide column ui grid">
+    <!-- showQualifiedLeads...{{showQualifiedLeads}} -->
+    <!-- <div [ngClass]="{'twelve wide column': showQualifiedLeads, 'sixteen wide column fullWidth': showQualifiedLeads == false }" *ngIf="showRegionalSummary"> -->
+    <!--TIME GRAPH START -->
+    <div class="sixteen wide column pad-top0" style="font-size: 12px;font-weight: 600;color: #373636;">Source: Salesforce 
+ 
+   
+
+  <div  *ngFor="let colorcode of arrayProductColor;" >
+    <ul class="m-0 p-0 legend-list">
+      <li *ngIf="colorcode.color=='1'" class="Undefined"><span class="legend-bg"></span>Unidentified </li>
+      <li *ngIf="colorcode.color=='2'" class="Cloud"><span class="legend-bg"></span>CLOUD & MHS </li>
+      <li *ngIf="colorcode.color=='3'" class="Healthcare"><span class="legend-bg"></span>Healthcare </li>
+      <li *ngIf="colorcode.color=='4'" class="Mss"><span class="legend-bg"></span>Mss </li>
+      <li *ngIf="colorcode.color=='5'" class="Mobility"><span class="legend-bg"></span>Mobility </li>
+      <li *ngIf="colorcode.color=='6'" class="Nws"><span class="legend-bg"></span>NWS </li>
+      <li *ngIf="colorcode.color=='7'" class="Others"><span class="legend-bg"></span>Others </li>
+    <li *ngIf="colorcode.color=='8'" class="Security"><span class="legend-bg"></span>Security </li>
+    <li *ngIf="colorcode.color=='9'" class="Ucc"><span class="legend-bg"></span>UCC </li>
+    <li *ngIf="colorcode.color=='10'" class="Voice"><span class="legend-bg"></span>Voice </li>
+  
+  </ul>
+    
+   
+
+  </div>
+
+  
+    </div>
+    <div class="sixteen wide column pad-top0" *ngIf="!common.isEmpty(timegraphData)">
+      <div class="chart-section__graph cust-border">
+        <div class="sixteen wide column pad-top0 filter_sec timegraph_filter">
+          <p class="head" *ngIf="timegraphProductSelected ==''">Product Penetration Journey of the Account</p>
+          <p class="head" *ngIf="timegraphProductSelected !=''">{{timegraphProductSelected}}</p>
+          <div class="chart-select relative pull-left relative time-graph-selectBox"  
+          style="margin-right:2px;margin-bottom: 10px;margin-top: 0 !important" 
+          *ngFor="let filters2 of timegraphFilter; let i = index;" >
+              <ng-select [items]="filters2.filter_value"                 
+                         [multiple]=true
+                         [hideSelected]=true
+                         placeholder="{{ filters2.filter_name }}"                  
+                         [(ngModel)]="filters2.filter_selected"
+                         (change)="onTimegraphFilterApply($event,filters2.filter_name)" class="auto-grow"
+                        >
+                <ng-template ng-option-tmp let-item="item">
+                  <div title="{{item}}">{{item}}</div>
+                </ng-template>
+              </ng-select>        
+            </div>
+            <div class="filterIcon timegraph_filter_icon pointer" *ngIf="isTimegraphResetFilter" (click)="resetvTimegraphFilter()"
+         suiPopup popupText="Clear filter"   popupPlacement="right"><img src="assets/images/filter.svg"
+          alt=""></div>
+        </div>
+        <div class="ui active inverted dimmer" style="background-color: rgba(255, 255, 255, 0.67) !important;" *ngIf="timegraphLoader">
+          <div class="ui text loader" style="color: #333 !important;">Loading</div>
+        </div>
+  
+
+        <div id="sf_timechart" style="text-align: center; display: flex; justify-content: center; margin-bottom: 1rem; font-family: regular-font !important;" #timegraph></div>
+        <div class="slider">
+          <button class="slide_btn prev" (click)="onSlideTimegraph('prev', currentSlide)" [disabled]="!isPrev || totalTimeGraphSlide == 1"><mat-icon>navigate_before</mat-icon></button>
+          <button class="slide_btn next" (click)="onSlideTimegraph('next', currentSlide)" [disabled]="!isNext || totalTimeGraphSlide == 1"><mat-icon>navigate_next</mat-icon></button>
+        </div>
+      </div>
+    </div>
+    <!--TIMW GRAPH END-->
+    <div class="{{relationalClass}} wide column" [ngClass]="{'fullWidth': showQualifiedLeads == false}" *ngIf="showRegionalSummary">
+      <div class="cust-border product_table_sec">
+      <div class="sixteen wide column filter_sec">
+        <div class="chart-select relative pull-left relative"  style="min-width: 14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important" 
+        *ngFor="let filters of filterList; let i = index;" >
+            <ng-select [items]="filters.filter_value"                 
+                       [multiple]=true
+                       [hideSelected]=true
+                       placeholder="{{ filters.filter_name }}"                  
+                       [(ngModel)]="filters.filter_selected"
+                       (change)="onFilterApply($event,filters.filter_name)"
+                      >
+              <ng-template ng-option-tmp let-item="item">
+                <div title="{{item}}">{{item}}</div>
+              </ng-template>
+            </ng-select>        
+          </div>
+          <div class="filterIcon pointer" *ngIf="isResetFilter" (click)="resetvRelationalFilter()"
+       suiPopup popupText="Clear filter"   popupPlacement="right"><img src="assets/images/filter.svg"
+        alt=""></div>
+      </div>
+      <div class="sixteen wide column">
+        <div class="funnel_analysis__table">
+      <div class="funnel_analysis__wrap cust-border">
+        <div class="ui active inverted dimmer" style="background-color: rgba(255, 255, 255, 0.67) !important;" *ngIf="tableLoader">
+          <div class="ui text loader" style="color: #333 !important;">Loading</div>
+        </div>
+        <p class="verticle_text">Product</p>
+        <div class="table_view relationShipSummertTbl">
+          <table>
+            <thead>
+              <tr>
+                <th *ngFor="let col_lbl of relationShipData.columns">{{col_lbl}}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td *ngFor="let col_lbl of relationShipData.rows">
+                  <ul style="list-style: none; margin: 0; padding: 0;" *ngFor="let col_val of col_lbl | keyvalue">
+                    <li class="relRowli" style="display: block; height: 70px; font-size: 12px;" *ngFor="let col_v of col_val['value']">
+                      <p *ngIf="col_v">{{col}}</p>
+                      <p *ngIf="!col_v">-</p>{{col_v}}
+                    </li>
+                  </ul>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <!-- <div class="table-col" *ngFor="let data of relationShipData | keyvalue">
+            <p class="col-head">{{data['key']}}</p>
+            <div class="col-row">
+              <ng-container *ngFor="let col of data['value']">
+                <p *ngIf="col">{{col}}</p>
+                <p *ngIf="!col">-</p>
+              </ng-container>
+            </div>
+          </div> -->
+        </div>
+      </div>
+      </div>
+      </div>
+      </div>
+    </div>
+    <div class="four wide column " [ngClass]="{'marginRight': !showRegionalSummary}" *ngIf="showQualifiedLeads">
+      <div class="sixteen wide column">
+        <div class="Qualified_leads cust-border">
+          <div class="main-heading">
+            <p>Qualified Leads From Marketing</p>
+          </div>
+          <div class="content">
+            <ul>
+              <li *ngFor = "let leadsData of qualifiedLeads | keyvalue">
+                <span class="pointer" suiPopup [popupTemplate]="popupTemplate" popupPlacement="right" popupTrigger="outsideClick" (click)="sendTrackData(leadsData['key'], [])">{{leadsData['key']}}</span>
+                <ng-template let-popup #popupTemplate>
+                  <div class="content">
+                      <div style="font-weight: 600;">Qualified Leads:</div>
+                      <ol class="ui list bloack">
+                        <li class="item" *ngFor="let item of leadsData['value'];index as i">
+                          <a href="{{item.link}}" target="blank" class="innerLink">{{item.name}}</a>
+                        </li>
+                      </ol>
+                  </div>
+                </ng-template>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="cust-border boder-section" >
+      <p class="head">Open Opportunity</p>
+      <!-- 360 Regional Penetration -->
+      <div class="eight wide column w-50" *ngIf="openshowRegionalPenetration">
+        <div class="chart-section__regional-penetration cust-border">
+          <div class="sixteen wide column filter_sec penetration_filter">
+            <p class="head">Open Regional Penetration (ACV Open)</p>
+            <div class="chart-select relative pull-left relative"  style="min-width: 14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important" 
+            *ngFor="let filters1 of openRegionalPenetrationFilter; let i = index;" >
+                <ng-select [items]="filters1.filter_value"                 
+                          [multiple]=true
+                          [hideSelected]=true
+                          placeholder="{{ filters1.filter_name }}"                  
+                          [(ngModel)]="filters1.filter_selected"
+                          (change)="openonPenetrationFilterApply($event,filters1.filter_name)"
+                          >
+                  <ng-template ng-option-tmp let-item="item">
+                    <div title="{{item}}">{{item}}</div>
+                  </ng-template>
+                </ng-select>        
+              </div>
+              <div class="filterIcon penetration_filter_icon pointer" *ngIf="openisRegionalPenetrationResetFilter" (click)="resetopenRegionalvPenetrationFilter()"
+          suiPopup popupText="Clear filter"   popupPlacement="right"><img src="assets/images/filter.svg"
+            alt=""></div>
+          </div>
+          <div class="ui active inverted dimmer" style="background-color: rgba(255, 255, 255, 0.67) !important;" *ngIf="openregionalPenetrationLoader">
+            <div class="ui text loader" style="color: #333 !important;">Loading</div>
+          </div>
+          <div style="position: relative;">
+            <div id="open_regional_my_dataviz" #openpenetrationChart class="chart-margin-mobile"></div>
+            <div class="open-regional-chart-legend" #openpenetrationLegend></div>
+            <div id="open_regional_penetration_tooltip">
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- 360 Open Lob Penetration -->
+      <div class="eight wide column w-50" *ngIf="openshowLobPenetration">
+        <div class="chart-section__regional-penetration cust-border">
+          <div class="sixteen wide column filter_sec penetration_filter">
+            <p class="head">Open LOB Penetration (ACV Open)</p>
+            <div class="chart-select relative pull-left relative"  style="min-width: 14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important" 
+            *ngFor="let filters1 of openlobPenetrationFilter; let i = index;" >
+                <ng-select [items]="filters1.filter_value"                 
+                          [multiple]=true
+                          [hideSelected]=true
+                          placeholder="{{ filters1.filter_name }}"                  
+                          [(ngModel)]="filters1.filter_selected"
+                          (change)="openonLobPenetrationFilterApply($event,filters1.filter_name)"
+                          >
+                  <ng-template ng-option-tmp let-item="item">
+                    <div title="{{item}}">{{item}}</div>
+                  </ng-template>
+                </ng-select>        
+              </div>
+              <div class="filterIcon penetration_filter_icon pointer" *ngIf="openisLobPenetrationResetFilter" (click)="resetopenLobvPenetrationFilter()"
+          suiPopup popupText="Clear filter"   popupPlacement="right"><img src="assets/images/filter.svg"
+            alt=""></div>
+          </div>
+          <div class="ui active inverted dimmer" style="background-color: rgba(255, 255, 255, 0.67) !important;" *ngIf="openlobPenetrationLoader">
+            <div class="ui text loader" style="color: #333 !important;">Loading</div>
+          </div>
+          <div style="position: relative;">
+            <div id="open_lob_my_dataviz" #openlobPenetrationChart class="chart-margin-mobile"></div>
+            <div class="open-lob-chart-legend" #openlobPenetrationLegend></div>
+            <div id="open_lob_penetration_tooltip">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cust-border boder-section" >
+      <p class="head">Open Product Tower Penetration</p>
+      <div class="budget-bar-chart">
+        <canvas id="bar-chart" style="max-height: 45rem;" #childComponent></canvas>
+      </div>
+    </div>
+    <div class="cust-border boder-section" >
+      <p class="head">Stage Donut Graph</p>
+      <!-- Regional Penetration -->
+      <div class="eight wide column " *ngIf="showstageDonutGraph">
+        <div class="chart-section__regional-penetration cust-border">
+          <div class="sixteen wide column filter_sec penetration_filter">
+            <!-- <p class="head">Stage Donut Graph</p> -->
+            <div class="chart-select relative pull-left relative"  style="min-width: 14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important" 
+            *ngFor="let filters1 of stageDonutGraphFilter; let i = index;" >
+                <ng-select [items]="filters1.filter_value"                 
+                          [multiple]=true
+                          [hideSelected]=true
+                          placeholder="{{ filters1.filter_name }}"                  
+                          [(ngModel)]="filters1.filter_selected"
+                          (change)="donutPenetrationFilterApply($event,filters1.filter_name)"
+                          >
+                  <ng-template ng-option-tmp let-item="item">
+                    <div title="{{item}}">{{item}}</div>
+                  </ng-template>
+                </ng-select>        
+              </div>
+              <div class="filterIcon penetration_filter_icon pointer" *ngIf="donutPenetrationResetFilter" (click)="resetDonutenetrationFilter()"
+          suiPopup popupText="Clear filter"   popupPlacement="right"><img src="assets/images/filter.svg"
+            alt=""></div>
+          </div>
+          <div class="ui active inverted dimmer" style="background-color: rgba(255, 255, 255, 0.67) !important;" *ngIf="donutPenetrationLoader">
+            <div class="ui text loader" style="color: #333 !important;">Loading</div>
+          </div>
+          <div style="position: relative;">
+            <div id="donut_my_dataviz" #stageDonutPenetrationChart class="chart-margin-mobile" style="text-align: center;"></div>
+            <div class="donut-chart-legend" #stageDonutPenetrationLegend></div>
+            <div id="donut_penetration_tooltip">
+            </div>
+          </div>
+        </div>
+      </div> 
+    </div> 
+    <div class="cust-border boder-section" >
+      <p class="head">Close Opportunity</p>
+      <!-- Regional Penetration -->
+      <div class="eight wide column w-50" *ngIf="showRegionalPenetration">
+        <div class="chart-section__regional-penetration cust-border">
+          <div class="sixteen wide column filter_sec penetration_filter">
+            <p class="head">Regional Penetration (% ACV Closed won)</p>
+            <div class="chart-select relative pull-left relative"  style="min-width: 14em;margin-right:14px;margin-bottom: 10px;margin-top: 0 !important" 
+            *ngFor="let filters1 of penetrationFilter; let i = index;" >
+                <ng-select [items]="filters1.filter_value"                 
+                          [multiple]=true
+                          [hideSelected]=true
+                          placeholder="{{ filters1.filter_name }}"                  
+                          [(ngModel)]="filters1.filter_selected"
+                          (change)="onPenetrationFilterApply($event,filters1.filter_name)"
+                          >
+                  <ng-template ng-option-tmp let-item="item">
+                    <div title="{{item}}">{{item}}</div>
+                  </ng-template>
+                </ng-select>        
+              </div>
+              <div class="filterIcon penetration_filter_icon pointer" *ngIf="isPenetrationResetFilter" (click)="resetvPenetrationFilter()"
+          suiPopup popupText="Clear filter"   popupPlacement="right"><img src="assets/images/filter.svg"
+            alt=""></div>
+          </div>
+          <div class="ui active inverted dimmer" style="background-color: rgba(255, 255, 255, 0.67) !important;" *ngIf="penetrationLoader">
+            <div class="ui text loader" style="color: #333 !important;">Loading</div>
+          </div>
+          <div style="position: relative;">
+            <div id="my_dataviz" #penetrationChart class="chart-margin-mobile"></div>
+            <div class="chart-legend" #penetrationLegend></div>
+            <div id="penetration_tooltip">
+            </div>
+          </div>
+        </div>
+      </div>    
+      <!-- LOB Penetration -->
+      <div class="eight wide column w-50" *ngIf="showLobPenetration">
+        <div class="chart-section__regional-penetration cust-border" style="margin-right: 0;">
+          <div class="sixteen wide column filter_sec penetration_filter">
+            <p class="head">LOB Penetration (% ACV Closed won)</p>
+            <div class="chart-select relative pull-left relative"  style="min-width: 14em;margin-right:14px;margin-bottom: 10px; margin-top: 0 !important;" *ngFor="let filters1 of lobPenetrationFilter; let i = index;" >
+                <ng-select [items]="filters1.filter_value"                 
+                  [multiple]=true
+                  [hideSelected]=true
+                  placeholder="{{ filters1.filter_name }}"                  
+                  [(ngModel)]="filters1.filter_selected"
+                  (change)="onLobPenetrationFilterApply($event,filters1.filter_name)"
+                >
+                  <ng-template ng-option-tmp let-item="item">
+                    <div title="{{item}}">{{item}}</div>
+                  </ng-template>
+                </ng-select>        
+            </div>
+            <div class="filterIcon penetration_filter_icon pointer" *ngIf="isLobPenetrationResetFilter" (click)="resetLobPenetrationFilter()" suiPopup popupText="Clear filter" popupPlacement="right">
+              <img src="assets/images/filter.svg" alt="Clear Filter">
+            </div>
+          </div>
+          <div class="ui active inverted dimmer" style="background-color: rgba(255, 255, 255, 0.67) !important;"  *ngIf="lobPenetrationLoader">
+            <div class="ui text loader" style="color: #333 !important;">Loading</div>
+          </div>
+          <div style="position: relative;" class="h-100 w-100">
+            <div id="lobPenetrationChart" #lobPenetrationChart class="chart-margin-mobile"></div>
+            <div class="lob-chart-legend" #lobPenetrationLegend></div>
+            <div id="lobPenetration_tooltip"></div>
+          </div>
+        </div>
+      </div> 
+    </div>   
+  </div>
+</div>

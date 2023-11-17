@@ -4575,8 +4575,8 @@ export class SummaryViewComponent implements OnInit {
     "account_id": 1
     }
     
-   
-    this.http.post<any>(environment.cmp_url +'/api/excel-data?token=8PiDP9jCup5By_oGfFEPF-w0ECntZnmaTtTMuH9ZcsAQ01QIChEbyBOb3QgVG91Y2gpLTE5LWV4Y2VsdXJs&bid=2', payload).subscribe((data:any) => {
+   //https://asmie42.lightinfosys.com/api/excel-data?token=e4fA0F-0_D4eTlU5QlsTonX8B-lJ85nlj5nVPzQdQ5kQ01QIChEbyBOb3QgVG91Y2gpLTk4LWV4Y2VsdXJs&bid=2
+    this.http.post<any>(environment.cmp_url +'/api/excel-data?token=e4fA0F-0_D4eTlU5QlsTonX8B-lJ85nlj5nVPzQdQ5kQ01QIChEbyBOb3QgVG91Y2gpLTk4LWV4Y2VsdXJs&bid=2', payload).subscribe((data:any) => {
      
       if(data.data) {  
         this.users = data.data.data;

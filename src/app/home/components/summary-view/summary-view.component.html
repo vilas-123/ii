@@ -1666,58 +1666,58 @@
                     <tbody>
                     <tr *ngFor="let customer of users | sort:searchText;let i = index">
                       <!-- <th class="sticky-col first-col" scope="row">{{i+1}}</th> -->
-                      <td class="tooltipss">{{customer.accountName}} <span class="tooltiptext">{{customer.accountName}}</span></td> 
+                      <td class="tooltipss">{{customer['Account Name']}} <span class="tooltiptext">{{customer['Account Name']}}</span></td> 
                       <td>{{customer.hQ}}</td>
-                      <td class="tooltipss">{{customer.industry}} <span class="tooltiptext">{{customer.industry}}</span></td> 
-                      <td class="tooltipss">{{customer.industryGD}} <span class="tooltiptext">{{customer.industryGD}}</span></td>  
+                      <td class="tooltipss">{{customer['Industry']}} <span class="tooltiptext">{{customer['Industry']}}</span></td> 
+                      <td class="tooltipss">{{customer['Industry (as per GD)']}} <span class="tooltiptext">{{customer['Industry (as per GD)']}}</span></td>  
 
-                      <td>{{customer.latestRevenue}}</td>              
-                      <td>{{customer.americasRevenue}}</td>              
+                      <td>{{customer['Latest Revenue ($Mn)']}}</td>              
+                      <td>{{customer['Americas Revenue']}}</td>              
                       <!-- <td>{{customer.americasRevenueScore}}</td> -->
-                      <td>{{customer.eMEARevenue}}</td>              
+                      <td>{{customer['EMEA Revenue']}}</td>              
                       <!-- <td>{{customer.eMEARevenueScore}}</td> -->
-                      <td>{{customer.aPACRevenue}}</td>              
+                      <td>{{customer['APAC (Includes India) Revenue']}}</td>              
                       <!-- <td>{{customer.aPACRevenueScore}}</td> -->
-                      <td>{{customer.internationalRevenue}}</td>            
+                      <td>{{customer['International Revenue']}}</td>            
                       <!-- <td>{{customer.sumofRevenuesplit}}</td> -->              
                       <!-- <td>{{customer.revenueGeoSplitScore}}</td> -->
                   
                       <!-- <td>{{customer.revenueScore}}</td> -->
                       <!-- <td>{{customer.finalRevenueScore}}</td> -->
-                      <td>{{customer.employeesSize}}</td>
+                      <td>{{customer['Employees Size']}}</td>
                       <!-- <td>{{customer.employeesScore}}</td> -->
-                      <td>{{customer.noCountriesPresence}}</td>
+                      <td>{{customer['No Of Countries Presence']}}</td>
                       <!-- <td>{{customer.countriesScore}}</td> -->
-                      <td>{{customer.americaspresenceTotalPresence}}</td>
+                      <td>{{customer['Americas Presence%/ Total Presence']}}</td>
                       <!-- <td>{{customer.americasScore}}</td> -->
-                      <td>{{customer.europePresenceTotalPresence}}</td>
+                      <td>{{customer['Europe Presence%/ Total Presence']}}</td>
                       <!-- <td>{{customer.europeScore}}</td> -->
 
-                      <td>{{customer.aPACPresenceTotalPresence}}</td>
+                      <td>{{customer['APAC Presence%/ Total Presence']}}</td>
                       <!-- <td>{{customer.aPACScore}}</td> -->
-                      <td>{{customer.mECAAPresenceTotalPresence}}</td>
+                      <td>{{customer['MECAA Presence%/ Total Presence']}}</td>
                       <!-- <td>{{customer.mECAAScore}}</td> -->
-                      <td>{{customer.indiaPresenceTotalPresence}}</td>
+                      <td>{{customer['India Presence%/ Total Presence']}}</td>
                       <!-- <td>{{customer.indiaScore}}</td> -->
                       <!-- <td>{{customer.sumGeoSplit }}</td> -->
                       <!-- <td>{{customer.geoSplitScore }}</td> -->
                       <!-- <td>{{customer.totalGeoSpreadScore}}</td> -->
                       <!-- <td>{{customer.relevantICTSpend2022}}</td> -->
 
-                      <td>{{customer.relevantICTSpend2023}}</td>
-                      <td>{{customer.relevantICTSpend2024}}</td>
-                      <td>{{customer.relevantICTSpend2025}}</td>
-                      <td>{{customer.relevantICTSpend2026}}</td>
-                      <td>{{customer.relevantICTSpend2027}}</td>
+                      <td>{{customer['Relevant ICT Spend 2023 (Forecasted)\n(In $Mn)']}}</td>
+                      <td>{{customer['Relevant ICT Spend 2024 (Forecasted)\n(In $Mn)']}}</td>
+                      <td>{{customer['Relevant ICT Spend 2025 (Forecasted)\n(In $Mn)']}}</td>
+                      <td>{{customer['Relevant ICT Spend 2026 (Forecasted)\n(In $Mn)']}}</td>
+                      <td>{{customer['Relevant ICT Spend 2027 (Forecasted)\n(In $Mn)']}}</td>
                       <!-- <td>{{customer.averageRelevantICTSpend}}</td> -->
-                      <td>{{customer.americasPortionICTSpend}}</td>
+                      <td>{{customer['Americas Portion of ICT Spend']}}</td>
                       <!-- <td>{{customer.americasPortionICTSpendScore}}</td> -->
-                      <td>{{customer.eMEAPortionICTSpend}}</td>
+                      <td>{{customer['EMEA Portion of ICT Spend']}}</td>
                       <!-- <td>{{customer.eMEAPortionICTSpendScore}}</td> -->
-                      <td>{{customer.aPACPortionICTSpend}}</td>
+                      <td>{{customer['APAC (Includes India) Portion of ICT Spend']}}</td>
 
                       <!-- <td>{{customer.aPACPortionICTSpendScore}}</td> -->
-                      <td>{{customer.internationalPortionICTSpend}}</td>
+                      <td>{{customer['International Portion of ICT Spend']}}</td>
                       <!-- <td>{{customer.sumICTsplit}}</td> -->
                       <!-- <td>{{customer.iCTSplitRegionWiseScore}}</td> -->
                       <!-- <td>{{customer.cumulativeRelevantICTSpending}}</td> -->
@@ -1727,30 +1727,30 @@
                       <!-- <td>{{customer.averageRelevantICTPercentileRanking}}</td> -->
                       <!-- <td>{{customer.strengthICTSpendScore}}</td> -->
 
-                      <td>{{customer.referentialWalletShare}}</td>
+                      <td>{{customer['Referential Wallet Share ($5Mn potential)']}}</td>
                       <!-- <td>{{customer.referentialWalletPercentileRanking}}</td> -->
                       <!-- <td>{{customer.referentialWalletShareScore}}</td> -->
-                      <td>{{customer.industryCAGR}}</td>
+                      <td>{{customer['Industry CAGR (2022-2026)']}}</td>
                       <!-- <td>{{customer.industryCAGRScore}}</td> -->
-                      <td>{{customer.revenue}}</td>
+                      <td>{{customer["Revenue (Apr'20-Dec'22) \n(In $Mn)"]}}</td>
                       <!-- <td>{{customer.historicRevenueScore}}</td> -->
                       <!-- <td>{{customer.noPortfoliosSold}}</td> -->
                       <!-- <td>{{customer.portfolioSoldScore}}</td> -->
-                      <td class="tooltipss">{{customer.portfolioSoldDetails}} <span class="tooltiptext">{{customer.portfolioSoldDetails}}</span></td>
+                      <td class="tooltipss">{{customer['Portfolio Sold Details']}} <span class="tooltiptext">{{customer['Portfolio Sold Details']}}</span></td>
                       
 
                       <!-- <td>{{customer.noProductssold}}</td> -->
-                      <td class="tooltipss">{{customer.productsSoldDetails}} <span class="tooltiptext">{{customer.productsSoldDetails}}</span></td>
+                      <td class="tooltipss">{{customer['Products Sold Details']}} <span class="tooltiptext">{{customer['Products Sold Details']}}</span></td>
                       <!-- <td>{{customer.productsSoldScore}}</td> -->
-                      <td>{{customer.ageRelationship}}</td>
+                      <td>{{customer['Age of the relationship\n(In Years)']}}</td>
                       <!-- <td>{{customer.ageScore}}</td> -->
                       <!-- <td>{{customer.intentScore}}</td> -->
                       <!--<td class="tooltipss">{{customer.corpObjective}} <span class="tooltiptext">{{customer.corpObjective}}</span></td>-->
-                      <td class="tooltipss">{{customer.borderlessGrowth}} <span class="tooltiptext">{{customer.borderlessGrowth}}</span></td>
-                      <td class="tooltipss">{{customer.enhanceProductivityEfficiency}} <span class="tooltiptext">{{customer.enhanceProductivityEfficiency}}</span></td>
-                      <td class="tooltipss">{{customer.deliverCustomerExperienceProductInnovation}} <span class="tooltiptext">{{customer.deliverCustomerExperienceProductInnovation}}</span></td>
-                      <td class="tooltipss">{{customer.managingRisks}} <span class="tooltiptext">{{customer.managingRisks}}</span></td> 
-                      <td class="tooltipss">{{customer.buildAgility}} <span class="tooltiptext">{{customer.buildAgility}}</span></td>              
+                      <td class="tooltipss">{{customer['Borderless Growth']}} <span class="tooltiptext">{{customer['Borderless Growth']}}</span></td>
+                      <td class="tooltipss">{{customer['Productivity & Efficiency']}} <span class="tooltiptext">{{customer['Productivity & Efficiency']}}</span></td>
+                      <td class="tooltipss">{{customer['Product Innovation"']}} <span class="tooltiptext">{{customer['Product Innovation']}}</span></td>
+                      <td class="tooltipss">{{customer['Managing Risks']}} <span class="tooltiptext">{{customer['Managing Risks']}}</span></td> 
+                      <td class="tooltipss">{{customer['Agility']}} <span class="tooltiptext">{{customer['Agility']}}</span></td>              
                       <!-- <td>{{customer.pOVScore}}</td> -->
                       <!-- <td>{{customer.firmographicsScore}}</td> -->
                       <!-- <td>{{customer.iCTSpend}}</td> -->

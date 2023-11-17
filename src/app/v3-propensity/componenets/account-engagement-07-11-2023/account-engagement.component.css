@@ -1,0 +1,28 @@
+.mat-tab-group{
+    background-color: #fff;
+    padding: 20px;
+}
+.ui.segment {	
+	transform: none;
+	opacity: 1;
+    border: none;
+    margin: 0;
+    padding: 0!important;
+}
+.ui.segment.loading{
+    width: 100%;
+    height: 300px;
+}
+::ng-deep .mat-tab-header{
+    margin-bottom: 40px;
+}
+::ng-deep .account_engagement_tab .mat-tab-label .mat-tab-label-content{ font-family: regular-font !important;font-size: 0.945rem; }
+/* Media Queries for Mobile Version */
+@media only screen and (min-width: 320px) and (max-width: 768px) {
+    .mat-tab-group{
+        padding: 0px;
+    }
+	/* ::ng-deep .mat-tab-header-pagination-controls-enabled .mat-tab-header-pagination {
+		display: none !important;
+	} */
+}

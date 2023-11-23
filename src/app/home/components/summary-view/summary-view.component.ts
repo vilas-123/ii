@@ -4466,6 +4466,10 @@ export class SummaryViewComponent implements OnInit {
   nCards;
   cards;
   cover:any;
+  sectionName: any;
+  localData: any; 
+  subSectionName:any;
+  widgetName: any;
   companyIcon:string;
   sharedDataadd:any;
   maxpage:number = 4;
@@ -4575,7 +4579,6 @@ export class SummaryViewComponent implements OnInit {
     "account_id": 1
     }
     
-   //https://asmie42.lightinfosys.com/api/excel-data?token=e4fA0F-0_D4eTlU5QlsTonX8B-lJ85nlj5nVPzQdQ5kQ01QIChEbyBOb3QgVG91Y2gpLTk4LWV4Y2VsdXJs&bid=2
     this.http.post<any>(environment.cmp_url +'/api/excel-data?token=e4fA0F-0_D4eTlU5QlsTonX8B-lJ85nlj5nVPzQdQ5kQ01QIChEbyBOb3QgVG91Y2gpLTk4LWV4Y2VsdXJs&bid=2', payload).subscribe((data:any) => {
      
       if(data.data) {  
@@ -4704,6 +4707,15 @@ export class SummaryViewComponent implements OnInit {
       }
       //console.log('---------------->'+this.showDownloadReportAndUpdateAsmiBtn,this.DownloadReportAndUpdateAsmiEmailIds);
     }
+
+    this.sectionName = 'G50 Account View';
+    this.subSectionName = "G50 Account Summary View";
+    this.widgetName = "";
+    //var filters = [];
+    console.log('summary view tracking');
+    this.localData = this.common.getLocalData(0); // get localstorage 
+    this.v3propensityService.sendSocialUserActivity(this.common.accountId, this.localData.email, this.localData.username, this.sectionName, this.subSectionName, this.widgetName);
+    
   }
   showCompetitionAnalysisData1(popup:IPopup){ 
     this.showcompetitionAnalysisTemplate1 = true;

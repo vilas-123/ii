@@ -512,7 +512,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
   matrix:string="matrx"
   // sharedData: string;
   showAccountTemplates(){  
-    this.common.sendClickEvent(this.terrr); 
+    //this.common.sendClickEvent(this.terrr);
+    this.router.navigate(['/summary-view']); 
   }
   showaccountGridTemplate(){
     //console.log('header components ts == this.datas ==',this.datas);

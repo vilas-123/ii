@@ -348,6 +348,7 @@ export class ValueChainOfIndustryComponent implements OnInit {
     'rule_based_tasks': 'assets/industry-wall/images/technologies/Rule-based_tasks.png',
     'ucc_ucaas': 'assets/industry-wall/images/technologies/UCC_UCaaS.png',
     'ucaas': 'assets/industry-wall/images/technologies/UCC_UCaaS.png',
+    'connectivity': 'assets/industry-wall/images/technologies/connectivity.png',
     'video_conferencing': 'assets/industry-wall/images/technologies/Video_Conferencing.png',
     'video_streaming': 'assets/industry-wall/images/technologies/Video_Streaming.png',
     'ai_&_analytics': 'assets/industry-wall/images/technologies/AI_&_Analytics_1.png',
@@ -358,10 +359,10 @@ export class ValueChainOfIndustryComponent implements OnInit {
     
     'ai_&_ml': 'assets/industry-wall/images/technologies/AI_&_ML_1.png',
     'cloud_computing': 'assets/industry-wall/images/technologies/Cloud_Computing_1.png',
-    // 'ar_vr': 'assets/industry-wall/images/technologies/AR_VR_1.png',
+    //'ar_vr': 'assets/industry-wall/images/technologies/AR_VR_1.png',
     'iot_smart_laboratories': 'assets/industry-wall/images/technologies/IoT_Smart_Laboratories_1.png',
     'digital_platform_channel': 'assets/industry-wall/images/technologies/Digital_platform_channel_1.png',
-
+    
     'augmented_analytics': 'assets/industry-wall/images/technologies/Augmented_analytics.png',
     'blockchain_distributed_ledger':'assets/industry-wall/images/technologies/Blockchain_Distributed_ledger.png',
     'distributed_ledger':'assets/industry-wall/images/technologies/Blockchain_Distributed_ledger.png',
@@ -864,12 +865,13 @@ export class ValueChainOfIndustryComponent implements OnInit {
   {
     //console.log("name ang type--", name, type)
     if(name){
+      console.log('check for name connect ==',name)
       var img_name = name.trim();
       img_name = img_name.split('/').join('_').toLowerCase();
       img_name = img_name.replace(/ /g,"_").replace('-',"_");
       if(type == 'Technology'){
         img_name = img_name.replace(/_+/g, '_');
-        //console.log("* image name is --", img_name)
+        console.log("* image name is --", img_name)
         if(this.tech_img[img_name]){
           return this.tech_img[img_name];
         }else{

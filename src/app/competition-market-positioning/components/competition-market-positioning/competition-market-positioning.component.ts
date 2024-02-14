@@ -420,18 +420,50 @@ fiterrsort(name){
 }
 colors: boolean[];
 addValue= [];
-addValuedataa = ['CSP', 'Big Tech','Pure Play','Professional Service Provider/SI'];
+addValuedataa = ['Top 10','CSP', 'Big Tech','Pure Play','Professional Service Provider/SI'];
  
-  changedMainValue(value, i) {  
-    if(this.addValuedataa.length){
-      this.colors[i] = !this.colors[i];
-     
-    } 
-    if(this.colors[i]){
-      this.serchAd(value);
-    } if(!this.colors[i]){
-      this.resetFilter();
+  changedMainValue(value, i) {      
+    this.resetFilter();
+    if(value == "Top 10"){
+      if(this.addValuedataa.length){
+        this.colors[i] = !this.colors[i];       
+      } 
+      if(this.colors[i]){
+        this.serchAdtop10(value);
+      } if(!this.colors[i]){
+        this.resetFilter();
+      }
+    }else{
+      if(this.addValuedataa.length){
+        this.colors[i] = !this.colors[i];       
+      } 
+      if(this.colors[i]){
+        this.serchAd(value);
+      } if(!this.colors[i]){
+        this.resetFilter();
+      }
     }
+    
+  }
+  serchAdtop10(value){
+    
+    this.filterValueList[0] =value;
+    let filterVal = [];
+    if(this.filterValueList[0]) { 
+      filterVal = this.companyList.filter((company) => "Yes" == company["Top 10"] ); 
+      console.log('filterVal =',filterVal);
+      //this.filterSelectedValue('Competitor Category', 'Competitor Name');  
+      //filterVal.filter(el => el.finished ==true)['Competitor Category']
+      this.addValue.push(...filterVal);  
+      //console.log(JSON.stringify(filterVal.filter(el => el.finished ==true)['Competitor Category'])+ "data form filter");   
+    }
+    var merged = Object.assign(this.addValue); 
+    const newData = merged.map((item, row) => {
+      const found = this.allRateing.find((element) => item['Competitor Name'] == element.company_name);
+      return { ...item, ...found };
+    });
+    this.baseFilters = newData;
+    console.log(JSON.stringify(this.baseFilters )+ "gghddfdfghgg")
   }
   serchAd(value){
     this.filterValueList[0] =value;
@@ -603,6 +635,15 @@ headersdata:any[] =[];
     
     
 }
+
+showCompetitionIntelligenceHubLink(){
+  //this.collapseSidebar();
+  let link = document.createElement("a");
+  link.href = 'https://myapps.microsoft.com/signin/d2282e44-a620-451e-9f3d-607d42b84330?tenantId=20210462-2c5e-4ec8-b3e2-0be950f292ca'; //'https://bit.ly/AsmiCompete';
+  // console.log('link.href====>',link.href);
+  link.target = '_blank';
+  link.click();
+}
   getCustmerz(name) {
      
     this.companyDetailsService.getTabDetails("Customer Messaging", name).subscribe((data:any) => {
@@ -656,5 +697,8 @@ headersdata:any[] =[];
 
   // console.log(this.headersdata)
     });
+
+    
   }
+  
 } 

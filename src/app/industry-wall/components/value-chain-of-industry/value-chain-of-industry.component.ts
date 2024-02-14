@@ -865,13 +865,13 @@ export class ValueChainOfIndustryComponent implements OnInit {
   {
     //console.log("name ang type--", name, type)
     if(name){
-      console.log('check for name connect ==',name)
+      //console.log('check for name connect ==',name)
       var img_name = name.trim();
       img_name = img_name.split('/').join('_').toLowerCase();
       img_name = img_name.replace(/ /g,"_").replace('-',"_");
       if(type == 'Technology'){
         img_name = img_name.replace(/_+/g, '_');
-        console.log("* image name is --", img_name)
+        //console.log("* image name is --", img_name)
         if(this.tech_img[img_name]){
           return this.tech_img[img_name];
         }else{

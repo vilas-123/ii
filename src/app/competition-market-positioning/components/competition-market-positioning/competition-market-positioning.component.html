@@ -23,9 +23,7 @@
         <div class="desktop-left" style="width: 80%;">
           <div class="ui category search" >
             <div   class="chart-select desktop-left relative select-box-section" style="margin-bottom: 0px !important;margin-top: -25px !important;width: 16%"  *ngFor="let filters of filterList; let i = index;">
-            
-              <div class="W-100 CustomlabelField color-fff-imp" style="top: -2px!important;">{{filters | removeUnderscore | titlecase  }}</div>
-  
+            <div class="W-100 CustomlabelField color-fff-imp" style="top: -2px!important;">{{filters | removeUnderscore | titlecase  }}</div>
                   <ng-select class="W-100 color-fff-imp marketing-view-select" [items]="fitersObj[filters]" [ngClass]="{'disable-dropdown': !fitersObj[filters].length}"
                     [virtualScroll]="true"
                     [multiple]=multiSelectFilter[i]
@@ -34,12 +32,15 @@
                   </ng-select>
             </div> 
           
-        <button class="ui trewi button"  *ngFor="let companyd of addValuedataa; let i = index;"  (click)="changedMainValue(companyd, i)" [ngClass]="{'active':colors[i]==true}">{{companyd}}</button>  
-        <button class="ui trewi  button"  (click)="resetFilter()" [ngClass]="{'active':  !displayMode2}">Reset Filter</button> 
+        <button class="ui trewi button"  *ngFor="let companyd of addValuedataa; let i = index;"  (click)="changedMainValue(companyd,i)" [ngClass]="{'active':colors[i]==true}">{{companyd}}</button>  
+        <button class="ui trewi  button"  (click)="resetFilter()" [ngClass]="{'active':  !displayMode2}">Reset Filter</button>         
         </div> 
+        
         </div>
-        <div class="pull-right"  style="position: relative;bottom: 51%;right: -1%;">
-          <p style="color: white;margin: 0;font-size: 16px;">Sort By:</p> 
+        
+        <div class="pull-right"  style="position: relative;bottom: 51%;right: -1%;">          
+          <p style="color: white;margin: 0;font-size: 16px; text-align: right; margin-right: 25px;">Sort By:</p> 
+          <button class="ui trewi  button"  (click)="showCompetitionIntelligenceHubLink()" style="margin-right: 10px;">CI Battlecard</button> 
             <div class="ui dropdown button headCustomBtn " style="height: 35px;" suiDropdown>
               <div class="text">Filter</div>
               <i class="dropdown icon"></i>

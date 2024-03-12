@@ -24,6 +24,8 @@ export class BusinessStrategyComponent implements OnInit {
     "Growth Perspective": "assets/images/v3/strategy-growthperspective.svg",
     "Internal Perspective": "assets/images/v3/strategy-internalperspective.svg",    
     "Region": "assets/images/v3/region.svg",   
+    "Sustainability": "assets/images/v3/sustainability.svg",
+    "Future Outlook/ Vision": "assets/images/v3/binocular-outline.svg"
   };
   strategyCategoryWhiteIcon: any = {
     "Customer Perspective": "assets/images/v3/strategy-customerperspective-white.png",     
@@ -31,6 +33,9 @@ export class BusinessStrategyComponent implements OnInit {
     "Growth Perspective": "assets/images/v3/strategy-growthperspective-white.png",
     "Internal Perspective": "assets/images/v3/strategy-internalperspective-white.png",    
     "Region": "assets/images/v3/region.png", 
+    "Sustainability": "assets/images/v3/strategy-customerperspective-white.png", 
+    "Future Outlook/ Vision": "assets/images/v3/strategy-customerperspective-white.png", 
+    "Other Investments & Partnerships": "assets/images/v3/strategy-customerperspective-white.png", 
   };
   constructor(private common: CommonServiceService, private v3propensityService : V3PropensityService ) {}
 

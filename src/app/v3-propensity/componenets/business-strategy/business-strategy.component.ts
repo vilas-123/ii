@@ -33,9 +33,8 @@ export class BusinessStrategyComponent implements OnInit {
     "Growth Perspective": "assets/images/v3/strategy-growthperspective-white.png",
     "Internal Perspective": "assets/images/v3/strategy-internalperspective-white.png",    
     "Region": "assets/images/v3/region.png", 
-    "Sustainability": "assets/images/v3/strategy-customerperspective-white.png", 
-    "Future Outlook/ Vision": "assets/images/v3/strategy-customerperspective-white.png", 
-    "Other Investments & Partnerships": "assets/images/v3/strategy-customerperspective-white.png", 
+    "Sustainability": "assets/images/v3/sustainability-white.svg", 
+    "Future Outlook/ Vision": "assets/images/v3/binocular-outline-white.svg", 
   };
   constructor(private common: CommonServiceService, private v3propensityService : V3PropensityService ) {}
 

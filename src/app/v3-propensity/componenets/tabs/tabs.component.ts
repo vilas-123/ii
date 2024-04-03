@@ -2824,7 +2824,7 @@ export class TabsComponent implements OnInit {
     var Growth_Perspective_path = require('../../../../assets/insight_ppt_img/business_strategy_gp_img_bg.png');
     var Organizational_Perspective_path = require('../../../../assets/insight_ppt_img/business_strategy_op_img_bg.png');
     var Internal_Perspective_path = require('../../../../assets/insight_ppt_img/business_strategy_ip_img_bg.png');
-    var cp_Clr = '3D86C6'; var op_Clr = '1D4364'; var gp_Clr = '8BB6DD'; var ip_Clr = '2C6496';
+    var cp_Clr = '3D86C6'; var op_Clr = '1D4364'; var gp_Clr = '8BB6DD'; var ip_Clr = '2C6496';var fu_Clr = '1D4364';var Region_Clr = '1D4364';var Sus_Clr = '1D4364';
     var cp_Clr_main = '3D86C6'; var op_Clr_main = '1D4364'; var gp_Clr_main = '8BB6DD'; var ip_Clr_main = '2C6496';
     var disabledTxtClr = 'D8D8D8';
     if(!this.isEmpty(resData)){
@@ -2856,69 +2856,125 @@ export class TabsComponent implements OnInit {
           Internal_Perspective_path = require('../../../../assets/insight_ppt_img/business_strategy_ip_img_bg_gray.png'); 
           ip_Clr = 'D8D8D8'; 
         } 
-      }
-      slide.addImage({ path: Customer_Perspective_path, x:4.19, y:1.82, w:2.5, h:2.49 }); 
-      slide.addImage({ path: Organizational_Perspective_path, x:6.67, y:1.82, w:2.5, h:2.49 }); 
-      slide.addImage({ path: Growth_Perspective_path, x:6.67, y:4.3, w:2.49, h:2.49 }); 
-      slide.addImage({ path: Internal_Perspective_path, x:4.2, y:4.3, w:2.49, h:2.49 }); 
 
-      slide.addImage({ path: require('../../../../assets/insight_ppt_img/business_strategy_cp_img.png'), x:5.27, y:3.02, w:0.63, h:0.52 }); 
-      slide.addImage({ path: require('../../../../assets/insight_ppt_img/business_strategy_op_img.png'), x:7.49, y:2.96, w:0.63, h:0.59 }); 
-      slide.addImage({ path: require('../../../../assets/insight_ppt_img/business_strategy_gp_img.png'), x:7.56, y:4.86, w:0.56, h:0.56 }); 
-      slide.addImage({ path: require('../../../../assets/insight_ppt_img/business_strategy_ip_img.png'), x:5.08, y:5.12, w:0.71, h:0.37 }); 
-      slide.addText('BUSINESS STRATEGY', { x:5.93, y:3.94,w:1.56, h:0.77, valign:'middle', align:'center', fontSize:20, fontFace: setFontStyle, color:'3F3F3F', bold:true, autoFit:true });
+        if(resData.active_cat['Future_Outlook/_Vision']) {
+          //Customer_Perspective_path = require('../../../../assets/insight_ppt_img/business_strategy_cp_img_bg.png'); 
+        } else {
+          //Customer_Perspective_path = require('../../../../assets/insight_ppt_img/business_strategy_cp_img_bg_gray.png');
+          fu_Clr = 'D8D8D8';
+        }
+
+        if(resData.active_cat.Region) {
+          //Customer_Perspective_path = require('../../../../assets/insight_ppt_img/business_strategy_cp_img_bg.png'); 
+        } else {
+          //Customer_Perspective_path = require('../../../../assets/insight_ppt_img/business_strategy_cp_img_bg_gray.png');
+          Region_Clr = 'D8D8D8';
+        }
+
+        if(resData.active_cat.Sustainability) {
+          //Customer_Perspective_path = require('../../../../assets/insight_ppt_img/business_strategy_cp_img_bg.png'); 
+        } else {
+          //Customer_Perspective_path = require('../../../../assets/insight_ppt_img/business_strategy_cp_img_bg_gray.png');
+          Sus_Clr = 'D8D8D8';
+        }
+      }
+      slide.addImage({ path: Customer_Perspective_path, x:4.5, y:1.5, w:2.1, h:2.1}); 
+      slide.addImage({ path: Organizational_Perspective_path, x:6.6, y:1.5, w:2.1, h:2.1 }); 
+      slide.addImage({ path: Growth_Perspective_path, x:6.6, y:3.6, w:2.1, h:2.1 }); 
+      slide.addImage({ path: Internal_Perspective_path, x:4.5, y:3.6, w:2.1, h:2.1 }); 
+
+      slide.addImage({ path: require('../../../../assets/insight_ppt_img/business_strategy_cp_img.png'), x:5.1, y:2.6, w:0.63, h:0.52 }); 
+      slide.addImage({ path: require('../../../../assets/insight_ppt_img/business_strategy_op_img.png'), x:7.49, y:2.6, w:0.63, h:0.59 }); 
+      slide.addImage({ path: require('../../../../assets/insight_ppt_img/business_strategy_gp_img.png'), x:7.49, y:4.2, w:0.56, h:0.56 }); 
+      slide.addImage({ path: require('../../../../assets/insight_ppt_img/business_strategy_ip_img.png'), x:5.1, y:4.2, w:0.71, h:0.37 }); 
+      slide.addText('BUSINESS STRATEGY', { x:5.9, y:3.3,w:1.56, h:0.77, valign:'middle', align:'center', fontSize:14, fontFace: setFontStyle, color:'3F3F3F', bold:true, autoFit:true });
       if(!this.isEmpty(resData.status)){
         var mainCat = resData.status;
         for (let index = 0; index < mainCat.length; index++) {
           const mainCategoryPoints = mainCat[index];
           if(mainCategoryPoints.category == 'Customer Perspective'){
-            slide.addText('CUSTOMER PERSPECTIVE', { x:0.58, y:1.55,w:3.4, h:0.27, valign:'middle', align:'center', fontSize:16, fontFace: setFontStyle, color: cp_Clr, bold:true, autoFit:true, charSpacing:2 });
+            slide.addText('CUSTOMER PERSPECTIVE', { x:0.45, y:1.55,w:3.4, h:0.27, valign:'middle', align:'center', fontSize:14, fontFace: setFontStyle, color: cp_Clr, bold:true, autoFit:true, charSpacing:2 });
             var subCatPoints = [];
             var subCatLen = Object.keys(mainCategoryPoints.sub_categories).length;
             mainCategoryPoints.sub_categories.forEach((mainsubEle,j) => {
               var subCatTxtClr = (mainsubEle.active == true) ? '000000' : disabledTxtClr;
-              subCatPoints.push({ text: mainsubEle.sub_category, options: { fontSize:16, color:subCatTxtClr }});
+              subCatPoints.push({ text: mainsubEle.sub_category, options: { fontSize:12, color:subCatTxtClr }});
               if((subCatLen-1) != j){
-                subCatPoints.push({ text: '-------------------', options: { shape: pptx.ShapeType.line, x:1.12, y:2.43, w:2.33, h:0, valign:'middle', align:'center', lineSize:4, line: '595959', fontSize:16 }});
+                subCatPoints.push({ text: '-------------------', options: { shape: pptx.ShapeType.line, x:1.12, y:2.43, w:2.33, h:0, valign:'middle', align:'center', lineSize:4, line: '595959', fontSize:12 }});
               }
             });
             slide.addText(subCatPoints, { x:0.3, y:1.9,w:3.95, h:2.1, valign:'top', align:'center', fontFace: setFontStyle, color:'000000', autoFit:true });
           } else if(mainCategoryPoints.category == 'Internal Perspective'){
-            slide.addText('INTERNAL PERSPECTIVE', { x:0.26, y:4.16,w:4.05, h:0.27, valign:'middle', align:'center', fontSize:16, fontFace: setFontStyle, color: ip_Clr, bold:true, autoFit:true, charSpacing:2 }); 
-            var subCatPoints = [];
-            var subCatLen = Object.keys(mainCategoryPoints.sub_categories).length;
+            slide.addText('INTERNAL PERSPECTIVE', { x:0.26, y:2.9,w:4.05, h:0.27, valign:'middle', align:'center', fontSize:14, fontFace: setFontStyle, color: ip_Clr, bold:true, autoFit:true, charSpacing:2 }); 
+            var subCatPoints = [];            var subCatLen = Object.keys(mainCategoryPoints.sub_categories).length;
             mainCategoryPoints.sub_categories.forEach((mainsubEle,j) => {
               var subCatTxtClr = (mainsubEle.active == true) ? '000000' : disabledTxtClr;
-              subCatPoints.push({ text: mainsubEle.sub_category, options: { fontSize:16, color:subCatTxtClr }});
+              subCatPoints.push({ text: mainsubEle.sub_category, options: { fontSize:12, color:subCatTxtClr }});
               if((subCatLen-1) != j){
-                subCatPoints.push({ text: '-------------------', options: { shape: pptx.ShapeType.line, x:1.12, y:2.43, w:2.33, h:0, valign:'middle', align:'center', lineSize:4, line: '595959', fontSize:16 }});
+                subCatPoints.push({ text: '-------------------', options: { shape: pptx.ShapeType.line, x:0.26, y:2.43, w:2.33, h:0, valign:'middle', align:'center', lineSize:4, line: '595959', fontSize:12 }});
               }
             });
-            slide.addText(subCatPoints, { x:0.3, y:4.5, w:3.95, h:2.8, valign:'top', align:'center', fontFace: setFontStyle, color:'000000', autoFit:true });
-          } else if(mainCategoryPoints.category == 'Growth Perspective'){
-            slide.addText('GROWTH PERSPECTIVE', { x:9.45, y:4.21, w:3.13, h:0.27, valign:'middle', align:'center', fontSize:16, fontFace: setFontStyle, color: gp_Clr, bold:true, autoFit:true, charSpacing:2 });
-            var subCatPoints = [];
-            var subCatLen = Object.keys(mainCategoryPoints.sub_categories).length;
-            mainCategoryPoints.sub_categories.forEach((mainsubEle,j) => {
-              var subCatTxtClr = (mainsubEle.active == true) ? '000000' : disabledTxtClr;
-              subCatPoints.push({ text: mainsubEle.sub_category, options: { fontSize:16, color:subCatTxtClr }});
-              if((subCatLen-1) != j){
-                subCatPoints.push({ text: '-------------------', options: { shape: pptx.ShapeType.line, x:1.12, y:2.43, w:2.33, h:0, valign:'middle', align:'center', lineSize:4, line: '595959', fontSize:16 }});
-              }
-            });
-            slide.addText(subCatPoints, { x:9.2, y:4.5, w:3.95, h:2.8, valign:'top', align:'center', fontFace: setFontStyle, color:'000000', autoFit:true });
+            slide.addText(subCatPoints, { x:0.3, y:3.20, w:3.95, h:2.8, valign:'top', align:'center', fontFace: setFontStyle, color:'000000', autoFit:true });
           } else if(mainCategoryPoints.category == 'Organizational Perspective'){
-            slide.addText('ORGANIZATIONAL PERSPECTIVE', { x:8.79, y:1.55, w:4.45, h:0.27, valign:'middle', align:'center', fontSize:16, fontFace: setFontStyle, color: op_Clr, bold:true, autoFit:true, charSpacing:2 });
+            slide.addText('ORGANIZATIONAL PERSPECTIVE', { x:0.45, y:5.5, w:3.13, h:0.27, valign:'middle', align:'center', fontSize:14, fontFace: setFontStyle, color: op_Clr, bold:true, autoFit:true, charSpacing:2 });
             var subCatPoints = [];
             var subCatLen = Object.keys(mainCategoryPoints.sub_categories).length;
             mainCategoryPoints.sub_categories.forEach((mainsubEle,j) => {
               var subCatTxtClr = (mainsubEle.active == true) ? '000000' : disabledTxtClr;
-              subCatPoints.push({ text: mainsubEle.sub_category, options: { fontSize:16, color:subCatTxtClr }});
+              subCatPoints.push({ text: mainsubEle.sub_category, options: { fontSize:12, color:subCatTxtClr }});
               if((subCatLen-1) != j){
-                subCatPoints.push({ text: '-------------------', options: { shape: pptx.ShapeType.line, x:1.12, y:2.43, w:2.33, h:0, valign:'middle', align:'center', lineSize:4, line: '595959', fontSize:16 }});
+                subCatPoints.push({ text: '-------------------', options: { shape: pptx.ShapeType.line, x:1.12, y:2.43, w:2.33, h:0, valign:'middle', align:'center', lineSize:4, line: '595959', fontSize:12 }});
               }
             });
-            slide.addText(subCatPoints, { x:9.2, y:1.9, w:3.95, h:2.1, valign:'top', align:'center', fontFace: setFontStyle, color:'000000', autoFit:true });
+            slide.addText(subCatPoints, { x:0.45, y:6, w:3.95, h:2.8,valign:'top', align:'center', fontFace: setFontStyle, color:'000000', autoFit:true });
+          }else if(mainCategoryPoints.category == 'Growth Perspective'){
+            slide.addText('GROWTH PERSPECTIVE', { x:8.79, y:1.55, w:4.45, h:0.27, valign:'middle', align:'center', fontSize:14, fontFace: setFontStyle, color: gp_Clr, bold:true, autoFit:true, charSpacing:2 });
+            var subCatPoints = [];
+            var subCatLen = Object.keys(mainCategoryPoints.sub_categories).length;
+            mainCategoryPoints.sub_categories.forEach((mainsubEle,j) => {
+              var subCatTxtClr = (mainsubEle.active == true) ? '000000' : disabledTxtClr;
+              subCatPoints.push({ text: mainsubEle.sub_category, options: { fontSize:12, color:subCatTxtClr }});
+              if((subCatLen-1) != j){
+                subCatPoints.push({ text: '-------------------', options: { shape: pptx.ShapeType.line, x:1.12, y:2.43, w:2.33, h:0, valign:'middle', align:'center', lineSize:4, line: '595959', fontSize:12 }});
+              }
+            });
+            slide.addText(subCatPoints, { x:9.2, y:1.85, w:3.95, h:2.1,  valign:'top', align:'center', fontFace: setFontStyle, color:'000000', autoFit:true });
+          } else if(mainCategoryPoints.category == 'Region'){
+            slide.addText('REGION', { x:8.9, y:3.8, w:4.45, h:0.27, valign:'middle', align:'center', fontSize:14, fontFace: setFontStyle, color: Region_Clr, bold:true, autoFit:true, charSpacing:2 });
+            var subCatPoints = [];
+            var subCatLen = Object.keys(mainCategoryPoints.sub_categories).length;
+            mainCategoryPoints.sub_categories.forEach((mainsubEle,j) => {
+              var subCatTxtClr = (mainsubEle.active == true) ? '000000' : disabledTxtClr;
+              subCatPoints.push({ text: mainsubEle.sub_category, options: { fontSize:12, color:subCatTxtClr }});
+              if((subCatLen-1) != j){
+                subCatPoints.push({ text: '-------------------', options: { shape: pptx.ShapeType.line, x:1.12, y:2.43, w:2.33, h:0, valign:'middle', align:'center', lineSize:4, line: '595959', fontSize:12 }});
+              }
+            });
+            slide.addText(subCatPoints, { x:9.2, y:4.1, w:3.95, h:2.1, valign:'top', align:'center', fontFace: setFontStyle, color:'000000', autoFit:true });
+          }else if(mainCategoryPoints.category == 'Sustainability'){
+            slide.addText('SUSTAINABILITY', { x:8.79, y:6.5, w:4.45, h:0.27, valign:'middle', align:'center', fontSize:14, fontFace: setFontStyle, color: Sus_Clr, bold:true, autoFit:true, charSpacing:2 });
+            var subCatPoints = [];
+            var subCatLen = Object.keys(mainCategoryPoints.sub_categories).length;
+            mainCategoryPoints.sub_categories.forEach((mainsubEle,j) => {
+              var subCatTxtClr = (mainsubEle.active == true) ? '000000' : disabledTxtClr;
+              subCatPoints.push({ text: mainsubEle.sub_category, options: { fontSize:12, color:subCatTxtClr }});
+              if((subCatLen-1) != j){
+                subCatPoints.push({ text: '-------------------', options: { shape: pptx.ShapeType.line, x:1.12, y:2.43, w:2.33, h:0, valign:'middle', align:'center', lineSize:4, line: '595959', fontSize:12 }});
+              }
+            });
+            slide.addText(subCatPoints, { x:8.8, y:6.8, w:3.95, h:2.1, valign:'top', align:'center', fontFace: setFontStyle, color:'000000', autoFit:true });
+          }else if(mainCategoryPoints.category == 'Future Outlook/ Vision'){
+            slide.addText('FUTURE OUTLOOK/ VISION', { x:5.0, y:6.20, w:4.45, h:0.27, valign:'middle', align:'center', fontSize:14, fontFace: setFontStyle, color: fu_Clr, bold:true, autoFit:true, charSpacing:2 });
+            var subCatPoints = [];
+            var subCatLen = Object.keys(mainCategoryPoints.sub_categories).length;
+            mainCategoryPoints.sub_categories.forEach((mainsubEle,j) => {
+              var subCatTxtClr = (mainsubEle.active == true) ? '000000' : disabledTxtClr;
+              subCatPoints.push({ text: mainsubEle.sub_category, options: { fontSize:12, color:subCatTxtClr }});
+              if((subCatLen-1) != j){
+                subCatPoints.push({ text: '-------------------', options: { shape: pptx.ShapeType.line, x:1.12, y:2.43, w:2.33, h:0, valign:'middle', align:'center', lineSize:4, line: '595959', fontSize:12 }});
+              }
+            });
+            slide.addText(subCatPoints, { x:5.0, y:6.55, w:3.95, h:2.1, valign:'top', align:'center', fontFace: setFontStyle, color:'000000', autoFit:true });
           }
         }
       }
@@ -3200,6 +3256,201 @@ export class TabsComponent implements OnInit {
                         var slide = pptx.addSlide('BUSINESS_STRATEGY_SLIDE');    
                         slide.addText('BUSINESS STRATEGY: ORGANIZATIONAL PERSPECTIVE', { x:0.44, y:0.84,w:12.26, h:0.57, valign:'middle', align:'left', fontSize:28, fontFace: setFontStyle, color: op_Clr_main, bold:true, autoFit:true });
                         slide.addImage({ path: require('../../../../assets/insight_ppt_img/business_strategy_op_clr_img.png'), x:6.35, y:1.51, w:0.62, h:0.57 }); 
+                        slide.addShape( pptx.ShapeType.rect, { x:0.55, y:2.28, w:12.32, h:5.01, fill: 'ffffff', shadow: { type: "outer", color: op_Clr_main, size:10, blur: 1, offset: 5, angle: 50 }, lineSize:1, line:op_Clr_main });
+                        
+                        slide.addText( mainsubEle.sub_category, { shape:pptx.ShapeType.rect, x:2.8, y:2.14, w:7.5, h:0.27, fontSize:16, fontFace: setFontStyle, fill: 'ffffff',color: op_Clr_main, bold:true, charSpacing: 2, lineSize:2, line:'ffffff', valign:'middle', align:'center' });
+
+                        slide.addText(elemP, { shape:pptx.ShapeType.rect, x:0.7, y:2.5, w:12, h:4.6, fontFace: setFontStyle, color: '595959', valign:'top', align:'left',lineSpacing:25});      
+                      }
+                    }
+                  }                
+                }
+                //NEW CODE END
+                // Old Code
+                // var subDataCatPoints = [];
+                // if(!this.isEmpty(mainsubEle.insight_data)){
+                //   mainsubEle.insight_data.forEach((mainsubDataEle,k) => {
+                //     subDataCatPoints.push({text: mainsubDataEle.insight, options: { fontSize:14, bullet:{ code:"25BA" }}});
+                //   });
+                //   slide.addText(subDataCatPoints, { shape:pptx.ShapeType.rect, x:0.7, y:2.5, w:12, h:4.6, fontFace: setFontStyle, color: '595959', valign:'top', align:'left',lineSpacing:25});
+                // }
+              });
+            }
+          }else if(insightBsdata.category == 'Region'){
+            if(!this.isEmpty(insightBsdata.sub_categories)){
+              insightBsdata.sub_categories.forEach((mainsubEle,j) => {
+                var slide = pptx.addSlide('BUSINESS_STRATEGY_SLIDE');    
+                slide.addText('BUSINESS STRATEGY: REGION', { x:0.44, y:0.84,w:12.26, h:0.57, valign:'middle', align:'left', fontSize:28, fontFace: setFontStyle, color: op_Clr_main, bold:true, autoFit:true });
+                slide.addImage({ path: require('../../../../assets/images/v3/region.svg'), x:6.35, y:1.51, w:0.62, h:0.57 }); 
+                slide.addShape( pptx.ShapeType.rect, { x:0.55, y:2.28, w:12.32, h:5.01, fill: 'ffffff', shadow: { type: "outer", color: op_Clr_main, size:10, blur: 1, offset: 5, angle: 50 }, lineSize:1, line:op_Clr_main });
+                
+                slide.addText( mainsubEle.sub_category, { shape:pptx.ShapeType.rect, x:2.8, y:2.14, w:7.5, h:0.27, fontSize:16, fontFace: setFontStyle, fill: 'ffffff',color: op_Clr_main, bold:true, charSpacing: 2, lineSize:2, line:'ffffff', valign:'middle', align:'center' });
+
+                //NEW CODE START
+                if(!this.isEmpty(mainsubEle.insight_data)){
+                  var subDataCatPoints = []; var subDataCatPointsMain = [];
+                  mainsubEle.insight_data.forEach((mainsubDataEle,k) => {
+                    var resArr = this.splitIntoLines(mainsubDataEle.insight, charLendPerSlide);
+                    if(resArr){
+                      for (let index = 0; index < resArr.length; index++) {
+                        const newLTxt = resArr[index];
+                        if(index == 0 && (resArr.length == 1)){
+                          subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:"25BA" }, breakLine: true}});  
+                        }else if(index == 0){
+                          subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:"25BA" }}});  
+                        }else{
+                          subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:false, breakLine: true }});  
+                        }
+                      }
+                      if(k == (mainsubEle.insight_data.length - 1)){
+                        console.log('subDataCatPoints OP ===========================>'+LinesPerSlide, subDataCatPoints);
+                        if(subDataCatPoints){
+                          subDataCatPointsMain = this.chunkArr(subDataCatPoints,LinesPerSlide);
+                          subDataCatPoints = [];
+                        }
+                      }
+                    }
+                  });
+                  console.log('subDataCatPointsMain OP ===========================>', subDataCatPointsMain);
+                  if(subDataCatPointsMain){
+                    for (let indx = 0; indx < subDataCatPointsMain.length; indx++) {
+                      const elemP = subDataCatPointsMain[indx];
+                      if(indx == 0){
+                        slide.addText(elemP, { shape:pptx.ShapeType.rect, x:0.7, y:2.5, w:12, h:4.6, fontFace: setFontStyle, color: '595959', valign:'top', align:'left',lineSpacing:25});      
+                      }else{
+                        var slide = pptx.addSlide('BUSINESS_STRATEGY_SLIDE');    
+                        slide.addText('BUSINESS STRATEGY: REGION', { x:0.44, y:0.84,w:12.26, h:0.57, valign:'middle', align:'left', fontSize:28, fontFace: setFontStyle, color: op_Clr_main, bold:true, autoFit:true });
+                        slide.addImage({ path: require('../../../../assets/images/v3/region.svg'), x:6.35, y:1.51, w:0.62, h:0.57 }); 
+                        slide.addShape( pptx.ShapeType.rect, { x:0.55, y:2.28, w:12.32, h:5.01, fill: 'ffffff', shadow: { type: "outer", color: op_Clr_main, size:10, blur: 1, offset: 5, angle: 50 }, lineSize:1, line:op_Clr_main });
+                        
+                        slide.addText( mainsubEle.sub_category, { shape:pptx.ShapeType.rect, x:2.8, y:2.14, w:7.5, h:0.27, fontSize:16, fontFace: setFontStyle, fill: 'ffffff',color: op_Clr_main, bold:true, charSpacing: 2, lineSize:2, line:'ffffff', valign:'middle', align:'center' });
+
+                        slide.addText(elemP, { shape:pptx.ShapeType.rect, x:0.7, y:2.5, w:12, h:4.6, fontFace: setFontStyle, color: '595959', valign:'top', align:'left',lineSpacing:25});      
+                      }
+                    }
+                  }                
+                }
+                //NEW CODE END
+                // Old Code
+                // var subDataCatPoints = [];
+                // if(!this.isEmpty(mainsubEle.insight_data)){
+                //   mainsubEle.insight_data.forEach((mainsubDataEle,k) => {
+                //     subDataCatPoints.push({text: mainsubDataEle.insight, options: { fontSize:14, bullet:{ code:"25BA" }}});
+                //   });
+                //   slide.addText(subDataCatPoints, { shape:pptx.ShapeType.rect, x:0.7, y:2.5, w:12, h:4.6, fontFace: setFontStyle, color: '595959', valign:'top', align:'left',lineSpacing:25});
+                // }
+              });
+            }
+          }else if(insightBsdata.category == 'Future Outlook/ Vision'){
+            if(!this.isEmpty(insightBsdata.sub_categories)){
+              insightBsdata.sub_categories.forEach((mainsubEle,j) => {
+                var slide = pptx.addSlide('BUSINESS_STRATEGY_SLIDE');    
+                slide.addText('BUSINESS STRATEGY: FUTURE OUTLOOK/ VISION', { x:0.44, y:0.84,w:12.26, h:0.57, valign:'middle', align:'left', fontSize:28, fontFace: setFontStyle, color: op_Clr_main, bold:true, autoFit:true });
+                slide.addImage({ path: require('../../../../assets/images/v3/binocular-outline.svg'), x:6.35, y:1.51, w:0.62, h:0.57 }); 
+                slide.addShape( pptx.ShapeType.rect, { x:0.55, y:2.28, w:12.32, h:5.01, fill: 'ffffff', shadow: { type: "outer", color: op_Clr_main, size:10, blur: 1, offset: 5, angle: 50 }, lineSize:1, line:op_Clr_main });
+                
+                slide.addText( mainsubEle.sub_category, { shape:pptx.ShapeType.rect, x:2.8, y:2.14, w:7.5, h:0.27, fontSize:16, fontFace: setFontStyle, fill: 'ffffff',color: op_Clr_main, bold:true, charSpacing: 2, lineSize:2, line:'ffffff', valign:'middle', align:'center' });
+
+                //NEW CODE START
+                if(!this.isEmpty(mainsubEle.insight_data)){
+                  var subDataCatPoints = []; var subDataCatPointsMain = [];
+                  mainsubEle.insight_data.forEach((mainsubDataEle,k) => {
+                    var resArr = this.splitIntoLines(mainsubDataEle.insight, charLendPerSlide);
+                    if(resArr){
+                      for (let index = 0; index < resArr.length; index++) {
+                        const newLTxt = resArr[index];
+                        if(index == 0 && (resArr.length == 1)){
+                          subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:"25BA" }, breakLine: true}});  
+                        }else if(index == 0){
+                          subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:"25BA" }}});  
+                        }else{
+                          subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:false, breakLine: true }});  
+                        }
+                      }
+                      if(k == (mainsubEle.insight_data.length - 1)){
+                        console.log('subDataCatPoints OP ===========================>'+LinesPerSlide, subDataCatPoints);
+                        if(subDataCatPoints){
+                          subDataCatPointsMain = this.chunkArr(subDataCatPoints,LinesPerSlide);
+                          subDataCatPoints = [];
+                        }
+                      }
+                    }
+                  });
+                  console.log('subDataCatPointsMain OP ===========================>', subDataCatPointsMain);
+                  if(subDataCatPointsMain){
+                    for (let indx = 0; indx < subDataCatPointsMain.length; indx++) {
+                      const elemP = subDataCatPointsMain[indx];
+                      if(indx == 0){
+                        slide.addText(elemP, { shape:pptx.ShapeType.rect, x:0.7, y:2.5, w:12, h:4.6, fontFace: setFontStyle, color: '595959', valign:'top', align:'left',lineSpacing:25});      
+                      }else{
+                        var slide = pptx.addSlide('BUSINESS_STRATEGY_SLIDE');    
+                        slide.addText('BUSINESS STRATEGY: FUTURE OUTLOOK/ VISION', { x:0.44, y:0.84,w:12.26, h:0.57, valign:'middle', align:'left', fontSize:28, fontFace: setFontStyle, color: op_Clr_main, bold:true, autoFit:true });
+                        slide.addImage({ path: require('../../../../assets/images/v3/binocular-outline.svg'), x:6.35, y:1.51, w:0.62, h:0.57 }); 
+                        slide.addShape( pptx.ShapeType.rect, { x:0.55, y:2.28, w:12.32, h:5.01, fill: 'ffffff', shadow: { type: "outer", color: op_Clr_main, size:10, blur: 1, offset: 5, angle: 50 }, lineSize:1, line:op_Clr_main });
+                        
+                        slide.addText( mainsubEle.sub_category, { shape:pptx.ShapeType.rect, x:2.8, y:2.14, w:7.5, h:0.27, fontSize:16, fontFace: setFontStyle, fill: 'ffffff',color: op_Clr_main, bold:true, charSpacing: 2, lineSize:2, line:'ffffff', valign:'middle', align:'center' });
+
+                        slide.addText(elemP, { shape:pptx.ShapeType.rect, x:0.7, y:2.5, w:12, h:4.6, fontFace: setFontStyle, color: '595959', valign:'top', align:'left',lineSpacing:25});      
+                      }
+                    }
+                  }                
+                }
+                //NEW CODE END
+                // Old Code
+                // var subDataCatPoints = [];
+                // if(!this.isEmpty(mainsubEle.insight_data)){
+                //   mainsubEle.insight_data.forEach((mainsubDataEle,k) => {
+                //     subDataCatPoints.push({text: mainsubDataEle.insight, options: { fontSize:14, bullet:{ code:"25BA" }}});
+                //   });
+                //   slide.addText(subDataCatPoints, { shape:pptx.ShapeType.rect, x:0.7, y:2.5, w:12, h:4.6, fontFace: setFontStyle, color: '595959', valign:'top', align:'left',lineSpacing:25});
+                // }
+              });
+            }
+          }else if(insightBsdata.category == 'Sustainability'){
+            if(!this.isEmpty(insightBsdata.sub_categories)){
+              insightBsdata.sub_categories.forEach((mainsubEle,j) => {
+                var slide = pptx.addSlide('BUSINESS_STRATEGY_SLIDE');    
+                slide.addText('BUSINESS STRATEGY: SUSTAINABILITY', { x:0.44, y:0.84,w:12.26, h:0.57, valign:'middle', align:'left', fontSize:28, fontFace: setFontStyle, color: op_Clr_main, bold:true, autoFit:true });
+                slide.addImage({ path: require('../../../../assets/images/v3/sustainability.svg'), x:6.35, y:1.51, w:0.62, h:0.57 }); 
+                slide.addShape( pptx.ShapeType.rect, { x:0.55, y:2.28, w:12.32, h:5.01, fill: 'ffffff', shadow: { type: "outer", color: op_Clr_main, size:10, blur: 1, offset: 5, angle: 50 }, lineSize:1, line:op_Clr_main });
+                
+                slide.addText( mainsubEle.sub_category, { shape:pptx.ShapeType.rect, x:2.8, y:2.14, w:7.5, h:0.27, fontSize:16, fontFace: setFontStyle, fill: 'ffffff',color: op_Clr_main, bold:true, charSpacing: 2, lineSize:2, line:'ffffff', valign:'middle', align:'center' });
+
+                //NEW CODE START
+                if(!this.isEmpty(mainsubEle.insight_data)){
+                  var subDataCatPoints = []; var subDataCatPointsMain = [];
+                  mainsubEle.insight_data.forEach((mainsubDataEle,k) => {
+                    var resArr = this.splitIntoLines(mainsubDataEle.insight, charLendPerSlide);
+                    if(resArr){
+                      for (let index = 0; index < resArr.length; index++) {
+                        const newLTxt = resArr[index];
+                        if(index == 0 && (resArr.length == 1)){
+                          subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:"25BA" }, breakLine: true}});  
+                        }else if(index == 0){
+                          subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:"25BA" }}});  
+                        }else{
+                          subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:false, breakLine: true }});  
+                        }
+                      }
+                      if(k == (mainsubEle.insight_data.length - 1)){
+                        console.log('subDataCatPoints OP ===========================>'+LinesPerSlide, subDataCatPoints);
+                        if(subDataCatPoints){
+                          subDataCatPointsMain = this.chunkArr(subDataCatPoints,LinesPerSlide);
+                          subDataCatPoints = [];
+                        }
+                      }
+                    }
+                  });
+                  console.log('subDataCatPointsMain OP ===========================>', subDataCatPointsMain);
+                  if(subDataCatPointsMain){
+                    for (let indx = 0; indx < subDataCatPointsMain.length; indx++) {
+                      const elemP = subDataCatPointsMain[indx];
+                      if(indx == 0){
+                        slide.addText(elemP, { shape:pptx.ShapeType.rect, x:0.7, y:2.5, w:12, h:4.6, fontFace: setFontStyle, color: '595959', valign:'top', align:'left',lineSpacing:25});      
+                      }else{
+                        var slide = pptx.addSlide('BUSINESS_STRATEGY_SLIDE');    
+                        slide.addText('BUSINESS STRATEGY: SUSTAINABILITY', { x:0.44, y:0.84,w:12.26, h:0.57, valign:'middle', align:'left', fontSize:28, fontFace: setFontStyle, color: op_Clr_main, bold:true, autoFit:true });
+                        slide.addImage({ path: require('../../../../assets/images/v3/sustainability.svg'), x:6.35, y:1.51, w:0.62, h:0.57 }); 
                         slide.addShape( pptx.ShapeType.rect, { x:0.55, y:2.28, w:12.32, h:5.01, fill: 'ffffff', shadow: { type: "outer", color: op_Clr_main, size:10, blur: 1, offset: 5, angle: 50 }, lineSize:1, line:op_Clr_main });
                         
                         slide.addText( mainsubEle.sub_category, { shape:pptx.ShapeType.rect, x:2.8, y:2.14, w:7.5, h:0.27, fontSize:16, fontFace: setFontStyle, fill: 'ffffff',color: op_Clr_main, bold:true, charSpacing: 2, lineSize:2, line:'ffffff', valign:'middle', align:'center' });

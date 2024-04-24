@@ -8,6 +8,7 @@ import { Workbook } from 'exceljs';
 import * as FileSaver from 'file-saver';
 
 const AccountUrl = environment.api_url;
+const cmpurl = environment.cmp_url;
 const EXCEL_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8';
 const EXCEL_EXTENSION = '.xlsx';
 
@@ -123,6 +124,27 @@ export class V3PropensityService {
   getAccountList(searchKeyword:string) {
     let search = searchKeyword;   
     return this.http.get(AccountUrl + '/api/get_company_names?query='+search);
+  }
+  // getg50details(query){
+  //   return this.http.post(cmpurl + '/api/excel-data?token=xaMLmh1SMY3oCCXkq9kz-3bY5t9MJVd30gqXvVG9p-4Q01QIChEbyBOb3QgVG91Y2gpLTE0Mi1leGNlbHVybA&bid=2',query);
+  // }
+
+  getg50details(){
+    let payload = {
+      "parameter": [
+          // {
+          //     "key": "Competitor Name",
+          //     "value": "Competitor Name",
+          //     "operator": "equal_to"
+          // }
+      ],
+      "sheet_name": "Sheet1",
+      "api_id": 142,
+      "bid": 2,
+      "account_id": 1
+    }
+    return       this.http.post<any>(environment.cmp_url +'/api/excel-data?token=xaMLmh1SMY3oCCXkq9kz-3bY5t9MJVd30gqXvVG9p-4Q01QIChEbyBOb3QgVG91Y2gpLTE0Mi1leGNlbHVybA&bid=2', payload)
+
   }
   //added call for send user activity Prerana 30-10-2020
   sendUserActivity(accountId, email, username, section= "", subSection= "", widget= "", filters = [], contact_id= "", onclick="", fid="", zone=""){

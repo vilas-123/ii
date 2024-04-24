@@ -4426,56 +4426,57 @@ export class DeepDiveComponent implements OnInit {
   limit:any = 16;
   companieDataLoading = true;
   newCompaniersData = [];
-  newCompaniersData1 = [{"isV3": true,"clickable":true,"logo_path":"../../../logo_images/axa.com.png","account_name":"AXA Group","account_id":"00120000007iJo1AAE"},
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/accenture.com.png","account_name":"Accenture","account_id":"0012000000BSo2MAAT"},
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/americanexpress.com.png","account_name":"American Express Company","account_id":"0012000000BSonwAAD"},
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/apple.com.png","account_name":"Apple Incorporated","account_id":"0012000000E1UqrAAF"},
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/avisbudgetgroup.com.png","account_name":"Avis Budget Group, Inc.","account_id":"0010X00004g92XcQAI"},
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/group.bnpparibas.png","account_name":"BNP Paribas Group","account_id":"0012000000BSojCAAT"}, 
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/bankofamerica.com.png","account_name":"Bank of America Group","account_id":"0012000000E2MNyAAN"},
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/barclays.com.png","account_name":"Barclays Bank PLC","account_id":"0012000000EUpxVAAT"},
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/bloomberg.com.png","account_name":"Bloomberg","account_id":"0012000000BSoo9AAD"},
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/bosch.com.png","account_name":"Bosch Group","account_id":"0012000000E1z6GAAR"},
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/cscglobal.com.png","account_name":"Corporation Service Company (HK) Limited","account_id":"00167000055HyCuAAK"},
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/capgemini.com.png","account_name":"Cap Gemini","account_id":"0012000001OhoXOAAZ"},
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/cargill.com.png","account_name":"Cargill, Incorporated","account_id":"0012000000JkmBRAAZ"},
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/citadel.com.png","account_name":"Citadel Investment Group","account_id":"0012000000h9N9UAAU"},
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/citigroup.com.png","account_name":"Citigroup Inc","account_id":"0012000000BSooNAAT"},
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/concentrix.com.png","account_name":"Concentrix","account_id":"0012000000fPfggAAC"},
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/dell.com.png","account_name":"Dell Inc","account_id":"0012000000E1WMyAAN"},
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/www2.deloitte.com.png","account_name":"Deloitte","account_id":"0012000000GqmKqAAJ"}, 
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/db.com.png","account_name":"Deutsche Bank","account_id":"0012000000BSoscAAD"}, 
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/ey.com.png","account_name":"Ernst & Young","account_id":"0012000000GrRepAAF"}, 
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/ge.com.png","account_name":"General Electric Company","account_id":"0012000000BSooyAAD"},
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/goldmansachs.com.png","account_name":"Goldman Sachs","account_id":"0012000000BSop4AAD"},
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/hsbc.com.png","account_name":"HSBC Group","account_id":"00120000004vwSNAAY"}, 
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/company.jpg","account_name":"Hitachi ABB Power Grids Ltd.","account_id":"0016700005MupYnAAJ"},
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/hitachi.com.png","account_name":"Hitachi Solutions India Private Limited","account_id":"00120000012UUobAAG"},
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/honeywell.com.png","account_name":"Honeywell International","account_id":"0012000000E1z39AAB"},
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/intel.com.png","account_name":"Intel Corporation","account_id":"0012000000GSDyqAAH"},
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/jpmorganchase.com.png","account_name":"JP Morgan Chase & Co","account_id":"0012000000BSoiIAAT"},
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/jnj.in.png","account_name":"Johnson & Johnson Services Inc","account_id":"0012000000FtOTtAAN"}, 
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/johnsoncontrols.com.png","account_name":"Johnson Controls Inc","account_id":"0012000000BSojeAAD"},
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/home.kpmg.png","account_name":"KPMG","account_id":"0012000000G2CSzAAN"}, 
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/maersk.com.png","account_name":"Maersk","account_id":"0012000000EtZPvAAN"}, 
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/mastercard.co.in.png","account_name":"Mastercard Incorporated","account_id":"0012000000LJshXAAT"},
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/morganstanley.com.png","account_name":"Morgan Stanley","account_id":"0012000000BSophAAD"},
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/pepsico.com.png","account_name":"PepsiCo Incorporated","account_id":"0012000000CzdAUAAZ"},
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/se.com.png","account_name":"Schneider Electric","account_id":"0012000000BSoujAAD"},
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/siemens.com.png","account_name":"Siemens Group","account_id":"0012000000PqOYSAA3"}, 
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/smith-nephew.com.png","account_name":"Smith&Nephew","account_id":"0012000000GSMdpAAH"},
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/societegenerale.com.png","account_name":"Societe Generale","account_id":"0012000000BSoulAAD"},
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/stellantis.com.png","account_name":"Stellantis","account_id":"0010O00002ITXvaQAH"},
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/synnexcorp.com.png","account_name":"Synnex Corporation","account_id":"0012000000WTzx9AAD"}, 
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/boeing.com.png","account_name":"THE BOEING COMPANY","account_id":"0012000000Kdj0bAAB"},  
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/tjx.com.png","account_name":"TJX Europe Limited","account_id":"0010O000021PlHMQA0"},
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/teleperformance.com.png","account_name":"Teleperformance","account_id":"0012000000o0ISgAAM"},
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/ubs.com.png","account_name":"UBS","account_id":"0012000000BSoqiAAD"},
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/hul.co.in.png","account_name":"Unilever PLC","account_id":"0012000000BSonaAAD"},  
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/volkswagenag.com.png","account_name":"VOLKSWAGEN Aktiengesellschaft","account_id":"0012000000G5ChHAAV"},
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/visa.com.png","account_name":"Visa Inc","account_id":"00120000006rKrnAAE"},
-  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/wellsfargo.com.png","account_name":"Wells Fargo & Company","account_id":"0012000000H6WOiAAN"}
-  ]
+  newCompaniersData1:any = [];
+  // newCompaniersData2 = [{"isV3": true,"clickable":true,"logo_path":"../../../logo_images/axa.com.png","account_name":"AXA Group","account_id":"00120000007iJo1AAE"},
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/accenture.com.png","account_name":"Accenture","account_id":"0012000000BSo2MAAT"},
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/americanexpress.com.png","account_name":"American Express Company","account_id":"0012000000BSonwAAD"},
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/apple.com.png","account_name":"Apple Incorporated","account_id":"0012000000E1UqrAAF"},
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/avisbudgetgroup.com.png","account_name":"Avis Budget Group, Inc.","account_id":"0010X00004g92XcQAI"},
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/group.bnpparibas.png","account_name":"BNP Paribas Group","account_id":"0012000000BSojCAAT"}, 
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/bankofamerica.com.png","account_name":"Bank of America Group","account_id":"0012000000E2MNyAAN"},
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/barclays.com.png","account_name":"Barclays Bank PLC","account_id":"0012000000EUpxVAAT"},
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/bloomberg.com.png","account_name":"Bloomberg","account_id":"0012000000BSoo9AAD"},
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/bosch.com.png","account_name":"Bosch Group","account_id":"0012000000E1z6GAAR"},
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/cscglobal.com.png","account_name":"Corporation Service Company (HK) Limited","account_id":"00167000055HyCuAAK"},
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/capgemini.com.png","account_name":"Cap Gemini","account_id":"0012000001OhoXOAAZ"},
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/cargill.com.png","account_name":"Cargill, Incorporated","account_id":"0012000000JkmBRAAZ"},
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/citadel.com.png","account_name":"Citadel Investment Group","account_id":"0012000000h9N9UAAU"},
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/citigroup.com.png","account_name":"Citigroup Inc","account_id":"0012000000BSooNAAT"},
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/concentrix.com.png","account_name":"Concentrix","account_id":"0012000000fPfggAAC"},
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/dell.com.png","account_name":"Dell Inc","account_id":"0012000000E1WMyAAN"},
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/www2.deloitte.com.png","account_name":"Deloitte","account_id":"0012000000GqmKqAAJ"}, 
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/db.com.png","account_name":"Deutsche Bank","account_id":"0012000000BSoscAAD"}, 
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/ey.com.png","account_name":"Ernst & Young","account_id":"0012000000GrRepAAF"}, 
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/ge.com.png","account_name":"General Electric Company","account_id":"0012000000BSooyAAD"},
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/goldmansachs.com.png","account_name":"Goldman Sachs","account_id":"0012000000BSop4AAD"},
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/hsbc.com.png","account_name":"HSBC Group","account_id":"00120000004vwSNAAY"}, 
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/company.jpg","account_name":"Hitachi ABB Power Grids Ltd.","account_id":"0016700005MupYnAAJ"},
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/hitachi.com.png","account_name":"Hitachi Solutions India Private Limited","account_id":"00120000012UUobAAG"},
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/honeywell.com.png","account_name":"Honeywell International","account_id":"0012000000E1z39AAB"},
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/intel.com.png","account_name":"Intel Corporation","account_id":"0012000000GSDyqAAH"},
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/jpmorganchase.com.png","account_name":"JP Morgan Chase & Co","account_id":"0012000000BSoiIAAT"},
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/jnj.in.png","account_name":"Johnson & Johnson Services Inc","account_id":"0012000000FtOTtAAN"}, 
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/johnsoncontrols.com.png","account_name":"Johnson Controls Inc","account_id":"0012000000BSojeAAD"},
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/home.kpmg.png","account_name":"KPMG","account_id":"0012000000G2CSzAAN"}, 
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/maersk.com.png","account_name":"Maersk","account_id":"0012000000EtZPvAAN"}, 
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/mastercard.co.in.png","account_name":"Mastercard Incorporated","account_id":"0012000000LJshXAAT"},
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/morganstanley.com.png","account_name":"Morgan Stanley","account_id":"0012000000BSophAAD"},
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/pepsico.com.png","account_name":"PepsiCo Incorporated","account_id":"0012000000CzdAUAAZ"},
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/se.com.png","account_name":"Schneider Electric","account_id":"0012000000BSoujAAD"},
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/siemens.com.png","account_name":"Siemens Group","account_id":"0012000000PqOYSAA3"}, 
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/smith-nephew.com.png","account_name":"Smith&Nephew","account_id":"0012000000GSMdpAAH"},
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/societegenerale.com.png","account_name":"Societe Generale","account_id":"0012000000BSoulAAD"},
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/stellantis.com.png","account_name":"Stellantis","account_id":"0010O00002ITXvaQAH"},
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/synnexcorp.com.png","account_name":"Synnex Corporation","account_id":"0012000000WTzx9AAD"}, 
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/boeing.com.png","account_name":"THE BOEING COMPANY","account_id":"0012000000Kdj0bAAB"},  
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/tjx.com.png","account_name":"TJX Europe Limited","account_id":"0010O000021PlHMQA0"},
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/teleperformance.com.png","account_name":"Teleperformance","account_id":"0012000000o0ISgAAM"},
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/ubs.com.png","account_name":"UBS","account_id":"0012000000BSoqiAAD"},
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/hul.co.in.png","account_name":"Unilever PLC","account_id":"0012000000BSonaAAD"},  
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/volkswagenag.com.png","account_name":"VOLKSWAGEN Aktiengesellschaft","account_id":"0012000000G5ChHAAV"},
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/visa.com.png","account_name":"Visa Inc","account_id":"00120000006rKrnAAE"},
+  // {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/wellsfargo.com.png","account_name":"Wells Fargo & Company","account_id":"0012000000H6WOiAAN"}
+  // ]
 
   followLabel = [];
   showDownloadReportAndUpdateAsmiBtn:boolean = false;
@@ -4546,7 +4547,18 @@ export class DeepDiveComponent implements OnInit {
       // if(this.companies.length !== 0 ){
       //   this.companieDataLoading = false;
       // }
-
+      //const data = [];
+      
+      this.v3propensityService.getg50details().subscribe(
+        (data:any) => {              
+         
+          var data = data['data'];
+          this.newCompaniersData1 = data.data;
+          console.log('newCompaniersData1 ==', this.newCompaniersData1);
+          
+        }
+      ); 
+      
       this.companieDataLoading = false;
       this.readMore = false;
       this.visible1 = true;

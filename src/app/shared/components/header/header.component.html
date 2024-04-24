@@ -144,7 +144,7 @@
                 <ng-template let-popup #accountTemplate>
                     <div class="close pointer absolute top-right" style="font-size: 26px;top: 3px;right: 10px;" (click)="popup.close()">&times;</div>
                     <div class="content" style="margin-right:35px;"> 
-                      <div class="item menu-item">
+                      <div class="item menu-item" *ngIf="isaccess" >
                         <!-- <span (click)="showAccountTemplates() || popup.close()">G50 Accounts Summary View</span> -->
                         <span (click)="showAccountTemplates() || popup.close()">G50 Accounts Summary View</span>
 

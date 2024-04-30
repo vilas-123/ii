@@ -132,18 +132,26 @@ export class V3PropensityService {
   getg50details(){
     let payload = {
       "parameter": [
-          // {
-          //     "key": "Competitor Name",
-          //     "value": "Competitor Name",
-          //     "operator": "equal_to"
-          // }
       ],
       "sheet_name": "Sheet1",
       "api_id": 142,
       "bid": 2,
       "account_id": 1
     }
-    return       this.http.post<any>(environment.cmp_url +'/api/excel-data?token=xaMLmh1SMY3oCCXkq9kz-3bY5t9MJVd30gqXvVG9p-4Q01QIChEbyBOb3QgVG91Y2gpLTE0Mi1leGNlbHVybA&bid=2', payload)
+    return  this.http.post<any>(environment.cmp_url +'/api/excel-data?token=xaMLmh1SMY3oCCXkq9kz-3bY5t9MJVd30gqXvVG9p-4Q01QIChEbyBOb3QgVG91Y2gpLTE0Mi1leGNlbHVybA&bid=2', payload)
+
+  }
+
+  getgUsers(){
+    let payload = {
+      "parameter": [
+      ],
+      "sheet_name": "Sheet1",
+      "api_id": 143,
+      "bid": 2,
+      "account_id": 1
+    }
+    return this.http.post<any>(environment.cmp_url +'/api/excel-data?token=Lz4K9J0eolL_sWmqVJXafXdDoBR5gowghRUQMSeiCzkQ01QIChEbyBOb3QgVG91Y2gpLTE0My1leGNlbHVybA&bid=2', payload)
 
   }
   //added call for send user activity Prerana 30-10-2020

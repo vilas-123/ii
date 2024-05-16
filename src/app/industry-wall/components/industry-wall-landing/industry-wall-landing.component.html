@@ -138,6 +138,9 @@
                                         </button>
                                     </div>                                    
                                 </div>
+                                <button class="table-buttton pull-left clearFilters events-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearEventFilters()" *ngIf="eventWidgetFilter.length == 0">
+                                    <img class="filtericon" [src]="filtericon" alt="">
+                                </button>
                                 <div class="industry-event-slider" *ngIf="industryEventsSlider.length > 0">
                                     <owl-carousel #industryEventOwlCarousel [options]="myCarouselOptions" [carouselClasses]="['owl-theme', 'sliding']">
                                         <ng-container *ngFor="let imgV of industryEventsSlider; let i = index">
@@ -150,6 +153,9 @@
                                                         <a [href]="imgV.event_link__events_df" class="event_link" target="_blank" suiPopup  [popupText]="imgV.event_header__events_df" (click)="setUserTrackingEvent('SourceLink',{sheet_name: 'Events', heading: imgV.event_header__events_df, source_link: imgV.event_link__events_df})">{{ imgV.event_header__events_df | slice:0:30 }}{{ imgV.event_header__events_df.length > 30 ? '...' : ''}}</a>
                                                     </ng-container>
                                                     <ng-container *ngIf="imgV.event_header__events_df.length < 30">
+                                                        <a [href]="imgV.event_link__events_df" class="event_link" target="_blank" suiPopup  [popupText]="imgV.event_header__events_df" (click)="setUserTrackingEvent('SourceLink',{sheet_name: 'Events', heading: imgV.event_header__events_df, source_link: imgV.event_link__events_df})">{{ imgV.event_header__events_df }}</a>
+                                                    </ng-container>
+                                                    <ng-container *ngIf="imgV.event_header__events_df.length == 30">
                                                         <a [href]="imgV.event_link__events_df" class="event_link" target="_blank" suiPopup  [popupText]="imgV.event_header__events_df" (click)="setUserTrackingEvent('SourceLink',{sheet_name: 'Events', heading: imgV.event_header__events_df, source_link: imgV.event_link__events_df})">{{ imgV.event_header__events_df }}</a>
                                                     </ng-container>
                                                     

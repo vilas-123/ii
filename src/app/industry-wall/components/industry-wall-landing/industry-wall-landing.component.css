@@ -29,6 +29,16 @@
     padding: 7px;
     margin-left: .5rem;
 }
+.data-not-avail{
+    margin: 25px 0px 0px 73px;
+}
+
+.events-page-filter-reset{
+    margin-top: 0;
+    margin-bottom: 1rem;
+    padding: 0px 7px 7px 7px;
+    margin-left: .5rem;
+}
 .event_link{
     color: #fff !important;
 }

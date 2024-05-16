@@ -191,7 +191,7 @@
                                         </ng-container>
                                     </owl-carousel>
                                 </div>
-                                <div class="industry-event-slider" *ngIf="industryEventsSlider.length == 0">
+                                <div class="industry-event-slider data-not-avail" *ngIf="industryEventsSlider.length == 0">
                                     <h5 style="color: white;">Data Not Available</h5>
                                 </div>
                             </div>
@@ -257,7 +257,7 @@
                                             </mat-form-field>
                                         </form>
                                     </div>
-                                    <button class="table-buttton pull-left clearFilters events-page-filter" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearNewsFilters()" *ngIf="showNewsClearFilter">
+                                    <button class="table-buttton pull-left clearFilters events-page-filter-reset" suiPopup popupText="Clear Filters" popupPlacement="right" (click)="clearNewsFilters()" *ngIf="showNewsClearFilter">
                                         <img class="filtericon" [src]="filtericon" alt="">
                                     </button>
                                 </div>                                    

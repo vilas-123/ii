@@ -367,10 +367,17 @@ export class ValueChainOfIndustryComponent implements OnInit {
     'blockchain_distributed_ledger':'assets/industry-wall/images/technologies/Blockchain_Distributed_ledger.png',
     'distributed_ledger':'assets/industry-wall/images/technologies/Blockchain_Distributed_ledger.png',
     '5g':'assets/industry-wall/images/technologies/5G.png',
+    'private_5g':'assets/industry-wall/images/technologies/5G.png',
     'automation': 'assets/industry-wall/images/technologies/RPA.png',
     'al': 'assets/industry-wall/images/technologies/AI_ML.png',
     'security': 'assets/industry-wall/images/technologies/Security.png',
     'audio_conferencing': 'assets/industry-wall/images/technologies/Audio_conference.png',
+    'edge': 'assets/industry-wall/images/technologies/edge.png',
+    'genai': 'assets/industry-wall/images/technologies/genai.png',
+    'gen_ai': 'assets/industry-wall/images/technologies/genai.png',
+    'cybersecurity': 'assets/industry-wall/images/technologies/cybersecurity.png',
+    'quantum_computing': 'assets/industry-wall/images/technologies/quantum_computing.png',
+    'network': 'assets/industry-wall/images/technologies/network.png',
   }
   trend_img:any = {
     'advanced_process_automation': 'assets/industry-wall/images/trends/Advanced_Process_Automation.png',
@@ -441,6 +448,7 @@ export class ValueChainOfIndustryComponent implements OnInit {
 
     // IT ITes
     '5g_spurring_new_opportunities': 'assets/industry-wall/images/trends/ites/5G_Spurring_New_Opportunities.png',
+    'private_5g': 'assets/industry-wall/images/trends/ites/5G_Spurring_New_Opportunities.png',
     'ai-driven_applications_across_business_functions': 'assets/industry-wall/images/trends/ites/AI-driven_applications_across_business_functions.png',
     'ai_driven_applications_across_business_functions': 'assets/industry-wall/images/trends/ites/AI-driven_applications_across_business_functions.png',
     'analytics_for_better_productivity': 'assets/industry-wall/images/trends/ites/Analytics_for_better_productivity.png',
@@ -871,7 +879,7 @@ export class ValueChainOfIndustryComponent implements OnInit {
       img_name = img_name.replace(/ /g,"_").replace('-',"_");
       if(type == 'Technology'){
         img_name = img_name.replace(/_+/g, '_');
-        //console.log("* image name is --", img_name)
+        console.log("* image name is --", img_name)
         if(this.tech_img[img_name]){
           return this.tech_img[img_name];
         }else{

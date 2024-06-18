@@ -1,4 +1,36 @@
+<div class="search-result-section w-100" style="padding-top: 63px;">
+    <div class="ui container home-padd" id="container">
 
+<div class="ui row" >
+  
+  <div class="ui segment in no-segmentstyle" style="padding-top: 0px!important;" [ngClass]="{loading: companieDataLoading}" >
+    <div class="ui one column grid mx-0" style="width: 100%;display:inline-block;margin-bottom: 4px;margin-top: 22px;" class="mobile-display">
+     
+      <h1 class="account-title pull-left" >Top 50 Accounts Matrix</h1>
+ 
+      <div class="header-btn-menu">
+        <span class="pointer" style="float: right; padding-right: 0px;" *ngIf="!readMore" > 
+          <!-- <a class="relative" *ngIf="container" class="ui button headCustomBtn" (click)="goToHome()" popupTrigger="manual" popupPlacement="bottom right">Back to Home Page</a> -->
+          <a class="relative" *ngIf="container == ''"  class="ui button headCustomBtn" (click)="clicked()" popupTrigger="manual" popupPlacement="bottom right">Back to Home Page</a> 
+         </span>
+      <span class="pointer" style="float: right;"> <!--*ngIf="newRequestBtn"-->
+        <button class="ui button headCustomBtn " (click)="openNewRequestForm($event)">Ask an Analyst</button>
+      </span>
+      <span class="pointer" style="float: right; padding-right: 0px;" *ngIf="checkV3ShareAccountLink">
+        <a [href]="checkV3ShareAccountLink" target="_blank" class="ui button headCustomBtn ">List of Accounts on ASMI Spark</a>
+      </span>
+      <span class="pointer" style="float: right; padding-right: 0px;" *ngIf="showDownloadReportAndUpdateAsmiBtn"> 
+        <button class="ui button headCustomBtn " (click)="downUsageReportForm($event)">Download Usage Report</button>
+      </span>
+       <span class="pointer" style="float: right; padding-right: 0px;" *ngIf="showUpdateAsmiBtn"> 
+        <button class="ui button headCustomBtn " (click)="updateAsmiData($event)">Update ASMI Data</button>
+      </span>
+      <!-- *ngIf="showwebtrakBtn" -->
+      
+      </div>
+    </div>
+      <!-- <div class="pull-right pagination-section" *ngIf="collectionnum"> -->
+      
   <!-- <div style="width:100%;">
     <canvas id="myChart" width="700" height="250" #mychart style="background: white;"></canvas>
   </div> -->
@@ -221,4 +253,12 @@ left: 33%;
 padding-top: 0%;
 ">Past Performance</p>
 
+</div>
+
+
+
+
+</div>
+
+</div>
 </div>

@@ -23,6 +23,7 @@ import { SummaryViewComponent } from './components/summary-view/summary-view.com
     {path:"account-deep-dive", component: AccountNameComponent},
     {path:"deep-dive", component: DeepDiveComponent},
     {path:"summary-view", component: SummaryViewComponent},
+    {path:"matrix-view", component: MatrixComponent},
   ];
 
 

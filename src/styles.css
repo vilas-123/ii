@@ -5742,3 +5742,43 @@ body { margin: 0; font-family: 'Roboto', sans-serif; }
 .downloadUsageReportFormWrapper .ng-dropdown-panel-items{
   max-height: 340px !important;
 }
+
+.segment-cls .ng-select-container .ng-value-container{
+  padding: 0 0 !important;
+  border-top: 0 solid transparent !important;
+}
+
+.segment-cls.ng-dropdown-panel{
+  width: 200px;
+  padding: 0 0px;
+}
+
+.segment-cls.ng-select.ng-select-single .ng-select-container .ng-arrow-wrapper{
+  bottom: 3px;
+}
+
+/* src/app/dropdown/dropdown.component.css */
+.ng-select.segment-cls .ng-select-container {
+  border: none !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+}
+
+.ng-select.segment-cls .ng-select-container .ng-select-input {
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.ng-select.segment-cls .ng-select-container:hover {
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.ng-select.segment-cls .ng-select-container.ng-select-focused {
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.ng-select.segment-cls  .ng-select-container:after {
+  border-bottom: 0px solid #c0c8dc !important;
+}

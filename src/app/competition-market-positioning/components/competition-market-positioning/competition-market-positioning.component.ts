@@ -420,10 +420,15 @@ fiterrsort(name){
 }
 colors: boolean[];
 addValue= [];
-addValuedataa = ['Top 10','CSP', 'Big Tech','Pure Play','Professional Service Provider/SI'];
+addValuedataatop = ['Top 10'];
+addValuedataa = ['CSP', 'Big Tech','Pure Play','Professional Service Provider/SI'];
+items = ['All Segment','Network', 'UCC', 'Cloud & Data Center', 'Mobility & IoT', 'Security'];
+selectedItem = 'All Segment'; // Default selection
  
-  changedMainValue(value, i) {      
+  changedMainValue(value, i) {  
+      
     this.resetFilter();
+    this.selectedItem = 'All Segment';
     if(value == "Top 10"){
       if(this.addValuedataa.length){
         this.colors[i] = !this.colors[i];       
@@ -445,6 +450,33 @@ addValuedataa = ['Top 10','CSP', 'Big Tech','Pure Play','Professional Service Pr
     }
     
   }
+
+  changedMainValueSegment(value,i) {  
+    console.log("changedMainValueSegment ==",value);    
+    this.resetFilter(); 
+    if(value !== "All Segment")  {
+      this.colors[i] = !this.colors[i];
+      this.serchSegment(value);
+    }else{
+      this.resetFilter();
+    }   
+  }
+
+  serchSegment(value){    
+    this.filterValueList[0] =value;
+    let filterVal = [];
+    if(this.filterValueList[0]) { 
+      filterVal = this.companyList.filter((company) => "Yes" == company[value] ); 
+      this.addValue.push(...filterVal);  
+    }
+    var merged = Object.assign(this.addValue); 
+    const newData = merged.map((item, row) => {
+      const found = this.allRateing.find((element) => item['Competitor Name'] == element.company_name);
+      return { ...item, ...found };
+    });
+    this.baseFilters = newData;
+  }
+
   serchAdtop10(value){
     
     this.filterValueList[0] =value;
@@ -463,8 +495,9 @@ addValuedataa = ['Top 10','CSP', 'Big Tech','Pure Play','Professional Service Pr
       return { ...item, ...found };
     });
     this.baseFilters = newData;
-    console.log(JSON.stringify(this.baseFilters )+ "gghddfdfghgg")
+    //console.log(JSON.stringify(this.baseFilters )+ "gghddfdfghgg")
   }
+
   serchAd(value){
     this.filterValueList[0] =value;
     let filterVal = [];
@@ -481,8 +514,9 @@ addValuedataa = ['Top 10','CSP', 'Big Tech','Pure Play','Professional Service Pr
       return { ...item, ...found };
    });
     this.baseFilters = newData;
-   console.log(JSON.stringify(this.baseFilters )+ "gghddfdfghgg")
+   //console.log(JSON.stringify(this.baseFilters )+ "gghddfdfghgg")
   }
+
   serchAds(value, i){ 
       const index: number = this.baseFilters.indexOf(value);
       this.filterValueList = []; 
@@ -493,6 +527,7 @@ addValuedataa = ['Top 10','CSP', 'Big Tech','Pure Play','Professional Service Pr
       }, 100);
       this.baseFilters = this.companyList;
   } 
+
   changedMainValue2() { 
      
     let filterVal = [];

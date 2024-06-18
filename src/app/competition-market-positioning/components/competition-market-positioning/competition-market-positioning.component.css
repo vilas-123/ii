@@ -31,7 +31,8 @@
       right: 10%;
   } */
 /* style="margin-top: -14%;background: transparent;border: none;" */
- 
+
+
 .listView{
   padding: 11px;line-height: 23px;position: relative;top: 5px;
 }
@@ -432,3 +433,4 @@ ul li::before {
 .tabs-ul .item a {
   cursor: pointer;
 }
+

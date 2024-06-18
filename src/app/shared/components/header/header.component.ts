@@ -521,7 +521,8 @@ export class HeaderComponent implements OnInit, OnDestroy{
     this.router.navigate(['/deep-dive']);
   }
   showAccountMatrix(){
-    this.common.sendClickEvent(this.matrix); 
+   // this.common.sendClickEvent(this.matrix); 
+    this.router.navigate(['/matrix-view']); 
   }
   ngAfterViewInit(){
     

@@ -9,10 +9,7 @@
       <h1 class="account-title pull-left" >Top 50 Accounts Matrix</h1>
  
       <div class="header-btn-menu">
-        <span class="pointer" style="float: right; padding-right: 0px;" *ngIf="!readMore" > 
-          <!-- <a class="relative" *ngIf="container" class="ui button headCustomBtn" (click)="goToHome()" popupTrigger="manual" popupPlacement="bottom right">Back to Home Page</a> -->
-          <a class="relative" *ngIf="container == ''"  class="ui button headCustomBtn" (click)="clicked()" popupTrigger="manual" popupPlacement="bottom right">Back to Home Page</a> 
-         </span>
+        
       <span class="pointer" style="float: right;"> <!--*ngIf="newRequestBtn"-->
         <button class="ui button headCustomBtn " (click)="openNewRequestForm($event)">Ask an Analyst</button>
       </span>

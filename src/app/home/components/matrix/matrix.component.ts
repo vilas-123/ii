@@ -861,6 +861,37 @@ export class MatrixComponent implements OnInit {
       }
     });
   }
+
+  openNewRequestForm($event){
+
+    this.sendTrackData("New Request");
+
+    var userEmailId:any = '';
+    let userData: any = this.common.getLocalData(0);
+    if(!this.common.isEmpty(userData)){
+      userEmailId = userData.email;
+    }
+    const dialogRef = this.dialog.open(NewRequestFormComponent, {
+      width: '50%',
+      disableClose: true,
+      data: {
+        accountId: '',
+        accountName: '',
+        reuesterEmailId: userEmailId,
+        section:"Home",
+        subsection:"Home",
+        widget:"Home",
+        showAccountFlag: true,
+        zone:"landing page"
+      }
+    });
+  }
+  
+  sendTrackData(widget =""){
+    let localData = this.common.getLocalData(0);
+    //added call for user activity Prerana 30-10-2020
+    this.v3propensityService.sendUserActivity(this.common.accountId, localData['email'], localData['username'],"Home","", widget, [],"","","","landing page");
+  }
 }; 
  
 

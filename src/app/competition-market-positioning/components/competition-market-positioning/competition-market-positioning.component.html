@@ -45,7 +45,7 @@
         </ng-select>
         
         <button class="ui trewi button"  *ngFor="let companyd of addValuedataa; let i = index;"  (click)="changedMainValue(companyd,i)" [ngClass]="{'active':colors[i]==true}">{{companyd}}</button>  
-        <button class="ui trewi  button"  (click)="resetFilter()" [ngClass]="{'active':  !displayMode2}">Reset Filter</button>         
+        <button class="ui trewi  button"  (click)="resetFilterbtn()" [ngClass]="{'active':  !displayMode2}">Reset Filter</button>         
         </div> 
         
         </div>

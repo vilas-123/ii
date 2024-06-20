@@ -451,10 +451,10 @@ selectedItem = 'All Segment'; // Default selection
     
   }
 
-  changedMainValueSegment(value,i) {  
-    console.log("changedMainValueSegment ==",value);    
+  changedMainValueSegment(value,i) { 
     this.resetFilter(); 
     if(value !== "All Segment")  {
+      //this.colors=[];
       this.colors[i] = !this.colors[i];
       this.serchSegment(value);
     }else{
@@ -551,21 +551,26 @@ selectedItem = 'All Segment'; // Default selection
     this.colors=[];
     this.addValue= [];  
     setTimeout(() => {
-      this.filterValueList = ['', ''];
+      this.filterValueList = ['', ''];      
     }, 100);
     const newData = this.companyList.map((item, row) => {
       const found = this.allRateing.find((element) => item['Competitor Name'] == element.company_name);
       return { ...item, ...found };
-   });
+    });
     this.baseFilters = newData;
-    // this.baseFilters = 
   }
-  lobArray = []
- 
+
+
+  resetFilterbtn() {
+    this.resetFilter();
+    this.selectedItem = 'All Segment'; 
+  }
+
+  lobArray = []; 
   // lobArray=[];
   indArray = ["Manufacturing","Automotive","Retail","Banking","Financial Services","Energy","Health","Media and entertainment"]
-lobheaderarray: any[] = []; 
-headersdata:any[] =[];
+  lobheaderarray: any[] = []; 
+  headersdata:any[] =[];
   // getLOB(utser) {
     getLOB(utser) {
        

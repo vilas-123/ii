@@ -1,5 +1,21 @@
+<div class="container">
+  <div class="filter-container">
+    <label for="dateFilter">Select Date:</label>
+    <select id="dateFilter" (change)="filterDataByDate($event.target.value)">
+      <option *ngFor="let date of uniqueDates" [value]="date">{{ convertToDate(date) | date: 'MMM-yyyy' }}</option>
+    </select>
+  </div>
+  <div class="checkchart">
+    <canvas id="barCanvas" #barCanvas></canvas>
+  </div>
+</div>
+
+<!-- <div style="display: block;">
+  <canvas #barCanvas></canvas>
+</div> -->
+
 <!-- <div class="ui active centered inline loader" *ngIf="showLoader"></div> -->
-<div class="ui segment" *ngIf="showLoader">
+<!-- <div class="ui segment" *ngIf="showLoader">
   <div class="ui segment loading">
     <div class="ui active">
       <div class="ui medium text loader">Loading</div>
@@ -35,7 +51,7 @@
 </div>
 <ng-template #noDataFound>
   <p style="text-align: center; margin-top: 10%; font-weight: 600;">For more information please click on “Ask an Analyst”</p>
-</ng-template>
+</ng-template> -->
 
 
 

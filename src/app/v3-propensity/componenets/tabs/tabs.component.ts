@@ -39,7 +39,7 @@ export class TabsComponent implements OnInit {
     {name:'Account Overview', path: 'account-overview',displayName:'Account Overview'},
     {name:'Business Perspective', path:'business-perspective',displayName:'Business Perspective'},
     {name:'IT Perspective', path:'it-perspective',displayName:'IT Perspective'},
-    //{name:'Customer Intent', path:'customer-intent',displayName:'Customer Intent'},
+    // {name:'Customer Intent', path:'customer-intent',displayName:'Customer Intent'},
     {name:'Potential Opportunities', path:'potential-opportunities',displayName:'Potential Opportunities'}
     // {name:'Contacts', path:'contacts'}
   ];
@@ -132,6 +132,13 @@ export class TabsComponent implements OnInit {
         this.links[0]['displayName'] = this.v3CompanyLogoName;
       });
     }, 0);
+  }
+
+  getTruncatedDescription(description: string, limit: number): string {
+    if (!description) return '';
+    const words = description.split(' ');
+    if (words.length <= limit) return description;
+    return words.slice(0, limit).join(' ') + '...';
   }
     
   ngAfterViewInit() {
@@ -2453,7 +2460,7 @@ export class TabsComponent implements OnInit {
       
       slide.addImage({ path: require('../../../../assets/insight_ppt_img/hooks.png') , h:0.34, w:5.52, x:2.59, y:2.34 });
       
-      slide.addText( descriptionTxt, { shape:pptx.ShapeType.rect, x:2.43, y:2.53, w:6.02, h:1.26, fontFace: setFontStyle, fontSize:12, color: txtClr, line:{ pt:'1',color: titleBgColor}, valign:'top', align:'left', autoFit:true }); 
+      slide.addText( this.getTruncatedDescription(descriptionTxt , 50), { shape:pptx.ShapeType.rect, x:2.43, y:2.53, w:6.02, h:1.26, fontFace: setFontStyle, fontSize:12, color: txtClr, line:{ pt:'1',color: titleBgColor}, valign:'top', align:'left', autoFit:true }); 
 
       
       slide.addText( 'REVENUE AND OTHER FINANCIAL INFORMATION', { shape:pptx.ShapeType.rect, x:0.57, y:4.01, w:7.88, h:0.27, fontFace: setFontStyle,fontSize:16,bold:true, color: titleBgColor, line:{ pt:'1',color: titleBgColor}, valign:'middle', align:'center', charSpacing: 3 }); 
@@ -2537,16 +2544,16 @@ export class TabsComponent implements OnInit {
         slide.addTable([
           [
             { text: "Business Segments", options: { fontFace: setFontStyle, fontSize: 12, bold:true, border:arrBorder } },
-            { text: customer_segments.business_segment, options: { fontFace: setFontStyle, fontSize: 12, border:arrBorder } },
+            { text: this.getTruncatedDescription(customer_segments.business_segment,50), options: { fontFace: setFontStyle, fontSize: 12, border:arrBorder } },
           ],[
             { text: "Regional Performance", options: { fontFace: setFontStyle,fontSize: 12, bold:true, border:arrBorder } },
-            { text: customer_segments.regional_performance, options: { fontFace: setFontStyle, fontSize: 12, border:arrBorder } },
+            { text: this.getTruncatedDescription(customer_segments.regional_performance,50), options: { fontFace: setFontStyle, fontSize: 12, border:arrBorder } },
           ],[
             { text: "Customer Segments", options: { fontFace: setFontStyle, fontSize: 12, bold:true, border:arrBorder } },
-            { text: customer_segments.customer_segment, options: { fontFace: setFontStyle, fontSize: 12, border:arrBorder } },
+            { text: this.getTruncatedDescription(customer_segments.customer_segment,50), options: { fontFace: setFontStyle, fontSize: 12, border:arrBorder } },
           ],[
             { text: "Core Competencies", options: { fontFace: setFontStyle, fontSize: 12, bold:true, border:arrBorderLast } },
-            { text: customer_segments.core_competencies, options: { fontFace: setFontStyle, fontSize: 12, border:arrBorderLast } },
+            { text: this.getTruncatedDescription(customer_segments.core_competencies,50), options: { fontFace: setFontStyle, fontSize: 12, border:arrBorderLast } },
           ] 
         ], { x:0.67, y:2.10, w:12, h:4.9, color: "717171", margin:5, colW:[3,9], valign:'middle', align:'left', autoPage:true, newSlideStartY:1.0, border:{ pt:1, type:'dash', color:'FFFFFF' },  });
       }

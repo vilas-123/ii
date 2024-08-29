@@ -138,7 +138,8 @@ export class TabsComponent implements OnInit {
     if (!description) return '';
     const words = description.split(' ');
     if (words.length <= limit) return description;
-    return words.slice(0, limit).join(' ') + '...';
+    //return words.slice(0, limit).join(' ') + '...';
+    return words.slice(0, limit).join(' ');
   }
     
   ngAfterViewInit() {
@@ -2544,16 +2545,16 @@ export class TabsComponent implements OnInit {
         slide.addTable([
           [
             { text: "Business Segments", options: { fontFace: setFontStyle, fontSize: 12, bold:true, border:arrBorder } },
-            { text: this.getTruncatedDescription(customer_segments.business_segment,50), options: { fontFace: setFontStyle, fontSize: 12, border:arrBorder } },
+            { text: this.getTruncatedDescription(customer_segments.business_segment,30), options: { fontFace: setFontStyle, fontSize: 12, border:arrBorder } },
           ],[
             { text: "Regional Performance", options: { fontFace: setFontStyle,fontSize: 12, bold:true, border:arrBorder } },
-            { text: this.getTruncatedDescription(customer_segments.regional_performance,50), options: { fontFace: setFontStyle, fontSize: 12, border:arrBorder } },
+            { text: this.getTruncatedDescription(customer_segments.regional_performance,40), options: { fontFace: setFontStyle, fontSize: 12, border:arrBorder } },
           ],[
             { text: "Customer Segments", options: { fontFace: setFontStyle, fontSize: 12, bold:true, border:arrBorder } },
-            { text: this.getTruncatedDescription(customer_segments.customer_segment,50), options: { fontFace: setFontStyle, fontSize: 12, border:arrBorder } },
+            { text: this.getTruncatedDescription(customer_segments.customer_segment,40), options: { fontFace: setFontStyle, fontSize: 12, border:arrBorder } },
           ],[
             { text: "Core Competencies", options: { fontFace: setFontStyle, fontSize: 12, bold:true, border:arrBorderLast } },
-            { text: this.getTruncatedDescription(customer_segments.core_competencies,50), options: { fontFace: setFontStyle, fontSize: 12, border:arrBorderLast } },
+            { text: this.getTruncatedDescription(customer_segments.core_competencies,40), options: { fontFace: setFontStyle, fontSize: 12, border:arrBorderLast } },
           ] 
         ], { x:0.67, y:2.10, w:12, h:4.9, color: "717171", margin:5, colW:[3,9], valign:'middle', align:'left', autoPage:true, newSlideStartY:1.0, border:{ pt:1, type:'dash', color:'FFFFFF' },  });
       }
@@ -2653,9 +2654,13 @@ export class TabsComponent implements OnInit {
             if(index == 0 && (resArr.length == 1)){
               subDataCatPoints.push({text: newLTxt, options: { fontSize:12, bullet:true, breakLine: true}});  
             }else if(index == 0){
-              subDataCatPoints.push({text: newLTxt, options: { fontSize:12, bullet:true }});  
+              subDataCatPoints.push({text: newLTxt + " ", options: { fontSize:12, bullet:{ code:"25BA" }}});  
             }else{
-              subDataCatPoints.push({text: newLTxt, options: { fontSize:12, bullet:false, breakLine: true }});  
+              if ( (index + 1) == resArr.length ) {
+                subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:" "}, breakLine: true }});
+              }else{
+                subDataCatPoints.push({text: newLTxt + " ", options: { fontSize:14, bullet:{ code:" "} }});
+              }  
             }
           }
           if(k == (resData.insights.length - 1)){
@@ -3040,9 +3045,13 @@ export class TabsComponent implements OnInit {
                         if(index == 0 && (resArr.length == 1)){
                           subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:"25BA" }, breakLine: true}});  
                         }else if(index == 0){
-                          subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:"25BA" }}});  
+                          subDataCatPoints.push({text: newLTxt + " ", options: { fontSize:14, bullet:{ code:"25BA" }}});  
                         }else{
-                          subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:false, breakLine: true }});  
+                          if ( (index + 1) == resArr.length ) {
+                            subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:" "}, breakLine: true }});
+                          }else{
+                            subDataCatPoints.push({text: newLTxt + " ", options: { fontSize:14, bullet:{ code:" "} }});
+                          } 
                         }
                       }
                       if(k == (mainsubEle.insight_data.length - 1)){
@@ -3110,9 +3119,13 @@ export class TabsComponent implements OnInit {
                         if(index == 0 && (resArr.length == 1)){
                           subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:"25BA" }, breakLine: true}});  
                         }else if(index == 0){
-                          subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:"25BA" }}});  
+                          subDataCatPoints.push({text: newLTxt + " ", options: { fontSize:14, bullet:{ code:"25BA" }}});  
                         }else{
-                          subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:false, breakLine: true }});  
+                          if ( (index + 1) == resArr.length ) {
+                            subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:" "}, breakLine: true }});
+                          }else{
+                            subDataCatPoints.push({text: newLTxt + " ", options: { fontSize:14, bullet:{ code:" "} }});
+                          }   
                         }
                       }
                       if(k == (mainsubEle.insight_data.length - 1)){
@@ -3174,9 +3187,13 @@ export class TabsComponent implements OnInit {
                         if(index == 0 && (resArr.length == 1)){
                           subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:"25BA" }, breakLine: true}});  
                         }else if(index == 0){
-                          subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:"25BA" }}});  
+                          subDataCatPoints.push({text: newLTxt + " ", options: { fontSize:14, bullet:{ code:"25BA" }}});  
                         }else{
-                          subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:false, breakLine: true }});  
+                          if ( (index + 1) == resArr.length ) {
+                            subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:" "}, breakLine: true }});
+                          }else{
+                            subDataCatPoints.push({text: newLTxt + " ", options: { fontSize:14, bullet:{ code:" "} }});
+                          }  
                         }
                       }
                       if(k == (mainsubEle.insight_data.length - 1)){
@@ -3239,9 +3256,13 @@ export class TabsComponent implements OnInit {
                         if(index == 0 && (resArr.length == 1)){
                           subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:"25BA" }, breakLine: true}});  
                         }else if(index == 0){
-                          subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:"25BA" }}});  
+                          subDataCatPoints.push({text: newLTxt + " ", options: { fontSize:14, bullet:{ code:"25BA" }}});  
                         }else{
-                          subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:false, breakLine: true }});  
+                          if ( (index + 1) == resArr.length ) {
+                            subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:" "}, breakLine: true }});
+                          }else{
+                            subDataCatPoints.push({text: newLTxt + " ", options: { fontSize:14, bullet:{ code:" "} }});
+                          }  
                         }
                       }
                       if(k == (mainsubEle.insight_data.length - 1)){
@@ -3304,9 +3325,13 @@ export class TabsComponent implements OnInit {
                         if(index == 0 && (resArr.length == 1)){
                           subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:"25BA" }, breakLine: true}});  
                         }else if(index == 0){
-                          subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:"25BA" }}});  
+                          subDataCatPoints.push({text: newLTxt + " ", options: { fontSize:14, bullet:{ code:"25BA" }}});  
                         }else{
-                          subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:false, breakLine: true }});  
+                          if ( (index + 1) == resArr.length ) {
+                            subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:" "}, breakLine: true }});
+                          }else{
+                            subDataCatPoints.push({text: newLTxt + " ", options: { fontSize:14, bullet:{ code:" "} }});
+                          }  
                         }
                       }
                       if(k == (mainsubEle.insight_data.length - 1)){
@@ -3353,7 +3378,7 @@ export class TabsComponent implements OnInit {
               insightBsdata.sub_categories.forEach((mainsubEle,j) => {
                 var slide = pptx.addSlide('BUSINESS_STRATEGY_SLIDE');    
                 slide.addText('BUSINESS STRATEGY: FUTURE OUTLOOK/ VISION', { x:0.44, y:0.84,w:12.26, h:0.57, valign:'middle', align:'left', fontSize:28, fontFace: setFontStyle, color: op_Clr_main, bold:true, autoFit:true });
-                slide.addImage({ path: require('../../../../assets/images/v3/binocular-outline.svg'), x:6.35, y:1.51, w:0.62, h:0.57 }); 
+                slide.addImage({ path: require('../../../../assets/insight_ppt_img/binocular-outline.png'), x:6.35, y:1.51, w:0.62, h:0.57 }); 
                 slide.addShape( pptx.ShapeType.rect, { x:0.55, y:2.28, w:12.32, h:5.01, fill: 'ffffff', shadow: { type: "outer", color: op_Clr_main, size:10, blur: 1, offset: 5, angle: 50 }, lineSize:1, line:op_Clr_main });
                 
                 slide.addText( mainsubEle.sub_category, { shape:pptx.ShapeType.rect, x:2.8, y:2.14, w:7.5, h:0.27, fontSize:16, fontFace: setFontStyle, fill: 'ffffff',color: op_Clr_main, bold:true, charSpacing: 2, lineSize:2, line:'ffffff', valign:'middle', align:'center' });
@@ -3369,9 +3394,13 @@ export class TabsComponent implements OnInit {
                         if(index == 0 && (resArr.length == 1)){
                           subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:"25BA" }, breakLine: true}});  
                         }else if(index == 0){
-                          subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:"25BA" }}});  
+                          subDataCatPoints.push({text: newLTxt + " ", options: { fontSize:14, bullet:{ code:"25BA" }}});  
                         }else{
-                          subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:false, breakLine: true }});  
+                          if ( (index + 1) == resArr.length ) {
+                            subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:" "}, breakLine: true }});
+                          }else{
+                            subDataCatPoints.push({text: newLTxt + " ", options: { fontSize:14, bullet:{ code:" "} }});
+                          } 
                         }
                       }
                       if(k == (mainsubEle.insight_data.length - 1)){
@@ -3434,9 +3463,13 @@ export class TabsComponent implements OnInit {
                         if(index == 0 && (resArr.length == 1)){
                           subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:"25BA" }, breakLine: true}});  
                         }else if(index == 0){
-                          subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:"25BA" }}});  
+                          subDataCatPoints.push({text: newLTxt + " ", options: { fontSize:14, bullet:{ code:"25BA" }}});  
                         }else{
-                          subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:false, breakLine: true }});  
+                          if ( (index + 1) == resArr.length ) {
+                            subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:" "}, breakLine: true }});
+                          }else{
+                            subDataCatPoints.push({text: newLTxt + " ", options: { fontSize:14, bullet:{ code:" "} }});
+                          }  
                         }
                       }
                       if(k == (mainsubEle.insight_data.length - 1)){
@@ -3640,9 +3673,13 @@ export class TabsComponent implements OnInit {
                         if(index == 0 && (resArr.length == 1)){
                           subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:"25BA" }, breakLine: true}});  
                         }else if(index == 0){
-                          subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:"25BA" }}});  
+                          subDataCatPoints.push({text: newLTxt + " ", options: { fontSize:14, bullet:{ code:"25BA" }}});  
                         }else{
-                          subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:false, breakLine: true }});  
+                          if ( (index + 1) == resArr.length ) {
+                            subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:" "}, breakLine: true }});
+                          }else{
+                            subDataCatPoints.push({text: newLTxt + " ", options: { fontSize:14, bullet:{ code:" "} }});
+                          }   
                         }
                       }
                       if(k == (mainsubEle.insight_data.length - 1)){
@@ -3704,9 +3741,13 @@ export class TabsComponent implements OnInit {
                         if(index == 0 && (resArr.length == 1)){
                           subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:"25BA" }, breakLine: true}});  
                         }else if(index == 0){
-                          subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:"25BA" }}});  
+                          subDataCatPoints.push({text: newLTxt + " ", options: { fontSize:14, bullet:{ code:"25BA" }}});  
                         }else{
-                          subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:false, breakLine: true }});  
+                          if ( (index + 1) == resArr.length ) {
+                            subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:" "}, breakLine: true }});
+                          }else{
+                            subDataCatPoints.push({text: newLTxt + " ", options: { fontSize:14, bullet:{ code:" "} }});
+                          } 
                         }
                       }
                       if(k == (mainsubEle.insight_data.length - 1)){
@@ -3768,9 +3809,13 @@ export class TabsComponent implements OnInit {
                         if(index == 0 && (resArr.length == 1)){
                           subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:"25BA" }, breakLine: true}});  
                         }else if(index == 0){
-                          subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:"25BA" }}});  
+                          subDataCatPoints.push({text: newLTxt + " ", options: { fontSize:14, bullet:{ code:"25BA" }}});  
                         }else{
-                          subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:false, breakLine: true }});  
+                          if ( (index + 1) == resArr.length ) {
+                            subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:" "}, breakLine: true }});
+                          }else{
+                            subDataCatPoints.push({text: newLTxt + " ", options: { fontSize:14, bullet:{ code:" "} }});
+                          }  
                         }
                       }
                       if(k == (mainsubEle.insight_data.length - 1)){
@@ -3831,9 +3876,13 @@ export class TabsComponent implements OnInit {
                         if(index == 0 && (resArr.length == 1)){
                           subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:"25BA" }, breakLine: true}});  
                         }else if(index == 0){
-                          subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:"25BA" }}});  
+                          subDataCatPoints.push({text: newLTxt + " ", options: { fontSize:14, bullet:{ code:"25BA" }}});  
                         }else{
-                          subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:false, breakLine: true }});  
+                          if ( (index + 1) == resArr.length ) {
+                            subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:" "}, breakLine: true }});
+                          }else{
+                            subDataCatPoints.push({text: newLTxt + " ", options: { fontSize:14, bullet:{ code:" "} }});
+                          }  
                         }
                       }
                       if(k == (mainsubEle.insight_data.length - 1)){
@@ -3894,9 +3943,14 @@ export class TabsComponent implements OnInit {
                         if(index == 0 && (resArr.length == 1)){
                           subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:"25BA" }, breakLine: true}});  
                         }else if(index == 0){
-                          subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:"25BA" }}});  
+                          subDataCatPoints.push({text: newLTxt +" ", options: { fontSize:14, bullet:{ code:"25BA" }}});  
                         }else{
-                          subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:false, breakLine: true }});  
+                          if ( (index + 1 ) == resArr.length) {
+                            subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:" "}, breakLine: true }});
+                          }else{
+                            subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:" "} }});
+                          }
+                             
                         }
                       }
                       if(k == (mainsubEle.insight_data.length - 1)){
@@ -3957,6 +4011,7 @@ export class TabsComponent implements OnInit {
         const element = resData[index];
         console.log('OPPPPPP'+element.category_key, element);  
         if(element.category_key == 'opp_area_1'){
+          console.log('opp_area_1')
           var oppClr = 'FFCD00';
           var txtClr = '7F7F7F';
           var evenRowClr = 'FFFFFF'; var oddRowClr = 'FFF2CC';
@@ -4008,8 +4063,7 @@ export class TabsComponent implements OnInit {
                                 rowTempArr.push({text: rwtxt, options:{ valign:'middle', align:'left', fontFace:setFontStyle, fill: evenRowClr, color: '000000',bullet:{ marginPt: 10 } }});
                               } else {
                                 rowTempArr.push({text: eleRow[Ckey], options:{ valign:'middle', align:'center', fontFace:setFontStyle, fill: evenRowClr, color: '000000' }});
-                              }
-                              
+                              }                              
                             }
                           }else{  // odd
                             for (let index = 0; index < colKey.length; index++) {
@@ -4062,15 +4116,15 @@ export class TabsComponent implements OnInit {
                 }
               }
             }
-            console.log('opp_area_1 tableArrTemp------------->',tableArrTemp);
-            console.log('opp_area_1 tableArr------------->',tableArr);
+            console.log('opp_area_1 2 tableArrTemp------------->',tableArrTemp);
+            console.log('opp_area_1 2 tableArr------------->',tableArr);
             if(!this.isEmpty(tableArrTemp)){
               for (let k = 0; k < tableArrTemp.length; k++) {
                 const eleTBL = tableArrTemp[k];
                 if(k==0){
                   slide.addTable(eleTBL, {  x:0.5, y:2.80, w:12.4, colW:[5.4,2.5,2,2.5], margin:5, fontSize:10, border:{ pt:2, color: oppClr }, autoPage:true, newSlideStartY:1.0, autoPageRepeatHeader:true });
-                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:5.73, y:3.01, w:0.36, h:0.35 }); 
-                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:8.25, y:3.01, w:0.36, h:0.35 }); 
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:3.73, y:3.01, w:0.36, h:0.35 }); 
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:6.25, y:3.01, w:0.36, h:0.35 }); 
                   // slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
                 }else{
                   var slide = pptx.addSlide('OPPORTUNITY_AREAS_SLIDE'); 
@@ -4079,20 +4133,22 @@ export class TabsComponent implements OnInit {
                   slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_bg1_icon.png'), x:0.45, y:1.54, w:0.98, h:1.02 }); 
                   slide.addText( oppAreaName, { shape:pptx.ShapeType.rect, x:1.54, y:1.8,w:11.33, h:0.47, valign:'middle', align:'center', fontSize:16, fontFace: setFontStyle, color:'FFFFFF', bold:true, autoFit:true, fill: oppClr });
                   slide.addTable(eleTBL, {  x:0.5, y:2.80, w:12.4, colW:[5.4,2.5,2,2.5], margin:5, fontSize:10, border:{ pt:2, color: oppClr}, autoPage:true, newSlideStartY:1.0, autoPageRepeatHeader:true });
-                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:5.73, y:3.01, w:0.36, h:0.35 }); 
-                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:8.25, y:3.01, w:0.36, h:0.35 }); 
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:3.73, y:3.01, w:0.36, h:0.35 }); 
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:6.25, y:3.01, w:0.36, h:0.35 }); 
                   // slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
                 }
               }
             } else if (!this.isEmpty(tableArr)){
               slide.addTable(tableArr, {  x:0.5, y:2.80, w:12.4, colW:[4.3,2.6,5.4], margin:5, fontSize:10, border:{ pt:2, color:oppClr}, autoPage:true, newSlideStartY:1.0, autoPageRepeatHeader:true }); //colW:[5.4,2.5,2,2.5],
-              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:4.63, y:2.9, w:0.36, h:0.35 }); 
-              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:7.25, y:2.9, w:0.36, h:0.35 }); 
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:3.63, y:2.9, w:0.36, h:0.35 }); 
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:6.75, y:2.9, w:0.36, h:0.35 }); 
               // slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
             }
           }
 
         } else if(element.category_key == 'opp_area_2'){
+          console.log('opp_area_2');
+          console.log('opp_area_2');
           var oppClr = 'AF328A';
           var evenRowClr = 'FFFFFF'; var oddRowClr = 'f9ebf5';//'f4d7eb';
           var slide = pptx.addSlide('OPPORTUNITY_AREAS_SLIDE');    
@@ -4197,14 +4253,16 @@ export class TabsComponent implements OnInit {
                 }
               }
             }
-            console.log('tableArrTemp------------->',tableArrTemp);
-            console.log('tableArr------------->',tableArr);
+            console.log('4 tableArrTemp------------->',tableArrTemp);
+            console.log('4 tableArr------------->',tableArr);
             if(!this.isEmpty(tableArrTemp)){
               for (let k = 0; k < tableArrTemp.length; k++) {
                 const eleTBL = tableArrTemp[k];
                 if(k==0){
                   slide.addTable(eleTBL, {  x:0.5, y:2.80, w:12.4, colW:[5.4,2.5,2,2.5], margin:5, fontSize:10, autoPage:true, newSlideStartY:1.0, autoPageRepeatHeader:true, border:{ pt:2, color: oppClr } });
-                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:5.73, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:8.25, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:4.65, y:3.01, w:0.36, h:0.35 }); 
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:7.25, y:3.01, w:0.36, h:0.35 }); 
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:9.23, y:3.01, w:0.36, h:0.35 }); 
                 }else{
                   var slide = pptx.addSlide('OPPORTUNITY_AREAS_SLIDE'); 
                   this.headerSection(pptx, slide, setFontStyle, 'OPPORTUNITY AREAS FOR TATA COMM.', titleBackBgColor, titleBgColor = '3D86C6');
@@ -4212,18 +4270,21 @@ export class TabsComponent implements OnInit {
                   slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_bg1_icon.png'), x:0.45, y:1.54, w:0.98, h:1.02 }); 
                   slide.addText( oppAreaName, { shape:pptx.ShapeType.rect, x:1.54, y:1.8,w:11.33, h:0.47, valign:'middle', align:'center', fontSize:16, fontFace: setFontStyle, color:'FFFFFF', bold:true, autoFit:true, fill: oppClr });
                   slide.addTable(eleTBL, {  x:0.5, y:2.80, w:12.4, colW:[5.4,2.5,2,2.5], margin:5, fontSize:10, autoPage:true, newSlideStartY:1.0, autoPageRepeatHeader:true, border:{ pt:2, color: oppClr} });
-                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:5.73, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:8.25, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:4.65, y:3.01, w:0.36, h:0.35 }); 
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:7.25, y:3.01, w:0.36, h:0.35 }); 
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:9.23, y:3.01, w:0.36, h:0.35 }); 
                 }
               }
             } else if (!this.isEmpty(tableArr)){
               slide.addTable(tableArr, {  x:0.5, y:2.80, w:12.4, colW:[4.3,2.6,5.4], margin:5, fontSize:10, autoPage:true, newSlideStartY:1.0, autoPageRepeatHeader:true, border:{ pt:2, color:oppClr} }); //colW:[5.4,2.5,2,2.5],
-              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:4.63, y:2.9, w:0.36, h:0.35 }); 
-              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:7.25, y:2.9, w:0.36, h:0.35 }); 
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:3.63, y:2.9, w:0.36, h:0.35 }); 
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:6.75, y:2.9, w:0.36, h:0.35 }); 
               //slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
             }
           }
           
         } else if(element.category_key == 'opp_area_3'){
+          console.log('opp_area_3')
           var oppClr = 'EA7926';
           var evenRowClr = 'FFFFFF'; var oddRowClr = 'fdf1e8'; // 'fae2d1';
           var slide = pptx.addSlide('OPPORTUNITY_AREAS_SLIDE');    
@@ -4328,14 +4389,16 @@ export class TabsComponent implements OnInit {
                 }
               }
             }
-            console.log('tableArrTemp------------->',tableArrTemp);
-            console.log('tableArr------------->',tableArr);
+            console.log('5tableArrTemp------------->',tableArrTemp);
+            console.log('5 tableArr------------->',tableArr);
             if(!this.isEmpty(tableArrTemp)){
               for (let k = 0; k < tableArrTemp.length; k++) {
                 const eleTBL = tableArrTemp[k];
                 if(k==0){
                   slide.addTable(eleTBL, {  x:0.5, y:2.80, w:12.4, colW:[5.4,2.5,2,2.5], margin:5, fontSize:10, autoPage:true, newSlideStartY:1.0, autoPageRepeatHeader:true, border:{ pt:2, color: oppClr } });
-                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:5.73, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:8.25, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:4.73, y:3.01, w:0.36, h:0.35 }); 
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:7.25, y:3.01, w:0.36, h:0.35 }); 
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:9.23, y:3.01, w:0.36, h:0.35 }); 
                 }else{
                   var slide = pptx.addSlide('OPPORTUNITY_AREAS_SLIDE'); 
                   this.headerSection(pptx, slide, setFontStyle, 'OPPORTUNITY AREAS FOR TATA COMM.', titleBackBgColor, titleBgColor = '3D86C6');
@@ -4343,18 +4406,21 @@ export class TabsComponent implements OnInit {
                   slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_bg1_icon.png'), x:0.45, y:1.54, w:0.98, h:1.02 }); 
                   slide.addText( oppAreaName, { shape:pptx.ShapeType.rect, x:1.54, y:1.8,w:11.33, h:0.47, valign:'middle', align:'center', fontSize:16, fontFace: setFontStyle, color:'FFFFFF', bold:true, autoFit:true, fill: oppClr });
                   slide.addTable(eleTBL, {  x:0.5, y:2.80, w:12.4, colW:[5.4,2.5,2,2.5], margin:5, fontSize:10, autoPage:true, newSlideStartY:1.0, autoPageRepeatHeader:true, border:{ pt:2, color: oppClr} });
-                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:5.73, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:8.25, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:4.73, y:3.01, w:0.36, h:0.35 });
+                   slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:7.25, y:3.01, w:0.36, h:0.35 });
+                    slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:9.23, y:3.01, w:0.36, h:0.35 }); 
                 }
               }
             } else if (!this.isEmpty(tableArr)){
               slide.addTable(tableArr, {  x:0.5, y:2.80, w:12.4, colW:[4.3,2.6,5.4], margin:5, fontSize:10, autoPage:true, newSlideStartY:1.0, autoPageRepeatHeader:true, border:{ pt:2, color:oppClr} }); //colW:[5.4,2.5,2,2.5],
-              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:4.63, y:2.9, w:0.36, h:0.35 }); 
-              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:7.25, y:2.9, w:0.36, h:0.35 }); 
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:3.63, y:2.9, w:0.36, h:0.35 }); 
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:6.75, y:2.9, w:0.36, h:0.35 }); 
               // slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
             }
           }
           
         } else if(element.category_key == 'opp_area_4'){
+          console.log('opp_area_4')
           var oppClr = '09BDDD';
           var evenRowClr = 'FFFFFF'; var oddRowClr = 'E7FAFE'; // 'CEF6FD';
           var slide = pptx.addSlide('OPPORTUNITY_AREAS_SLIDE');    
@@ -4459,14 +4525,16 @@ export class TabsComponent implements OnInit {
                 }
               }
             }
-            console.log('tableArrTemp------------->',tableArrTemp);
-            console.log('tableArr------------->',tableArr);
+            console.log('6 tableArrTemp------------->',tableArrTemp);
+            console.log('6 tableArr------------->',tableArr);
             if(!this.isEmpty(tableArrTemp)){
               for (let k = 0; k < tableArrTemp.length; k++) {
                 const eleTBL = tableArrTemp[k];
                 if(k==0){
                   slide.addTable(eleTBL, {  x:0.5, y:2.80, w:12.4, colW:[5.4,2.5,2,2.5], margin:5, fontSize:10, autoPage:true, newSlideStartY:1.0, autoPageRepeatHeader:true, border:{ pt:2, color: oppClr } });
-                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:5.73, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:8.25, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:4.73, y:3.01, w:0.36, h:0.35 }); 
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:7.25, y:3.01, w:0.36, h:0.35 }); 
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:9.23, y:3.01, w:0.36, h:0.35 }); 
                 }else{
                   var slide = pptx.addSlide('OPPORTUNITY_AREAS_SLIDE'); 
                   this.headerSection(pptx, slide, setFontStyle, 'OPPORTUNITY AREAS FOR TATA COMM.', titleBackBgColor, titleBgColor = '3D86C6');
@@ -4474,18 +4542,21 @@ export class TabsComponent implements OnInit {
                   slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_bg1_icon.png'), x:0.45, y:1.54, w:0.98, h:1.02 }); 
                   slide.addText( oppAreaName, { shape:pptx.ShapeType.rect, x:1.54, y:1.8,w:11.33, h:0.47, valign:'middle', align:'center', fontSize:16, fontFace: setFontStyle, color:'FFFFFF', bold:true, autoFit:true, fill: oppClr });
                   slide.addTable(eleTBL, {  x:0.5, y:2.80, w:12.4, colW:[5.4,2.5,2,2.5], margin:5, fontSize:10, autoPage:true, newSlideStartY:1.0, autoPageRepeatHeader:true, border:{ pt:2, color: oppClr} });
-                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:5.73, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:8.25, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:4.73, y:3.01, w:0.36, h:0.35 }); 
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:7.25, y:3.01, w:0.36, h:0.35 }); 
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:9.23, y:3.01, w:0.36, h:0.35 }); 
                 }
               }
             } else if (!this.isEmpty(tableArr)){
               slide.addTable(tableArr, {  x:0.5, y:2.80, w:12.4, colW:[4.3,2.6,5.4], margin:5, fontSize:10, autoPage:true, newSlideStartY:1.0, autoPageRepeatHeader:true, border:{ pt:2, color:oppClr} }); //colW:[5.4,2.5,2,2.5],
-              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:4.63, y:2.9, w:0.36, h:0.35 }); 
-              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:7.25, y:2.9, w:0.36, h:0.35 }); 
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:3.63, y:2.9, w:0.36, h:0.35 }); 
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:6.75, y:2.9, w:0.36, h:0.35 }); 
               // slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
             }
           }
           
         } else if(element.category_key == 'opp_area_5'){
+          console.log('opp_area_5')
           var oppClr = 'B0BC25';
           var evenRowClr = 'FFFFFF'; var oddRowClr = 'f9fbea'; // 'f4f7d4';
           var slide = pptx.addSlide('OPPORTUNITY_AREAS_SLIDE');    
@@ -4590,14 +4661,16 @@ export class TabsComponent implements OnInit {
                 }
               }
             }
-            console.log('tableArrTemp------------->',tableArrTemp);
-            console.log('tableArr------------->',tableArr);
+            console.log('7 tableArrTemp------------->',tableArrTemp);
+            console.log('7 tableArr------------->',tableArr);
             if(!this.isEmpty(tableArrTemp)){
               for (let k = 0; k < tableArrTemp.length; k++) {
                 const eleTBL = tableArrTemp[k];
                 if(k==0){
                   slide.addTable(eleTBL, {  x:0.5, y:2.80, w:12.4, colW:[5.4,2.5,2,2.5], margin:5, fontSize:10, autoPage:true, newSlideStartY:1.0, autoPageRepeatHeader:true, border:{ pt:2, color: oppClr } });
-                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:5.73, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:8.25, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:4.73, y:3.01, w:0.36, h:0.35 }); 
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:7.25, y:3.01, w:0.36, h:0.35 }); 
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:9.23, y:3.01, w:0.36, h:0.35 }); 
                 }else{
                   var slide = pptx.addSlide('OPPORTUNITY_AREAS_SLIDE'); 
                   this.headerSection(pptx, slide, setFontStyle, 'OPPORTUNITY AREAS FOR TATA COMM.', titleBackBgColor, titleBgColor = '3D86C6');
@@ -4605,13 +4678,15 @@ export class TabsComponent implements OnInit {
                   slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_bg1_icon.png'), x:0.45, y:1.54, w:0.98, h:1.02 }); 
                   slide.addText( oppAreaName, { shape:pptx.ShapeType.rect, x:1.54, y:1.8,w:11.33, h:0.47, valign:'middle', align:'center', fontSize:16, fontFace: setFontStyle, color:'FFFFFF', bold:true, autoFit:true, fill: oppClr });
                   slide.addTable(eleTBL, {  x:0.5, y:2.80, w:12.4, colW:[5.4,2.5,2,2.5], margin:5, fontSize:10, autoPage:true, newSlideStartY:1.0, autoPageRepeatHeader:true, border:{ pt:2, color: oppClr} });
-                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:5.73, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:8.25, y:3.01, w:0.36, h:0.35 }); slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:4.73, y:3.01, w:0.36, h:0.35 }); 
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:7.25, y:3.01, w:0.36, h:0.35 }); 
+                  slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:9.23, y:3.01, w:0.36, h:0.35 }); 
                 }
               }
             } else if (!this.isEmpty(tableArr)){
               slide.addTable(tableArr, {  x:0.5, y:2.80, w:12.4, colW:[4.3,2.6,5.4], margin:5, fontSize:10, autoPage:true, newSlideStartY:1.0, autoPageRepeatHeader:true, border:{ pt:2, color:oppClr} }); //colW:[5.4,2.5,2,2.5],
-              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:4.63, y:2.9, w:0.36, h:0.35 }); 
-              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:7.25, y:2.9, w:0.36, h:0.35 }); 
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:3.63, y:2.9, w:0.36, h:0.35 }); 
+              slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:6.75, y:2.9, w:0.36, h:0.35 }); 
               // slide.addImage({ path: require('../../../../assets/insight_ppt_img/opportunity_area_arrow_icon.png'), x:10.23, y:3.01, w:0.36, h:0.35 }); 
             }
           }
@@ -5774,9 +5849,13 @@ export class TabsComponent implements OnInit {
             if(index == 0 && (resArr.length == 1)){
               subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:"25BA" }, breakLine: true}});  
             }else if(index == 0){
-              subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:"25BA" }}});  
+              subDataCatPoints.push({text: newLTxt + " ", options: { fontSize:14, bullet:{ code:"25BA" }}});  
             }else{
-              subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:false, breakLine: true }});  
+              if ( (index + 1) == resArr.length ) {
+                subDataCatPoints.push({text: newLTxt, options: { fontSize:14, bullet:{ code:" "}, breakLine: true }});
+              }else{
+                subDataCatPoints.push({text: newLTxt + " ", options: { fontSize:14, bullet:{ code:" "} }});
+              }  
             }
           }
           if(k == (overflowData.length - 1)){

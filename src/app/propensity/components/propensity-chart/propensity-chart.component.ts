@@ -193,6 +193,7 @@ export class PropensityChartComponent implements OnInit {
 
     this.setChartData = {};
     this.setChartData = this.chartData;
+    console.log('this.chartData input ==',this.chartData);
 
     // if (!this.common.isEmpty(this.setChartData)) {
       this.chartinIt(this.setChartData);
@@ -228,6 +229,7 @@ export class PropensityChartComponent implements OnInit {
     this.showStatusBar = false;
     let matData = {};
     matData = this.createMatrix(matData);
+    console.log('matdata ==',matData);
     if (this.v3Loading){
       this.colorObj['0'] = "#a8a7aa";
     }
@@ -248,6 +250,7 @@ export class PropensityChartComponent implements OnInit {
         if(setChartData[key].hasOwnProperty('box_type') && setChartData[key].hasOwnProperty('box_type')){
           // if (!color)
           color = this.colorObj[setChartData[key]['box_type']];
+          //color = this.colorObj['2'];
           this.chatBlockStyle['padding-top'] = '20px';
         }
 

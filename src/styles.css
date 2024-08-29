@@ -2625,6 +2625,9 @@ ul.m-0.p-0.legend-list li.possibility-of-opportunity .legend-bg {
 ul.m-0.p-0.legend-list li.possibility-of-competition .legend-bg {
   background: #32c96d;
 }
+ul.m-0.p-0.legend-list li.opportunity-no-intent .legend-bg {
+  background: #a8a7aa;
+}
 ul.m-0.p-0.legend-list li.possibility-of-upsell .legend-bg {
   background: #3f86ed;
 }

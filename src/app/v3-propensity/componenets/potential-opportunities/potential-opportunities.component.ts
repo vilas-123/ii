@@ -103,8 +103,8 @@ export class PotentialOpportunitiesComponent implements OnInit {
     private v3propensityService : V3PropensityService,
     private modalService: ModalService, private localStorageService:LocalStorageService) { }
   
-  productGridCategories = [{'cat': 'Possibility of a new opportunity', 'class':'possibility-of-opportunity'} , {'cat': 'Possibility to churn competition', 'class': 'possibility-of-competition'}, {'cat': 'Possibility of upsell', 'class': 'possibility-of-upsell'},{'cat': 'Analyst Identified Opportunity', 'class':'opportunity_flag'}];
-  catPopup = ['No previous Open / Won / Lost opportunity for the product, but 1st / 3rd party Intent is present', 'Previously Dropped / Lost opportunity exists for the product and 1st / 3rd party Intent is also present', 'Previously Won opportunity exists for the product and 1st / 3rd party Intent is also present', 'Analyst Identified Opportunity'];
+  productGridCategories = [{'cat': 'Possibility of a new opportunity', 'class':'possibility-of-opportunity'} , {'cat': 'Possibility to churn competition', 'class': 'possibility-of-competition'}, {'cat': 'Possibility of upsell', 'class': 'possibility-of-upsell'},{'cat': 'Intent not available', 'class':'opportunity-no-intent'},{'cat': 'Analyst Identified Opportunity', 'class':'opportunity_flag'}];
+  catPopup = ['No previous Open / Won / Lost opportunity for the product, but 1st / 3rd party Intent is present', 'Previously Dropped / Lost opportunity exists for the product and 1st / 3rd party Intent is also present', 'Previously Won opportunity exists for the product and 1st / 3rd party Intent is also present', 'Intent not available','Analyst Identified Opportunity'];
 
   ngOnInit() {
     var currentUrl = this.router.url.split('/');
@@ -124,6 +124,7 @@ export class PotentialOpportunitiesComponent implements OnInit {
       this.subSectionName = "";
       if(this.localStorageService.get('tab_potential_opportunities') && this.localStorageService.get('account_id') == this.accountId){
         var msg = this.localStorageService.get('tab_potential_opportunities');
+        console.log('tab_potential_opportunities ==',msg)
         if(!this.common.isEmpty(msg)){
           if(this.currentUrlStr != 'potential-opportunities'){
             this.showLoader = false;
@@ -175,7 +176,7 @@ export class PotentialOpportunitiesComponent implements OnInit {
                   for (let key in this.chartData){
                     if (key != "flag"){
                       const random = Math.floor(Math.random() * 3);
-                      // this.chartData[key]['color'] = this.colorCodes[random];
+                       //this.chartData[key]['color'] = this.colorCodes[random];
                     }
                     opportunuty_loop:  for (let index in opportunityData){
                       let rows = opportunityData[index]['data']['rows'];
@@ -191,6 +192,7 @@ export class PotentialOpportunitiesComponent implements OnInit {
                 }
               }
             }
+            console.log('this.chartData ==',this.chartData);
             if(this.presentWidgets.indexOf('Opportunities Areas') != -1){
               this.opportunitiesAreaData = this.potentialOpportunitiesData['section_data']['sub_section_data']['widgets_data'][1]['widget_data'];
               

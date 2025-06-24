@@ -13,6 +13,7 @@ import { MatDialog } from '@angular/material';
 import { IPopup, SuiPopupConfig } from 'ng2-semantic-ui';
 import { V3PropensityService } from 'src/app/v3-propensity/services/v3-propensity.service';
 import { NewRequestFormComponent } from 'src/app/shared/components/new-request-form/new-request-form.component';
+import { NewRequestFormDatabaseComponent } from 'src/app/shared/components/new-request-database-form/new-request-database-form.component';
 import { LocalStorageService } from 'src/app/v3-propensity/services/local-storage.service';
 import { DownloadUsageReportFormComponent } from 'src/app/shared/components/download-usage-report-form/download-usage-report-form.component';
 import { UploadAsmiDataComponent } from 'src/app/shared/components/upload-asmi-data/upload-asmi-data.component';
@@ -862,7 +863,7 @@ export class MatrixComponent implements OnInit {
     });
   }
 
-  openNewRequestForm($event){
+  openNewRequestForm($event){    
 
     this.sendTrackData("New Request");
 
@@ -872,6 +873,30 @@ export class MatrixComponent implements OnInit {
       userEmailId = userData.email;
     }
     const dialogRef = this.dialog.open(NewRequestFormComponent, {
+      width: '50%',
+      disableClose: true,
+      data: {
+        accountId: '',
+        accountName: '',
+        reuesterEmailId: userEmailId,
+        section:"Home",
+        subsection:"Home",
+        widget:"Home",
+        showAccountFlag: true,
+        zone:"landing page"
+      }
+    });
+  }
+  openNewRequestFormDatabase($event){    
+
+    this.sendTrackData("New Request");
+
+    var userEmailId:any = '';
+    let userData: any = this.common.getLocalData(0);
+    if(!this.common.isEmpty(userData)){
+      userEmailId = userData.email;
+    }
+    const dialogRef = this.dialog.open(NewRequestFormDatabaseComponent, {
       width: '50%',
       disableClose: true,
       data: {

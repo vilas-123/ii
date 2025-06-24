@@ -127,7 +127,7 @@ export class UploadAsmiDataComponent implements OnInit {
       (res:any)=>{
         this.showLoader = false;
         this.disableSubmit = false;
-        console.log('download_report__update_asmi_data_to_ui==>',res);
+        console.log('download_report__update_asmi_data_to_uii==>',res);
         if(res.data){
           if(res.data){
             // this.toastr.success('File uploaded successfully..!', '');

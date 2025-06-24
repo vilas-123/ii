@@ -1,18 +1,19 @@
 import { Injectable } from '@angular/core';
 import { Socket } from 'ngx-socket-io';
-import { map, take } from 'rxjs/operators';
+import { map } from 'rxjs/operators'; // Only need 'map' now, 'take' is not used directly here
 import { Subject, Observable } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { environment } from 'src/environments/environment';
 import { Workbook } from 'exceljs';
 import * as FileSaver from 'file-saver';
+// REMOVED: import * as ss from 'socket.io-stream'; // This line is now removed
 
 const AccountUrl = environment.api_url;
 const cmpurl = environment.cmp_url;
 const EXCEL_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8';
 const EXCEL_EXTENSION = '.xlsx';
 
-let headers = new HttpHeaders({  
+let headers = new HttpHeaders({
   'Accept':'*/*'
 });
 
@@ -28,7 +29,7 @@ export class V3PropensityService {
   updateAccId = new Subject<string>();
   constructor(
     private socket: Socket,
-    private http: HttpClient) { } 
+    private http: HttpClient) { }
 
   requestForCustomerIntent(query){
     return this.socket
@@ -82,13 +83,11 @@ export class V3PropensityService {
   }
 
   requestForDownloadContactExcel(query){
-    //debugger;
     return this.socket
         .emit("asmi_v3_contacts_data_ui_to_dev",query);
   }
 
   responseForDownloadContactExcelDevtoUI(){
-    //debugger;
     return this.socket
         .fromEvent("asmi_v3_contacts_excel_return_to_ui")
         .pipe(map( data => { return data; } ));
@@ -99,11 +98,26 @@ export class V3PropensityService {
         .fromEvent("asmi_v3_from_dev_to_ui")
         .pipe(map( data => { return data; } ));
   }
+
+ // Socket event for submitting new database request (without file)
+  sendNewDatabaseRequest(requestData: any) {
+    console.log('Emitting "new_database_request_ui_to_dev" with:', requestData);
+    this.socket.emit("new_database_request_ui_to_dev", requestData);
+  } 
+
+  // Socket response for new database request
+  responseForNewDatabaseRequestDevToUI() {
+    return this.socket
+      .fromEvent("new_database_request_dev_to_ui")
+      .pipe(map(data => { return data; }));
+  }
+
+
   opportunitiesAreasFeedBack(query){
     return this.http.post(AccountUrl+'/asmi/set_opp_areas_feedback',query);
   }
 
-  private v3subject = new Subject<any>(); 
+  private v3subject = new Subject<any>();
   v3SendData(message: string) {
       this.v3subject.next(message);
   }
@@ -122,12 +136,9 @@ export class V3PropensityService {
     return this.http.get(AccountUrl + '/scratchpad/get_dropdowns?field=lob');
   }
   getAccountList(searchKeyword:string) {
-    let search = searchKeyword;   
+    let search = searchKeyword;
     return this.http.get(AccountUrl + '/api/get_company_names?query='+search);
   }
-  // getg50details(query){
-  //   return this.http.post(cmpurl + '/api/excel-data?token=xaMLmh1SMY3oCCXkq9kz-3bY5t9MJVd30gqXvVG9p-4Q01QIChEbyBOb3QgVG91Y2gpLTE0Mi1leGNlbHVybA&bid=2',query);
-  // }
 
   getg50details(){
     let payload = {
@@ -138,7 +149,7 @@ export class V3PropensityService {
       "bid": 2,
       "account_id": 1
     }
-    return  this.http.post<any>(environment.cmp_url +'/api/excel-data?token=xaMLmh1SMY3oCCXkq9kz-3bY5t9MJVd30gqXvVG9p-4Q01QIChEbyBOb3QgVG91Y2gpLTE0Mi1leGNlbHVybA&bid=2', payload)
+    return this.http.post<any>(environment.cmp_url +'/api/excel-data?token=xaMLmh1SMY3oCCXkq9kz-3bY5t9MJVd30gqXvVG9p-4Q01QIChEbyBOb3QgVG12cHIjU01YOTNPY0NYa3E5azMtM2JZNXQ5TUpWZDmwSjkxJUMxQIChEbyBOb3QgVG91Y2gpLTE0Mi1leGNlbHVybA&bid=2', payload)
 
   }
 
@@ -154,9 +165,7 @@ export class V3PropensityService {
     return this.http.post<any>(environment.cmp_url +'/api/excel-data?token=Lz4K9J0eolL_sWmqVJXafXdDoBR5gowghRUQMSeiCzkQ01QIChEbyBOb3QgVG91Y2gpLTE0My1leGNlbHVybA&bid=2', payload)
 
   }
-  //added call for send user activity Prerana 30-10-2020
   sendUserActivity(accountId, email, username, section= "", subSection= "", widget= "", filters = [], contact_id= "", onclick="", fid="", zone=""){
-    //added call for activity track Prerana 30-10-2020
     let requestData = {
       "account_id": accountId,
       "section_name" : section,
@@ -168,13 +177,12 @@ export class V3PropensityService {
       "contact_id": contact_id,
       "onclick": onclick,
       "fid": fid,
-      "zone": zone  
+      "zone": zone
     };
     this.requestForActivityTrack(requestData);
   }
 
   sendCMPUserActivity(accountId, email, username, section= "", subSection= "", widget= "", filters = [], contact_id= "", onclick="", fid="", zone=""){
-    //added call for activity track Prerana 30-10-2020
     let requestData = {
       "account_id": accountId,
       "section_name" : section,
@@ -186,13 +194,21 @@ export class V3PropensityService {
       "contact_id": contact_id,
       "onclick": onclick,
       "fid": fid,
-      "zone": zone  
+      "zone": zone
     };
     this.requestForCMPActivityTrack(requestData);
   }
 
+  send_upload_stream_file(ss, stream, query){
+    ss(this.socket).emit("download_report__update_asmi_data_from_ui_stream_file", stream, query);
+  } 
+
+  sendNewDatabaseRequestStream(ss, stream, data) {
+  // const socket = this.getSocketConnection(); // get your socket connection (implement accordingly)
+  ss(this.socket).emit('client-new-database-request-stream', stream, data);
+}
+
   sendSocialUserActivity(accountId, email, username, section= "", subSection= "", widget= "", filters = [], contact_id= "", onclick="", fid="", zone=""){
-    //added call for activity track Prerana 30-10-2020
     let requestData = {
       "account_id": accountId,
       "section_name" : section,
@@ -204,13 +220,11 @@ export class V3PropensityService {
       "contact_id": contact_id,
       "onclick": onclick,
       "fid": fid,
-      "zone": zone  
+      "zone": zone
     };
     this.requestForSocialActivityTrack(requestData);
   }
-  // send user activity woth account name
   sendUserActivityName(accountId,accountName, email, username, section= "", subSection= "", widget= "", filters = [], contact_id= "", onclick="", fid="", zone=""){
-    //console.log('sendUserActivityName ==');
     let requestData = {
       "account_id": accountId,
       "account_name" :accountName,
@@ -223,16 +237,14 @@ export class V3PropensityService {
       "contact_id": contact_id,
       "onclick": onclick,
       "fid": fid,
-      "zone": zone  
+      "zone": zone
     };
     this.requestForActivityTrackName(requestData);
   }
 
-  // Send Social Listening Tool Activity
   sendSocialListeningToolActivity(accountName, email, username, section= "", subSection= "", widget= "", filters = [], contact_id= "", onclick="", fid="", zone=""){
-    //console.log('sendUserActivityName ==');
     let requestData = {
-      
+
       "account_name" :accountName,
       "section_name" : section,
       "sub_section_name" : subSection,
@@ -243,12 +255,11 @@ export class V3PropensityService {
       "contact_id": contact_id,
       "onclick": onclick,
       "fid": fid,
-      "zone": zone  
+      "zone": zone
     };
     this.requestForSocialListeningToolActivityTrack(requestData);
   }
   sendUserActivityCMPName(accountId,accountName, email, username, section= "", subSection= "", widget= "", filters = [], contact_id= "", onclick="", fid="", zone=""){
-    //console.log('sendUserActivityName ==');
     let requestData = {
       "account_id": accountId,
       "account_name" :accountName,
@@ -261,14 +272,12 @@ export class V3PropensityService {
       "contact_id": contact_id,
       "onclick": onclick,
       "fid": fid,
-      "zone": zone  
+      "zone": zone
     };
     this.requestForActivityTracCMPkName(requestData);
   }
 
-  //Company details inner page tracking
   sendCompanyDetailsInnerPageActivity(accountId,accountName, email, username, section= "", subSection= "", widget= "", filters = [], contact_id= "", onclick="", fid="", zone=""){
-    //console.log('sendUserActivityName ==');
     let requestData = {
       "account_id": accountId,
       "account_name" :accountName,
@@ -281,7 +290,7 @@ export class V3PropensityService {
       "contact_id": contact_id,
       "onclick": onclick,
       "fid": fid,
-      "zone": zone  
+      "zone": zone
     };
     this.requestForCompanyDetailsInnerPageActivityTrack(requestData);
   }
@@ -294,31 +303,23 @@ export class V3PropensityService {
         .fromEvent("download_report__update_asmi_data_to_ui")
         .pipe(map( data => { return data; } ));
   }
+  // This method for send_upload_stream_file is removed as it relied on socket.io-stream
+  /*
   send_upload_stream_file(ss, stream, query){
     ss(this.socket).emit("download_report__update_asmi_data_from_ui_stream_file", stream, query);
-  } 
+  }
+  */
 
   exportAsExcelFile(json: any[], excelFileName: string, headersArray: any[]): void {
-    //Excel Title, Header, Data
     const header = headersArray;
     const data = json;
-    //Create workbook and worksheet
     let workbook = new Workbook();
     let worksheet = workbook.addWorksheet(excelFileName);
-    //Add Header Row
     let headerRow = worksheet.addRow(header);
-    // Cell Style : Fill and Border
     headerRow.eachCell((cell, number) => {
-      // cell.fill = {
-      //   type: 'pattern',
-      //   pattern: 'solid',
-      //   fgColor: { argb: 'FFFFFF00' }
-      //   // bgColor: { argb: 'FF0000FF' }
-      // }
       cell.font = {size: 12,bold: true}
       cell.border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } }
     })
-    // Add Data and Conditional Formatting
     data.forEach((element) => {
       let eachRow = [];
       headersArray.forEach((headers) => {
@@ -333,7 +334,6 @@ export class V3PropensityService {
         worksheet.addRow(eachRow);
       }
     })
-    // worksheet.getCell('b1').value = { hyperlink: ""}
     worksheet.getColumn(1).width = 45;
     worksheet.getColumn(2).width = 50;
     worksheet.getColumn(3).width = 20;
@@ -341,14 +341,11 @@ export class V3PropensityService {
     worksheet.getColumn(5).width = 100;
     worksheet.getColumn(1).alignment = { wrapText: true };
     worksheet.addRow([]);
-    // worksheet.getCell('B2').value = { hyperlink: "vjvjv"}
-    //Alignment of cells
-     worksheet.getCell('A1','B1').alignment = {vertical: 'top', horizontal: 'left'}
-    //Generate Excel File with given name
+      worksheet.getCell('A1','B1').alignment = {vertical: 'top', horizontal: 'left'}
     workbook.xlsx.writeBuffer().then((data) => {
       let blob = new Blob([data], { type: EXCEL_TYPE });
       FileSaver.saveAs(blob, excelFileName + EXCEL_EXTENSION);
     })
-    
+
   }
 }

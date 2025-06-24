@@ -9,8 +9,11 @@
       <h1 class="account-title pull-left" >Top 50 Accounts Matrix</h1>
  
       <div class="header-btn-menu">
-        
+      <!-- ask for database -->
       <span class="pointer" style="float: right;"> <!--*ngIf="newRequestBtn"-->
+      <button class="ui button headCustomBtn " (click)="openNewRequestFormDatabase($event)">Ask for Database</button>
+      </span>
+      <span class="pointer" style="float: right;padding-right: 0px;"> <!--*ngIf="newRequestBtn"-->
         <button class="ui button headCustomBtn " (click)="openNewRequestForm($event)">Ask an Analyst</button>
       </span>
       <span class="pointer" style="float: right; padding-right: 0px;" *ngIf="checkV3ShareAccountLink">

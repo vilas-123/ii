@@ -14,6 +14,7 @@ import { IPopup, SuiPopupConfig } from 'ng2-semantic-ui';
 import { environment } from 'src/environments/environment';
 import { V3PropensityService } from 'src/app/v3-propensity/services/v3-propensity.service';
 import { NewRequestFormComponent } from 'src/app/shared/components/new-request-form/new-request-form.component';
+import { NewRequestFormDatabaseComponent } from 'src/app/shared/components/new-request-database-form/new-request-database-form.component';
 import { HeaderService } from 'src/app/shared/services/header-service/header.service';
 import { LocalStorageService } from 'src/app/v3-propensity/services/local-storage.service';
 import { DownloadUsageReportFormComponent } from 'src/app/shared/components/download-usage-report-form/download-usage-report-form.component';
@@ -4502,7 +4503,7 @@ export class SummaryViewComponent implements OnInit {
   {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/ge.com.png","account_name":"General Electric Company","account_id":"0012000000BSooyAAD"},
   {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/goldmansachs.com.png","account_name":"Goldman Sachs","account_id":"0012000000BSop4AAD"},
   {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/hsbc.com.png","account_name":"HSBC Group","account_id":"00120000004vwSNAAY"}, 
-  //{"isV3": true,"clickable":true,"logo_path":"../../../logo_images/company.jpg","account_name":"Hitachi ABB Power Grids Ltd.","account_id":"0016700005MupYnAAJ"},
+  {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/company.jpg","account_name":"Hitachi ABB Power Grids Ltd.","account_id":"0016700005MupYnAAJ"},
   {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/hitachi.com.png","account_name":"Hitachi Group","account_id":"0012000000aBRi9AAG"},
   {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/honeywell.com.png","account_name":"Honeywell International","account_id":"0012000000E1z39AAB"},
   {"isV3": true,"clickable":true,"logo_path":"../../../logo_images/intel.com.png","account_name":"Intel Corporation","account_id":"0012000000GSDyqAAH"},
@@ -5722,6 +5723,32 @@ export class SummaryViewComponent implements OnInit {
       userEmailId = userData.email;
     }
     const dialogRef = this.dialog.open(NewRequestFormComponent, {
+      width: '50%',
+      disableClose: true,
+      data: {
+        accountId: '',
+        accountName: '',
+        reuesterEmailId: userEmailId,
+        section:"Home",
+        subsection:"Home",
+        widget:"Home",
+        showAccountFlag: true,
+        zone:"landing page"
+      }
+    });
+  }
+
+  // /ask an database
+  openNewRequestFormDatabase($event){
+
+    this.sendTrackData("New Request");
+
+    var userEmailId:any = '';
+    let userData: any = this.common.getLocalData(0);
+    if(!this.common.isEmpty(userData)){
+      userEmailId = userData.email;
+    }
+    const dialogRef = this.dialog.open(NewRequestFormDatabaseComponent, {
       width: '50%',
       disableClose: true,
       data: {

@@ -4851,9 +4851,9 @@ export class TabsComponent implements OnInit {
                 if(index == 0 && (resArr.length == 1)){
                   subDataCatPointsDs.push({text: newLTxt, options: { bullet: false, breakLine: true}});  
                 }else if(index == 0){
-                  subDataCatPointsDs.push({text: newLTxt, options: { bullet: false }});  
+                  subDataCatPointsDs.push({text: newLTxt + " ", options: { bullet: false }});  
                 }else{
-                  subDataCatPointsDs.push({text: newLTxt, options: { bullet:false, breakLine: true }});  
+                  subDataCatPointsDs.push({text: newLTxt + " ", options: { bullet:false, breakLine: true }});  
                 }
               }
               if(k == (dsInsightsEle.insight_data.length - 1)){

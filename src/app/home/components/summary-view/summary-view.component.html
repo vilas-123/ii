@@ -14,7 +14,11 @@
               <!-- <a class="relative" *ngIf="container" class="ui button headCustomBtn" (click)="goToHome()" popupTrigger="manual" popupPlacement="bottom right">Back to Home Page</a>
               <a class="relative" *ngIf="container == ''"  class="ui button headCustomBtn" (click)="clicked()" popupTrigger="manual" popupPlacement="bottom right">Back to Home Page</a>  -->
             </span>
-          <span class="pointer" style="float: right;"> <!--*ngIf="newRequestBtn"-->
+          <!-- ask an database -->
+                 <span class="pointer" style="float: right;"> <!--*ngIf="newRequestBtn"-->
+            <button class="ui button headCustomBtn " (click)="openNewRequestFormDatabase($event)">Ask for Database</button>
+           </span>
+          <span class="pointer" style="float: right; padding-right: 0px;"> <!--*ngIf="newRequestBtn"-->
             <button class="ui button headCustomBtn " (click)="openNewRequestForm($event)">Ask an Analyst</button>
           </span>
           <span class="pointer" style="float: right; padding-right: 0px;" *ngIf="checkV3ShareAccountLink">

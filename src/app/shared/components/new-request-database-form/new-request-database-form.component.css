@@ -1,0 +1,181 @@
+@media only screen and (min-width: 800px) {
+  .newReqFormWrapper {
+    position: relative;
+  }
+
+  /* ... your existing CSS ... */
+
+.selected-file-name {
+  display: flex;
+  align-items: center;
+  margin-top: 10px;
+  font-style: italic;
+  color: #555;
+}
+
+/* ... your existing CSS ... */
+
+.form-label {
+  display: block;
+  font-size: 14px;
+  /* ADDED/MODIFIED: Light blue color */
+  color: #add8e6; /* This is 'lightskyblue' or 'lightblue' in hex. You can choose a specific shade. */
+  margin-bottom: 5px;
+  font-weight: 500;
+}
+
+.clear-file-icon {
+  /* Add this line: */
+  cursor: pointer;
+  /* Existing styles */
+  margin-left: 5px;
+  font-size: 18px;
+  color: #cc0000;
+}
+
+  .newReqFormWrapper .mat-form-field {
+    width: 100%;
+  }
+
+  .newReqFormWrapper .form-group {
+    margin-bottom: 30px;
+  }
+  .newReqFormWrapper .invalid-error {
+    color: red;
+    font-size: 12px;
+  }
+  .newReqMainWrapper .mat-dialog-title {
+    margin: 0 0 10px;
+  }
+
+   /* ...  CSS for choose file ... */
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+}
+  ::ng-deep
+    .ng-select
+    .ng-select-container
+    .ng-value-container
+    .ng-placeholder {
+    color: #8caaf8 !important;
+    text-transform: uppercase !important;
+  }
+  .btn-newReq {
+    color: #fff;
+    background-color: #35a847;
+  }
+  ::ng-deep
+    .newReqMainWrapper
+    .mat-form-field-appearance-legacy
+    .mat-form-field-prefix
+    .mat-datepicker-toggle-default-icon,
+  ::ng-deep
+    .newReqMainWrapper
+    .mat-form-field-appearance-legacy
+    .mat-form-field-suffix
+    .mat-datepicker-toggle-default-icon {
+    width: 1.5em !important;
+  }
+}
+
+@media only screen and (max-width: 767px) {
+  .newReqFormWrapper {
+    position: relative;
+  }
+
+  .newReqFormWrapper .mat-form-field {
+    width: 100%;
+  }
+
+  .newReqFormWrapper .form-group {
+    margin-bottom: 30px;
+  }
+  .newReqFormWrapper .invalid-error {
+    color: red;
+    font-size: 12px;
+  }
+  .newReqMainWrapper .mat-dialog-title {
+    margin: 0 0 10px;
+  }
+  ::ng-deep
+    .ng-select
+    .ng-select-container
+    .ng-value-container
+    .ng-placeholder {
+    color: #8caaf8 !important;
+    text-transform: uppercase !important;
+  }
+  .btn-newReq {
+    color: #fff;
+    background-color: #35a847;
+  }
+  ::ng-deep
+    .newReqMainWrapper
+    .mat-form-field-appearance-legacy
+    .mat-form-field-prefix
+    .mat-datepicker-toggle-default-icon,
+  ::ng-deep
+    .newReqMainWrapper
+    .mat-form-field-appearance-legacy
+    .mat-form-field-suffix
+    .mat-datepicker-toggle-default-icon {
+    width: 1.5em !important;
+  }
+
+  ::ng-deep
+    .ng-select
+    .ng-select-container
+    .ng-value-container
+    .ng-placeholder,   ::ng-deep
+    .ng-select.ng-select-focused
+    .ng-select-container
+    .ng-value-container
+    .ng-placeholder, ::ng-deep .mat-form-field-appearance-legacy.mat-form-field-can-float.mat-form-field-should-float .mat-form-field-label  {
+    -webkit-transform: translateY(-1.28125em) scale(1) perspective(100px)
+      translateZ(0.001px);
+    transform: translateY(-1.28125em) scale(1) perspective(100px)
+      translateZ(0.001px);
+  }
+  ::ng-deep .mat-form-field.mat-form-field-invalid .mat-form-field-label {
+    top: -12px;
+  }
+
+  ::ng-deep .mat-form-field-appearance-legacy .mat-form-field-label {
+    font-size: 12px;
+  }
+  ::ng-deep .mat-form-field.mat-form-field-invalid .mat-form-field-label {
+    top: 15px;
+  }
+
+  ::ng-deep label#mat-form-field-label-3 {
+    top: 15px;
+    font-size: 11px;
+  }
+
+  .description-form-group {
+    margin-top: 20px;
+  }
+
+  ::ng-deep .mat-form-field.mat-form-field-invalid .mat-form-field-label {
+    top: 0px;
+  }
+  ::ng-deep .ng-select.ng-select-single .ng-select-container .ng-value-container .ng-value {
+    width: 100%;
+  }
+  ::ng-deep .ng-select.ng-select-single.ng-select-searchable .ng-select-container .ng-value-container .ng-input {
+      opacity: 0;
+  }
+  .mat-dialog-content {
+    max-height: 100vh;
+  }
+ 
+
+  
+}

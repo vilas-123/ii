@@ -1,0 +1,196 @@
+<div style="position:relative;" class="newReqMainWrapper">
+  <h3 mat-dialog-title>Ask an Database
+    <div class="pointer absolute top-right" style="font-size: 26px;top: 0px;right: 10px;text-align: right; float: right;" (click)="closeDialog()">&times;</div>
+  </h3>
+  <div class="clear"></div>
+  <div [hidden]="!formLoader" #formLoaderDiv>Loading Ask an Database Form...!</div>
+  <div mat-dialog-content class="newReqFormWrapper" [style.display]="formLoader ? 'none' : 'block'">
+    <form style="width: 100%; height: 100%;" [formGroup]="RequestForm" (ngSubmit)="addRequest()" method="post" autocomplete="off" enctype="multipart/form-data" class="example-form">
+      <div class="ui horizontal segments parent-div" style="opacity: 1;display: block; border:none;width: 100%;padding-top: 0px; position: relative;box-shadow: none;">
+        <div class="row form-group" *ngIf="!showAccountFlag">
+          <mat-form-field class="example-full-width">
+            <input matInput type="text" name="account_name" formControlName="account_name" placeholder="Account Name" required autocomplete="off" [ngClass]="{ 'is-invalid': submitted && f.account_name.invalid }" readonly>
+            <mat-error *ngIf="submitted && f.account_name.invalid" class="alert alert-danger" style="padding-top: 15px;">
+              <mat-error *ngIf="f.account_name.errors.required">
+                Account name is required !
+              </mat-error>
+            </mat-error>
+          </mat-form-field>
+        </div>
+        <div class="row form-group" *ngIf="showAccountFlag">
+          <ng-select [items]="accountListData" bindLabel="account_name" bindValue="account_name" formControlName="account_name" required name="account_name" (search)="customSearchFn($event)" autocomplete="off" placeholder="Select Account *" [multiple]="true" [closeOnSelect]="false" [clearSearchOnAdd]="true" [ngClass]="{ 'is-invalid': submitted && f.account_name.invalid }" (change)='onAccountSelectionChange($event)' style="padding-bottom: 0;">
+          </ng-select>
+
+          <div class="file-upload-wrapper">
+            <button mat-raised-button color="accent" type="button" (click)="downloadTemplate()" style="margin-right: 10px;">
+              <mat-icon>download</mat-icon>
+              Download Account Template (.csv)
+            </button>
+            <span>or</span>
+            <button mat-raised-button color="primary" type="button" (click)="fileInput.click()">
+              <mat-icon>upload_file</mat-icon>
+              Upload Filled Accounts (.csv, .xlsx)
+            </button>
+            <span *ngIf="selectedFileName" class="selected-file-name">
+              {{ selectedFileName }} <mat-icon class="clear-file-icon" (click)="clearFile()">close</mat-icon>
+            </span>
+            <input (change)="onFileChange($event)" #fileInput type="file" accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" class="visually-hidden">
+          </div>
+
+          <mat-error *ngIf="submitted && f.account_name.invalid" class="alert alert-danger" style="padding-top: 15px;">
+            <mat-error *ngIf="f.account_name.errors.required" style="line-height: 1.125;font-size: 11px;margin-top: -10px; font-weight: 400;">
+              Please select at least one account or upload a file!
+            </mat-error>
+          </mat-error>
+        </div>
+
+        <div class="row form-group" *ngIf="showGoogleBranchField">
+          <mat-form-field class="example-full-width">
+            <input matInput type="text" name="google_branch" formControlName="google_branch" placeholder="Which branch of Google?" required autocomplete="off" [ngClass]="{ 'is-invalid': submitted && f.google_branch.invalid }">
+            <mat-error *ngIf="submitted && f.google_branch.invalid" class="alert alert-danger" style="padding-top: 15px;">
+              <mat-error *ngIf="f.google_branch.errors.required">
+                Google branch is required!
+              </mat-error>
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="row form-group">
+          <mat-form-field class="example-full-width">
+            <input matInput type="email" class="form-control" name="requester_name" formControlName="requester_name" placeholder="Requester's email id " required autocomplete="off" [ngClass]="{ 'is-invalid': submitted && f.requester_name.invalid }" pattern="[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,4}$" value="">
+            <mat-error *ngIf="submitted && f.requester_name.invalid" class="alert alert-danger" style="padding-top: 15px;">
+              <mat-error *ngIf="f.requester_name.errors.required">Requester's email id required !</mat-error>
+              <mat-error *ngIf="f.requester_name.errors?.pattern">This is not a requester's email !</mat-error>
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="row form-group">
+          <ng-select [items]="regionData.data" bindLabel="value" bindValue="value" placeholder="Select requester's region" name="requester_region" formControlName="requester_region" autocomplete="off" [ngClass]="{ 'is-invalid': submitted && f.requester_region.invalid }" required style="padding-bottom: 0;">
+          </ng-select>
+
+          <mat-error *ngIf="submitted && f.requester_region.invalid" class="alert alert-danger" style="padding-top: 15px;">
+            <mat-error *ngIf="f.requester_region.errors.required" style="line-height: 1.125;font-size: 11px;margin-top: -10px; font-weight: 400;">Please select requester's region !</mat-error>
+          </mat-error>
+        </div>
+
+        <div class="row form-group">
+          <ng-select [items]="usageData" (change)="onChangeUsage($event)" bindLabel="name" bindValue="name" placeholder="Purpose of Request" name="usage" formControlName="usage" autocomplete="off" [ngClass]="{ 'is-invalid': submitted && f.usage.invalid }" required style="padding-bottom: 0;">
+          </ng-select>
+
+          <mat-error *ngIf="submitted && f.usage.invalid" class="alert alert-danger" style="padding-top: 15px;">
+            <mat-error *ngIf="f.usage.errors.required" style="line-height: 1.125;font-size: 11px;margin-top: -10px; font-weight: 400;">Please select purpose of request !</mat-error>
+          </mat-error>
+        </div>
+
+        <div class="row form-group" *ngIf="showKeyPersonas">
+          <label for="key_personas_select" class="form-label">Key Personas</label>
+          <ng-select
+            [items]="keyPersonasData"
+            bindLabel="name"
+            bindValue="name"
+            id="key_personas_select" name="key_personas"
+            formControlName="key_personas"
+            autocomplete="off"
+            [ngClass]="{ 'is-invalid': submitted && f.key_personas.invalid }"
+            required
+            style="padding-bottom: 0;"
+          >
+          </ng-select>
+          <mat-error *ngIf="submitted && f.key_personas.invalid" class="alert alert-danger" style="padding-top: 15px;">
+            <mat-error *ngIf="f.key_personas.errors.required" style="line-height: 1.125;font-size: 11px;margin-top: -10px; font-weight: 400;">Please select key personas !</mat-error>
+          </mat-error>
+        </div>
+
+        <div class="row form-group" *ngIf="opp_id_flag">
+          <mat-form-field class="example-full-width">
+            <input matInput type="text" name="opportunity_id" formControlName="opportunity_id" placeholder="Opportunity Id" required autocomplete="off" [ngClass]="{ 'is-invalid': submitted && f.opportunity_id.invalid }">
+            <mat-error *ngIf="submitted && f.opportunity_id.invalid" class="alert alert-danger" style="padding-top: 15px;">
+              <mat-error *ngIf="f.opportunity_id.errors.required">
+                Existing opportunity id is required !
+              </mat-error>
+            </mat-error>
+          </mat-form-field>
+        </div>
+        <div class="row form-group" *ngIf="new_opp_id_flag">
+          <ng-select [items]="lobData.data" bindLabel="value" bindValue="value" placeholder="Select New Opportunity" name="new_opportunity_id" formControlName="new_opportunity_id" autocomplete="off" [ngClass]="{ 'is-invalid': submitted && f.new_opportunity_id.invalid }" required style="padding-bottom: 0;">
+          </ng-select>
+
+          <mat-error *ngIf="submitted && f.new_opportunity_id.invalid" class="alert alert-danger" style="padding-top: 15px;">
+            <mat-error *ngIf="f.new_opportunity_id.errors.required" style="line-height: 1.125;font-size: 11px;margin-top: -10px; font-weight: 400;">Please select new opportunity !</mat-error>
+          </mat-error>
+        </div>
+        <div class="row form-group" *ngIf="potential_meeting_date_flag">
+          <mat-form-field class="example-full-width">
+            <mat-label>Potential meeting date</mat-label>
+            <input matInput [matDatepicker]="picker" name="potential_meeting_date" formControlName="potential_meeting_date" autocomplete="off" (focus)="picker.open()" required readonly>
+            <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
+            <mat-error *ngIf="submitted && f.potential_meeting_date.invalid" class="alert alert-danger" style="padding-top: 15px;">
+              <mat-error *ngIf="f.potential_meeting_date.errors.required">Potential meeting date is required !</mat-error>
+            </mat-error>
+          </mat-form-field>
+        </div>
+        <div class="row form-group" *ngIf="review_date_flag">
+          <mat-form-field class="example-full-width">
+            <mat-label>Review date</mat-label>
+            <input matInput [matDatepicker]="picker" name="review_date" formControlName="review_date" autocomplete="off" (focus)="picker.open()" required readonly>
+            <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
+            <mat-error *ngIf="submitted && f.review_date.invalid" class="alert alert-danger" style="padding-top: 15px;">
+              <mat-error *ngIf="f.review_date.errors.required">Review date is required !</mat-error>
+            </mat-error>
+          </mat-form-field>
+        </div>
+        <div class="row form-group" *ngIf="meeting_date_flag">
+          <mat-form-field class="example-full-width">
+            <mat-label>Meeting date</mat-label>
+            <input matInput [matDatepicker]="picker" name="meeting_date" formControlName="meeting_date" autocomplete="off" (focus)="picker.open()" required readonly>
+            <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
+            <mat-error *ngIf="submitted && f.meeting_date.invalid" class="alert alert-danger" style="padding-top: 15px;">
+              <mat-error *ngIf="f.meeting_date.errors.required">Meeting date is required !</mat-error>
+            </mat-error>
+          </mat-form-field>
+        </div>
+        <div class="row form-group" *ngIf="launch_date_flag">
+          <mat-form-field class="example-full-width">
+            <mat-label>Campaign Launch date</mat-label>
+            <input matInput [matDatepicker]="picker" name="launch_date" formControlName="launch_date" autocomplete="off" (focus)="picker.open()" required readonly>
+            <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
+            <mat-error *ngIf="submitted && f.launch_date.invalid" class="alert alert-danger" style="padding-top: 15px;">
+              <mat-error *ngIf="f.launch_date.errors.required">Campaign launch date is required !</mat-error>
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="row form-group">
+          <mat-form-field class="example-full-width">
+            <textarea matInput class="form-control" name="desc" formControlName="desc" placeholder="Add description" autocomplete="off" style="margin-top: 10px;" required></textarea>
+            <mat-error *ngIf="submitted && f.desc.invalid" class="alert alert-danger" style="padding-top: 15px;">
+              <mat-error *ngIf="f.desc.errors.required">Description is required !</mat-error>
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="row form-group">
+          <mat-form-field class="example-full-width">
+            <mat-label>Expected delivery date</mat-label>
+            <input matInput [matDatepicker]="picker" name="exp_delivery_date" formControlName="exp_delivery_date" [min]="minDate" autocomplete="off" (focus)="picker.open()" required readonly>
+            <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
+            <mat-error *ngIf="submitted && f.exp_delivery_date.invalid" class="alert alert-danger" style="padding-top: 15px;">
+              <mat-error *ngIf="f.exp_delivery_date.errors.required">Expected delivery date is required !</mat-error>
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div mat-dialog-actions class="" style="text-align: end;">
+          <button class="ui secondary basic button" style="margin-right: 10px !important; background: #80808033;" (click)="closeDialog()" type="button" cdkFocusInitial><b> CANCEL</b></button>
+          <button type="submit" class="ui positive basic button">SUBMIT</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

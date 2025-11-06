@@ -12,7 +12,7 @@ import {
   DO_NOT_RENDER_ID_PREFIX,
   ensureToolCallsHaveResponses,
 } from "@/lib/ensure-tool-responses";
-import { LangGraphLogoSVG } from "../icons/langgraph";
+import GeminiSparkSVG from "../icons/gemini";
 import { TooltipIconButton } from "./tooltip-icon-button";
 import {
   ArrowDown,
@@ -22,6 +22,9 @@ import {
   SquarePen,
   XIcon,
   Plus,
+  Trash2,
+  Sun,
+  Moon,
 } from "lucide-react";
 import { useQueryState, parseAsBoolean } from "nuqs";
 import { StickToBottom, useStickToBottomContext } from "use-stick-to-bottom";
@@ -30,7 +33,7 @@ import { toast } from "sonner";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { Label } from "../ui/label";
 import { Switch } from "../ui/switch";
-import { GitHubSVG } from "../icons/github";
+// import { GitHubSVG } from "../icons/github";
 import {
   Tooltip,
   TooltipContent,
@@ -46,6 +49,8 @@ import {
   useArtifactContext,
 } from "./artifact";
 import { getContentString } from "./utils";
+import GraphPanel from "../graph/GraphPanel";
+import { useThreads } from "@/providers/Thread";
 
 function StickyToBottomContent(props: {
   content: ReactNode;
@@ -88,29 +93,7 @@ function ScrollToBottom(props: { className?: string }) {
   );
 }
 
-function OpenGitHubRepo() {
-  return (
-    <TooltipProvider>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <a
-            href="https://github.com/langchain-ai/agent-chat-ui"
-            target="_blank"
-            className="flex items-center justify-center"
-          >
-            <GitHubSVG
-              width="24"
-              height="24"
-            />
-          </a>
-        </TooltipTrigger>
-        <TooltipContent side="left">
-          <p>Open GitHub repo</p>
-        </TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
-  );
-}
+function OpenGitHubRepo() { return null; }
 
 export function Thread() {
   const [artifactContext, setArtifactContext] = useArtifactContext();
@@ -123,6 +106,10 @@ export function Thread() {
   );
   const [hideToolCalls, setHideToolCalls] = useQueryState(
     "hideToolCalls",
+    parseAsBoolean.withDefault(true),
+  );
+  const [showGraph, setShowGraph] = useQueryState(
+    "showGraph",
     parseAsBoolean.withDefault(false),
   );
   const [input, setInput] = useState("");
@@ -140,8 +127,17 @@ export function Thread() {
   const isLargeScreen = useMediaQuery("(min-width: 1024px)");
 
   const stream = useStreamContext();
+  const { setThreads } = useThreads();
   // Filter out AI messages that just echo the user query
   const messages = stream.messages.filter((msg, index, arr) => {
+    // Optionally hide tool result messages entirely for a cleaner UI
+    if (hideToolCalls && msg.type === "tool") {
+      return false;
+    }
+    // Hide assistant "rewrite" messages (prompt rephrasings) from the transcript
+    if (msg.type === "ai" && (msg as any).name === "rewrite") {
+      return false;
+    }
     if (msg.type === "ai") {
       const recentHumanMsg = arr.slice(0, index).reverse().find(m => m.type === "human");
       if (recentHumanMsg) {
@@ -149,6 +145,7 @@ export function Thread() {
         const normalize = (text: string) => text.trim().toLowerCase().replace(/[^\w\s]/g, '');
         const aiContent = normalize(getContentString(msg.content));
         const humanContent = normalize(getContentString(recentHumanMsg.content));
+        // If the AI content exactly echoes the user message, hide it
         if (aiContent === humanContent) {
           return false;
         }
@@ -157,8 +154,16 @@ export function Thread() {
     return true;
   });
   const isLoading = stream.isLoading;
+  const isStreamingAI =
+    isLoading && messages.length > 0 && messages[messages.length - 1].type === "ai";
 
   const lastError = useRef<string | undefined>(undefined);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    // Focus textarea on mount
+    textareaRef.current?.focus();
+  }, []);
 
   const setThreadId = (id: string | null) => {
     _setThreadId(id);
@@ -166,6 +171,34 @@ export function Thread() {
     // close artifact and reset artifact context
     closeArtifact();
     setArtifactContext({});
+  };
+
+  // Theme toggle (light/dark) with persistence
+  const [isDarkTheme, setIsDarkTheme] = useState(() => {
+    if (typeof window === "undefined") return true;
+    const saved = window.localStorage.getItem("theme");
+    return saved ? saved === "dark" : document.documentElement.classList.contains("dark");
+  });
+  useEffect(() => {
+    const root = document.documentElement;
+    if (isDarkTheme) {
+      root.classList.add("dark");
+      window.localStorage.setItem("theme", "dark");
+    } else {
+      root.classList.remove("dark");
+      window.localStorage.setItem("theme", "light");
+    }
+  }, [isDarkTheme]);
+
+  const handleDeleteThread = () => {
+    // Optimistically remove from history list
+    const current = threadId;
+    if (current) {
+      setThreads((prev) => prev.filter((t) => t.thread_id !== current));
+    }
+    // Start a fresh thread (clears visible chat)
+    setThreadId(null);
+    toast.success("Thread deleted", { duration: 1600 });
   };
 
   useEffect(() => {
@@ -250,6 +283,8 @@ export function Thread() {
 
     setInput("");
     setContentBlocks([]);
+    // Ensure focus returns to the textarea after sending
+    textareaRef.current?.focus();
   };
 
   const handleRegenerate = (
@@ -315,7 +350,7 @@ export function Thread() {
     <div className="flex h-screen w-full overflow-hidden">
       <div className="relative hidden lg:flex">
         <motion.div
-          className="absolute z-20 h-full overflow-hidden border-r bg-blue"
+          className="absolute z-20 h-full overflow-hidden border-r bg-background"
           style={{ width: 300 }}
           animate={
             isLargeScreen
@@ -341,7 +376,7 @@ export function Thread() {
       <div
         className={cn(
           "grid w-full grid-cols-[1fr_0fr] transition-all duration-500",
-          artifactOpen && "grid-cols-[3fr_2fr]",
+          (artifactOpen || showGraph) && "grid-cols-[3fr_2fr]",
         )}
       >
         <motion.div
@@ -381,9 +416,7 @@ export function Thread() {
                   </Button>
                 )}
               </div>
-              <div className="absolute top-2 right-4 flex items-center">
-                <OpenGitHubRepo />
-              </div>
+              <div className="absolute top-2 right-4 flex items-center" />
             </div>
           )}
           {chatStarted && (
@@ -416,10 +449,7 @@ export function Thread() {
                     damping: 30,
                   }}
                 >
-                  <LangGraphLogoSVG
-                    width={32}
-                    height={32}
-                  />
+                  <GeminiSparkSVG size={32} />
                   <span className="text-xl font-semibold tracking-tight">
                     ASMI AI
                   </span>
@@ -427,18 +457,19 @@ export function Thread() {
               </div>
 
               <div className="flex items-center gap-4">
-                <div className="flex items-center">
-                  <OpenGitHubRepo />
-                </div>
-                <TooltipIconButton
-                  size="lg"
-                  className="p-4"
-                  tooltip="New thread"
-                  variant="ghost"
-                  onClick={() => setThreadId(null)}
+                <Button
+                  variant="outline"
+                  onClick={() => setIsDarkTheme((v) => !v)}
                 >
-                  <SquarePen className="size-5" />
-                </TooltipIconButton>
+                  {isDarkTheme ? <Sun className="size-4" /> : <Moon className="size-4" />}
+                  <span className="ml-2 hidden sm:inline">{isDarkTheme ? "Light" : "Dark"} Mode</span>
+                </Button>
+                <Button
+                  variant={showGraph ? "default" : "outline"}
+                  onClick={() => setShowGraph((v) => !v)}
+                >
+                  {showGraph ? "Hide Graph" : "Visualisation"}
+                </Button>
               </div>
 
               <div className="from-background to-background/0 absolute inset-x-0 top-full h-5 bg-gradient-to-b" />
@@ -458,23 +489,26 @@ export function Thread() {
                   {messages
                     .filter((m) => !m.id?.startsWith(DO_NOT_RENDER_ID_PREFIX))
                     .map((message, index) =>
-                      message.type === "human" ? (
-                        <HumanMessage
-                          key={`${message.id}-${index}` || `${message.type}-${index}`}
-                          message={message}
-                          isLoading={isLoading}
-                        />
-                      ) : (
-                        <AssistantMessage
-                          key={`${message.id}-${index}` || `${message.type}-${index}`}
-                          message={message}
-                          isLoading={isLoading}
-                          handleRegenerate={handleRegenerate}
-                        />
-                      ),
+                      // While streaming, hide the latest AI message content to prevent
+                      // partially formatted JSON-like output. We'll show a loader instead.
+                      isStreamingAI && index === messages.length - 1
+                        ? null
+                        :
+                        message.type === "human" ? (
+                          <HumanMessage
+                            key={`${message.id ?? message.type}-${index}`}
+                            message={message}
+                            isLoading={isLoading}
+                          />
+                        ) : (
+                          <AssistantMessage
+                            key={`${message.id ?? message.type}-${index}`}
+                            message={message}
+                            isLoading={isLoading}
+                            handleRegenerate={handleRegenerate}
+                          />
+                        ),
                     )}
-                  {/* Special rendering case where there are no AI/tool messages, but there is an interrupt.
-                    We need to render it outside of the messages list, since there are no messages to render */}
                   {hasNoAIOrToolMessages && !!stream.interrupt && (
                     <AssistantMessage
                       key="interrupt-msg"
@@ -483,30 +517,30 @@ export function Thread() {
                       handleRegenerate={handleRegenerate}
                     />
                   )}
-                  {isLoading && !firstTokenReceived && (
+                  {(isStreamingAI || (isLoading && !firstTokenReceived)) && (
                     <AssistantMessageLoading />
                   )}
                 </>
               }
               footer={
-                <div className="sticky bottom-0 flex flex-col items-center gap-8 bg-blue">
+                <div className="sticky bottom-0 flex flex-col items-center gap-8 bg-background/40 backdrop-blur-sm">
                   {!chatStarted && (
                     <>
                       <div className="flex items-center gap-3">
-                        <LangGraphLogoSVG className="h-8 flex-shrink-0" />
+                        <GeminiSparkSVG size={32} />
                         <h1 className="text-2xl font-semibold tracking-tight">
                           ASMI AI
                         </h1>
                       </div>
 
-                      {/* Suggested prompts */}
+                
                       <div className="mt-2 grid w-full max-w-3xl grid-cols-1 gap-3 sm:grid-cols-2">
                         {suggestedPrompts.map((q) => (
                           <button
                             key={q}
                             type="button"
                             onClick={() => submitQuickPrompt(q)}
-                            className="text-left rounded-xl border bg-white/70 p-4 shadow-xs transition hover:bg-white"
+                            className="text-left rounded-xl border bg-background/60 p-4 shadow-xs transition hover:bg-background"
                           >
                             <span className="inline-flex items-center gap-2 font-medium">
                               <span className="text-primary">›</span>
@@ -538,6 +572,7 @@ export function Thread() {
                         onRemove={removeBlock}
                       />
                       <textarea
+                        ref={textareaRef}
                         value={input}
                         onChange={(e) => setInput(e.target.value)}
                         onPaste={handlePaste}
@@ -555,7 +590,8 @@ export function Thread() {
                           }
                         }}
                         placeholder="Type your message..."
-                        className="field-sizing-content resize-none border-none bg-transparent p-3.5 pb-0 shadow-none ring-0 outline-none focus:ring-0 focus:outline-none"
+                        className="field-sizing-content resize-none border-none bg-transparent p-3.5 pb-0 shadow-none ring-0 outline-none focus:ring-0 focus:outline-none text-gray-900 dark:text-gray-100 placeholder:text-gray-500 dark:placeholder:text-gray-400"
+                        autoFocus
                       />
 
                       <div className="flex items-center gap-6 p-2 pt-4">
@@ -563,7 +599,7 @@ export function Thread() {
                           <div className="flex items-center space-x-2">
                             <Switch
                               id="render-tool-calls"
-                              checked={hideToolCalls ?? false}
+                              checked={hideToolCalls}
                               onCheckedChange={setHideToolCalls}
                             />
                             <Label
@@ -622,16 +658,25 @@ export function Thread() {
         </motion.div>
         <div className="relative flex flex-col border-l">
           <div className="absolute inset-0 flex min-w-[30vw] flex-col">
-            <div className="grid grid-cols-[1fr_auto] border-b p-4">
-              <ArtifactTitle className="truncate overflow-hidden" />
-              <button
-                onClick={closeArtifact}
-                className="cursor-pointer"
-              >
-                <XIcon className="size-5" />
-              </button>
-            </div>
-            <ArtifactContent className="relative flex-grow" />
+            {showGraph ? (
+              <GraphPanel
+                data={(stream.values as any)?.graphData || { nodes: [], edges: [] }}
+                onClose={() => setShowGraph(false)}
+              />
+            ) : (
+              <>
+                <div className="grid grid-cols-[1fr_auto] border-b p-4">
+                  <ArtifactTitle className="truncate overflow-hidden" />
+                  <button
+                    onClick={closeArtifact}
+                    className="cursor-pointer"
+                  >
+                    <XIcon className="size-5" />
+                  </button>
+                </div>
+                <ArtifactContent className="relative flex-grow" />
+              </>
+            )}
           </div>
         </div>
       </div>

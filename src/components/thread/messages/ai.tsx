@@ -14,6 +14,8 @@ import { ThreadView } from "../agent-inbox";
 import { useQueryState, parseAsBoolean } from "nuqs";
 import { GenericInterruptView } from "./generic-interrupt";
 import { useArtifact } from "../artifact";
+import GeminiSparkSVG from "@/components/icons/gemini";
+import { useMemo, useState } from "react";
 
 function CustomComponent({
   message,
@@ -85,8 +87,8 @@ function Interrupt({
           <ThreadView interrupt={interruptValue} />
         )}
       {interruptValue &&
-      !isAgentInboxInterruptSchema(interruptValue) &&
-      (isLastMessage || hasNoAIOrToolMessages) ? (
+        !isAgentInboxInterruptSchema(interruptValue) &&
+        (isLastMessage || hasNoAIOrToolMessages) ? (
         <GenericInterruptView interrupt={interruptValue} />
       ) : null}
     </>
@@ -106,7 +108,7 @@ export function AssistantMessage({
   const contentString = getContentString(content);
   const [hideToolCalls] = useQueryState(
     "hideToolCalls",
-    parseAsBoolean.withDefault(false),
+    parseAsBoolean.withDefault(true),
   );
 
   const thread = useStreamContext();
@@ -136,13 +138,29 @@ export function AssistantMessage({
   const hasAnthropicToolCalls = !!anthropicStreamedToolCalls?.length;
   const isToolResult = message?.type === "tool";
 
+  // Gemini-like: collapse very long answers by default with a toggle
+  const [expanded, setExpanded] = useState(false);
+  const shouldCollapse = useMemo(() => (contentString?.length ?? 0) > 1600, [contentString]);
+
+  // Hide tool result messages completely when hideToolCalls is true
   if (isToolResult && hideToolCalls) {
     return null;
   }
 
+  // Hide AI messages that only contain tool calls (no text content) when hideToolCalls is true
+  if (hideToolCalls && !isToolResult && contentString.length === 0 && (hasToolCalls || hasAnthropicToolCalls)) {
+    return null;
+  }
+
   return (
-    <div className="group mr-auto flex items-start gap-2">
-      <div className="flex flex-col gap-2">
+    <div className="group mr-auto flex items-start gap-3">
+      {/* AI avatar */}
+      {!isToolResult && (
+        <div className="mt-0.5 flex size-7 items-center justify-center rounded-full border bg-background">
+          <GeminiSparkSVG size={16} />
+        </div>
+      )}
+      <div className="flex max-w-3xl flex-col gap-2">
         {isToolResult ? (
           <>
             <ToolResult message={message} />
@@ -155,10 +173,87 @@ export function AssistantMessage({
         ) : (
           <>
             {contentString.length > 0 && (
-              <div className="py-1">
-                <MarkdownText>{contentString}</MarkdownText>
+              <div className="py-1 space-y-3">
+                {/* Split the URLs section from the main content */}
+                {(() => {
+                  const parts = contentString.split(/URLS:/i);
+                  const mainContent = parts[0].trim();
+                  const urlsSection = parts[1]?.trim();
+
+                  // Extract <a href> links from the URL section
+                  const linkRegex = /<a href="(.*?)".*?>(.*?)<\/a>/g;
+                  const links = [];
+                  let match;
+                  while ((match = linkRegex.exec(urlsSection ?? "")) !== null) {
+                    links.push({ href: match[1], text: match[2] }); 
+                  }
+
+                  return (
+                    <>
+                      {/* Main AI content inside a bubble */}
+                      <div
+                        className={cn(
+                          "rounded-3xl border bg-background/60 px-4 py-3",
+                          shouldCollapse && !expanded && "max-h-72 overflow-hidden",
+                        )}
+                      >
+                        <MarkdownText allowHtml>{mainContent}</MarkdownText>
+                      </div>
+                      {shouldCollapse && (
+                        <div className="-mt-2">
+                          <button
+                            className="text-primary text-sm font-medium hover:underline"
+                            onClick={() => setExpanded((v) => !v)}
+                          >
+                            {expanded ? "Show less" : "Show more"}
+                          </button>
+                        </div>
+                      )}
+
+                      {/* Related links as clean cards */}
+                      {links.length > 0 && (
+                        <div className="mt-2 space-y-2">
+                          <p className="text-muted-foreground text-xs font-semibold">
+                            Related links
+                          </p>
+                          <div className="grid gap-2 sm:grid-cols-2">
+                            {links.map((link, i) => {
+                              const url = new URL(link.href);
+                              const domain = url.hostname.replace("www.", "");
+                              const favicon = `https://www.google.com/s2/favicons?domain=${url.hostname}&sz=64`;
+                              return (
+                                <a
+                                  key={i}
+                                  href={link.href}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="group/link flex items-center gap-3 rounded-xl border bg-background/50 p-3 transition-colors hover:bg-background"
+                                >
+                                  <img
+                                    src={favicon}
+                                    alt="favicon"
+                                    className="size-5 rounded"
+                                  />
+                                  <div className="min-w-0">
+                                    <p className="truncate text-sm font-medium">
+                                      {link.text || domain}
+                                    </p>
+                                    <p className="truncate text-xs text-muted-foreground">
+                                      {domain}
+                                    </p>
+                                  </div>
+                                </a>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  );
+                })()}
               </div>
             )}
+
 
             {!hideToolCalls && (
               <>
@@ -214,10 +309,11 @@ export function AssistantMessage({
 export function AssistantMessageLoading() {
   return (
     <div className="mr-auto flex items-start gap-2">
-      <div className="bg-muted flex h-8 items-center gap-1 rounded-2xl px-4 py-2">
-        <div className="bg-foreground/50 h-1.5 w-1.5 animate-[pulse_1.5s_ease-in-out_infinite] rounded-full"></div>
-        <div className="bg-foreground/50 h-1.5 w-1.5 animate-[pulse_1.5s_ease-in-out_0.5s_infinite] rounded-full"></div>
-        <div className="bg-foreground/50 h-1.5 w-1.5 animate-[pulse_1.5s_ease-in-out_1s_infinite] rounded-full"></div>
+      <div className="relative flex items-center gap-2 rounded-2xl border bg-background/70 px-5 py-3 shadow-xs">
+        <div className="h-2 w-2 animate-[pulse_1.2s_ease-in-out_infinite] rounded-full bg-foreground/70"></div>
+        <div className="h-2 w-2 animate-[pulse_1.2s_ease-in-out_0.25s_infinite] rounded-full bg-foreground/70"></div>
+        <div className="h-2 w-2 animate-[pulse_1.2s_ease-in-out_0.5s_infinite] rounded-full bg-foreground/70"></div>
+        <div className="absolute inset-0 animate-[shine_1.6s_linear_infinite] rounded-2xl bg-gradient-to-r from-transparent via-foreground/5 to-transparent [mask-image:linear-gradient(90deg,transparent,black,transparent)]"></div>
       </div>
     </div>
   );

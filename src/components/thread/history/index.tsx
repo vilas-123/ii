@@ -12,8 +12,10 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
-import { PanelRightOpen, PanelRightClose } from "lucide-react";
+import { PanelRightOpen, PanelRightClose, Trash2, Plus } from "lucide-react";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { createClient } from "@/providers/client";
+import { getApiKey } from "@/lib/api-key";
 
 function ThreadList({
   threads,
@@ -23,29 +25,40 @@ function ThreadList({
   onThreadClick?: (threadId: string) => void;
 }) {
   const [threadId, setThreadId] = useQueryState("threadId");
+  const [apiUrl] = useQueryState("apiUrl");
+  const { setThreads } = useThreads();
 
   return (
     <div className="flex h-full w-full flex-col items-start justify-start gap-2 overflow-y-scroll [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-gray-300 [&::-webkit-scrollbar-track]:bg-transparent">
       {threads.map((t) => {
-        let itemText = t.thread_id;
+        let itemText = "New chat";
         if (
           typeof t.values === "object" &&
           t.values &&
           "messages" in t.values &&
-          Array.isArray(t.values.messages) &&
-          t.values.messages?.length > 0
+          Array.isArray(t.values.messages)
         ) {
-          const firstMessage = t.values.messages[0];
-          itemText = getContentString(firstMessage.content);
+          const firstHuman = (t.values.messages as any[]).find((m) => m.type === "human");
+          if (firstHuman) itemText = getContentString(firstHuman.content) || "New chat";
         }
+        const handleDelete = async (e: React.MouseEvent) => {
+          e.stopPropagation();
+          setThreads((prev) => prev.filter((x) => x.thread_id !== t.thread_id));
+          if (t.thread_id === threadId) setThreadId(null);
+          try {
+            if (apiUrl) {
+              const client = createClient(apiUrl, getApiKey() ?? undefined) as any;
+              if (client?.threads?.delete) await client.threads.delete(t.thread_id);
+            }
+          } catch {
+            // Silently fail if thread deletion fails
+          }
+        };
         return (
-          <div
-            key={t.thread_id}
-            className="w-full px-1"
-          >
+          <div key={t.thread_id} className="flex w-full items-center justify-between px-1">
             <Button
               variant="ghost"
-              className="w-[280px] items-start justify-start text-left font-normal"
+              className="w-[240px] items-start justify-start text-left font-normal"
               onClick={(e) => {
                 e.preventDefault();
                 onThreadClick?.(t.thread_id);
@@ -54,6 +67,14 @@ function ThreadList({
               }}
             >
               <p className="truncate text-ellipsis">{itemText}</p>
+            </Button>
+            <Button
+              variant="ghost"
+              className="px-2"
+              onClick={handleDelete}
+              aria-label={`Delete ${itemText}`}
+            >
+              <Trash2 className="size-4" />
             </Button>
           </div>
         );
@@ -109,9 +130,17 @@ export default function ThreadHistory() {
               <PanelRightClose className="size-5" />
             )}
           </Button>
-          <h1 className="text-xl font-semibold tracking-tight">
-            Thread History
-          </h1>
+          <h1 className="text-xl font-semibold tracking-tight">History</h1>
+          <Button
+            variant="outline"
+            onClick={() => {
+              const url = new URL(window.location.href);
+              url.searchParams.delete("threadId");
+              window.history.replaceState({}, "", url.toString());
+            }}
+          >
+            New chat
+          </Button>
         </div>
         {threadsLoading ? (
           <ThreadHistoryLoading />
@@ -132,7 +161,7 @@ export default function ThreadHistory() {
             className="flex lg:hidden"
           >
             <SheetHeader>
-              <SheetTitle>Thread History</SheetTitle>
+              <SheetTitle>History</SheetTitle>
             </SheetHeader>
             <ThreadList
               threads={threads}
